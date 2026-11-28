@@ -246,10 +246,33 @@ describe("DocumentDetail with the folder's chunks", () => {
     );
     // Read two ways, it opens as the diff, with no chunks drawn until asked.
     expect(screen.getByRole("combobox", { name: "Base reader" })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("combobox", { name: "Chunks" }));
-    await userEvent.click(screen.getByRole("option", { name: "recursive 400" }));
+    await userEvent.click(screen.getByRole("button", { name: "Chunks" }));
     expect(screen.getByRole("region", { name: `Page ${page.number}` })).toHaveTextContent("2 chunks, 1 flagged");
     expect(screen.queryByRole("combobox", { name: "Base reader" })).not.toBeInTheDocument();
+  });
+});
+
+describe("DocumentDetail's switches for what the text shows", () => {
+  it("leaves the identifiers out of the list when switched off, and brings them back", async () => {
+    const report = sampleAudit();
+    const document = open(report, "master-services-agreement.pdf");
+    const label = required(documentFindings(document, false).find((f) => f.kind === "identifier")).label;
+    // Read two ways, it opens on the diff, which lists nothing beside it: the text does.
+    await userEvent.click(screen.getByRole("radio", { name: "Text" }));
+    const listed = () => screen.queryByRole("complementary", { name: "Findings" })?.textContent ?? "";
+    const identifiers = screen.getByRole("button", { name: "Identifiers" });
+    expect(identifiers).toHaveAttribute("aria-pressed", "true");
+    expect(listed()).toContain(label);
+    await userEvent.click(identifiers);
+    expect(identifiers).toHaveAttribute("aria-pressed", "false");
+    expect(listed()).not.toContain(label);
+    await userEvent.click(identifiers);
+    expect(listed()).toContain(label);
+  });
+
+  it("offers no chunks switch without a chunks run", () => {
+    open(sampleAudit(), "master-services-agreement.pdf");
+    expect(screen.queryByRole("button", { name: "Chunks" })).not.toBeInTheDocument();
   });
 });
 
@@ -282,5 +305,34 @@ describe("FindingPopover", () => {
     await userEvent.click(within(card).getByRole("checkbox"));
     expect(ignores.ignore).toHaveBeenCalledWith(expect.objectContaining({ finding: finding.fingerprint }));
     expect(card).toHaveTextContent(/Kept while this page is open/);
+  });
+});
+
+describe("DocumentDetail's keys and steps", () => {
+  afterEach(() => {
+    window.location.hash = "";
+  });
+
+  it("says where the document sits in the list and steps to the next, with ] or the arrow", async () => {
+    const report = sampleAudit();
+    open(report, "master-services-agreement.pdf");
+    const steps = screen.getByRole("group", { name: "Documents" });
+    expect(steps).toHaveTextContent(`/ ${report.documents.length}`);
+    const next = within(steps).getByRole("button", { name: "Next document" });
+    if (next.hasAttribute("disabled")) return;
+    await userEvent.keyboard("]");
+    expect(window.location.hash).toMatch(/^#documents\/\d+$/);
+  });
+
+  it("opens the next finding with J, and closes it with Escape", async () => {
+    const report = sampleAudit();
+    open(report, "master-services-agreement.pdf");
+    await userEvent.click(screen.getByRole("radio", { name: "Text" }));
+    const list = () => screen.getByRole("complementary", { name: "Findings" });
+    expect(within(list()).queryByRole("button", { expanded: true })).not.toBeInTheDocument();
+    await userEvent.keyboard("j");
+    expect(within(list()).getByRole("button", { expanded: true })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    expect(within(list()).queryByRole("button", { expanded: true })).not.toBeInTheDocument();
   });
 });
