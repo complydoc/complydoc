@@ -98,7 +98,7 @@ from complydoc.verification.vision import (
     resolve_vision,
 )
 
-__all__ = ["COMPONENTS", "resolve_jobs", "run_audit"]
+__all__ = ["COMPONENTS", "AuditOptions", "AuditPlan", "resolve_jobs", "run_audit"]
 
 COMPONENTS: tuple[str, ...] = ("cost", "readiness", "sensitive")
 
@@ -117,6 +117,119 @@ def _classifier_missed(spec: str | None, jobs: int, files: int, recovered: int) 
     if spec is not None or registered_classifier() is None or jobs <= 1:
         return 0
     return max(0, files - recovered)
+
+
+@dataclass(frozen=True, slots=True)
+class AuditOptions:
+    """Configuration options for an audit run, bundled to avoid long parameter lists."""
+
+    ocr: bool = False
+    reveal: bool = False
+    monthly_volume: int | None = None
+    resolution: str = "medium"
+    select_models: Sequence[str] | None = None
+    recurse: bool = True
+    previews: bool = True
+    page_images: bool = False
+    extracted_text: bool = False
+    ocr_compare: bool = False
+    render_dpi: int = 150
+    password: str = ""
+    extractor: str | None = None
+    compare_extractors: Sequence[str] = ()
+    compare_engines: Sequence[str] = ()
+    jobs: int = 1
+    sample: int | None = None
+    timeout: float | None = None
+    classifier_spec: str | None = None
+    verify_with: str | VisionModel | None = None
+    verify_scope: str = "flagged"
+    ignore_file: Path | None = None
+    categories_file: Path | None = None
+    concepts_file: Path | None = None
+    judge_concepts: str | ConceptJudge | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _PreparedAudit:
+    """Resolved per-run sidecar files, external hooks, and effective worker settings."""
+
+    config: Config
+    ignores: tuple[Path, IgnoreFile] | None
+    categories: CategorySummary | None
+    concepts: tuple[Path, ConceptFile] | None
+    judge_spec: str | None
+    judging: bool
+    verify_spec: str | None
+    verify_name: str | None
+    jobs: int
+    timeout: float | None
+
+
+def _prepare_audit(target: Path, config: Config, opts: AuditOptions) -> _PreparedAudit:
+    """Load sidecar files and register per-run hooks before opening any document."""
+    ignore_path = opts.ignore_file or find_ignore_file(target)
+    ignores = (ignore_path, load_ignores(ignore_path)) if ignore_path is not None else None
+
+    categories_path = opts.categories_file or find_categories_file(target)
+    categories = None
+    if categories_path is not None:
+        shipped = config
+        config, applied = with_categories(config, load_categories(categories_path))
+        categories = summarise_categories(categories_path, shipped, config, applied)
+
+    concepts_path = opts.concepts_file or find_concepts_file(target)
+    concepts = (concepts_path, load_concepts(concepts_path)) if concepts_path is not None else None
+    if concepts is not None:
+        config = with_concepts(config, concepts[1])
+
+    jobs, timeout = opts.jobs, opts.timeout
+    judge_spec = opts.judge_concepts if isinstance(opts.judge_concepts, str) else None
+    judging = opts.judge_concepts is not None
+    if judging:
+        register_concept_judge(
+            resolve_concept_judge(opts.judge_concepts)
+            if isinstance(opts.judge_concepts, str)
+            else opts.judge_concepts
+        )
+        if judge_spec is None:
+            # A judge of the caller's is a function here, which cannot cross into a worker.
+            jobs, timeout = 1, None
+
+    # A caller can run several audits in one process, and last run's calls are not this run's.
+    _CLASSIFIER_TOTALS[:] = (0, 0)
+    _CLASSIFIER_HOSTS.clear()
+    if opts.classifier_spec is not None:
+        register_instruction_classifier(resolve_classifier(opts.classifier_spec))
+
+    verify_spec, verify_name = vision_setup(opts.verify_with, opts.verify_scope)
+    if opts.verify_with is not None and verify_spec is None:
+        # A model object is a function in this process and cannot cross into a worker.
+        jobs, timeout = 1, None
+
+    return _PreparedAudit(
+        config=config,
+        ignores=ignores,
+        categories=categories,
+        concepts=concepts,
+        judge_spec=judge_spec,
+        judging=judging,
+        verify_spec=verify_spec,
+        verify_name=verify_name,
+        jobs=jobs,
+        timeout=timeout,
+    )
+
+
+def _strip_eval_text(report: AuditReport) -> None:
+    """Remove text read solely to check evals when the caller did not ask to keep it."""
+    for document in report.documents:
+        document.extracted_text = []
+    if report.evals is not None:
+        report.evals = dataclasses.replace(
+            report.evals,
+            checks=[dataclasses.replace(c, nearest={}) for c in report.evals.checks],
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -246,6 +359,7 @@ def run_audit(
     config: Config,
     components: Sequence[str] = COMPONENTS,
     *,
+    options: AuditOptions | None = None,
     ocr: bool = False,
     reveal: bool = False,
     monthly_volume: int | None = None,
@@ -275,6 +389,7 @@ def run_audit(
 ) -> AuditReport:
     """Audit `target` and assemble the report.
 
+    Pass either `options` (an `AuditOptions` instance) or individual keyword arguments.
     `ignore_file` names findings to set aside (see `complydoc.ignores`). Without
     it, `.complydoc-ignore.yaml` at the top of `target` is read when it exists.
     `categories_file` names identifier categories to switch off or re-grade (see
@@ -289,61 +404,16 @@ def run_audit(
     spec, which crosses into worker processes, or a model object, which keeps the
     run in this process. `verify_scope` is `flagged` or `all`.
     """
-    started = time.monotonic()
-    started_at = dt.datetime.now().astimezone()
-    # Read before any document is, so a broken file stops the run at once.
-    ignore_path = ignore_file or find_ignore_file(target)
-    ignores = (ignore_path, load_ignores(ignore_path)) if ignore_path is not None else None
-    categories_path = categories_file or find_categories_file(target)
-    categories = None
-    if categories_path is not None:
-        shipped = config
-        config, applied = with_categories(config, load_categories(categories_path))
-        categories = summarise_categories(categories_path, shipped, config, applied)
-    concepts_path = concepts_file or find_concepts_file(target)
-    concepts = (concepts_path, load_concepts(concepts_path)) if concepts_path is not None else None
-    if concepts is not None:
-        config = with_concepts(config, concepts[1])
-    # Resolved before any document is read, so a missing key stops the run at once.
-    judge_spec = judge_concepts if isinstance(judge_concepts, str) else None
-    judging = judge_concepts is not None
-    if judging:
-        register_concept_judge(
-            resolve_concept_judge(judge_concepts)
-            if isinstance(judge_concepts, str)
-            else judge_concepts
-        )
-        if judge_spec is None:
-            # A judge of the caller's is a function here, which cannot cross into a worker.
-            jobs, timeout = 1, None
-    # A caller can run several audits in one process, and last run's calls are
-    # not this run's.
-    _CLASSIFIER_TOTALS[:] = (0, 0)
-    _CLASSIFIER_HOSTS.clear()
-    if classifier_spec is not None:
-        register_instruction_classifier(resolve_classifier(classifier_spec))
-    verify_spec, verify_name = vision_setup(verify_with, verify_scope)
-    if verify_with is not None and verify_spec is None:
-        # A model object is a function in this process and cannot cross into a
-        # worker, so every document is read here, where it is.
-        jobs, timeout = 1, None
-    # Evals are checked against the page text, so a folder with an evals file has it read
-    # even when the report is not to keep it, and it is left out once they are checked.
-    from complydoc.evals import find_evals_file
-
-    for_evals = not extracted_text and find_evals_file(target) is not None
-    reading = extracted_text or for_evals
-    plan = plan_audit(
-        target,
-        config,
-        components,
+    opts = options or AuditOptions(
         ocr=ocr,
         reveal=reveal,
+        monthly_volume=monthly_volume,
+        resolution=resolution,
         select_models=select_models,
         recurse=recurse,
         previews=previews,
         page_images=page_images,
-        extracted_text=reading,
+        extracted_text=extracted_text,
         ocr_compare=ocr_compare,
         render_dpi=render_dpi,
         password=password,
@@ -354,15 +424,53 @@ def run_audit(
         sample=sample,
         timeout=timeout,
         classifier_spec=classifier_spec,
-        verify=verify_with is not None,
-        verify_spec=verify_spec,
+        verify_with=verify_with,
         verify_scope=verify_scope,
-        resolution=resolution,
-        concepts=tuple(concepts[1].concepts) if concepts is not None else (),
-        concept_judge=judge_spec,
-        judging=judging,
+        ignore_file=ignore_file,
+        categories_file=categories_file,
+        concepts_file=concepts_file,
+        judge_concepts=judge_concepts,
     )
-    files, skipped, work, jobs = plan.files, plan.skipped, plan.work, plan.jobs
+    started = time.monotonic()
+    started_at = dt.datetime.now().astimezone()
+    prep = _prepare_audit(target, config, opts)
+
+    # Evals are checked against the page text, so a folder with an evals file has it read
+    # even when the report is not to keep it, and it is left out once they are checked.
+    from complydoc.evals import find_evals_file
+
+    for_evals = not opts.extracted_text and find_evals_file(target) is not None
+    reading = opts.extracted_text or for_evals
+    plan = plan_audit(
+        target,
+        prep.config,
+        components,
+        ocr=opts.ocr,
+        reveal=opts.reveal,
+        select_models=opts.select_models,
+        recurse=opts.recurse,
+        previews=opts.previews,
+        page_images=opts.page_images,
+        extracted_text=reading,
+        ocr_compare=opts.ocr_compare,
+        render_dpi=opts.render_dpi,
+        password=opts.password,
+        extractor=opts.extractor,
+        compare_extractors=opts.compare_extractors,
+        compare_engines=opts.compare_engines,
+        jobs=prep.jobs,
+        sample=opts.sample,
+        timeout=prep.timeout,
+        classifier_spec=opts.classifier_spec,
+        verify=opts.verify_with is not None,
+        verify_spec=prep.verify_spec,
+        verify_scope=opts.verify_scope,
+        resolution=opts.resolution,
+        concepts=tuple(prep.concepts[1].concepts) if prep.concepts is not None else (),
+        concept_judge=prep.judge_spec,
+        judging=prep.judging,
+    )
+    files, skipped, work, effective_jobs = plan.files, plan.skipped, plan.work, plan.jobs
     requested, found, chosen_extractor = plan.requested, plan.found, plan.extractor
     target = work.target
     sampled = len(files) < found
@@ -370,7 +478,7 @@ def run_audit(
     documents: list[DocumentReport] = []
     recovered = 0
     try:
-        for index, outcome in enumerate(_outcomes(files, work, jobs, plan.timeout), start=1):
+        for index, outcome in enumerate(_outcomes(files, work, effective_jobs, plan.timeout), 1):
             recovered += outcome.recovered
             if progress is not None:
                 progress(index, len(files), files[index - 1])
@@ -379,10 +487,10 @@ def run_audit(
             if outcome.entry is not None:
                 documents.append(outcome.entry)
     finally:
-        if verify_with is not None:
+        if opts.verify_with is not None:
             # Registered for this run only, so a later one is not surprised by it.
             register_vision_model(None)
-        if judging:
+        if prep.judging:
             register_concept_judge(None)
 
     finished_at = dt.datetime.now().astimezone()
@@ -395,63 +503,61 @@ def run_audit(
         duration_seconds=round(time.monotonic() - started, 3),
         target=str(target),
         components_run=requested,
-        config_dir=config.source_dir,
-        config_digest=config.digest,
+        config_dir=prep.config.source_dir,
+        config_digest=prep.config.digest,
         offline_guard=offline.guard_status(),
         # Every process that scored anything, not only this one.
         content_sent_to=sorted(
             {*_CLASSIFIER_HOSTS, *_hosts_sent_content(), *verification_hosts(documents)}
         ),
-        classifier_missed_workers=_classifier_missed(classifier_spec, jobs, len(files), recovered),
+        classifier_missed_workers=_classifier_missed(
+            opts.classifier_spec, effective_jobs, len(files), recovered
+        ),
         classifier_calls=_CLASSIFIER_TOTALS[0],
         classifier_failures=_CLASSIFIER_TOTALS[1],
-        reveal_used=reveal,
-        page_images_used=page_images,
-        extracted_text_used=extracted_text,
-        ocr_compare_used=ocr_compare,
-        ocr_requested=ocr,
+        reveal_used=opts.reveal,
+        page_images_used=opts.page_images,
+        extracted_text_used=opts.extracted_text,
+        ocr_compare_used=opts.ocr_compare,
+        ocr_requested=opts.ocr,
         ocr_available=ocr_module.available(),
-        ner_available=ner_available(config) if "sensitive" in requested else False,
+        ner_available=ner_available(prep.config) if "sensitive" in requested else False,
         python_version=platform.python_version(),
-        monthly_volume=monthly_volume,
-        jobs=jobs,
-        timeout_seconds=timeout,
+        monthly_volume=opts.monthly_volume,
+        jobs=effective_jobs,
+        timeout_seconds=prep.timeout,
         sampled_from=found if sampled else None,
         sample_size=len(files) if sampled else None,
-        password_used=bool(password),
+        password_used=bool(opts.password),
         extractor=chosen_extractor,
-        compare_extractors=list(compare_extractors),
-        compare_engines=list(compare_engines),
+        compare_extractors=list(opts.compare_extractors),
+        compare_engines=list(opts.compare_engines),
         documents_read_after_worker_failure=recovered,
-        verify_model=verify_name,
-        verify_scope=verify_scope if verify_name is not None else None,
+        verify_model=prep.verify_name,
+        verify_scope=opts.verify_scope if prep.verify_name is not None else None,
     )
 
+    judge_name = (
+        None
+        if not prep.judging
+        else prep.judge_spec or getattr(opts.judge_concepts, "__name__", "your own")
+    )
     report = assemble_report(
-        config,
+        prep.config,
         requested,
         documents,
         skipped,
         run,
-        resolution=resolution,
-        monthly_volume=monthly_volume,
-        ignores=ignores,
-        concepts=concepts,
-        categories=categories,
-        judge_name=(
-            None if not judging else judge_spec or getattr(judge_concepts, "__name__", "your own")
-        ),
+        resolution=opts.resolution,
+        monthly_volume=opts.monthly_volume,
+        ignores=prep.ignores,
+        concepts=prep.concepts,
+        categories=prep.categories,
+        judge_name=judge_name,
     )
     report.evals = _evals(Path(target), report, reading)
     if for_evals:
-        for document in report.documents:
-            document.extracted_text = []
-        # The nearest passage to a missed fact is the document's own text too.
-        if report.evals is not None:
-            report.evals = dataclasses.replace(
-                report.evals,
-                checks=[dataclasses.replace(c, nearest={}) for c in report.evals.checks],
-            )
+        _strip_eval_text(report)
     return report
 
 

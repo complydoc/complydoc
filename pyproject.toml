@@ -215,16 +215,12 @@ max-complexity = 15
 # Checking whether the configured listen address is a wildcard, not binding to one.
 "src/complydoc/viewer/server.py" = ["S104"]
 # Legacy high-complexity functions grandfathered at 0.8.3; do not add new entries.
-"src/complydoc/audit/run.py" = ["C901"]
 "src/complydoc/cli/audits.py" = ["C901"]
 "src/complydoc/cli/check.py" = ["C901"]
 "src/complydoc/cli/chunks.py" = ["C901"]
 "src/complydoc/cli/loaders.py" = ["C901"]
-"src/complydoc/hidden/visibility.py" = ["C901"]
 "src/complydoc/ingest/pdf.py" = ["C901"]
-"src/complydoc/mcp/server.py" = ["C901"]
 "src/complydoc/observe/patches.py" = ["C901"]
-"src/complydoc/sensitive/scanner.py" = ["C901"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["complydoc", "tests"]

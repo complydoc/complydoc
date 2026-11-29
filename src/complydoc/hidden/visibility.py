@@ -164,6 +164,68 @@ def pdf_hidden_runs(
     return runs, notes, unchecked, True
 
 
+def _is_tiny_glyph(
+    raw: Any,
+    textpage: Any,
+    index: int,
+    text_object: Any,
+    tallest: dict[int, float],
+    config: VisibilityConfig,
+) -> bool:
+    drawn = tallest.get(ctypes.addressof(text_object.contents)) if text_object else None
+    size = raw.FPDFText_GetFontSize(textpage.raw, index)
+    # A failed read is also 0. Only a size the text object itself reports
+    # as zero is a font size of zero; the other zero is left alone.
+    object_size = _object_font_size(raw, text_object)
+    return (
+        0 < size < config.min_font_size_pt
+        or (drawn is not None and 0 < drawn < _TALLEST_LETTER * config.min_font_size_pt)
+        or (object_size == 0)
+    )
+
+
+def _glyph_invisibility_reasons(
+    raw: Any,
+    textpage: Any,
+    index: int,
+    mode: int,
+    white: int,
+    rgba: tuple[ctypes.c_uint, ctypes.c_uint, ctypes.c_uint, ctypes.c_uint],
+) -> list[str]:
+    explained: list[str] = []
+    if mode in _INVISIBLE_MODES:
+        explained.append(_INVISIBLE_MODES[mode])
+    r, g, b, a = rgba
+    if raw.FPDFText_GetFillColor(
+        textpage.raw, index, ctypes.byref(r), ctypes.byref(g), ctypes.byref(b), ctypes.byref(a)
+    ):
+        if a.value == 0:
+            explained.append("fully transparent text")
+        elif min(r.value, g.value, b.value) >= white:
+            explained.append("white text")
+    return explained
+
+
+def _region_is_blank(
+    image: Any,
+    box: tuple[float, float, float, float],
+    page_origin: tuple[float, float],
+    scale: float,
+    min_contrast: int,
+) -> bool:
+    height, width = image.shape
+    left, top = page_origin
+    x0, y0, x1, y1 = box
+    px0 = max(0, int((x0 - left) * scale))
+    px1 = min(width, int(np.ceil((x1 - left) * scale)))
+    py0 = max(0, int((top - y1) * scale))
+    py1 = min(height, int(np.ceil((top - y0) * scale)))
+    if px1 <= px0 or py1 <= py0:
+        return True
+    region = image[py0:py1, px0:px1]
+    return int(region.max()) - int(region.min()) < min_contrast
+
+
 def _page_runs(
     page: Any, number: int, config: VisibilityConfig, path: Path, password: str
 ) -> list[HiddenRun]:
@@ -184,9 +246,8 @@ def _page_runs(
         finally:
             with contextlib.suppress(Exception):
                 bitmap.close()
-        height, width = image.shape
         white = int(config.near_white * 255)
-        r, g, b, a = (ctypes.c_uint() for _ in range(4))
+        rgba = (ctypes.c_uint(), ctypes.c_uint(), ctypes.c_uint(), ctypes.c_uint())
 
         tallest = _tallest_letters(raw, textpage, count)
         clips: dict[int, tuple[float, float, float, float] | None] = {}
@@ -209,55 +270,26 @@ def _page_runs(
                 confirming = True
 
             text_object = raw.FPDFText_GetTextObject(textpage.raw, i)
-            drawn = tallest.get(ctypes.addressof(text_object.contents)) if text_object else None
-            size = raw.FPDFText_GetFontSize(textpage.raw, i)
-            # A failed read is also 0. Only a size the text object itself reports
-            # as zero is a font size of zero; the other zero is left alone.
-            object_size = _object_font_size(raw, text_object)
-            tiny = (
-                0 < size < config.min_font_size_pt
-                or (drawn is not None and 0 < drawn < _TALLEST_LETTER * config.min_font_size_pt)
-                or (object_size == 0)
-            )
+            tiny = _is_tiny_glyph(raw, textpage, i, text_object, tallest, config)
             if tiny:
                 reasons.append(f"font size below {config.min_font_size_pt:g}pt")
                 confirming = True
 
-            explained: list[str] = []
             mode = raw.FPDFTextObj_GetTextRenderMode(text_object) if text_object else -1
-            if mode in _INVISIBLE_MODES:
-                explained.append(_INVISIBLE_MODES[mode])
-            if raw.FPDFText_GetFillColor(
-                textpage.raw, i, ctypes.byref(r), ctypes.byref(g), ctypes.byref(b), ctypes.byref(a)
-            ):
-                if a.value == 0:
-                    explained.append("fully transparent text")
-                elif min(r.value, g.value, b.value) >= white:
-                    explained.append("white text")
+            explained = _glyph_invisibility_reasons(raw, textpage, i, mode, white, rgba)
 
             blank = False
             covered = False
             if not outside:
-                px0 = max(0, int((x0 - left) * scale))
-                px1 = min(width, int(np.ceil((x1 - left) * scale)))
-                py0 = max(0, int((top - y1) * scale))
-                py1 = min(height, int(np.ceil((top - y0) * scale)))
-                if px1 <= px0 or py1 <= py0:
-                    blank = True
-                else:
-                    region = image[py0:py1, px0:px1]
-                    blank = int(region.max()) - int(region.min()) < config.min_contrast
-                # Invisible text is reported only when the page is blank under it.
-                # On a scan the OCR layer is invisible and the picture may be
-                # painted after it, so the image is not what decides.
+                blank = _region_is_blank(
+                    image, (x0, y0, x1, y1), (left, top), scale, config.min_contrast
+                )
                 order = text_order.get(_handle(text_object)) if text_object else None
                 if (
                     mode not in _INVISIBLE_MODES
                     and order is not None
                     and _under_opaque_image(covers, order, (x0, y0, x1, y1))
                 ):
-                    # Suspected, not confirmed: a figure painted over its own labels, or a
-                    # picture of the very words under it, looks the same as a cover.
                     reasons.append(_COVERED)
                     covered = True
                 elif blank and not tiny:

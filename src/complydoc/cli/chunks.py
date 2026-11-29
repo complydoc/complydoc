@@ -145,10 +145,10 @@ def chunks(
     --questions, each question reports whether the chunk holding its answer ranks
     within --top-k. The reports hold masked previews only.
     """
+    from complydoc.audit.chunk_run import chunk_run_report
     from complydoc.extraction.chunks import ChunkComparison, ChunkReport, inspect_chunks
     from complydoc.extraction.extract import extract_text
     from complydoc.extraction.retrieval import Question, read_questions
-    from complydoc.report.chunk_run import chunk_run_report
     from complydoc.report.json_writer import write_json
 
     started_at = dt.datetime.now().astimezone()

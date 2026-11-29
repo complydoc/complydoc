@@ -12,8 +12,6 @@ PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "complydoc"
 # Remove entries as they are untangled; never add new ones.
 _LEGACY_TOP_LEVEL_CYCLES: frozenset[tuple[str, str]] = frozenset(
     {
-        ("audit", "extraction"),
-        ("audit", "report"),
         ("extraction", "loaders"),
         ("extraction", "report"),
     }

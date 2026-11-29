@@ -20,6 +20,7 @@ from pathlib import Path, PurePath
 from typing import TYPE_CHECKING, Any
 
 from complydoc import offline
+from complydoc.audit.chunk_run import chunk_run_report
 from complydoc.audit.run import COMPONENTS
 from complydoc.config.loader import load_config
 from complydoc.config.schema import Config
@@ -34,7 +35,6 @@ from complydoc.loaders.inspection import (
 )
 from complydoc.observe.measure import Measurer
 from complydoc.observe.quality import warnings_for
-from complydoc.report.chunk_run import chunk_run_report
 from complydoc.report.json_writer import write_json
 from complydoc.report.models import (
     AuditReport,

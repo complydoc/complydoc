@@ -22,7 +22,7 @@ from rich.progress import (
 from rich.table import Column, Table
 
 from complydoc import offline
-from complydoc.audit.run import COMPONENTS, run_audit
+from complydoc.audit.run import COMPONENTS, AuditOptions, run_audit
 from complydoc.cli.classifiers import ClassifierError, classifying
 from complydoc.cli.common import (
     DEFAULT_OUT,
@@ -390,10 +390,7 @@ def run(
             for note in notes:
                 errors.print(note)
             with watching(quiet) as progress:
-                report = run_audit(
-                    target,
-                    config,
-                    components,
+                audit_options = AuditOptions(
                     ocr=ocr,
                     reveal=reveal,
                     monthly_volume=monthly_volume,
@@ -413,11 +410,17 @@ def run(
                     classifier_spec=classifier,
                     verify_with=verify,
                     verify_scope=verify_scope,
-                    progress=progress,
                     ignore_file=ignore_file,
                     categories_file=categories_file,
                     concepts_file=concepts_file,
                     judge_concepts=judge_concepts,
+                )
+                report = run_audit(
+                    target,
+                    config,
+                    components,
+                    options=audit_options,
+                    progress=progress,
                 )
     except ConceptError as exc:
         errors.print(f"[bold red]Cannot read the concepts file[/] — {escape(str(exc))}")
