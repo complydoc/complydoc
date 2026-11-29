@@ -1,6 +1,7 @@
 {
   "name": "complydoc-docs",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "content": "cd .. && uv run --group docs python src/scripts/build_docs.py",

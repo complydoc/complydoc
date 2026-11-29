@@ -73,13 +73,13 @@ cov: ## Run the tests with a coverage report
 
 .PHONY: lint
 lint: ## Check formatting and lint rules
-	$(PYTHON) ruff check $(SRC) $(TESTS)
-	$(PYTHON) ruff format --check $(SRC) $(TESTS)
+	$(PYTHON) ruff check $(SRC) $(TESTS) src/scripts
+	$(PYTHON) ruff format --check $(SRC) $(TESTS) src/scripts
 
 .PHONY: format
 format: ## Apply formatting and autofixable lint rules
-	$(PYTHON) ruff check --fix $(SRC) $(TESTS)
-	$(PYTHON) ruff format $(SRC) $(TESTS)
+	$(PYTHON) ruff check --fix $(SRC) $(TESTS) src/scripts
+	$(PYTHON) ruff format $(SRC) $(TESTS) src/scripts
 
 .PHONY: types
 types: ## Type check with mypy
@@ -154,8 +154,9 @@ dist: build sbom ## Build everything a release ships, with checksums
 .PHONY: release-check
 release-check: ## Confirm the version, the changelog and the tree agree before tagging
 	@version=$$($(PYTHON) python -c "import complydoc; print(complydoc.__version__)"); \
-	grep -q "^## \[$$version\]" src/complydoc/CHANGELOG.md \
-		|| { echo "src/complydoc/CHANGELOG.md has no entry for $$version"; exit 1; }; \
+	$(PYTHON) python src/scripts/bump_version.py --check || exit 1; \
+	grep -q "^## \[$$version\]" CHANGELOG.md \
+		|| { echo "CHANGELOG.md has no entry for $$version"; exit 1; }; \
 	test -z "$$(git status --porcelain)" || { echo "the working tree is dirty"; exit 1; }; \
 	echo "ready to tag: git tag -a v$$version -m 'complydoc v$$version' && git push origin v$$version"
 

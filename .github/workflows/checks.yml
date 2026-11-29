@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -80,9 +83,9 @@ jobs:
       - run: uv sync --extra ocr --extra ner --group dev --group docs
       # The same commands `make lint` and `make types` run locally.
       - name: ruff
-        run: uv run ruff check src/complydoc src/tests
+        run: uv run ruff check src/complydoc src/tests src/scripts
       - name: format
-        run: uv run ruff format --check src/complydoc src/tests
+        run: uv run ruff format --check src/complydoc src/tests src/scripts
       - name: mypy
         run: uv run mypy src/complydoc
 

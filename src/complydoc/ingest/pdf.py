@@ -331,7 +331,8 @@ def _aligned_tables(plumber_page: Any, words: list[Any], text: str = "") -> list
 
         try:
             grid = [[(cell or "").strip() for cell in row] for row in candidate.extract()]
-        except Exception:
+        except Exception as exc:
+            _log.debug("skipping unextractable PDF table candidate: %s", exc)
             continue
         filled = [row for row in grid if any(row)]
         columns = max((len(row) for row in filled), default=0)
@@ -355,6 +356,7 @@ def _aligned_tables(plumber_page: Any, words: list[Any], text: str = "") -> list
     return found
 
 
+_log = logging.getLogger(__name__)
 _INVISIBLE = 3
 """The PDF text render mode that paints nothing."""
 
@@ -427,7 +429,8 @@ def _render_pages(path: Path, password: str, indices: list[int], dpi: int) -> di
                 bitmap = page.render(scale=scale, grayscale=True)
                 # `convert` copies, so the picture outlives the bitmap it was read from.
                 rendered[index] = bitmap.to_pil().convert("L")
-            except Exception:
+            except Exception as exc:
+                _log.debug("skipping PDF page %d render: %s", index, exc)
                 continue
             finally:
                 # pdfium keeps a page's decoded content and its bitmap until they are
@@ -469,7 +472,8 @@ class PdfLoader:
                     if reader.decrypt(candidate):
                         opened, password = True, candidate
                         break
-                except Exception:
+                except Exception as exc:
+                    _log.debug("PDF decrypt attempt failed for %s: %s", path.name, exc)
                     continue
             if not opened:
                 document.load_warnings.append(
