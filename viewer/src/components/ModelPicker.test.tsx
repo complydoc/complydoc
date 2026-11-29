@@ -18,14 +18,20 @@ describe("ModelPicker", () => {
     await userEvent.click(screen.getByRole("button", { name: "Vision model" }));
     const options = await screen.findAllByRole("option");
     expect(options).toHaveLength(models.filter((m) => m.vision).length);
-    const textOnly = required(models.find((m) => !m.vision), "a text-only model");
+    const textOnly = required(
+      models.find((m) => !m.vision),
+      "a text-only model",
+    );
     // An option's name is the model's name followed by its price.
     expect(options.map((o) => o.textContent)).not.toContain(expect.stringMatching(new RegExp(`^${textOnly.name}\\$`)));
   });
 
   it("finds a model by what is typed and chooses it", async () => {
     const chosen = vi.fn();
-    const target = required(models.find((m) => m.provider === "openai"), "an OpenAI model");
+    const target = required(
+      models.find((m) => m.provider === "openai"),
+      "an OpenAI model",
+    );
     render(<ModelPicker label="Text model" models={models} value={first} onChange={chosen} />);
     await userEvent.click(screen.getByRole("button", { name: "Text model" }));
     await userEvent.type(screen.getByPlaceholderText("Search models…"), target.name);

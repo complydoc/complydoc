@@ -130,7 +130,11 @@ export function useUpload(onReport: (report: { name: string; text: string; sourc
       };
       const post = async (url: string, body: object) =>
         (await (
-          await asked(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+          await asked(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          })
         ).json()) as Status;
       try {
         let status = await post(config.uploads, { name });

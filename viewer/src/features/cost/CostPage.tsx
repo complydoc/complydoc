@@ -8,7 +8,17 @@ import type { ChartConfig } from "@/components/ui/chart";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { PATHS, UNITS, byProvider, costRows, pricedOn, providerColour, providerName, providersOf, type CostUnit } from "@/report/cost";
+import {
+  PATHS,
+  UNITS,
+  byProvider,
+  costRows,
+  pricedOn,
+  providerColour,
+  providerName,
+  providersOf,
+  type CostUnit,
+} from "@/report/cost";
 import { formatDate, formatUsd } from "@/report/format";
 import type { CostPath, Report } from "@/report/types";
 import { NotInRun } from "@/components/NotInRun";

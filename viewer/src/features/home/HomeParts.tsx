@@ -45,4 +45,3 @@ export function SeeAll({ href, children }: { href: string; children: ReactNode }
     </a>
   );
 }
-

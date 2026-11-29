@@ -11,20 +11,23 @@ export interface Sample {
   load: () => Promise<string>;
 }
 
-export const SAMPLES: readonly Sample[] = import.meta.env.VITE_SAMPLES === "false" ? [] : [
-  {
-    id: "audit",
-    label: "Audit with page images and OCR",
-    load: async () => (await import("@/fixtures/audit.json?raw")).default,
-  },
-  {
-    id: "share",
-    label: "A shared drive, folders within folders",
-    load: async () => (await import("@/fixtures/share.json?raw")).default,
-  },
-  {
-    id: "loaders",
-    label: "pypdf against pdfplumber",
-    load: async () => (await import("@/fixtures/loaders.json?raw")).default,
-  },
-];
+export const SAMPLES: readonly Sample[] =
+  import.meta.env.VITE_SAMPLES === "false"
+    ? []
+    : [
+        {
+          id: "audit",
+          label: "Audit with page images and OCR",
+          load: async () => (await import("@/fixtures/audit.json?raw")).default,
+        },
+        {
+          id: "share",
+          label: "A shared drive, folders within folders",
+          load: async () => (await import("@/fixtures/share.json?raw")).default,
+        },
+        {
+          id: "loaders",
+          label: "pypdf against pdfplumber",
+          load: async () => (await import("@/fixtures/loaders.json?raw")).default,
+        },
+      ];

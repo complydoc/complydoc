@@ -23,7 +23,11 @@ export function Logo({ withName = true, size = 24 }: LogoProps) {
         <path fill="currentColor" fillRule="evenodd" d={MARK} />
       </svg>
       {withName && (
-        <span aria-hidden="true" className="font-semibold tracking-tight text-foreground" style={{ fontSize: size * 0.75 }}>
+        <span
+          aria-hidden="true"
+          className="font-semibold tracking-tight text-foreground"
+          style={{ fontSize: size * 0.75 }}
+        >
           complydoc
         </span>
       )}

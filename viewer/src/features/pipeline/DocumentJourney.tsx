@@ -71,9 +71,10 @@ function Way({
   // The pipeline's last step, where a document that went all the way ends.
   const end = trace.stages
     .filter((s) => s.parent === null || s.parent === undefined)
-    .reduce<
-      TraceStage | undefined
-    >((latest, s) => (!latest || (s.started ?? 0) >= (latest.started ?? 0) ? s : latest), undefined);
+    .reduce<TraceStage | undefined>(
+      (latest, s) => (!latest || (s.started ?? 0) >= (latest.started ?? 0) ? s : latest),
+      undefined,
+    );
   const dropped =
     end && last && !journey.steps.some((step) => step.stage.index === end.index || step.stage.parent === end.index);
   const held = journey.sent?.identifiers ?? last?.entry.identifiers ?? [];

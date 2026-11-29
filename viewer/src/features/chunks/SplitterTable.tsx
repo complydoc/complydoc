@@ -10,8 +10,16 @@ const numeric = { meta: { numeric: true } } as const;
 /** Every splitter the run tried, side by side. Columns for facts and questions only when the run had them. */
 export function SplitterTable({ runs }: { runs: ChunkRun[] }) {
   const columns: Columns<ChunkRun> = [
-    column.accessor("chunker", { header: "Splitter", cell: (c) => <span className="font-mono text-xs">{c.getValue()}</span> }),
-    column.accessor((run) => run.stats.count, { id: "chunks", header: "Chunks", cell: (c) => formatCount(c.getValue()), ...numeric }),
+    column.accessor("chunker", {
+      header: "Splitter",
+      cell: (c) => <span className="font-mono text-xs">{c.getValue()}</span>,
+    }),
+    column.accessor((run) => run.stats.count, {
+      id: "chunks",
+      header: "Chunks",
+      cell: (c) => formatCount(c.getValue()),
+      ...numeric,
+    }),
     column.accessor((run) => run.stats.tokens_median, { id: "median", header: "Median tokens", ...numeric }),
     column.accessor((run) => run.stats.tokens_max, { id: "max", header: "Max tokens", ...numeric }),
     column.accessor((run) => flaggedChunks(run), { id: "flagged", header: "Flagged", ...numeric }),

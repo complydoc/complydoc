@@ -100,8 +100,8 @@ export function RouterPage() {
             <h3 className="text-xl font-medium">Without one</h3>
             <RuleTable rows={FREE_RULES} />
             <p className="text-sm text-muted-foreground">
-              Where OCR will read a page poorly, a coarse scan or one read with low confidence, the plan says a
-              vision model would read it better.
+              Where OCR will read a page poorly, a coarse scan or one read with low confidence, the plan says a vision
+              model would read it better.
             </p>
           </div>
         </div>

@@ -206,7 +206,11 @@ function columnsFor(onOpen: (id: string) => void): Columns<Row> {
       header: "Time",
       cell: ({ getValue }) => {
         const seconds = getValue();
-        return seconds === undefined ? <span className="text-muted-foreground">not timed</span> : formatSeconds(seconds);
+        return seconds === undefined ? (
+          <span className="text-muted-foreground">not timed</span>
+        ) : (
+          formatSeconds(seconds)
+        );
       },
       ...numeric,
     }),

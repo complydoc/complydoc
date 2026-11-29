@@ -9,7 +9,7 @@
     "dev:ui": "COMPLYDOC_UI=${COMPLYDOC_UI:-http://127.0.0.1:8500} vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "eslint . && biome lint src",
+    "lint": "eslint . && biome lint src && biome format src",
     "format": "biome check --write src",
     "format:check": "biome format src",
     "typecheck": "tsc --noEmit",

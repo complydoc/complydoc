@@ -112,7 +112,19 @@ describe("App", () => {
     document.head.append(script);
     const status = (state: string, extra: object = {}) =>
       new Response(
-        JSON.stringify({ id: "u1", name: "contracts", folder: "/work/.complydoc/uploads/contracts", state, files: 1, done: 0, total: 1, current: "", error: "", report: null, ...extra }),
+        JSON.stringify({
+          id: "u1",
+          name: "contracts",
+          folder: "/work/.complydoc/uploads/contracts",
+          state,
+          files: 1,
+          done: 0,
+          total: 1,
+          current: "",
+          error: "",
+          report: null,
+          ...extra,
+        }),
       );
     const asked: string[] = [];
     let listed = false;

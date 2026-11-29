@@ -29,6 +29,8 @@ import { FindingPopover } from "./FindingPopover";
 import { PagePane } from "./PagePane";
 import { VisionNote } from "./VisionNote";
 
+const FINDING_KINDS = ["identifier", "hidden"] as const;
+
 interface DocumentDetailProps {
   report: Report;
   document: DocumentEntry;
@@ -253,15 +255,12 @@ export function DocumentDetail({
             {layer && layers.length > 1 && <ChunkPicker layers={layers} value={chunkBy} onChange={setChunkBy} />}
             <LayerToggles
               available={[
-                ...(["identifier", "hidden"] as const).filter((kind) => findings.some((f) => f.kind === kind)),
+                ...FINDING_KINDS.filter((k) => findings.some((f) => f.kind === k)),
                 ...(layers.length > 0 ? (["chunks"] as const) : []),
               ]}
-              on={[
-                ...(["identifier", "hidden"] as const).filter((kind) => !hiddenKinds.includes(kind)),
-                ...(layer ? (["chunks"] as const) : []),
-              ]}
+              on={[...FINDING_KINDS.filter((k) => !hiddenKinds.includes(k)), ...(layer ? (["chunks"] as const) : [])]}
               onChange={(next) => {
-                setHiddenKinds((["identifier", "hidden"] as const).filter((kind) => !next.includes(kind)));
+                setHiddenKinds(FINDING_KINDS.filter((k) => !next.includes(k)));
                 const chunks = next.includes("chunks");
                 if (chunks && !layer) {
                   setChunkBy(layers[0]?.splitter ?? null);
@@ -276,7 +275,12 @@ export function DocumentDetail({
       />
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
-        <PageNav pages={pages.map((p) => p.number)} current={page.number} findings={open.filter((f) => !hiddenKinds.includes(f.kind))} onPick={goTo} />
+        <PageNav
+          pages={pages.map((p) => p.number)}
+          current={page.number}
+          findings={open.filter((f) => !hiddenKinds.includes(f.kind))}
+          onPick={goTo}
+        />
         <ExpectSelection document={document.relative_path} />
         <div className="flex h-[80svh] min-h-0 min-w-0 flex-col lg:h-auto lg:flex-1">
           {compared ? (
@@ -308,10 +312,7 @@ export function DocumentDetail({
             findings={shown}
             active={active}
             isIgnored={isIgnored}
-            onPick={(key) => {
-              if (key) inline.onRail(key);
-              else setActive(null);
-            }}
+            onPick={(key) => (key ? inline.onRail(key) : setActive(null))}
             contextOf={contextOf}
             current={page.number}
             page={pagePanel}

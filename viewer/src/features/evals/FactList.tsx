@@ -113,7 +113,12 @@ export function FactList({ facts, evals, onRemove }: FactListProps) {
                   </p>
                 </div>
                 {readers.map((reader) => {
-                  if (!check) return <span key={reader} className="text-center text-faint">–</span>;
+                  if (!check)
+                    return (
+                      <span key={reader} className="text-center text-faint">
+                        –
+                      </span>
+                    );
                   const result = outcome(check, reader);
                   return (
                     <span key={reader} className="flex justify-center pt-0.5">

@@ -91,43 +91,43 @@ export function RunTrends() {
         const config = { [metric.key]: { label: metric.title, color: metric.color } } satisfies ChartConfig;
         return (
           <Panel key={metric.key} title={metric.title} description={metric.description}>
-              <ChartContainer config={config} className="aspect-auto h-40 w-full">
-                <BarChart data={points} margin={{ left: 0, right: 8, top: 4, bottom: 0 }}>
-                  <CartesianGrid vertical={false} />
-                  <XAxis dataKey="when" tickLine={false} axisLine={false} minTickGap={24} fontSize={11} />
-                  <YAxis
-                    width={56}
-                    tickLine={false}
-                    axisLine={false}
-                    fontSize={11}
-                    tickFormatter={(value: number) => metric.format(value)}
-                  />
-                  <ChartTooltip
-                    cursor={false}
-                    content={
-                      <ChartTooltipContent
-                        formatter={(value) => (typeof value === "number" ? metric.format(value) : String(value))}
-                      />
-                    }
-                  />
-                  <Bar
-                    dataKey={metric.key}
-                    radius={[2, 2, 0, 0]}
-                    maxBarSize={28}
-                    isAnimationActive={false}
-                    className="cursor-pointer"
-                    onClick={(point: { payload?: Point }) => point.payload && open(point.payload.id)}
-                  >
-                    {points.map((point) => (
-                      <Cell
-                        key={point.id}
-                        fill={`var(--color-${metric.key})`}
-                        fillOpacity={point.id === current ? 1 : 0.35}
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ChartContainer>
+            <ChartContainer config={config} className="aspect-auto h-40 w-full">
+              <BarChart data={points} margin={{ left: 0, right: 8, top: 4, bottom: 0 }}>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="when" tickLine={false} axisLine={false} minTickGap={24} fontSize={11} />
+                <YAxis
+                  width={56}
+                  tickLine={false}
+                  axisLine={false}
+                  fontSize={11}
+                  tickFormatter={(value: number) => metric.format(value)}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={
+                    <ChartTooltipContent
+                      formatter={(value) => (typeof value === "number" ? metric.format(value) : String(value))}
+                    />
+                  }
+                />
+                <Bar
+                  dataKey={metric.key}
+                  radius={[2, 2, 0, 0]}
+                  maxBarSize={28}
+                  isAnimationActive={false}
+                  className="cursor-pointer"
+                  onClick={(point: { payload?: Point }) => point.payload && open(point.payload.id)}
+                >
+                  {points.map((point) => (
+                    <Cell
+                      key={point.id}
+                      fill={`var(--color-${metric.key})`}
+                      fillOpacity={point.id === current ? 1 : 0.35}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ChartContainer>
           </Panel>
         );
       })}

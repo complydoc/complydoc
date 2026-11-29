@@ -41,7 +41,9 @@ describe("ChunksPage", () => {
   it("says a run that split nothing did not, and how to for this folder", () => {
     renderPage(<ChunksPage report={sampleRunOf(["cost", "readiness", "sensitive"])} />);
     expect(screen.getByText("No chunks in this run")).toBeInTheDocument();
-    expect(screen.getByText(/^complydoc chunks .* -s langchain_text_splitters:RecursiveCharacterTextSplitter$/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/^complydoc chunks .* -s langchain_text_splitters:RecursiveCharacterTextSplitter$/),
+    ).toBeInTheDocument();
   });
 
   it("says what the page is for, and shows a splitter's sizes, its cuts in words and the documents it cut worst", () => {

@@ -250,12 +250,22 @@
 
 /* Veil's page: the name rises into place letter by letter, and the country code turns over. */
 @keyframes veil-rise {
-  from { transform: translateY(105%); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 @keyframes veil-turn {
-  from { transform: translateY(70%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 @layer components {
   .veil-letter {

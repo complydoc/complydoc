@@ -1,5 +1,12 @@
 import { cn } from "cn";
-import { CircleDollarSignIcon, EyeOffIcon, FileCheckIcon, FileTextIcon, ShieldAlertIcon, ShieldCheckIcon } from "lucide-react";
+import {
+  CircleDollarSignIcon,
+  EyeOffIcon,
+  FileCheckIcon,
+  FileTextIcon,
+  ShieldAlertIcon,
+  ShieldCheckIcon,
+} from "lucide-react";
 import { useContext } from "react";
 import { BarList } from "@/components/BarList";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
@@ -62,52 +69,52 @@ export function HomePage({ report }: { report: Report }) {
       {/* Only what the run measured: a figure it did not take is left out, not shown as a dash. */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-y-4 divide-x">
         {hasDocuments && (
-        <LinkStat
-          href="#documents"
-          label="Documents"
-          icon={FileTextIcon}
-          hue="violet"
-          value={formatCount(totals.documents || report.documents.length)}
-          note={plural(report.aggregate.pages_total, "page")}
-        />
+          <LinkStat
+            href="#documents"
+            label="Documents"
+            icon={FileTextIcon}
+            hue="violet"
+            value={formatCount(totals.documents || report.documents.length)}
+            note={plural(report.aggregate.pages_total, "page")}
+          />
         )}
         {scanned && (
-        <LinkStat
-          href="#security"
-          label="High-severity identifiers"
-          icon={ShieldAlertIcon}
-          hue="coral"
-          value={formatCount(findings.high)}
-          note={`${formatCount(findings.confirmedHigh)} proved by a check`}
-        />
+          <LinkStat
+            href="#security"
+            label="High-severity identifiers"
+            icon={ShieldAlertIcon}
+            hue="coral"
+            value={formatCount(findings.high)}
+            note={`${formatCount(findings.confirmedHigh)} proved by a check`}
+          />
         )}
         {scanned && (
-        <LinkStat
-          href="#security"
-          label="Hidden instructions"
-          icon={EyeOffIcon}
-          hue="amber"
-          value={formatCount(hidden)}
-          note={
-            hidden
-              ? "passages written for a model, not a reader"
-              : hiddenText
-                ? `none; ${plural(hiddenText, "passage")} of hidden text`
-                : "none found"
-          }
-        />
+          <LinkStat
+            href="#security"
+            label="Hidden instructions"
+            icon={EyeOffIcon}
+            hue="amber"
+            value={formatCount(hidden)}
+            note={
+              hidden
+                ? "passages written for a model, not a reader"
+                : hiddenText
+                  ? `none; ${plural(hiddenText, "passage")} of hidden text`
+                  : "none found"
+            }
+          />
         )}
         {priced && (
-        <LinkStat
-          href="#cost"
-          label="To read it all"
-          icon={CircleDollarSignIcon}
-          hue="mint"
-          value={formatPageUsd(totals.usd)}
-          note={[plan.text?.name, totals.seconds !== null ? formatSeconds(totals.seconds) : null]
-            .filter(Boolean)
-            .join(" · ")}
-        />
+          <LinkStat
+            href="#cost"
+            label="To read it all"
+            icon={CircleDollarSignIcon}
+            hue="mint"
+            value={formatPageUsd(totals.usd)}
+            note={[plan.text?.name, totals.seconds !== null ? formatSeconds(totals.seconds) : null]
+              .filter(Boolean)
+              .join(" · ")}
+          />
         )}
       </div>
 
@@ -152,111 +159,112 @@ export function HomePage({ report }: { report: Report }) {
 
       {(scanned || hasDocuments) && (
         <div className={cn("grid gap-4", scanned && hasDocuments && "lg:grid-cols-2")}>
-        {scanned && (
-        <Panel
-          title="Needs attention"
-          description="High-severity identifiers, the surest first"
-          action={<SeeAll href="#security?severity=high">All</SeeAll>}
-          bodyClassName="p-0"
-        >
-          {findings.rows.length === 0 ? (
-            <EmptyState
-              icon={ShieldCheckIcon}
-              title="No high-severity identifiers"
-              description="Nothing in these documents needs a look first."
-            />
-          ) : (
-            <ul className="flex flex-col divide-y">
-              {findings.rows.map((row) => (
-                <li key={row.id} className="flex h-14 items-center gap-3 px-4 text-sm">
-                  <a
-                    href={documentHref(row.document, row.page, { kind: "identifier", index: row.match })}
-                    className="min-w-0 flex-1 hover:underline"
-                  >
-                    <span className="flex min-w-0 items-baseline gap-2">
-                      <span className="truncate font-medium">{row.label}</span>
-                      {row.values > 1 ? (
-                        <span className="shrink-0 text-xs text-muted-foreground">{row.values} values</span>
-                      ) : (
-                        <code className="shrink-0 font-mono text-xs text-muted-foreground">{row.masked}</code>
-                      )}
-                    </span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {fileName(row.path)}
-                      {row.pages.length > 0 && `, ${row.pages.length > 1 ? "pages" : "page"} ${row.pages.join(", ")}`}
-                    </span>
-                  </a>
-                  <EvidenceBadge evidence={row.evidence} match={row.source} />
-                </li>
-              ))}
-            </ul>
+          {scanned && (
+            <Panel
+              title="Needs attention"
+              description="High-severity identifiers, the surest first"
+              action={<SeeAll href="#security?severity=high">All</SeeAll>}
+              bodyClassName="p-0"
+            >
+              {findings.rows.length === 0 ? (
+                <EmptyState
+                  icon={ShieldCheckIcon}
+                  title="No high-severity identifiers"
+                  description="Nothing in these documents needs a look first."
+                />
+              ) : (
+                <ul className="flex flex-col divide-y">
+                  {findings.rows.map((row) => (
+                    <li key={row.id} className="flex h-14 items-center gap-3 px-4 text-sm">
+                      <a
+                        href={documentHref(row.document, row.page, { kind: "identifier", index: row.match })}
+                        className="min-w-0 flex-1 hover:underline"
+                      >
+                        <span className="flex min-w-0 items-baseline gap-2">
+                          <span className="truncate font-medium">{row.label}</span>
+                          {row.values > 1 ? (
+                            <span className="shrink-0 text-xs text-muted-foreground">{row.values} values</span>
+                          ) : (
+                            <code className="shrink-0 font-mono text-xs text-muted-foreground">{row.masked}</code>
+                          )}
+                        </span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {fileName(row.path)}
+                          {row.pages.length > 0 &&
+                            `, ${row.pages.length > 1 ? "pages" : "page"} ${row.pages.join(", ")}`}
+                        </span>
+                      </a>
+                      <EvidenceBadge evidence={row.evidence} match={row.source} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
           )}
-        </Panel>
-        )}
 
-        {hasDocuments && (
-        <Panel
-          title="Documents to look at"
-          description="The most to look at first, and why"
-          action={<SeeAll href="#documents">All</SeeAll>}
-          bodyClassName="p-0"
-        >
-          {documents.length === 0 ? (
-            <EmptyState
-              icon={FileCheckIcon}
-              title="Nothing stands out"
-              description="No document has a finding worth opening first."
-            />
-          ) : (
-            <ul className="flex flex-col divide-y">
-              {documents.slice(0, findings.rows.length || 6).map((row) => (
-                <li key={row.index} className="flex h-14 items-center gap-3 px-4 text-sm">
-                  <a
-                    href={documentHref(row.index)}
-                    className="min-w-0 flex-1 truncate font-medium hover:underline"
-                    title={row.path}
-                  >
-                    {fileName(row.path)}
-                  </a>
-                  <span className="flex shrink-0 flex-wrap justify-end gap-1.5">
-                    {row.reasons.map((reason) => (
-                      <ToneBadge key={reason.label} tone={reason.tone}>
-                        {reason.label}
-                      </ToneBadge>
-                    ))}
-                  </span>
-                </li>
-              ))}
-            </ul>
+          {hasDocuments && (
+            <Panel
+              title="Documents to look at"
+              description="The most to look at first, and why"
+              action={<SeeAll href="#documents">All</SeeAll>}
+              bodyClassName="p-0"
+            >
+              {documents.length === 0 ? (
+                <EmptyState
+                  icon={FileCheckIcon}
+                  title="Nothing stands out"
+                  description="No document has a finding worth opening first."
+                />
+              ) : (
+                <ul className="flex flex-col divide-y">
+                  {documents.slice(0, findings.rows.length || 6).map((row) => (
+                    <li key={row.index} className="flex h-14 items-center gap-3 px-4 text-sm">
+                      <a
+                        href={documentHref(row.index)}
+                        className="min-w-0 flex-1 truncate font-medium hover:underline"
+                        title={row.path}
+                      >
+                        {fileName(row.path)}
+                      </a>
+                      <span className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                        {row.reasons.map((reason) => (
+                          <ToneBadge key={reason.label} tone={reason.tone}>
+                            {reason.label}
+                          </ToneBadge>
+                        ))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
           )}
-        </Panel>
-        )}
-      </div>
+        </div>
       )}
 
       {priced && (
-      <Panel
-        title="Where the cost goes"
-        description="Each document under the plan chosen"
-        action={<SeeAll href="#cost">Cost &amp; time</SeeAll>}
-      >
-        {byCost.length === 0 ? (
-          <EmptyState
-            icon={CircleDollarSignIcon}
-            title="Nothing to price"
-            description="No document could be priced on the model chosen."
-            className="py-6"
-          />
-        ) : (
-          <BarList
-            series={COST}
-            data={byCost}
-            category="name"
-            format={formatPageUsd}
-            onSelect={(row) => window.location.assign(documentHref(row.index))}
-          />
-        )}
-      </Panel>
+        <Panel
+          title="Where the cost goes"
+          description="Each document under the plan chosen"
+          action={<SeeAll href="#cost">Cost &amp; time</SeeAll>}
+        >
+          {byCost.length === 0 ? (
+            <EmptyState
+              icon={CircleDollarSignIcon}
+              title="Nothing to price"
+              description="No document could be priced on the model chosen."
+              className="py-6"
+            />
+          ) : (
+            <BarList
+              series={COST}
+              data={byCost}
+              category="name"
+              format={formatPageUsd}
+              onSelect={(row) => window.location.assign(documentHref(row.index))}
+            />
+          )}
+        </Panel>
       )}
 
       {measured(report, "chunks") && (

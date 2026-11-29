@@ -296,7 +296,11 @@ export function DataTable<T>({
                       description="Try fewer words, or part of a file name."
                     />
                   ) : (
-                    <EmptyState icon={ListFilterIcon} title="Nothing in this view" description="Clear the filter to see every row." />
+                    <EmptyState
+                      icon={ListFilterIcon}
+                      title="Nothing in this view"
+                      description="Clear the filter to see every row."
+                    />
                   )}
                 </TableCell>
               </TableRow>

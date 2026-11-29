@@ -65,7 +65,13 @@ export function PlanBar() {
       {/* Only the models the pages go to are asked for; the router needs both. */}
       {text && <ModelPicker label="Text model" models={models} value={choice.text} onChange={choice.chooseText} />}
       {images && (
-        <ModelPicker label="Vision model" models={models} value={choice.vision} onChange={choice.chooseVision} visionOnly />
+        <ModelPicker
+          label="Vision model"
+          models={models}
+          value={choice.vision}
+          onChange={choice.chooseVision}
+          visionOnly
+        />
       )}
     </>
   );

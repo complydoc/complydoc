@@ -10,7 +10,17 @@ const go = (index: number | null) => {
   if (index !== null) window.location.assign(documentHref(index));
 };
 
-function Step({ to, label, keys, children }: { to: number | null; label: string; keys: string[]; children: ReactNode }) {
+function Step({
+  to,
+  label,
+  keys,
+  children,
+}: {
+  to: number | null;
+  label: string;
+  keys: string[];
+  children: ReactNode;
+}) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
