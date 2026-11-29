@@ -8,15 +8,6 @@ from pathlib import Path
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "complydoc"
 
-# Existing top-level subpackage 2-cycles grandfathered at 0.8.3.
-# Remove entries as they are untangled; never add new ones.
-_LEGACY_TOP_LEVEL_CYCLES: frozenset[tuple[str, str]] = frozenset(
-    {
-        ("extraction", "loaders"),
-        ("extraction", "report"),
-    }
-)
-
 
 def _top_level_package_imports() -> dict[str, set[str]]:
     """Map each top-level subpackage to the other subpackages it imports at module level."""
@@ -68,8 +59,8 @@ def test_lower_layers_do_not_import_higher_layers() -> None:
     )
 
 
-def test_no_new_top_level_subpackage_cycles() -> None:
-    """Fail if a change introduces a new direct top-level import cycle between subpackages."""
+def test_no_top_level_subpackage_cycles() -> None:
+    """Fail if any direct top-level import cycle exists between subpackages."""
     graph = _top_level_package_imports()
     found: set[tuple[str, str]] = set()
     for a, targets in graph.items():
@@ -78,5 +69,4 @@ def test_no_new_top_level_subpackage_cycles() -> None:
                 pair = (min(a, b), max(a, b))
                 found.add(pair)
 
-    new_cycles = found - _LEGACY_TOP_LEVEL_CYCLES
-    assert not new_cycles, f"New top-level subpackage import cycle(s): {sorted(new_cycles)}"
+    assert not found, f"Top-level subpackage import cycle(s): {sorted(found)}"

@@ -28,12 +28,14 @@ from complydoc.config.schema import PricingConfig
 from complydoc.cost.comparison import build_comparison, headline_comparison
 from complydoc.cost.estimator import DocumentCostEstimate, ModelCostEstimate
 from complydoc.cost.vision import vision_tokens
-from complydoc.extraction.routing import ROUTES
 from complydoc.report.models import AuditReport
 from complydoc.utils.files import write_text
 from complydoc.utils.text import count
 
-__all__ = ["RoutingSummary", "routing_manifest", "summarise_routes", "write_routing_json"]
+__all__ = ["ROUTES", "RoutingSummary", "routing_manifest", "summarise_routes", "write_routing_json"]
+
+ROUTES: tuple[str, ...] = ("text", "ocr", "vision")
+"""Cheapest first."""
 
 
 @dataclass(slots=True)
