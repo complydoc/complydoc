@@ -81,6 +81,114 @@ PRESETS: dict[str, tuple[str, ...]] = {
 left out of a preset, and the run says so."""
 
 
+def _resolve_splitters(
+    given: list[str], preset: str | None, quiet: bool
+) -> tuple[dict[str, object], set[str]]:
+    if preset is not None and preset not in PRESETS:
+        errors.print(f"[bold red]No preset {preset!r}.[/] Presets: {', '.join(PRESETS)}")
+        raise typer.Exit(code=2)
+    if not given and preset is None:
+        errors.print("[bold red]No splitter given.[/] Pass --splitter, or --preset common.")
+        raise typer.Exit(code=2)
+    splitters: dict[str, object] = {}
+    optional: set[str] = set()
+    for reference in PRESETS[preset] if preset else ():
+        try:
+            label, made = _splitter(reference)
+        except ImportError as exc:
+            if not quiet:
+                console.print(f"[dim]Left out of the preset, not installed: {escape(str(exc))}[/]")
+            continue
+        splitters[label] = made
+        optional.add(label)
+    try:
+        for reference in given:
+            label, made = _splitter(reference)
+            if label in splitters:
+                raise ValueError(f"the same splitter is given twice: {label}")
+            splitters[label] = made
+    except (ImportError, ValueError) as exc:
+        errors.print(f"[bold red]Cannot load the splitter[/] — {escape(str(exc))}")
+        raise typer.Exit(code=2) from exc
+    return splitters, optional
+
+
+def _print_chunks_table(
+    reports: list[object], fact: list[str] | None, has_questions: bool, top_k: int
+) -> None:
+    from complydoc.extraction.chunks import ChunkReport
+
+    table = Table(box=None, pad_edge=False)
+    for column in ("Splitter", "Chunks", "Median tokens", "Max tokens", "Flagged"):
+        table.add_column(column, justify="left" if column == "Splitter" else "right")
+    if fact:
+        table.add_column("Facts whole", justify="right")
+    if has_questions:
+        table.add_column(f"Retrieved in top {top_k}", justify="right")
+    for report in reports:
+        assert isinstance(report, ChunkReport)
+        cells = [
+            report.chunker,
+            str(report.stats.count),
+            f"{report.stats.tokens_median:g}",
+            str(report.stats.tokens_max),
+            str(sum(1 for c in report.chunks if c.flags)),
+        ]
+        if fact:
+            whole = sum(1 for f in report.facts if f.status == "whole")
+            cells.append(f"{whole} of {len(report.facts)}")
+        if has_questions:
+            retrieved = sum(1 for r in report.retrieval if r.status == "retrieved")
+            cells.append(f"{retrieved} of {len(report.retrieval)}")
+        table.add_row(*cells)
+    console.print(table)
+
+
+def _extract_chunk_documents(
+    target: Path,
+    config: object,
+    *,
+    ocr: bool,
+    recurse: bool,
+    password: str,
+    extractor: str | None,
+    model: str | None,
+    quiet: bool,
+) -> list[_Page]:
+    from complydoc.config.schema import Config
+    from complydoc.extraction.extract import extract_text
+
+    assert isinstance(config, Config)
+    try:
+        text = extract_text(
+            target,
+            config=config,
+            mask=False,
+            ocr=ocr,
+            recurse=recurse,
+            password=password,
+            extractor=extractor,
+            model=model,
+        )
+    except FileNotFoundError as exc:
+        errors.print(f"[bold red]No such path:[/] {target}")
+        raise typer.Exit(code=2) from exc
+    if not text.chunks:
+        reasons = sorted({f"{w.document}: {w.detail}" for w in text.warnings if w.document})
+        errors.print(f"[bold red]No text was read from[/] {target}")
+        for reason in reasons[:10]:
+            errors.print(f"  {reason}", markup=False)
+        raise typer.Exit(code=2)
+    # page_number, not page: LangChain's `page` counts from 0, and these pages count from 1.
+    documents = [_Page(c.text, {"source": c.document, "page_number": c.page}) for c in text.chunks]
+    if not quiet and not text.complete:
+        console.print(
+            f"[yellow]{count(sum(w.hides_content for w in text.warnings), 'file or page')} "
+            f"could not be read[/] and are not in the chunks."
+        )
+    return documents
+
+
 @app.command(rich_help_panel="CI and pipelines")
 def chunks(
     target: TargetArg,
@@ -147,7 +255,6 @@ def chunks(
     """
     from complydoc.audit.chunk_run import chunk_run_report
     from complydoc.extraction.chunks import ChunkComparison, ChunkReport, inspect_chunks
-    from complydoc.extraction.extract import extract_text
     from complydoc.extraction.retrieval import Question, read_questions
     from complydoc.report.json_writer import write_json
 
@@ -155,33 +262,7 @@ def chunks(
     started = time.monotonic()
     offline.arm()
     config = load_config_or_exit(config_dir)
-    if preset is not None and preset not in PRESETS:
-        errors.print(f"[bold red]No preset {preset!r}.[/] Presets: {', '.join(PRESETS)}")
-        raise typer.Exit(code=2)
-    given = list(splitter or [])
-    if not given and preset is None:
-        errors.print("[bold red]No splitter given.[/] Pass --splitter, or --preset common.")
-        raise typer.Exit(code=2)
-    splitters: dict[str, object] = {}
-    optional: set[str] = set()
-    for reference in PRESETS[preset] if preset else ():
-        try:
-            label, made = _splitter(reference)
-        except ImportError as exc:
-            if not quiet:
-                console.print(f"[dim]Left out of the preset, not installed: {escape(str(exc))}[/]")
-            continue
-        splitters[label] = made
-        optional.add(label)
-    try:
-        for reference in given:
-            label, made = _splitter(reference)
-            if label in splitters:
-                raise ValueError(f"the same splitter is given twice: {label}")
-            splitters[label] = made
-    except (ImportError, ValueError) as exc:
-        errors.print(f"[bold red]Cannot load the splitter[/] — {escape(str(exc))}")
-        raise typer.Exit(code=2) from exc
+    splitters, optional = _resolve_splitters(list(splitter or []), preset, quiet)
     question_list: list[Question] = []
     if questions is not None:
         try:
@@ -190,33 +271,16 @@ def chunks(
             errors.print(f"[bold red]Cannot read the questions[/] — {escape(str(exc))}")
             raise typer.Exit(code=2) from exc
 
-    try:
-        text = extract_text(
-            target,
-            config=config,
-            mask=False,
-            ocr=ocr,
-            recurse=recurse,
-            password=password,
-            extractor=extractor,
-            model=model,
-        )
-    except FileNotFoundError as exc:
-        errors.print(f"[bold red]No such path:[/] {target}")
-        raise typer.Exit(code=2) from exc
-    if not text.chunks:
-        reasons = sorted({f"{w.document}: {w.detail}" for w in text.warnings if w.document})
-        errors.print(f"[bold red]No text was read from[/] {target}")
-        for reason in reasons[:10]:
-            errors.print(f"  {reason}", markup=False)
-        raise typer.Exit(code=2)
-    # page_number, not page: LangChain's `page` counts from 0, and these pages count from 1.
-    documents = [_Page(c.text, {"source": c.document, "page_number": c.page}) for c in text.chunks]
-    if not quiet and not text.complete:
-        console.print(
-            f"[yellow]{count(sum(w.hides_content for w in text.warnings), 'file or page')} "
-            f"could not be read[/] and are not in the chunks."
-        )
+    documents = _extract_chunk_documents(
+        target,
+        config,
+        ocr=ocr,
+        recurse=recurse,
+        password=password,
+        extractor=extractor,
+        model=model,
+        quiet=quiet,
+    )
 
     def inspect_with(splitter_object: object, label: str) -> ChunkReport:
         return inspect_chunks(
@@ -280,28 +344,6 @@ def chunks(
     json_path = write_json(run_report, out / f"{name}.json")
     if quiet:
         return
-    table = Table(box=None, pad_edge=False)
-    for column in ("Splitter", "Chunks", "Median tokens", "Max tokens", "Flagged"):
-        table.add_column(column, justify="left" if column == "Splitter" else "right")
-    if fact:
-        table.add_column("Facts whole", justify="right")
-    if question_list:
-        table.add_column(f"Retrieved in top {top_k}", justify="right")
-    for report in reports:
-        cells = [
-            report.chunker,
-            str(report.stats.count),
-            f"{report.stats.tokens_median:g}",
-            str(report.stats.tokens_max),
-            str(sum(1 for c in report.chunks if c.flags)),
-        ]
-        if fact:
-            whole = sum(1 for f in report.facts if f.status == "whole")
-            cells.append(f"{whole} of {len(report.facts)}")
-        if question_list:
-            retrieved = sum(1 for r in report.retrieval if r.status == "retrieved")
-            cells.append(f"{retrieved} of {len(report.retrieval)}")
-        table.add_row(*cells)
-    console.print(table)
+    _print_chunks_table(list(reports), fact, bool(question_list), top_k)
     console.print()
     print_written(json_path, out)

@@ -120,84 +120,45 @@ def unscanned_labels(report: AuditReport) -> list[str]:
     return [labels[key] for key in sorted(labels)]
 
 
-def summary(report: AuditReport) -> None:
-    aggregate = report.aggregate
-    if aggregate is None:
-        return
+def _add_sensitive_summary_rows(table: Table, report: AuditReport, aggregate: object) -> None:
+    from complydoc.report.models import Aggregate
 
-    table = Table(show_header=False, box=None, pad_edge=False)
-    table.add_column(style="dim")
-    table.add_column()
-    table.add_row("Documents", f"{aggregate.documents_audited} ({aggregate.pages_total} pages)")
-    if aggregate.documents_skipped:
-        table.add_row("Skipped", f"[yellow]{aggregate.documents_skipped}[/]")
-    if aggregate.total_text_path_usd is not None:
-        table.add_row("Text path", f"${aggregate.total_text_path_usd:,.4f}")
-    if aggregate.total_vision_path_usd is not None:
-        table.add_row("Vision path", f"${aggregate.total_vision_path_usd:,.4f}")
-    if aggregate.annual_text_usd is not None:
-        table.add_row("Annual (text)", f"${aggregate.annual_text_usd:,.2f}")
-    if aggregate.annual_vision_usd is not None:
-        table.add_row("Annual (vision)", f"${aggregate.annual_vision_usd:,.2f}")
-    # Two scores sat side by side as "AI readiness" and "Global readiness" with
-    # nothing to say how they differ. The global one is the answer; the content
-    # score is one of its parts, and is labelled as the part it is.
-    if report.overall is not None and report.overall.score is not None:
-        names = [f.name for f in report.overall.measured_factors]
-        made_of = ", ".join(names) if names else "no factor"
-        if len(names) != len(report.overall.factors):
-            made_of += f"; {len(names)} of {len(report.overall.factors)} factors measured"
+    assert isinstance(aggregate, Aggregate)
+    not_scanned = unscanned_labels(report)
+    counted = (
+        f"{aggregate.sensitive_total} in "
+        f"{aggregate.documents_with_sensitive_data}/{aggregate.documents_audited} docs"
+    )
+    if not_scanned:
+        plural = "category" if len(not_scanned) == 1 else "categories"
+        counted += f", {len(not_scanned)} {plural} not scanned"
+    table.add_row("Sensitive items", counted)
+    if not_scanned:
         table.add_row(
-            "Readiness",
-            f"{report.overall.score}/100 {report.overall.label} [dim]({made_of})[/]",
+            "Not scanned",
+            f"[yellow]{', '.join(not_scanned)}[/] — nothing was looked for, so no "
+            f"conclusion about these can be drawn. [bold]complydoc doctor[/] shows "
+            f"how to add them",
         )
-    if aggregate.mean_readiness_score is not None:
+    passages = aggregate.content_findings_total
+    high = aggregate.content_findings_high
+    found = count(passages, "passage") if passages else "none found"
+    table.add_row("Hidden content", f"[red]{found}, {high} high[/]" if high else found)
+    if aggregate.ignored_total:
         table.add_row(
-            "  Extraction",
-            f"{aggregate.mean_readiness_score}/100 [dim](can the text be read off the page)[/]",
+            "Ignored",
+            f"{count(aggregate.ignored_total, 'finding')} "
+            f"[dim](set aside with a reason; complydoc ignore --list)[/]",
         )
-    if "sensitive" in report.run.components_run:
-        not_scanned = unscanned_labels(report)
-        counted = (
-            f"{aggregate.sensitive_total} in "
-            f"{aggregate.documents_with_sensitive_data}/{aggregate.documents_audited} docs"
+    expired = report.ignores.expired if report.ignores else []
+    if expired:
+        table.add_row(
+            "Expired ignores",
+            f"[yellow]{len(expired)}[/] — counted again until renewed or removed",
         )
-        if not_scanned:
-            plural = "category" if len(not_scanned) == 1 else "categories"
-            counted += f", {len(not_scanned)} {plural} not scanned"
-        table.add_row("Sensitive items", counted)
-        if not_scanned:
-            # A category nothing was looked for reads as a category with nothing
-            # in it, so the count above is said to be incomplete where it is read.
-            table.add_row(
-                "Not scanned",
-                f"[yellow]{', '.join(not_scanned)}[/] — nothing was looked for, so no "
-                f"conclusion about these can be drawn. [bold]complydoc doctor[/] shows "
-                f"how to add them",
-            )
-        passages = aggregate.content_findings_total
-        high = aggregate.content_findings_high
-        found = count(passages, "passage") if passages else "none found"
-        table.add_row("Hidden content", f"[red]{found}, {high} high[/]" if high else found)
-        if aggregate.ignored_total:
-            table.add_row(
-                "Ignored",
-                f"{count(aggregate.ignored_total, 'finding')} "
-                f"[dim](set aside with a reason; complydoc ignore --list)[/]",
-            )
-        expired = report.ignores.expired if report.ignores else []
-        if expired:
-            table.add_row(
-                "Expired ignores",
-                f"[yellow]{len(expired)}[/] — counted again until renewed or removed",
-            )
-    if aggregate.pages_unreadable:
-        why = ""
-        if report.run.ocr_requested and not report.run.ocr_available:
-            why = " [dim](no OCR engine installed; complydoc doctor shows how to add one)[/]"
-        table.add_row("Unread pages", f"[yellow]{aggregate.pages_unreadable}[/]{why}")
-    console.print(table)
 
+
+def _print_summary_notes(report: AuditReport) -> None:
     verification = report.verification
     if verification is not None:
         spent = f" [dim]({_verification_cost(verification.usd, verification.usd_basis)})[/]"
@@ -241,6 +202,50 @@ def summary(report: AuditReport) -> None:
         )
     for warning in report.staleness_warnings:
         console.print(f"[yellow]Price provenance:[/] {warning}")
+
+
+def summary(report: AuditReport) -> None:
+    aggregate = report.aggregate
+    if aggregate is None:
+        return
+
+    table = Table(show_header=False, box=None, pad_edge=False)
+    table.add_column(style="dim")
+    table.add_column()
+    table.add_row("Documents", f"{aggregate.documents_audited} ({aggregate.pages_total} pages)")
+    if aggregate.documents_skipped:
+        table.add_row("Skipped", f"[yellow]{aggregate.documents_skipped}[/]")
+    if aggregate.total_text_path_usd is not None:
+        table.add_row("Text path", f"${aggregate.total_text_path_usd:,.4f}")
+    if aggregate.total_vision_path_usd is not None:
+        table.add_row("Vision path", f"${aggregate.total_vision_path_usd:,.4f}")
+    if aggregate.annual_text_usd is not None:
+        table.add_row("Annual (text)", f"${aggregate.annual_text_usd:,.2f}")
+    if aggregate.annual_vision_usd is not None:
+        table.add_row("Annual (vision)", f"${aggregate.annual_vision_usd:,.2f}")
+    if report.overall is not None and report.overall.score is not None:
+        names = [f.name for f in report.overall.measured_factors]
+        made_of = ", ".join(names) if names else "no factor"
+        if len(names) != len(report.overall.factors):
+            made_of += f"; {len(names)} of {len(report.overall.factors)} factors measured"
+        table.add_row(
+            "Readiness",
+            f"{report.overall.score}/100 {report.overall.label} [dim]({made_of})[/]",
+        )
+    if aggregate.mean_readiness_score is not None:
+        table.add_row(
+            "  Extraction",
+            f"{aggregate.mean_readiness_score}/100 [dim](can the text be read off the page)[/]",
+        )
+    if "sensitive" in report.run.components_run:
+        _add_sensitive_summary_rows(table, report, aggregate)
+    if aggregate.pages_unreadable:
+        why = ""
+        if report.run.ocr_requested and not report.run.ocr_available:
+            why = " [dim](no OCR engine installed; complydoc doctor shows how to add one)[/]"
+        table.add_row("Unread pages", f"[yellow]{aggregate.pages_unreadable}[/]{why}")
+    console.print(table)
+    _print_summary_notes(report)
 
 
 def _verification_cost(usd: float | None, basis: str) -> str:
@@ -297,6 +302,45 @@ def watching(quiet: bool) -> Iterator[Callable[[int, int, Path], None] | None]:
         yield report
 
 
+def _warn_run_options(
+    verify: str | None,
+    verify_scope: str,
+    judge_concepts: str | None,
+    reveal: bool,
+    page_images: bool,
+) -> None:
+    if verify_scope not in VERIFY_SCOPES:
+        errors.print(
+            f"[bold red]--verify-scope must be {' or '.join(VERIFY_SCOPES)}[/], not "
+            f"{escape(verify_scope)}"
+        )
+        raise typer.Exit(code=2)
+    if verify is not None:
+        which = "every page" if verify_scope == "all" else "the pages routing flagged"
+        errors.print(
+            f"[bold yellow]--verify {escape(verify)} is your own code.[/] It is given an "
+            f"image of {which} and sends it wherever it calls; the report names every host "
+            f"it reached."
+        )
+    if judge_concepts is not None:
+        errors.print(
+            f"[bold yellow]--judge-concepts {escape(judge_concepts)} sends page text off this "
+            f"machine[/] for each concept marked judge: true. The report names where it went."
+        )
+    if reveal:
+        errors.print(
+            "[bold yellow]--reveal is set.[/] The reports will contain unmasked sensitive "
+            "values. Treat them as sensitive documents in their own right."
+        )
+    elif page_images:
+        errors.print(
+            "[bold yellow]--page-images is set.[/] A picture of each page is kept in the "
+            ".parts folder beside the report, with the identifiers found on it blacked "
+            "out. A picture still shows whatever the scan did not find, so treat that "
+            "folder as a sensitive document in its own right."
+        )
+
+
 def run(
     target: Path,
     components: tuple[str, ...],
@@ -348,38 +392,7 @@ def run(
         errors.print(f"[bold red]No such path:[/] {target}")
         raise typer.Exit(code=2)
 
-    if verify_scope not in VERIFY_SCOPES:
-        errors.print(
-            f"[bold red]--verify-scope must be {' or '.join(VERIFY_SCOPES)}[/], not "
-            f"{escape(verify_scope)}"
-        )
-        raise typer.Exit(code=2)
-    if verify is not None:
-        which = "every page" if verify_scope == "all" else "the pages routing flagged"
-        errors.print(
-            f"[bold yellow]--verify {escape(verify)} is your own code.[/] It is given an "
-            f"image of {which} and sends it wherever it calls; the report names every host "
-            f"it reached."
-        )
-
-    if judge_concepts is not None:
-        errors.print(
-            f"[bold yellow]--judge-concepts {escape(judge_concepts)} sends page text off this "
-            f"machine[/] for each concept marked judge: true. The report names where it went."
-        )
-
-    if reveal:
-        errors.print(
-            "[bold yellow]--reveal is set.[/] The reports will contain unmasked sensitive "
-            "values. Treat them as sensitive documents in their own right."
-        )
-    elif page_images:
-        errors.print(
-            "[bold yellow]--page-images is set.[/] A picture of each page is kept in the "
-            ".parts folder beside the report, with the identifiers found on it blacked "
-            "out. A picture still shows whatever the scan did not find, so treat that "
-            "folder as a sensitive document in its own right."
-        )
+    _warn_run_options(verify, verify_scope, judge_concepts, reveal, page_images)
 
     try:
         with classifying(classifier, classifier_threshold, jobs=jobs, config=config) as (
