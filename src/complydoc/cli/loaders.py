@@ -27,7 +27,7 @@ from complydoc.cli.common import (
     route_output,
 )
 from complydoc.config.loader import ConfigError
-from complydoc.report.models import LoaderComparison
+from complydoc.report.models import AuditReport, LoaderComparison
 from complydoc.verification.vision import VERIFY_SCOPES, VisionError
 
 
@@ -97,42 +97,45 @@ def compare_loaders_command(
         raise typer.Exit(code=2) from exc
 
     if not quiet and report.loader_comparison is not None:
-        table = Table(box=None, pad_edge=False)
-        columns = ("Loader", "From", "Documents", "Pages", "Failed files", "Network attempts")
-        for column in columns:
-            table.add_column(column, justify="left" if column in ("Loader", "From") else "right")
-        with_facts = bool(comparison.facts)
-        if with_facts:
-            table.add_column("Facts found", justify="right")
-        for row in report.loader_comparison.loaders:
-            cells = [
-                row.name,
-                f"[dim]{', '.join(row.tags)}[/]" if row.tags else "[dim]—[/]",
-                str(row.documents),
-                str(row.pages),
-                str(len(row.failures)),
-                str(len(row.network_attempts)),
-            ]
-            if with_facts:
-                checked = sum(
-                    1 for check in report.loader_comparison.facts if row.name in check.found
-                )
-                cells.append(f"{row.facts_found or 0} of {checked}" if checked else "—")
-            table.add_row(*cells)
-        console.print(table)
-
-        lc = report.loader_comparison
-        if len(lc.formats) > 1:
-            console.print(_by_file_type(lc))
-        if lc.recommended:
-            console.print(f"\n[bold green]Use {lc.recommended}[/] — {escape(lc.verdict)}")
-        elif lc.verdict:
-            console.print(f"\n[yellow]No recommendation[/] — {escape(lc.verdict)}")
-        if report.verification is not None:
-            console.print(f"[dim]{escape(report.verification.headline)}.[/]")
+        _print_loader_comparison(report, with_facts=bool(comparison.facts))
     emit(report, out, name, quiet)
     if print_json:
         print_report_json(report)
+
+
+def _print_loader_comparison(report: AuditReport, *, with_facts: bool) -> None:
+    lc = report.loader_comparison
+    if lc is None:
+        return
+    table = Table(box=None, pad_edge=False)
+    columns = ("Loader", "From", "Documents", "Pages", "Failed files", "Network attempts")
+    for column in columns:
+        table.add_column(column, justify="left" if column in ("Loader", "From") else "right")
+    if with_facts:
+        table.add_column("Facts found", justify="right")
+    for row in lc.loaders:
+        cells = [
+            row.name,
+            f"[dim]{', '.join(row.tags)}[/]" if row.tags else "[dim]—[/]",
+            str(row.documents),
+            str(row.pages),
+            str(len(row.failures)),
+            str(len(row.network_attempts)),
+        ]
+        if with_facts:
+            checked = sum(1 for check in lc.facts if row.name in check.found)
+            cells.append(f"{row.facts_found or 0} of {checked}" if checked else "—")
+        table.add_row(*cells)
+    console.print(table)
+
+    if len(lc.formats) > 1:
+        console.print(_by_file_type(lc))
+    if lc.recommended:
+        console.print(f"\n[bold green]Use {lc.recommended}[/] — {escape(lc.verdict)}")
+    elif lc.verdict:
+        console.print(f"\n[yellow]No recommendation[/] — {escape(lc.verdict)}")
+    if report.verification is not None:
+        console.print(f"[dim]{escape(report.verification.headline)}.[/]")
 
 
 def _by_file_type(comparison: LoaderComparison) -> Table:

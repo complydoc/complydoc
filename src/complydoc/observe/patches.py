@@ -578,91 +578,108 @@ def _inputs(
     return adapters.listed(given)
 
 
+def _begin_stage(
+    original: Any,
+    method: str,
+    kind_of: Callable[[Any], str],
+    target: _Target,
+    self: Any,
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+) -> Any:
+    # A class method's `self` is the class: it names the step, not its metaclass.
+    on_class = isinstance(self, type)
+    module = self.__module__ if on_class else type(self).__module__
+    label = target.label or (self.__name__ if on_class else None)
+    # A component a pipeline is running is its span's step: `run` gives it settings.
+    if target.made_by and haystack.claimed(self):
+        return None
+    kind = kind_of(self)
+    given = target.reads(original, args, kwargs) if target.reads is not None else None
+    inputs = (
+        given[0] if given is not None else _inputs(method, kind, target.arguments, args, kwargs)
+    )
+    recording = session.begin(kind, self, module, method, inputs, label=label)
+    # A model named in the call, as an SDK takes it, prices the call as a setting would.
+    if recording is not None and kind == "embed" and isinstance(kwargs.get("model"), str):
+        recording.parameters["model"] = kwargs["model"]
+    # IDs given to a store, as `from_documents(..., ids=...)` takes them: a store built
+    # by a class method returns itself, not the IDs.
+    ids = given[1] if given is not None and given[1] else kwargs.get("ids")
+    if recording is not None and kind == "store" and isinstance(ids, list | tuple):
+        recording.ids = [str(i) for i in ids]
+    return recording
+
+
+def _wrap_async_gen(original: Any, begin: Callable[..., Any]) -> Any:
+    @functools.wraps(original)
+    async def agenerator(self: Any, *args: Any, **kwargs: Any) -> AsyncIterator[Any]:
+        recording = None if session.idle() else begin(self, args, kwargs)
+        if recording is None:
+            async for item in original(self, *args, **kwargs):
+                yield item
+            return
+        recording.finished, recording.outputs = False, []
+        iterator = original(self, *args, **kwargs)
+        while True:
+            with session.running(recording):
+                item = await anext(iterator, _DONE)
+            if item is _DONE:
+                recording.finished = True
+                return
+            recording.outputs.extend(adapters.documents_of(item))
+            yield item
+
+    return agenerator
+
+
+def _wrap_coroutine(original: Any, begin: Callable[..., Any], target: _Target) -> Any:
+    @functools.wraps(original)
+    async def coroutine(self: Any, *args: Any, **kwargs: Any) -> Any:
+        recording = None if session.idle() else begin(self, args, kwargs)
+        if recording is None:
+            return await original(self, *args, **kwargs)
+        with session.running(recording):
+            result = await original(self, *args, **kwargs)
+        _finish(recording, result, args, target)
+        return result
+
+    return coroutine
+
+
+def _wrap_sync(original: Any, method: str, begin: Callable[..., Any], target: _Target) -> Any:
+    @functools.wraps(original)
+    def function(self: Any, *args: Any, **kwargs: Any) -> Any:
+        recording = None if session.idle() else begin(self, args, kwargs)
+        if recording is None:
+            return original(self, *args, **kwargs)
+        if method in _LAZY:
+            with session.running(recording):
+                result = original(self, *args, **kwargs)
+            if isinstance(result, list | tuple):
+                session.finish(recording, result)
+                return result
+            return _lazily(recording, result)
+        with session.running(recording):
+            result = original(self, *args, **kwargs)
+        _finish(recording, result, args, target)
+        return result
+
+    return function
+
+
 def _observed(original: Any, method: str, kind_of: Callable[[Any], str], target: _Target) -> Any:
     """`original`, recording a stage each time it is called in a block and not in a stage."""
 
     def begin(self: Any, args: tuple[Any, ...], kwargs: dict[str, Any]) -> Any:
-        # A class method's `self` is the class: it names the step, not its metaclass.
-        on_class = isinstance(self, type)
-        module = self.__module__ if on_class else type(self).__module__
-        label = target.label or (self.__name__ if on_class else None)
-        # A component a pipeline is running is its span's step: `run` gives it settings.
-        if target.made_by and haystack.claimed(self):
-            return None
-        kind = kind_of(self)
-        given = target.reads(original, args, kwargs) if target.reads is not None else None
-        inputs = (
-            given[0] if given is not None else _inputs(method, kind, target.arguments, args, kwargs)
-        )
-        recording = session.begin(kind, self, module, method, inputs, label=label)
-        # A model named in the call, as an SDK takes it, prices the call as a setting would.
-        if recording is not None and kind == "embed" and isinstance(kwargs.get("model"), str):
-            recording.parameters["model"] = kwargs["model"]
-        # IDs given to a store, as `from_documents(..., ids=...)` takes them: a store built
-        # by a class method returns itself, not the IDs.
-        ids = given[1] if given is not None and given[1] else kwargs.get("ids")
-        if recording is not None and kind == "store" and isinstance(ids, list | tuple):
-            recording.ids = [str(i) for i in ids]
-        return recording
+        return _begin_stage(original, method, kind_of, target, self, args, kwargs)
 
     if inspect.isasyncgenfunction(original):
-
-        @functools.wraps(original)
-        async def agenerator(self: Any, *args: Any, **kwargs: Any) -> AsyncIterator[Any]:
-            recording = None if session.idle() else begin(self, args, kwargs)
-            if recording is None:
-                async for item in original(self, *args, **kwargs):
-                    yield item
-                return
-            recording.finished, recording.outputs = False, []
-            iterator = original(self, *args, **kwargs)
-            while True:
-                with session.running(recording):
-                    item = await anext(iterator, _DONE)
-                if item is _DONE:
-                    recording.finished = True
-                    return
-                recording.outputs.extend(adapters.documents_of(item))
-                yield item
-
-        wrapped: Any = agenerator
-
+        wrapped: Any = _wrap_async_gen(original, begin)
     elif inspect.iscoroutinefunction(original):
-
-        @functools.wraps(original)
-        async def coroutine(self: Any, *args: Any, **kwargs: Any) -> Any:
-            recording = None if session.idle() else begin(self, args, kwargs)
-            if recording is None:
-                return await original(self, *args, **kwargs)
-            with session.running(recording):
-                result = await original(self, *args, **kwargs)
-            _finish(recording, result, args, target)
-            return result
-
-        wrapped = coroutine
-
+        wrapped = _wrap_coroutine(original, begin, target)
     else:
-
-        @functools.wraps(original)
-        def function(self: Any, *args: Any, **kwargs: Any) -> Any:
-            recording = None if session.idle() else begin(self, args, kwargs)
-            if recording is None:
-                return original(self, *args, **kwargs)
-            if method in _LAZY:
-                with session.running(recording):
-                    result = original(self, *args, **kwargs)
-                # Most return an iterator, read as the caller takes from it; one that
-                # returns a list has done its work, and the caller gets the list itself.
-                if isinstance(result, list | tuple):
-                    session.finish(recording, result)
-                    return result
-                return _lazily(recording, result)
-            with session.running(recording):
-                result = original(self, *args, **kwargs)
-            _finish(recording, result, args, target)
-            return result
-
-        wrapped = function
+        wrapped = _wrap_sync(original, method, begin, target)
 
     setattr(wrapped, _OBSERVED, True)
     return wrapped

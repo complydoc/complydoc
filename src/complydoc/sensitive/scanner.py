@@ -314,6 +314,104 @@ def _reviewed(text: str, candidates: list[Candidate], config: SensitiveConfig) -
     return out
 
 
+def _run_detector_chain(
+    category_id: str,
+    category: CategoryConfig,
+    text: str,
+    models_used: dict[str, str] | None,
+) -> tuple[list[Finding] | None, CategoryConfig, str]:
+    """Try each detector link in `category.chain()`; return findings, effective link, and reason."""
+    reason = f"no detector named {category.detector!r} is registered"
+    for detector_id, link in category.chain():
+        engine = detector_by_id(detector_id)
+        if engine is None:
+            reason = f"no detector named {detector_id!r} is registered"
+            continue
+        try:
+            findings = engine.find(text, DetectorContext(category_id, link))
+        except DetectorUnavailableError as exc:
+            reason = str(exc)
+            continue
+        # Detectors include registered plugins and model code. One that fails
+        # leaves its category unscanned, and the report says so.
+        except Exception as exc:
+            reason = f"{type(exc).__name__}: {exc}"
+            continue
+        if models_used is not None and link.model_backed:
+            model = link.model.name if link.model is not None else detector_id
+            models_used[category_id] = f"{detector_id}: {model}"
+        return findings, link, ""
+    return None, category, reason
+
+
+def _pattern_candidates(
+    category_id: str,
+    category: CategoryConfig,
+    text: str,
+    findings: list[Finding] | None,
+    config: SensitiveConfig,
+) -> list[Candidate]:
+    """Extra regex matches for model-backed categories that also carry patterns."""
+    if category.detector == "regex" or not category.patterns:
+        return []
+    rules = detector_by_id("regex")
+    if rules is None:
+        return []
+    found_by_model = findings or []
+    result: list[Candidate] = []
+    for finding in rules.find(text, DetectorContext(category_id, category)):
+        if any(finding.start < f.end and f.start < finding.end for f in found_by_model):
+            continue
+        value = text[finding.start : finding.end]
+        passed, names = validate(value, category.validators, config.checks)
+        if passed:
+            result.append(
+                Candidate(
+                    category_id,
+                    category,
+                    finding,
+                    names,
+                    by_pattern=True,
+                    # With no model's reading to add to, a rule's finds alone would
+                    # read as the category's count: they cover the text, and no more.
+                    silent=findings is None,
+                )
+            )
+    return result
+
+
+def _filter_findings(
+    category_id: str,
+    category: CategoryConfig,
+    text: str,
+    findings: list[Finding],
+    config: SensitiveConfig,
+) -> list[Candidate]:
+    """Validate and filter raw detector findings into candidates for overlap resolution."""
+    accepted: list[Candidate] = []
+    for finding in findings:
+        # A detector with no score of its own cannot be filtered on one.
+        # It is labelled instead, by its evidence tier.
+        if finding.confidence is not None and finding.confidence < category.min_confidence:
+            continue
+        value = text[finding.start : finding.end]
+        passed, names = validate(value, category.validators, config.checks)
+        if not passed:
+            continue
+        if category_id == "email_address" and _in_a_connection_string(text, finding.start):
+            continue
+        # Only the identifiers that rest on a shape and a checksum: a pattern of the
+        # caller's own, such as a concept, means what it says wherever it is.
+        if (
+            category.detector == "regex"
+            and (category_id in _EXCLUSIVE_GROUP or category.validators)
+            and _another_fields_value(text, finding.start, finding.end, category_id)
+        ):
+            continue
+        accepted.append(Candidate(category_id, category, finding, names))
+    return accepted
+
+
 def _scan_page(
     page_number: int,
     text: str,
@@ -329,89 +427,12 @@ def _scan_page(
     for category_id, category in config.enabled_categories.items():
         if category_id in unavailable:
             continue
-        # A category can name several detectors, tried in order. The shipped
-        # configuration prefers a multilingual model and falls back to the small
-        # one, so a plain install still finds names. Only when every link fails
-        # is the category reported as unscanned, with the last reason given.
-        findings: list[Finding] | None = None
-        effective = category
-        reason = f"no detector named {category.detector!r} is registered"
-        for detector_id, link in category.chain():
-            engine = detector_by_id(detector_id)
-            if engine is None:
-                reason = f"no detector named {detector_id!r} is registered"
-                continue
-            try:
-                findings = engine.find(text, DetectorContext(category_id, link))
-            except DetectorUnavailableError as exc:
-                reason = str(exc)
-                continue
-            # Detectors include registered plugins and model code. One that fails
-            # leaves its category unscanned, and the report says so.
-            except Exception as exc:
-                reason = f"{type(exc).__name__}: {exc}"
-                continue
-            effective = link
-            if models_used is not None and link.model_backed:
-                model = link.model.name if link.model is not None else detector_id
-                models_used[category_id] = f"{detector_id}: {model}"
-            break
-
-        # A category a model reads may carry patterns too: what a rule can find without
-        # the model, such as the name after "Name:", is found whether or not the model
-        # is there, and whether or not it agrees.
-        ruled: list[Finding] = []
-        if category.detector != "regex" and category.patterns:
-            rules = detector_by_id("regex")
-            if rules is not None:
-                found_by_model = findings or []
-                ruled = [
-                    rule
-                    for rule in rules.find(text, DetectorContext(category_id, category))
-                    if not any(rule.start < f.end and f.start < rule.end for f in found_by_model)
-                ]
-        for finding in ruled:
-            value = text[finding.start : finding.end]
-            passed, names = validate(value, category.validators, config.checks)
-            if passed:
-                candidates.append(
-                    Candidate(
-                        category_id,
-                        category,
-                        finding,
-                        names,
-                        by_pattern=True,
-                        # With no model's reading to add to, a rule's finds alone would
-                        # read as the category's count: they cover the text, and no more.
-                        silent=findings is None,
-                    )
-                )
-
+        findings, effective, reason = _run_detector_chain(category_id, category, text, models_used)
+        candidates.extend(_pattern_candidates(category_id, category, text, findings, config))
         if findings is None:
             unavailable[category_id] = reason
             continue
-        category = effective
-
-        for finding in findings:
-            # A detector with no score of its own cannot be filtered on one.
-            # It is labelled instead, by its evidence tier.
-            if finding.confidence is not None and finding.confidence < category.min_confidence:
-                continue
-            value = text[finding.start : finding.end]
-            passed, names = validate(value, category.validators, config.checks)
-            if not passed:
-                continue
-            if category_id == "email_address" and _in_a_connection_string(text, finding.start):
-                continue
-            # Only the identifiers that rest on a shape and a checksum: a pattern of the
-            # caller's own, such as a concept, means what it says wherever it is.
-            if (
-                category.detector == "regex"
-                and (category_id in _EXCLUSIVE_GROUP or category.validators)
-                and _another_fields_value(text, finding.start, finding.end, category_id)
-            ):
-                continue
-            candidates.append(Candidate(category_id, category, finding, names))
+        candidates.extend(_filter_findings(category_id, effective, text, findings, config))
 
     if config.review:
         candidates = _reviewed(text, candidates, config)
