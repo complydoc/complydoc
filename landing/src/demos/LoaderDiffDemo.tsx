@@ -60,12 +60,7 @@ export function LoaderDiffDemo() {
             alt={`${PAGE.file}, page ${PAGE.page}: ${PAGE.story}`}
             className="h-auto w-full opacity-80"
           />
-          <svg
-            viewBox="0 0 1 1"
-            preserveAspectRatio="none"
-            aria-hidden
-            className="absolute inset-0 size-full"
-          >
+          <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full">
             {LINES[focus]?.map(([x1, y1, x2, y2], index) => (
               <line
                 key={`${focus}-${index}`}
@@ -84,10 +79,7 @@ export function LoaderDiffDemo() {
             Reading order
           </figcaption>
         </figure>
-        <Reading
-          tokens={focus === LEFT ? diff.left : diff.right}
-          tone={focus === LEFT ? "lost" : "added"}
-        />
+        <Reading tokens={focus === LEFT ? diff.left : diff.right} tone={focus === LEFT ? "lost" : "added"} />
       </div>
 
       <ul className="grid gap-2 text-xs sm:grid-cols-2">

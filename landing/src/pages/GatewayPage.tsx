@@ -27,7 +27,10 @@ const TOOLS: { tool: string; ask: string }[] = [
   { tool: "open_document", ask: "Open the Acme proposal and summarise it. The clean text, never the file" },
   { tool: "search_documents", ask: "Which contracts mention penalties? Searched in the masked, cleaned text" },
   { tool: "save_clean_copy", ask: "Save me a clean copy to send to the client" },
-  { tool: "list_runs, show_run", ask: "Where does the contracts pipeline spend its time? For engineers, over .complydoc" },
+  {
+    tool: "list_runs, show_run",
+    ask: "Where does the contracts pipeline spend its time? For engineers, over .complydoc",
+  },
 ];
 
 function Rows({ rows }: { rows: { key: string; value: string }[] }) {

@@ -86,7 +86,11 @@ export type Layer = "identifier" | "hidden" | "chunks";
 
 const LAYERS: Record<Layer, { label: string; hint: string; icon: typeof EyeIcon }> = {
   identifier: { label: "Identifiers", hint: "Mark the personal and financial identifiers found", icon: TextSearchIcon },
-  hidden: { label: "Hidden text", hint: "Mark the passages hidden from a reader, such as instructions to an AI", icon: ShieldAlertIcon },
+  hidden: {
+    label: "Hidden text",
+    hint: "Mark the passages hidden from a reader, such as instructions to an AI",
+    icon: ShieldAlertIcon,
+  },
   chunks: { label: "Chunks", hint: "Draw where the text is cut into chunks", icon: ScissorsIcon },
 };
 

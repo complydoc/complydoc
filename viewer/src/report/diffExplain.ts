@@ -210,9 +210,15 @@ export function explainPage(page: number, first: string, second: string): PageDi
   // Runs looked for in the whole reading, before words are matched up one by one: matched
   // first, the "der" of a later sentence would take the place of the "Der" a run starts with.
   const runs = runTogether(a, without(b, a));
-  const bLeft = without(b, runs.pairs.map(([, together]) => together));
+  const bLeft = without(
+    b,
+    runs.pairs.map(([, together]) => together),
+  );
   const splits = runTogether(bLeft, without(runs.apart, bLeft));
-  const aLeft = without(runs.apart, splits.pairs.map(([, together]) => together));
+  const aLeft = without(
+    runs.apart,
+    splits.pairs.map(([, together]) => together),
+  );
   const joined = [...runs.pairs, ...splits.pairs.map(([apart, together]): [string, string] => [together, apart])];
   const onlyFirst = without(aLeft, splits.apart);
   const onlySecond = without(splits.apart, aLeft);

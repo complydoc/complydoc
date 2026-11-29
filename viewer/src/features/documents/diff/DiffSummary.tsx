@@ -3,7 +3,8 @@ import type { DiffKind, KindSummary } from "@/report/diffExplain";
 /** Pages listed before the rest are folded into a count. */
 const PAGES_SHOWN = 6;
 
-const plural = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString()} ${count === 1 ? one : many}`;
+const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count.toLocaleString()} ${count === 1 ? one : many}`;
 
 function heading(summary: KindSummary, compareName: string): { title: string; detail: string } {
   const { count } = summary;

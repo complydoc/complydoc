@@ -3,15 +3,7 @@ import { useShown } from "@/hooks/useShown";
 import { EyeOffIcon } from "lucide-react";
 import { ToneBadge } from "@/components/ToneBadge";
 import { Badge } from "@/components/ui/badge";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemGroup,
-  ItemMedia,
-  ItemTitle,
-} from "@/components/ui/item";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { fileName } from "@/report/format";
 import { documentHref } from "@/report/route";
 import type { HiddenInstruction } from "@/report/security";

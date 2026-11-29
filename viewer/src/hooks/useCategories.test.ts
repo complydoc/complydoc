@@ -7,7 +7,10 @@ describe("useCategories", () => {
 
   it("is loading until complydoc ui answers, and shows the last answer at once when opened again", async () => {
     const listing = { file: "/work/.complydoc-categories.yaml", categories: [] };
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(listing))));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify(listing))),
+    );
     const report = sampleAudit();
     const first = renderHook(() => useCategories(report, "/runs/cache-test"));
     expect(first.result.current.loading).toBe(true);

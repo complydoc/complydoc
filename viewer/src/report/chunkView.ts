@@ -41,11 +41,13 @@ export function leastBad(runs: ChunkRun[]): ChunkRun | null {
     run.stats.count ? flaggedChunks(run) / run.stats.count : 1,
     Object.keys(run.repeated_identifiers).length,
   ];
-  return [...runs].sort((a, b) => {
-    const [x, y] = [score(a), score(b)];
-    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return (x[i] ?? 0) - (y[i] ?? 0);
-    return 0;
-  })[0] ?? null;
+  return (
+    [...runs].sort((a, b) => {
+      const [x, y] = [score(a), score(b)];
+      for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return (x[i] ?? 0) - (y[i] ?? 0);
+      return 0;
+    })[0] ?? null
+  );
 }
 
 /** A splitter's name as the run gave it, `Class key=value …`, as its class and its settings. */

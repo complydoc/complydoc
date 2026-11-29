@@ -44,7 +44,11 @@ export function VerificationSection({ report }: { report: Report }) {
         </Alert>
 
         <StatGrid>
-          <Stat label="Pages checked" value={formatCount(summary.pages_checked)} note={`of ${formatCount(summary.pages_total)}`} />
+          <Stat
+            label="Pages checked"
+            value={formatCount(summary.pages_checked)}
+            note={`of ${formatCount(summary.pages_total)}`}
+          />
           <Stat label="Disagree" value={formatCount(summary.pages_disagree)} />
           <Stat label="Only vision could read" value={formatCount(summary.pages_filled)} />
           <Stat label="Cost of the reads" value={formatPageUsd(summary.usd)} note={BASIS[summary.usd_basis]} />
@@ -75,7 +79,9 @@ export function VerificationSection({ report }: { report: Report }) {
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{page.number}</TableCell>
                   <TableCell>
-                    <ToneBadge tone={VERIFICATION_STATUS[page.status].tone}>{VERIFICATION_STATUS[page.status].label}</ToneBadge>
+                    <ToneBadge tone={VERIFICATION_STATUS[page.status].tone}>
+                      {VERIFICATION_STATUS[page.status].label}
+                    </ToneBadge>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">
                     {page.coverage === null ? "–" : formatPercent(page.coverage)}
@@ -84,7 +90,10 @@ export function VerificationSection({ report }: { report: Report }) {
                   <TableCell className="max-w-md whitespace-normal text-muted-foreground">
                     {page.missing
                       ? `“${page.missing}”`
-                      : (page.error ?? (page.status === "disagrees" ? "The model read nothing on a page the kept reading has text for." : page.why))}
+                      : (page.error ??
+                        (page.status === "disagrees"
+                          ? "The model read nothing on a page the kept reading has text for."
+                          : page.why))}
                   </TableCell>
                 </TableRow>
               ))}

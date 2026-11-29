@@ -35,7 +35,9 @@ export function StepsTable({ run }: { run: RunSighting }) {
           const withheld = held ? (step.withheld ?? 0) : 0;
           return (
             <Fragment key={step.step}>
-              <TableRow className={cn(!held && "text-muted-foreground", (ids.length > 0 || withheld > 0) && "border-b-0")}>
+              <TableRow
+                className={cn(!held && "text-muted-foreground", (ids.length > 0 || withheld > 0) && "border-b-0")}
+              >
                 <TableCell className="text-right tabular-nums text-muted-foreground">{step.step}</TableCell>
                 <TableCell>
                   <span className="flex items-center gap-2">

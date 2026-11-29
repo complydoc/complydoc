@@ -20,7 +20,8 @@ function Mark({ name, className }: { name: string; className?: string | undefine
   if (provider) return <ProviderLogo provider={provider[1]} className={size} />;
   const mark = MARKS.find(([pattern]) => pattern.test(name));
   if (mark) return <img src={mark[1]} alt="" aria-hidden="true" className={cn(size, "object-contain")} />;
-  if (/ocr|tesseract/i.test(name)) return <ScanTextIcon aria-hidden="true" className={cn(size, "text-muted-foreground")} />;
+  if (/ocr|tesseract/i.test(name))
+    return <ScanTextIcon aria-hidden="true" className={cn(size, "text-muted-foreground")} />;
   return <FileTextIcon aria-hidden="true" className={cn(size, "text-muted-foreground")} />;
 }
 

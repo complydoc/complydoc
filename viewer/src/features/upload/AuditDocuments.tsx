@@ -30,7 +30,6 @@ export function UploadDialog({
   );
 }
 
-
 /** The bar's button for auditing new documents, where `complydoc ui` takes them. Other places
  *  ask it with `askToAudit`, so there is one dialog and one upload at a time. */
 export function AuditDocuments({ upload }: { upload: Uploader }) {

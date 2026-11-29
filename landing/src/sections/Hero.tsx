@@ -42,8 +42,8 @@ export function Hero() {
           </div>
           <div className="flex flex-col justify-between gap-10">
             <p className="text-xl text-pretty md:pt-2">
-              Route every page, trace every step and check what reaches your model. complydoc
-              reads your documents the way your pipeline does, and shows you what it got wrong.
+              Route every page, trace every step and check what reaches your model. complydoc reads your documents the
+              way your pipeline does, and shows you what it got wrong.
             </p>
             <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
               {BADGES.map((badge) => (

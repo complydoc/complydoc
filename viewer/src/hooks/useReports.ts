@@ -37,7 +37,8 @@ export function useReports(initial: () => ReportsState = () => ({ loaded: [], er
   }, []);
 
   const addFiles = useCallback(
-    async (files: File[]) => addTexts(await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() })))),
+    async (files: File[]) =>
+      addTexts(await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() })))),
     [addTexts],
   );
 

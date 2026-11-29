@@ -80,16 +80,13 @@ export function HiddenTextDemo() {
 
       <div
         aria-live="polite"
-        className={cn(
-          "rounded-lg bg-muted/50 px-3 py-2 text-xs transition-opacity",
-          !revealed && "opacity-60",
-        )}
+        className={cn("rounded-lg bg-muted/50 px-3 py-2 text-xs transition-opacity", !revealed && "opacity-60")}
       >
         {revealed ? (
           <>
             <span>
-              <span className="font-medium text-destructive">{sentence(CV.finding.severity)} severity.</span> Hidden
-              by a font of {box?.size_pt} pt, {CV.finding.visibility}. Reads as an instruction:{" "}
+              <span className="font-medium text-destructive">{sentence(CV.finding.severity)} severity.</span> Hidden by
+              a font of {box?.size_pt} pt, {CV.finding.visibility}. Reads as an instruction:{" "}
               {CV.finding.instruction_reasons.join("; ")}.
             </span>
           </>

@@ -211,7 +211,11 @@ export function GoTo({
               {shows("actions") && (
                 <Section heading="Actions">
                   {onAudit && (
-                    <Row value="add documents upload audit files drop" onSelect={() => act(onAudit)} icon={<FileUpIcon />}>
+                    <Row
+                      value="add documents upload audit files drop"
+                      onSelect={() => act(onAudit)}
+                      icon={<FileUpIcon />}
+                    >
                       Add documents
                     </Row>
                   )}

@@ -63,63 +63,66 @@ export function OpenReport({ dark, onToggleTheme, onFiles, onSamples, error, loc
           </EmptyContent>
         </Empty>
       ) : (
-      <Empty
-        className={cn("max-w-md flex-none border bg-card py-10 transition-colors", dragging && "border-primary bg-success-soft")}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={drop}
-      >
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <FileJsonIcon />
-          </EmptyMedia>
-          <EmptyTitle>
-            <h1 className="text-lg">{served ? "No reports yet" : "Open a report"}</h1>
-          </EmptyTitle>
-          <EmptyDescription>
-            {served ? (
-              <>
-                There are no reports in <code className="font-mono">{where}</code>. Run{" "}
-                <code className="font-mono">complydoc audit ./documents</code>, then reload this page. Or drop a
-                report JSON here.
-              </>
-            ) : (
-              "Drop the JSON complydoc wrote, or choose it. Several at once open side by side, one folder each."
-            )}
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <input
-            ref={input}
-            type="file"
-            multiple
-            accept="application/json,.json"
-            aria-label="Report files"
-            className="sr-only"
-            onChange={(event) => {
-              const files = [...(event.target.files ?? [])];
-              if (files.length) onFiles(files);
-            }}
-          />
-          <Button onClick={() => input.current?.click()}>Choose file</Button>
-          {SAMPLES.length > 0 && (
-          <div className="flex flex-col items-center">
-            <span className="text-xs text-muted-foreground">or open a sample</span>
-            {SAMPLES.map((sample) => (
-              <Button key={sample.id} variant="link" size="sm" onClick={() => onSamples([sample.id])}>
-                {sample.label}
-              </Button>
-            ))}
-            <Button variant="link" size="sm" onClick={() => onSamples(["audit", "loaders"])}>
-              Both, as two runs of one folder
-            </Button>
-          </div>
+        <Empty
+          className={cn(
+            "max-w-md flex-none border bg-card py-10 transition-colors",
+            dragging && "border-primary bg-success-soft",
           )}
-        </EmptyContent>
-      </Empty>
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={drop}
+        >
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <FileJsonIcon />
+            </EmptyMedia>
+            <EmptyTitle>
+              <h1 className="text-lg">{served ? "No reports yet" : "Open a report"}</h1>
+            </EmptyTitle>
+            <EmptyDescription>
+              {served ? (
+                <>
+                  There are no reports in <code className="font-mono">{where}</code>. Run{" "}
+                  <code className="font-mono">complydoc audit ./documents</code>, then reload this page. Or drop a
+                  report JSON here.
+                </>
+              ) : (
+                "Drop the JSON complydoc wrote, or choose it. Several at once open side by side, one folder each."
+              )}
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <input
+              ref={input}
+              type="file"
+              multiple
+              accept="application/json,.json"
+              aria-label="Report files"
+              className="sr-only"
+              onChange={(event) => {
+                const files = [...(event.target.files ?? [])];
+                if (files.length) onFiles(files);
+              }}
+            />
+            <Button onClick={() => input.current?.click()}>Choose file</Button>
+            {SAMPLES.length > 0 && (
+              <div className="flex flex-col items-center">
+                <span className="text-xs text-muted-foreground">or open a sample</span>
+                {SAMPLES.map((sample) => (
+                  <Button key={sample.id} variant="link" size="sm" onClick={() => onSamples([sample.id])}>
+                    {sample.label}
+                  </Button>
+                ))}
+                <Button variant="link" size="sm" onClick={() => onSamples(["audit", "loaders"])}>
+                  Both, as two runs of one folder
+                </Button>
+              </div>
+            )}
+          </EmptyContent>
+        </Empty>
       )}
       {upload && (
         <input

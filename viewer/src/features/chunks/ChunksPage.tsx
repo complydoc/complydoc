@@ -16,7 +16,6 @@ import type { ChunkRun, Report } from "@/report/types";
 /** Documents listed by name under "where the cuts fall" before the rest are left to the document view. */
 const DOCUMENTS_SHOWN = 8;
 
-
 /** The documents a splitter cut worst, each a way to the document with the cuts drawn over its text. */
 function WhereCutsFall({ run }: { run: ChunkRun }) {
   const link = useDocumentLink();
@@ -151,7 +150,8 @@ export function ChunksPage({ report }: { report: Report }) {
           <p className="text-sm text-muted-foreground">
             <span className="font-mono text-xs text-foreground">{shortName(best)}</span> cuts this folder least badly:{" "}
             {formatPercent(best.stats.count ? flaggedChunks(best) / best.stats.count : 0)} of its chunks cut badly
-            {best.facts.length > 0 && `, ${formatCount(factCounts(best).whole)} of ${plural(best.facts.length, "fact")} kept whole`}
+            {best.facts.length > 0 &&
+              `, ${formatCount(factCounts(best).whole)} of ${plural(best.facts.length, "fact")} kept whole`}
             . Pick a row to see any splitter below.
           </p>
         )}
@@ -163,7 +163,9 @@ export function ChunksPage({ report }: { report: Report }) {
           <h3 className="text-sm font-medium">
             {flaggedChunks(run) > 0 ? "The documents it cut worst" : "The documents it cut"}
           </h3>
-          <p className="text-xs text-muted-foreground">Open one to read it with this splitter&apos;s cuts drawn over the text.</p>
+          <p className="text-xs text-muted-foreground">
+            Open one to read it with this splitter&apos;s cuts drawn over the text.
+          </p>
           <WhereCutsFall run={run} />
         </div>
       </Section>

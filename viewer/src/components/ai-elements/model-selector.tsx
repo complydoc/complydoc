@@ -51,7 +51,9 @@ export const ModelSelectorGroup = (props: ComponentProps<typeof CommandGroup>) =
 
 export const ModelSelectorItem = (props: ComponentProps<typeof CommandItem>) => <CommandItem {...props} />;
 
-export const ModelSelectorSeparator = (props: ComponentProps<typeof CommandSeparator>) => <CommandSeparator {...props} />;
+export const ModelSelectorSeparator = (props: ComponentProps<typeof CommandSeparator>) => (
+  <CommandSeparator {...props} />
+);
 
 export const ModelSelectorLogo = ({ provider, className }: { provider: string; className?: string | undefined }) => (
   <ProviderLogo provider={provider} className={className} />

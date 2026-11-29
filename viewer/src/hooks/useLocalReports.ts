@@ -34,7 +34,11 @@ export function localConfig(): LocalConfig | null {
   try {
     const data = JSON.parse(text) as Partial<LocalConfig>;
     if (typeof data.reports !== "string") return null;
-    const config: LocalConfig = { reports: data.reports, sources: data.sources ?? [], readOnly: data.readOnly === true };
+    const config: LocalConfig = {
+      reports: data.reports,
+      sources: data.sources ?? [],
+      readOnly: data.readOnly === true,
+    };
     if (typeof data.uploads === "string") {
       config.uploads = data.uploads;
       config.documentTypes = data.documentTypes ?? [];

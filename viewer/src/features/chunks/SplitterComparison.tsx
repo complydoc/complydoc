@@ -3,10 +3,16 @@ import { ToneBadge } from "@/components/ToneBadge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { factCounts, flaggedChunks, retrievalHitRate } from "@/report/chunks";
-import { FLAG_HELP, SPREAD_HELP, flagSummary, sizeHistogram, splitterName, splitterShortName as shortName } from "@/report/chunkView";
+import {
+  FLAG_HELP,
+  SPREAD_HELP,
+  flagSummary,
+  sizeHistogram,
+  splitterName,
+  splitterShortName as shortName,
+} from "@/report/chunkView";
 import { formatCount, formatPercent, plural } from "@/report/format";
 import type { ChunkRun } from "@/report/types";
-
 
 /** How the chunks' sizes spread, smallest to largest, as a strip of bars. */
 function Sizes({ run }: { run: ChunkRun }) {
@@ -155,7 +161,9 @@ export function Comparison({
                 </TableCell>
                 {facts && (
                   <TableCell className="text-right tabular-nums">
-                    {run.facts.length ? `${formatCount(factCounts(run).whole)} of ${formatCount(run.facts.length)}` : "–"}
+                    {run.facts.length
+                      ? `${formatCount(factCounts(run).whole)} of ${formatCount(run.facts.length)}`
+                      : "–"}
                   </TableCell>
                 )}
                 {questions && (

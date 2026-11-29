@@ -32,17 +32,7 @@ export function Demos() {
   );
 }
 
-function Demo({
-  title,
-  text,
-  more,
-  children,
-}: {
-  title: string;
-  text: string;
-  more: ReactNode;
-  children: ReactNode;
-}) {
+function Demo({ title, text, more, children }: { title: string; text: string; more: ReactNode; children: ReactNode }) {
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[2fr_3fr]">
       <div className="flex flex-col gap-4">
