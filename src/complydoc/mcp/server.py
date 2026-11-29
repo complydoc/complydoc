@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import subprocess
 import sys
 import unicodedata
@@ -359,7 +360,8 @@ class Server:
         for name in names:
             try:
                 reading = self.reader.read(self.resolve(name))
-            except Exception:
+            except Exception as exc:
+                logging.getLogger(__name__).debug("skipping unreadable document %s: %s", name, exc)
                 continue
             for page, text in reading.numbered_pages():
                 lowered = text.lower()

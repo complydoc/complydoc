@@ -4,7 +4,8 @@ dynamic = ["version"]
 description = "Compare loaders, trace every step and evaluate what reaches your model. Catch hidden text and personal data, and gate it in CI."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Duarte Cardoso", email = "hi@complydoc.io" }]
 keywords = [
     "pdf",
@@ -87,7 +88,7 @@ complydoc = "complydoc.cli:app"
 Homepage = "https://complydoc.io/"
 Documentation = "https://complydoc.io/docs/"
 Repository = "https://github.com/complydoc/complydoc"
-Changelog = "https://github.com/complydoc/complydoc/blob/main/src/complydoc/CHANGELOG.md"
+Changelog = "https://github.com/complydoc/complydoc/blob/main/CHANGELOG.md"
 Issues = "https://github.com/complydoc/complydoc/issues"
 
 [dependency-groups]
@@ -195,11 +196,35 @@ extend-exclude = ["*.md"]
 target-version = "py311"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF", "C90", "S"]
+# S101: assert is used for internal invariants and mypy narrowing.
+# S105: flags non-secret variable names containing "token" (e.g. token_fidelity).
+# S603/S607: subprocess calls use fixed argument lists, never shell=True.
+ignore = ["S101", "S105", "S603", "S607"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
 
 [tool.ruff.lint.per-file-ignores]
 # The diagram generator emits SVG markup; long lines are inherent to it.
-"src/scripts/build_diagram.py" = ["E501"]
+"src/scripts/build_diagram.py" = ["E501", "S318"]
+"src/scripts/build_price_table.py" = ["S310"]
+"src/scripts/java_conformance.py" = ["S311"]
+# Tests use asserts, temp paths, mock credentials, and subprocesses freely.
+"src/tests/**" = ["C901", "S"]
+# Checking whether the configured listen address is a wildcard, not binding to one.
+"src/complydoc/viewer/server.py" = ["S104"]
+# Legacy high-complexity functions grandfathered at 0.8.3; do not add new entries.
+"src/complydoc/audit/run.py" = ["C901"]
+"src/complydoc/cli/audits.py" = ["C901"]
+"src/complydoc/cli/check.py" = ["C901"]
+"src/complydoc/cli/chunks.py" = ["C901"]
+"src/complydoc/cli/loaders.py" = ["C901"]
+"src/complydoc/hidden/visibility.py" = ["C901"]
+"src/complydoc/ingest/pdf.py" = ["C901"]
+"src/complydoc/mcp/server.py" = ["C901"]
+"src/complydoc/observe/patches.py" = ["C901"]
+"src/complydoc/sensitive/scanner.py" = ["C901"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["complydoc", "tests"]

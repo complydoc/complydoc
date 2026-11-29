@@ -6,6 +6,7 @@ presented as a single logical page and `page_count_known` is set to False.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,7 @@ from complydoc.ingest.base import (
 from complydoc.ingest.registry import register
 
 _EMU_PER_POINT = 12700
+_log = logging.getLogger(__name__)
 
 
 def _is_continuation(tc: Any) -> bool:
@@ -125,7 +127,8 @@ class DocxLoader:
             for row in table.rows:
                 try:
                     parts.extend(cell.text for cell in row.cells if cell.text.strip())
-                except Exception:
+                except Exception as exc:
+                    _log.debug("skipping unreadable DOCX table row: %s", exc)
                     continue
 
         page.text = "\n".join(parts)

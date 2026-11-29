@@ -4,15 +4,35 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
+from typing import Protocol
 
 import numpy as np
 
-from complydoc.ingest.base import Rect
-
-__all__ = ["coverage_fraction"]
+__all__ = ["HasBounds", "coverage_fraction"]
 
 
-def coverage_fraction(rects: Iterable[Rect], width: float, height: float, grid: int = 240) -> float:
+class HasBounds(Protocol):
+    """Any axis-aligned bounding box with coordinates and area."""
+
+    @property
+    def x0(self) -> float: ...
+
+    @property
+    def y0(self) -> float: ...
+
+    @property
+    def x1(self) -> float: ...
+
+    @property
+    def y1(self) -> float: ...
+
+    @property
+    def area(self) -> float: ...
+
+
+def coverage_fraction(
+    rects: Iterable[HasBounds], width: float, height: float, grid: int = 240
+) -> float:
     """Fraction of the page covered by `rects`, in the range 0.0 to 1.0.
 
     Rasterises onto a coarse grid, because text and image boxes overlap and a

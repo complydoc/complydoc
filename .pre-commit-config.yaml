@@ -6,3 +6,10 @@ repos:
       - id: ruff-check
         args: [--fix]
       - id: ruff-format
+  - repo: local
+    hooks:
+      - id: unslop
+        name: unslop (staged diff hygiene)
+        entry: uv run python src/scripts/unslop.py --staged
+        language: system
+        pass_filenames: false

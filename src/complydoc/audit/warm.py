@@ -18,7 +18,11 @@ is armed before any of it runs.
 
 from __future__ import annotations
 
+import logging
+
 __all__ = ["warm"]
+
+_log = logging.getLogger(__name__)
 
 
 def warm() -> None:
@@ -27,8 +31,8 @@ def warm() -> None:
         import py3langid
 
         py3langid.classify("the quick brown fox jumps over the lazy dog")
-    except Exception:  # pragma: no cover - a warm-up must never fail a run
-        pass
+    except Exception as exc:  # pragma: no cover - a warm-up must never fail a run
+        _log.debug("py3langid warm-up skipped: %s", exc)
 
     try:
         from complydoc.config.loader import load_config
@@ -36,8 +40,8 @@ def warm() -> None:
 
         for name in {m.tokenizer.encoding for m in load_config().pricing.usable_models}:
             _encoder(name)
-    except Exception:  # pragma: no cover - a warm-up must never fail a run
-        pass
+    except Exception as exc:  # pragma: no cover - a warm-up must never fail a run
+        _log.debug("tokenizer warm-up skipped: %s", exc)
 
     # The name model is not warmed here. See the note at the top of the file:
     # the workers ask the audit's own process to read names.

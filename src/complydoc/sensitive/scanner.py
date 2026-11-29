@@ -8,6 +8,7 @@ Pages with no readable text are recorded by number.
 
 from __future__ import annotations
 
+import logging
 import re
 from bisect import bisect_right
 from collections import Counter
@@ -529,7 +530,10 @@ def _prepare(texts: list[str], config: SensitiveConfig) -> None:
         asked.add(key)
         try:
             prepare(texts, DetectorContext(category_id, link))
-        except Exception:
+        except Exception as exc:
+            logging.getLogger(__name__).debug(
+                "detector %s prepare failed (will retry per page): %s", detector_id, exc
+            )
             continue
 
 
