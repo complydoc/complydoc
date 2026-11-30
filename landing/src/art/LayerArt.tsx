@@ -1,4 +1,4 @@
-import { CheckIcon, FileTextIcon, FolderIcon } from "lucide-react";
+import { CheckIcon, FileTextIcon, FolderIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Logo } from "@/components/Logo";

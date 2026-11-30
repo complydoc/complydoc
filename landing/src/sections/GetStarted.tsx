@@ -1,4 +1,4 @@
-import { ArrowRightIcon, TerminalIcon } from "lucide-react";
+import { ArrowRightIcon, TerminalIcon } from "@phosphor-icons/react";
 import { MARK_SMALL } from "@/ascii";
 import { AsciiMark } from "@/components/AsciiMark";
 import { CodeBlock } from "@/components/CodeBlock";

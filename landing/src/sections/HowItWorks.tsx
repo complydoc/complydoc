@@ -44,7 +44,7 @@ export function HowItWorks() {
     >
       <div className="flex flex-col">
         <Stage
-          step="01 · route"
+          step="route"
           title="Each page goes the cheapest way that reads it"
           more={<TextLink href="router/">How the router works</TextLink>}
           evidence={
@@ -62,7 +62,7 @@ export function HowItWorks() {
           it went where it did.
         </Stage>
         <Stage
-          step="02 · check"
+          step="check"
           title="Personal data and hidden instructions, found before indexing"
           more={<TextLink href={links.hiddenContent}>How hidden text is found</TextLink>}
           evidence={
@@ -78,7 +78,7 @@ export function HowItWorks() {
           flagged. The network is blocked while this runs.
         </Stage>
         <Stage
-          step="03 · trace"
+          step="trace"
           title="Every step written down, page by page"
           more={<TextLink href={links.reportSchema}>The report format</TextLink>}
           evidence={
