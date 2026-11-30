@@ -1,6 +1,6 @@
 import { ShowMore } from "@/components/ShowMore";
 import { useShown } from "@/hooks/useShown";
-import { Undo2Icon } from "lucide-react";
+import { ArrowUUpLeftIcon } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@/components/ui/item";
@@ -46,7 +46,7 @@ export function IgnoredFindings({ rows }: { rows: IgnoredRow[] }) {
                 ) : (
                   editable && (
                     <Button variant="ghost" size="sm" onClick={() => void unignore(row.fingerprint)}>
-                      <Undo2Icon />
+                      <ArrowUUpLeftIcon />
                       Stop ignoring
                     </Button>
                   )

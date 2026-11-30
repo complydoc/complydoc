@@ -1,4 +1,4 @@
-import { Trash2Icon } from "lucide-react";
+import { TrashIcon } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
 import { EvalStatus } from "@/components/EvalStatus";
 import { ToolName } from "@/components/ToolLogo";
@@ -113,7 +113,12 @@ export function FactList({ facts, evals, onRemove }: FactListProps) {
                   </p>
                 </div>
                 {readers.map((reader) => {
-                  if (!check) return <span key={reader} className="text-center text-faint">–</span>;
+                  if (!check)
+                    return (
+                      <span key={reader} className="text-center text-faint">
+                        –
+                      </span>
+                    );
                   const result = outcome(check, reader);
                   return (
                     <span key={reader} className="flex justify-center pt-0.5">
@@ -132,7 +137,7 @@ export function FactList({ facts, evals, onRemove }: FactListProps) {
                       aria-label={`No longer expect: ${fact.text}`}
                       onClick={() => onRemove(fact)}
                     >
-                      <Trash2Icon />
+                      <TrashIcon />
                     </Button>
                   </Hint>
                 )}

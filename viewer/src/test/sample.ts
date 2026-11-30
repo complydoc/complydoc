@@ -44,9 +44,17 @@ export function sampleVerified(): Report {
   const report = sampleAudit();
   const document = required(report.documents[0], "a document");
   const page = required(document.extracted_text[0], "a page");
-  const cost = { usd: 0.0175, basis: "actual" as const, model: "claude-opus-5", input_tokens: 1500, output_tokens: 400 };
+  const cost = {
+    usd: 0.0175,
+    basis: "actual" as const,
+    model: "claude-opus-5",
+    input_tokens: 1500,
+    output_tokens: 400,
+  };
   page.readings = { ...page.readings, "vision:claude-opus-5": `${page.text}\nA line only the picture had.` };
-  page.costs = { [report.run.extractor]: { usd: 0, basis: "local", model: null, input_tokens: null, output_tokens: null } };
+  page.costs = {
+    [report.run.extractor]: { usd: 0, basis: "local", model: null, input_tokens: null, output_tokens: null },
+  };
   page.costs["vision:claude-opus-5"] = cost;
   page.kept = report.run.extractor;
   document.verification = {

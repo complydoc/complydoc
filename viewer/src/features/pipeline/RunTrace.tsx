@@ -1,4 +1,4 @@
-import { TriangleAlertIcon } from "lucide-react";
+import { WarningIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -126,7 +126,7 @@ export function RunTrace({ report, trace }: { report: Report; trace: Trace }) {
 
       {trace.error && (
         <Alert variant="destructive">
-          <TriangleAlertIcon />
+          <WarningIcon />
           <AlertTitle>The pipeline raised {trace.error}</AlertTitle>
           <AlertDescription>The trace ends where it stopped.</AlertDescription>
         </Alert>

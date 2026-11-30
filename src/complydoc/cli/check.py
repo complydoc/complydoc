@@ -45,6 +45,7 @@ from complydoc.cost.estimator import UnknownModelError
 from complydoc.ignores import IgnoreError, apply_ignores, load_ignores
 
 if TYPE_CHECKING:  # pragma: no cover - type-checking imports only
+    from complydoc.report.models import AuditReport
     from complydoc.report.policy import PolicyResult, RuleResult
 
 
@@ -101,6 +102,89 @@ def _verdict(result: PolicyResult) -> str:
     return f"[red]Policy failed: {len(result.failed)} rule(s).[/]"
 
 
+def _load_existing_report(report: Path, ignore_file: Path | None) -> AuditReport:
+    from complydoc.report.json_reader import load_report
+
+    try:
+        audit = load_report(report)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        errors.print(f"[bold red]Cannot read the report[/] {report} — {escape(str(exc))}")
+        raise typer.Exit(code=2) from exc
+    if ignore_file is not None:
+        # A report written before the ignore was, checked as if after it.
+        try:
+            audit.ignores = apply_ignores(
+                audit.documents, ignore_file, load_ignores(ignore_file), dt.date.today()
+            )
+        except IgnoreError as exc:
+            errors.print(f"[bold red]Cannot read the ignore file[/] — {escape(str(exc))}")
+            raise typer.Exit(code=2) from exc
+    return audit
+
+
+def _run_check_audit(
+    target: Path,
+    config: object,
+    *,
+    ocr: bool,
+    recurse: bool,
+    password: str,
+    extractor: str | None,
+    jobs: int,
+    sample: int | None,
+    timeout: float,
+    classifier: str | None,
+    classifier_threshold: float | None,
+    ignore_file: Path | None,
+    categories_file: Path | None,
+    concepts_file: Path | None,
+    judge_concepts: str | None,
+) -> AuditReport:
+    from complydoc.config.schema import Config
+
+    assert isinstance(config, Config)
+    if not target.exists():
+        errors.print(f"[bold red]No such path:[/] {target}")
+        raise typer.Exit(code=2)
+    try:
+        with classifying(classifier, classifier_threshold, jobs=jobs, config=config) as (
+            config,
+            jobs,
+            notes,
+        ):
+            for note in notes:
+                errors.print(note)
+            return run_audit(
+                target,
+                config,
+                COMPONENTS,
+                ocr=ocr,
+                recurse=recurse,
+                password=password,
+                extractor=extractor,
+                jobs=jobs,
+                sample=sample,
+                timeout=timeout or None,
+                classifier_spec=classifier,
+                ignore_file=ignore_file,
+                categories_file=categories_file,
+                concepts_file=concepts_file,
+                judge_concepts=judge_concepts,
+            )
+    except ConceptError as exc:
+        errors.print(f"[bold red]Cannot read the concepts file[/] — {escape(str(exc))}")
+        raise typer.Exit(code=2) from exc
+    except IgnoreError as exc:
+        errors.print(f"[bold red]Cannot read the ignore file[/] — {escape(str(exc))}")
+        raise typer.Exit(code=2) from exc
+    except ClassifierError as exc:
+        errors.print(f"[bold red]Cannot use that classifier[/] — {escape(str(exc))}")
+        raise typer.Exit(code=2) from exc
+    except UnknownModelError as exc:
+        errors.print(f"[bold red]Unknown model[/] — {escape(str(exc))}")
+        raise typer.Exit(code=2) from exc
+
+
 @app.command(rich_help_panel="CI and pipelines")
 def check(
     target: Annotated[
@@ -152,7 +236,6 @@ def check(
     Exits 1 when a rule of level `error` fails, 2 when the policy or the path
     cannot be read.
     """
-    from complydoc.report.json_reader import load_report
     from complydoc.report.policy import (
         check_policy,
         read_policy,
@@ -179,62 +262,26 @@ def check(
         raise typer.Exit(code=2) from exc
 
     if report is not None:
-        try:
-            audit = load_report(report)
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            errors.print(f"[bold red]Cannot read the report[/] {report} — {escape(str(exc))}")
-            raise typer.Exit(code=2) from exc
-        if ignore_file is not None:
-            # A report written before the ignore was, checked as if after it.
-            try:
-                audit.ignores = apply_ignores(
-                    audit.documents, ignore_file, load_ignores(ignore_file), dt.date.today()
-                )
-            except IgnoreError as exc:
-                errors.print(f"[bold red]Cannot read the ignore file[/] — {escape(str(exc))}")
-                raise typer.Exit(code=2) from exc
+        audit = _load_existing_report(report, ignore_file)
     else:
         assert target is not None
-        if not target.exists():
-            errors.print(f"[bold red]No such path:[/] {target}")
-            raise typer.Exit(code=2)
-        try:
-            with classifying(classifier, classifier_threshold, jobs=jobs, config=config) as (
-                config,
-                jobs,
-                notes,
-            ):
-                for note in notes:
-                    errors.print(note)
-                audit = run_audit(
-                    target,
-                    config,
-                    COMPONENTS,
-                    ocr=ocr,
-                    recurse=recurse,
-                    password=password,
-                    extractor=extractor,
-                    jobs=jobs,
-                    sample=sample,
-                    timeout=timeout or None,
-                    classifier_spec=classifier,
-                    ignore_file=ignore_file,
-                    categories_file=categories_file,
-                    concepts_file=concepts_file,
-                    judge_concepts=judge_concepts,
-                )
-        except ConceptError as exc:
-            errors.print(f"[bold red]Cannot read the concepts file[/] — {escape(str(exc))}")
-            raise typer.Exit(code=2) from exc
-        except IgnoreError as exc:
-            errors.print(f"[bold red]Cannot read the ignore file[/] — {escape(str(exc))}")
-            raise typer.Exit(code=2) from exc
-        except ClassifierError as exc:
-            errors.print(f"[bold red]Cannot use that classifier[/] — {escape(str(exc))}")
-            raise typer.Exit(code=2) from exc
-        except UnknownModelError as exc:
-            errors.print(f"[bold red]Unknown model[/] — {escape(str(exc))}")
-            raise typer.Exit(code=2) from exc
+        audit = _run_check_audit(
+            target,
+            config,
+            ocr=ocr,
+            recurse=recurse,
+            password=password,
+            extractor=extractor,
+            jobs=jobs,
+            sample=sample,
+            timeout=timeout,
+            classifier=classifier,
+            classifier_threshold=classifier_threshold,
+            ignore_file=ignore_file,
+            categories_file=categories_file,
+            concepts_file=concepts_file,
+            judge_concepts=judge_concepts,
+        )
         emit(audit, out, name, quiet)
 
     result = check_policy(audit, rules)

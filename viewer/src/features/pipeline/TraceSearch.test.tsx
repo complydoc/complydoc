@@ -15,7 +15,9 @@ describe("searching a trace's calls", () => {
         <PipelinePage report={report} />
       </FolderRunsContext.Provider>,
     );
-    const rows = within(screen.getByRole("table", { name: "Runs" })).getAllByRole("row").slice(1);
+    const rows = within(screen.getByRole("table", { name: "Runs" }))
+      .getAllByRole("row")
+      .slice(1);
     await userEvent.click(required(within(required(rows[0])).getAllByRole("cell")[1]));
     const panel = screen.getByRole("complementary", { name: "Trace" });
     await userEvent.type(within(panel).getByRole("searchbox", { name: "Search calls" }), "pdf");

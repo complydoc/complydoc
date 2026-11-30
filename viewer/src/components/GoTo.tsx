@@ -1,5 +1,13 @@
 import { Command as CommandPrimitive } from "cmdk";
-import { FileTextIcon, FileUpIcon, HistoryIcon, KeyboardIcon, PanelLeftIcon, SearchIcon, XIcon } from "lucide-react";
+import {
+  FileTextIcon,
+  FileArrowUpIcon,
+  ClockCounterClockwiseIcon,
+  KeyboardIcon,
+  SidebarSimpleIcon,
+  MagnifyingGlassIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { useContext, useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { GO_KEY, PAGE_INFO, PAGES } from "@/app/pages";
 import { FootKey, Row, Section, TypeTab } from "@/components/goto/parts";
@@ -92,7 +100,7 @@ export function GoTo({
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton tooltip="Search" onClick={() => setOpen(true)} className="text-muted-foreground">
-            <SearchIcon />
+            <MagnifyingGlassIcon />
             <span>Go to…</span>
             <kbd className="ml-auto font-mono text-xs">{shortcut("K")}</kbd>
           </SidebarMenuButton>
@@ -139,7 +147,7 @@ export function GoTo({
               {kind === "all" && !query && recents.length > 0 && (
                 <Section heading="Recents">
                   {recents.map((recent) => {
-                    const Icon = recent.kind === "document" ? FileTextIcon : SearchIcon;
+                    const Icon = recent.kind === "document" ? FileTextIcon : MagnifyingGlassIcon;
                     return (
                       <Row
                         key={recent.hash}
@@ -200,7 +208,7 @@ export function GoTo({
                       key={run.id}
                       value={`run ${runKind(run.report)} ${runLabel(run.report)}`}
                       onSelect={() => act(() => openRun(run.id))}
-                      icon={<HistoryIcon />}
+                      icon={<ClockCounterClockwiseIcon />}
                       aside={runLabel(run.report)}
                     >
                       {runKind(run.report)}
@@ -211,14 +219,18 @@ export function GoTo({
               {shows("actions") && (
                 <Section heading="Actions">
                   {onAudit && (
-                    <Row value="add documents upload audit files drop" onSelect={() => act(onAudit)} icon={<FileUpIcon />}>
+                    <Row
+                      value="add documents upload audit files drop"
+                      onSelect={() => act(onAudit)}
+                      icon={<FileArrowUpIcon />}
+                    >
                       Add documents
                     </Row>
                   )}
                   <Row
                     value="sidebar collapse expand toggle"
                     onSelect={() => act(toggleSidebar)}
-                    icon={<PanelLeftIcon />}
+                    icon={<SidebarSimpleIcon />}
                     aside={<Keys keys={[MOD, "B"]} />}
                   >
                     {state === "expanded" ? "Collapse sidebar" : "Expand sidebar"}

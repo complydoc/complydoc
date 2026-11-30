@@ -1,5 +1,5 @@
 import { Command as CommandPrimitive } from "cmdk";
-import { CornerDownLeftIcon } from "lucide-react";
+import { ArrowBendDownLeftIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Keys } from "@/components/Keys";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,7 @@ export function Row({
       <span className="ml-auto flex shrink-0 items-center gap-3 pl-4 text-xs text-muted-foreground">
         {aside}
         {/* The row Enter would open says so, as the menu's foot does. */}
-        <CornerDownLeftIcon
+        <ArrowBendDownLeftIcon
           className="size-4 opacity-0 group-data-[selected=true]/row:opacity-100"
           aria-hidden="true"
         />

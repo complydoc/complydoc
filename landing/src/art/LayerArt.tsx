@@ -1,4 +1,4 @@
-import { CheckIcon, FileTextIcon, FolderIcon } from "lucide-react";
+import { CheckIcon, FileTextIcon, FolderIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Logo } from "@/components/Logo";
@@ -118,12 +118,26 @@ function Link({ label, strong = false }: { label: string; strong?: boolean }) {
       <svg viewBox="0 0 96 12" className="hidden h-3 w-24 lg:block" aria-hidden>
         <circle cx="3" cy="6" r="2.5" fill="currentColor" />
         <path d="M3 6H92" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M86 1.5L92.5 6L86 10.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M86 1.5L92.5 6L86 10.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
       <svg viewBox="0 0 12 40" className="h-10 w-3 lg:hidden" aria-hidden>
         <circle cx="6" cy="3" r="2.5" fill="currentColor" />
         <path d="M6 3V36" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M1.5 30.5L6 37L10.5 30.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M1.5 30.5L6 37L10.5 30.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </div>
   );

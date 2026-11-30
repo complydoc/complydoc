@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import subprocess
 import sys
 import unicodedata
@@ -289,6 +290,9 @@ class Server:
         path = self.resolve(name)
         found = self.reader.read(path).findings
         head = f"{found.verdict}: {path.name}"
+        readable = found.readable()
+        if readable:
+            head += f"\n{readable}"
         if found.verdict == READY:
             return f"{head}\nNo personal or financial details and no hidden text were found."
         if found.verdict == UNREAD:
@@ -307,6 +311,8 @@ class Server:
             return "There are no documents to check."
         groups: dict[str, list[str]] = {STOP: [], CAREFUL: [], UNREAD: [], READY: []}
         unread: list[str] = []
+        scores: list[int] = []
+        harder: list[tuple[int, str]] = []
         for name in names[:MAX_FOLDER]:
             try:
                 found = self.reader.read(self.resolve(name)).findings
@@ -315,8 +321,15 @@ class Server:
                 continue
             line = name if found.verdict == READY else f"{name}: {found.summary()}"
             groups[found.verdict].append(line)
+            if found.readiness is not None:
+                scores.append(found.readiness)
+                if found.band != "ready":
+                    why = f": {'; '.join(found.harder)}" if found.harder else ""
+                    harder.append((found.readiness, f"{name}, {found.readiness}/100{why}"))
         where = f"in {folder}" if folder else "in the shared folders"
         said = [f"Checked {min(len(names), MAX_FOLDER)} documents {where}."]
+        if scores:
+            said.append(f"Ready for AI: {round(sum(scores) / len(scores))}/100 on average.")
         for verdict in (STOP, CAREFUL, UNREAD):
             if groups[verdict]:
                 said += [
@@ -327,6 +340,11 @@ class Server:
             said.append(f"\n{READY} ({len(groups[READY])}): {', '.join(groups[READY])}")
         if unread:
             said.append(f"\nCould not be read ({len(unread)}): {', '.join(unread)}")
+        if harder:
+            said += [
+                f"\nHarder for a model to read ({len(harder)}):",
+                *(f"- {line}" for _, line in sorted(harder)),
+            ]
         if len(names) > MAX_FOLDER:
             said.append(f"\nOnly the first {MAX_FOLDER} of {len(names)} were checked.")
         return "\n".join(said)
@@ -342,7 +360,8 @@ class Server:
         for name in names:
             try:
                 reading = self.reader.read(self.resolve(name))
-            except Exception:
+            except Exception as exc:
+                logging.getLogger(__name__).debug("skipping unreadable document %s: %s", name, exc)
                 continue
             for page, text in reading.numbered_pages():
                 lowered = text.lower()
@@ -543,61 +562,67 @@ class Server:
         tools = [tool for tool in TOOLS if self.apps or tool["name"] not in DROP_ZONE_TOOLS]
         return tools + RUN_TOOLS if self.runs is not None else tools
 
+    def _list_folders_text(self) -> str:
+        labels = self.folders.labels()
+        if not labels:
+            return NO_FOLDER
+        return "complydoc can open documents from:\n" + "\n".join(
+            f"- {label} ({path})" for label, path in labels.items()
+        )
+
+    def _choose_folder_text(self) -> str:
+        chosen = self.picker("Choose a folder complydoc may open documents from")
+        if chosen is None:
+            return "No folder was chosen; nothing changed."
+        label = self.folders.add(chosen)
+        return f"complydoc can now open documents from {label} ({chosen})."
+
     def _dispatch(self, name: str, arguments: dict[str, Any]) -> str:
         def argument(key: str) -> str:
             return str(arguments.get(key, ""))
 
-        runs = self.runs
-        if runs is not None:
-            if name == "list_runs":
-                return runs.list_runs(argument("query"))
-            if name == "show_run":
-                return runs.show_run(argument("run"))
-            if name == "compare_runs":
-                return runs.compare_runs(argument("run"), argument("against"))
-            if name == "find_value":
-                return runs.find_value(argument("value"))
+        if self.runs is not None:
+            run_handlers: dict[str, Callable[[], str]] = {
+                "list_runs": lambda: self.runs.list_runs(argument("query")),  # type: ignore[union-attr]
+                "show_run": lambda: self.runs.show_run(argument("run")),  # type: ignore[union-attr]
+                "compare_runs": lambda: self.runs.compare_runs(  # type: ignore[union-attr]
+                    argument("run"), argument("against")
+                ),
+                "find_value": lambda: self.runs.find_value(argument("value")),  # type: ignore[union-attr]
+            }
+            if name in run_handlers:
+                return run_handlers[name]()
 
-        folders = self.folders
-        if name == "list_documents":
-            return self.list_documents(argument("query"), arguments.get("page", 1))
-        if name == "search_documents":
-            return self.search_documents(argument("query"), argument("folder"))
-        if name == "check_document":
-            return self.check_document(argument("path"))
-        if name == "check_folder":
-            return self.check_folder(argument("folder"))
-        if name == "open_document":
-            return self.open_document(argument("path"))
-        if name == "save_clean_copy":
-            return self.save_clean_copy(argument("path"))
-        if name == "request_unmask":
-            return self.request_unmask(argument("path"), arguments.get("id"), argument("reason"))
-        if name == "list_folders":
-            labels = folders.labels()
-            if not labels:
-                return NO_FOLDER
-            return "complydoc can open documents from:\n" + "\n".join(
-                f"- {label} ({path})" for label, path in labels.items()
-            )
-        if name == "choose_folder":
-            chosen = self.picker("Choose a folder complydoc may open documents from")
-            if chosen is None:
-                return "No folder was chosen; nothing changed."
-            label = folders.add(chosen)
-            return f"complydoc can now open documents from {label} ({chosen})."
-        if name == "choose_file":
-            return self.choose_file()
-        if name == "open_latest":
-            return self.open_latest()
-        if name == "show_drop_zone":
-            return self.show_drop_zone()
-        if name == "receive_document":
-            return self.receive_document(argument("name"), argument("content"))
-        if name == "remove_folder":
-            removed = folders.remove(argument("name"))
-            return f"complydoc no longer opens documents from {removed}."
-        raise ToolError(f"No tool called {name!r}.")
+        handlers: dict[str, Callable[[], str]] = {
+            "list_documents": lambda: self.list_documents(
+                argument("query"), arguments.get("page", 1)
+            ),
+            "search_documents": lambda: self.search_documents(
+                argument("query"), argument("folder")
+            ),
+            "check_document": lambda: self.check_document(argument("path")),
+            "check_folder": lambda: self.check_folder(argument("folder")),
+            "open_document": lambda: self.open_document(argument("path")),
+            "save_clean_copy": lambda: self.save_clean_copy(argument("path")),
+            "request_unmask": lambda: self.request_unmask(
+                argument("path"), arguments.get("id"), argument("reason")
+            ),
+            "list_folders": self._list_folders_text,
+            "choose_folder": self._choose_folder_text,
+            "choose_file": self.choose_file,
+            "open_latest": self.open_latest,
+            "show_drop_zone": self.show_drop_zone,
+            "receive_document": lambda: self.receive_document(
+                argument("name"), argument("content")
+            ),
+            "remove_folder": lambda: (
+                f"complydoc no longer opens documents from {self.folders.remove(argument('name'))}."
+            ),
+        }
+        handler = handlers.get(name)
+        if handler is None:
+            raise ToolError(f"No tool called {name!r}.")
+        return handler()
 
 
 def _capped(lines: list[str], limit: int, how: str) -> str:
@@ -637,6 +662,58 @@ def _shows_apps(capabilities: dict[str, Any]) -> bool:
     return False
 
 
+def _handle_initialize(
+    server: Server, params: dict[str, Any], client: _Client | None
+) -> dict[str, Any]:
+    capabilities = params.get("capabilities") or {}
+    if client is not None and isinstance(capabilities, dict) and "elicitation" in capabilities:
+        server.ask = client.ask
+    if isinstance(capabilities, dict) and _shows_apps(capabilities):
+        server.apps = True
+    return {
+        "protocolVersion": params.get("protocolVersion") or PROTOCOL,
+        "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
+        "serverInfo": {
+            "name": "complydoc",
+            "title": "complydoc",
+            "version": __version__,
+            "websiteUrl": "https://complydoc.io/",
+            "icons": _icons(),
+        },
+        "instructions": server.instructions(),
+    }
+
+
+def _handle_tools_call(server: Server, params: dict[str, Any]) -> dict[str, Any]:
+    arguments = params.get("arguments") or {}
+    if not isinstance(arguments, dict):
+        return _call_tool(server, "", {}, "The tool's arguments must be an object.")
+    return _call_tool(server, str(params.get("name")), arguments)
+
+
+def _handle_resources_list(server: Server, params: dict[str, Any]) -> dict[str, Any]:
+    cursor = params.get("cursor")
+    if cursor is not None and not str(cursor).isdigit():
+        raise _RequestError(-32602, f"Not a cursor this server gave: {cursor!r}")
+    return server.resources(cursor)
+
+
+def _handle_resources_read(server: Server, params: dict[str, Any]) -> dict[str, Any]:
+    try:
+        return server.read_resource(str(params.get("uri", "")))
+    except (ToolError, FolderError) as error:
+        raise _RequestError(-32002, str(error)) from error
+
+
+def _handle_prompts_get(params: dict[str, Any]) -> dict[str, Any]:
+    try:
+        return get_prompt(str(params.get("name")), params.get("arguments") or {})
+    except KeyError as error:
+        raise _RequestError(-32602, f"No prompt called {error}") from error
+    except ValueError as error:
+        raise _RequestError(-32602, str(error)) from error
+
+
 def _handle(
     server: Server, request: dict[str, Any], client: _Client | None = None
 ) -> dict[str, Any]:
@@ -644,55 +721,21 @@ def _handle(
     params = request.get("params") or {}
     if not isinstance(params, dict):
         raise _RequestError(-32602, "params must be an object")
-    if method == "initialize":
-        capabilities = params.get("capabilities") or {}
-        if client is not None and isinstance(capabilities, dict) and "elicitation" in capabilities:
-            server.ask = client.ask
-        if isinstance(capabilities, dict) and _shows_apps(capabilities):
-            server.apps = True
-        return {
-            "protocolVersion": params.get("protocolVersion") or PROTOCOL,
-            "capabilities": {"tools": {}, "resources": {}, "prompts": {}},
-            "serverInfo": {
-                "name": "complydoc",
-                "title": "complydoc",
-                "version": __version__,
-                "websiteUrl": "https://complydoc.io/",
-                "icons": _icons(),
-            },
-            "instructions": server.instructions(),
-        }
-    if method == "ping":
-        return {}
-    if method == "tools/list":
-        return {"tools": server.tools()}
-    if method == "tools/call":
-        arguments = params.get("arguments") or {}
-        if not isinstance(arguments, dict):
-            return _call_tool(server, "", {}, "The tool's arguments must be an object.")
-        return _call_tool(server, str(params.get("name")), arguments)
-    if method == "resources/list":
-        cursor = params.get("cursor")
-        if cursor is not None and not str(cursor).isdigit():
-            raise _RequestError(-32602, f"Not a cursor this server gave: {cursor!r}")
-        return server.resources(cursor)
-    if method == "resources/templates/list":
-        return {"resourceTemplates": []}
-    if method == "resources/read":
-        try:
-            return server.read_resource(str(params.get("uri", "")))
-        except (ToolError, FolderError) as error:
-            raise _RequestError(-32002, str(error)) from error
-    if method == "prompts/list":
-        return {"prompts": PROMPTS}
-    if method == "prompts/get":
-        try:
-            return get_prompt(str(params.get("name")), params.get("arguments") or {})
-        except KeyError as error:
-            raise _RequestError(-32602, f"No prompt called {error}") from error
-        except ValueError as error:
-            raise _RequestError(-32602, str(error)) from error
-    raise _RequestError(-32601, "Method not found")
+    routes: dict[str, Callable[[], dict[str, Any]]] = {
+        "initialize": lambda: _handle_initialize(server, params, client),
+        "ping": lambda: {},
+        "tools/list": lambda: {"tools": server.tools()},
+        "tools/call": lambda: _handle_tools_call(server, params),
+        "resources/list": lambda: _handle_resources_list(server, params),
+        "resources/templates/list": lambda: {"resourceTemplates": []},
+        "resources/read": lambda: _handle_resources_read(server, params),
+        "prompts/list": lambda: {"prompts": PROMPTS},
+        "prompts/get": lambda: _handle_prompts_get(params),
+    }
+    handler = routes.get(str(method)) if isinstance(method, str) else None
+    if handler is None:
+        raise _RequestError(-32601, "Method not found")
+    return handler()
 
 
 def _call_tool(

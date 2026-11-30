@@ -1,5 +1,13 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { ArrowDownUpIcon, ChevronRightIcon, CopyIcon, FileTextIcon, FolderIcon, FolderOpenIcon, ShieldAlertIcon } from "lucide-react";
+import {
+  ArrowsDownUpIcon,
+  CaretRightIcon,
+  CopyIcon,
+  FileTextIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  ShieldWarningIcon,
+} from "@phosphor-icons/react";
 import { DataTable, type Columns } from "@/components/DataTable";
 import { Hint } from "@/components/Hint";
 import { Button } from "@/components/ui/button";
@@ -78,7 +86,7 @@ function columnsFor(vision: boolean, thresholds: Thresholds, has: Filled): Colum
                 aria-expanded={open}
                 className="rounded-sm text-muted-foreground hover:text-foreground"
               >
-                <ChevronRightIcon className={cn("size-4 transition-transform", open && "rotate-90")} />
+                <CaretRightIcon className={cn("size-4 transition-transform", open && "rotate-90")} />
               </button>
             ) : (
               <span className="size-4" />
@@ -136,7 +144,7 @@ function columnsFor(vision: boolean, thresholds: Thresholds, has: Filled): Colum
                   {formatPercent(value)}
                   {row.original.document?.reordered && (
                     <span title="A reader held the same words in another order" className="inline-flex">
-                      <ArrowDownUpIcon className="size-3" aria-label="reordered" />
+                      <ArrowsDownUpIcon className="size-3" aria-label="reordered" />
                     </span>
                   )}
                 </ScoreRing>
@@ -167,7 +175,7 @@ function columnsFor(vision: boolean, thresholds: Thresholds, has: Filled): Colum
         cell: ({ getValue }) =>
           getValue() > 0 ? (
             <span className="inline-flex items-center gap-1.5 text-destructive tabular-nums">
-              <ShieldAlertIcon className="size-3.5" aria-hidden="true" />
+              <ShieldWarningIcon className="size-3.5" aria-hidden="true" />
               {formatCount(getValue())}
             </span>
           ) : (

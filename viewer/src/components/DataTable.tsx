@@ -13,14 +13,14 @@ import {
 } from "@tanstack/react-table";
 import {
   ArrowDownIcon,
-  ArrowUpDownIcon,
+  ArrowsDownUpIcon,
   ArrowUpIcon,
-  InboxIcon,
-  ListFilterIcon,
-  SearchIcon,
-  SearchXIcon,
-  type LucideIcon,
-} from "lucide-react";
+  TrayIcon,
+  FunnelSimpleIcon,
+  MagnifyingGlassIcon,
+  MagnifyingGlassMinusIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import { EmptyState } from "@/components/EmptyState";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -87,13 +87,13 @@ interface DataTableProps<T> {
    */
   bulkActions?: (rows: T[], clear: () => void) => ReactNode;
   /** What to say when there are no rows at all, rather than none that match. */
-  empty?: { icon: LucideIcon; title: string; description?: ReactNode };
+  empty?: { icon: Icon; title: string; description?: ReactNode };
 }
 
 const SORT_ICON = {
   asc: ArrowUpIcon,
   desc: ArrowDownIcon,
-  none: ArrowUpDownIcon,
+  none: ArrowsDownUpIcon,
 };
 
 /**
@@ -172,7 +172,7 @@ export function DataTable<T>({
         <div className="flex flex-wrap items-center justify-between gap-3">
           {search !== undefined && (
             <div className="relative w-full max-w-sm">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <MagnifyingGlassIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
                 value={query}
@@ -285,18 +285,22 @@ export function DataTable<T>({
                 <TableCell colSpan={shown.length} className="p-0 whitespace-normal">
                   {rows.length === 0 ? (
                     <EmptyState
-                      icon={empty?.icon ?? InboxIcon}
+                      icon={empty?.icon ?? TrayIcon}
                       title={empty?.title ?? "Nothing here yet"}
                       description={empty?.description}
                     />
                   ) : query ? (
                     <EmptyState
-                      icon={SearchXIcon}
+                      icon={MagnifyingGlassMinusIcon}
                       title={`Nothing matches “${query}”`}
                       description="Try fewer words, or part of a file name."
                     />
                   ) : (
-                    <EmptyState icon={ListFilterIcon} title="Nothing in this view" description="Clear the filter to see every row." />
+                    <EmptyState
+                      icon={FunnelSimpleIcon}
+                      title="Nothing in this view"
+                      description="Clear the filter to see every row."
+                    />
                   )}
                 </TableCell>
               </TableRow>

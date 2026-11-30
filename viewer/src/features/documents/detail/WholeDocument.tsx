@@ -1,4 +1,4 @@
-import { FileStackIcon } from "lucide-react";
+import { FilesIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +26,7 @@ export function WholeDocument({ report, document }: { report: Report; document: 
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="sm">
-          <FileStackIcon />
+          <FilesIcon />
           Whole
         </Button>
       </PopoverTrigger>
@@ -34,8 +34,8 @@ export function WholeDocument({ report, document }: { report: Report; document: 
         <PopoverHeader>
           <PopoverTitle>Sent whole, as a PDF</PopoverTitle>
           <PopoverDescription>
-            Each page as the provider reads a PDF: its text and an image of it, or 258 tokens a page on Gemini.
-            Input for one question; the answer is extra.
+            Each page as the provider reads a PDF: its text and an image of it, or 258 tokens a page on Gemini. Input
+            for one question; the answer is extra.
           </PopoverDescription>
         </PopoverHeader>
         <table className="w-full text-sm" aria-label="Sent whole">

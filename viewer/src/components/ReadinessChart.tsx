@@ -53,7 +53,11 @@ export function ReadinessChart({ score, value, tone, caption, bands, small = fal
 
   return (
     <figure className={cn("m-0 flex flex-col items-center", small ? "gap-2.5" : "gap-4")}>
-      <ChartContainer config={config} className={cn("aspect-square", small ? "size-28" : "size-40")} initialDimension={{ width: SIZE, height: SIZE }}>
+      <ChartContainer
+        config={config}
+        className={cn("aspect-square", small ? "size-28" : "size-40")}
+        initialDimension={{ width: SIZE, height: SIZE }}
+      >
         <PieChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
           <Pie
             data={data}

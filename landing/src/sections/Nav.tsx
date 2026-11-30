@@ -2,7 +2,7 @@ import { Logo } from "@/components/Logo";
 import { ModeToggle } from "@/components/ModeToggle";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/useTheme";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { links, VEIL, VERSION } from "@/links";
 
 /** The pages besides this one, each in a folder of its own. */
@@ -24,7 +24,11 @@ export function Nav({ home = "" }: { home?: string }) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-6">
-        <a href={home || "#top"} data-page={home ? "" : undefined} aria-label={home ? "complydoc, home" : "complydoc, back to the top"}>
+        <a
+          href={home || "#top"}
+          data-page={home ? "" : undefined}
+          aria-label={home ? "complydoc, home" : "complydoc, back to the top"}
+        >
           <Logo size={20} />
         </a>
         <nav aria-label="Pages" className="hidden items-center gap-1 md:flex">
@@ -46,7 +50,7 @@ export function Nav({ home = "" }: { home?: string }) {
           <Button variant="ghost" size="sm" asChild>
             <a href={VEIL}>
               Meet Veil
-              <ArrowUpRight aria-hidden="true" className="text-muted-foreground" />
+              <ArrowUpRightIcon aria-hidden="true" className="text-muted-foreground" />
             </a>
           </Button>
           <Button variant="ghost" size="sm" asChild>

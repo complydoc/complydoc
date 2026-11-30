@@ -73,7 +73,11 @@ describe("DataTable", () => {
 
 describe("Section", () => {
   it("names the region by its heading", () => {
-    render(<Section title="In numbers" aside="9 documents">content</Section>);
+    render(
+      <Section title="In numbers" aside="9 documents">
+        content
+      </Section>,
+    );
     const section = screen.getByRole("region", { name: "In numbers" });
     expect(within(section).getByRole("heading", { level: 2 })).toHaveTextContent("In numbers");
     expect(within(section).getByText("9 documents")).toBeInTheDocument();

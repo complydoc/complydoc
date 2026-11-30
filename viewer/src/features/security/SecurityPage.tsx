@@ -1,4 +1,4 @@
-import { ShieldCheckIcon } from "lucide-react";
+import { ShieldCheckIcon } from "@phosphor-icons/react";
 import { EmptyState } from "@/components/EmptyState";
 import { BarList } from "@/components/BarList";
 import { NotInRun } from "@/components/NotInRun";

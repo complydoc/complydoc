@@ -1,4 +1,4 @@
-import { SquareTerminalIcon } from "lucide-react";
+import { TerminalWindowIcon } from "@phosphor-icons/react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +22,7 @@ export function CommandTerminal({ lines, className }: CommandTerminalProps) {
   return (
     <figure className={cn("overflow-hidden rounded-xl border bg-card", className)}>
       <figcaption className="flex h-10 items-center gap-2 border-b bg-muted/40 px-3 text-xs text-muted-foreground">
-        <SquareTerminalIcon className="size-4" />
+        <TerminalWindowIcon className="size-4" />
         <span className="font-mono">Terminal</span>
       </figcaption>
       <ScrollArea className="w-full">

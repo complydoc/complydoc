@@ -1,4 +1,4 @@
-import { Trash2Icon } from "lucide-react";
+import { TrashIcon } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,7 +106,7 @@ export function IgnoredSection({ lastRun }: { lastRun: IgnoreRule[] | null }) {
                   aria-label={`Stop ignoring ${entry.what ?? entry.finding}`}
                   onClick={() => void unignore(entry.finding)}
                 >
-                  <Trash2Icon />
+                  <TrashIcon />
                 </Button>
               </ItemActions>
             )}

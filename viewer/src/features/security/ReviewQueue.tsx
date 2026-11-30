@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, EyeOffIcon, Undo2Icon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, EyeSlashIcon, ArrowUUpLeftIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
 import { SeverityIcon } from "@/components/LevelIcons";
@@ -181,7 +181,7 @@ export function ReviewQueue({ report, at }: { report: Report; at: number }) {
               <span className="text-muted-foreground">Ignored: {ignoredEntry.reason}</span>
               {editable && fingerprint && (
                 <Button variant="ghost" size="sm" onClick={() => void unignore(fingerprint)}>
-                  <Undo2Icon />
+                  <ArrowUUpLeftIcon />
                   Stop ignoring
                 </Button>
               )}
@@ -214,7 +214,7 @@ export function ReviewQueue({ report, at }: { report: Report; at: number }) {
                   Keep <Key>C</Key>
                 </Button>
                 <Button type="submit" size="sm" variant="outline" disabled={!reason.trim() || saving}>
-                  <EyeOffIcon />
+                  <EyeSlashIcon />
                   Ignore with this reason <Key>I</Key>
                 </Button>
               </div>

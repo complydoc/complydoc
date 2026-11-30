@@ -36,13 +36,6 @@ from complydoc.extraction.extract import tokenizer_for
 from complydoc.extraction.facts import FUZZY_THRESHOLD, Fact, as_facts, find_fact
 from complydoc.extraction.retrieval import Question, QuestionResult, as_questions, check_questions
 from complydoc.extraction.strings import find_hidden, mask_text, resolve_config, scan_text
-from complydoc.loaders.inspection import (
-    ABSOLUTE_PATH,
-    SOURCE_KEYS,
-    document_content,
-    load_items,
-    loader_name,
-)
 from complydoc.utils.frames import to_frame
 
 __all__ = [
@@ -235,6 +228,8 @@ def inspect_chunks(
     `max_tokens` enables the `oversized` flag. Token counts use `model`'s encoding,
     or the headline model's.
     """
+    from complydoc.loaders.inspection import document_content, load_items, loader_name
+
     settings = resolve_config(config)
     fact_list = as_facts(facts or ())
     question_list = as_questions(questions or ())
@@ -319,6 +314,8 @@ def _as_llama_documents(documents: list[Any]) -> list[Any]:
         return documents
     from llama_index.core import Document as LlamaDocument
 
+    from complydoc.loaders.inspection import document_content
+
     made = []
     for document in documents:
         if hasattr(document, "id_"):
@@ -330,6 +327,8 @@ def _as_llama_documents(documents: list[Any]) -> list[Any]:
 
 
 def _source(metadata: Mapping[str, Any]) -> str | None:
+    from complydoc.loaders.inspection import SOURCE_KEYS
+
     return next((str(metadata[k]) for k in SOURCE_KEYS if metadata.get(k)), None)
 
 
@@ -342,6 +341,8 @@ def _page(metadata: Mapping[str, Any]) -> int | None:
 
 
 def _document_texts(documents: list[Any]) -> list[str]:
+    from complydoc.loaders.inspection import document_content
+
     grouped: dict[str | None, list[str]] = {}
     for item in documents:
         text, metadata = document_content(item)
@@ -351,6 +352,8 @@ def _document_texts(documents: list[Any]) -> list[str]:
 
 def _page_texts(documents: list[Any]) -> dict[tuple[str | None, int | None], str]:
     """Each page's text as the splitter was given it, by source and page."""
+    from complydoc.loaders.inspection import document_content
+
     texts: dict[tuple[str | None, int | None], str] = {}
     for item in documents:
         text, metadata = document_content(item)
@@ -377,6 +380,8 @@ def _inspect(
     max_tokens: int | None,
     pages: dict[tuple[str | None, int | None], str] | None = None,
 ) -> list[InspectedChunk]:
+    from complydoc.loaders.inspection import ABSOLUTE_PATH
+
     seen: set[str] = set()
     inspected = []
     cursors: dict[tuple[str | None, int | None], int] = {}

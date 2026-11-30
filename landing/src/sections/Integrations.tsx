@@ -1,4 +1,4 @@
-import { FlaskConicalIcon, WorkflowIcon } from "lucide-react";
+import { FlaskIcon, TreeStructureIcon } from "@phosphor-icons/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CodeTabs, type CodeTab } from "@/components/CodeTabs";
 import { Section, TextLink } from "@/components/Section";
@@ -84,7 +84,7 @@ report.to_pandas("loaders")   # text, identifiers, facts, failures and time per 
   {
     value: "pytest",
     label: "pytest",
-    icon: <FlaskConicalIcon />,
+    icon: <FlaskIcon />,
     lang: "python",
     code: `import complydoc as cd
 
@@ -99,7 +99,7 @@ def test_documents_are_safe_to_index():
   {
     value: "ci",
     label: "GitHub Actions",
-    icon: <WorkflowIcon />,
+    icon: <TreeStructureIcon />,
     lang: "yaml",
     code: `on:
   pull_request:

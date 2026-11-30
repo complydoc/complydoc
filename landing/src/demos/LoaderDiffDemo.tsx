@@ -1,4 +1,4 @@
-import { CheckIcon, CircleAlertIcon } from "lucide-react";
+import { CheckIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -60,12 +60,7 @@ export function LoaderDiffDemo() {
             alt={`${PAGE.file}, page ${PAGE.page}: ${PAGE.story}`}
             className="h-auto w-full opacity-80"
           />
-          <svg
-            viewBox="0 0 1 1"
-            preserveAspectRatio="none"
-            aria-hidden
-            className="absolute inset-0 size-full"
-          >
+          <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full">
             {LINES[focus]?.map(([x1, y1, x2, y2], index) => (
               <line
                 key={`${focus}-${index}`}
@@ -84,16 +79,13 @@ export function LoaderDiffDemo() {
             Reading order
           </figcaption>
         </figure>
-        <Reading
-          tokens={focus === LEFT ? diff.left : diff.right}
-          tone={focus === LEFT ? "lost" : "added"}
-        />
+        <Reading tokens={focus === LEFT ? diff.left : diff.right} tone={focus === LEFT ? "lost" : "added"} />
       </div>
 
       <ul className="grid gap-2 text-xs sm:grid-cols-2">
         {[LEFT, RIGHT].map((name) => {
           const kept = PAGE.fact.found[name] === "exact";
-          const Icon = kept ? CheckIcon : CircleAlertIcon;
+          const Icon = kept ? CheckIcon : WarningCircleIcon;
           return (
             <li key={name} className="flex items-start gap-2 rounded-lg bg-muted/50 px-3 py-2">
               <Icon aria-hidden className={cn("mt-px size-3.5 shrink-0", kept ? "text-success" : "text-warning")} />

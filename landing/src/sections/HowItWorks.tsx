@@ -44,7 +44,7 @@ export function HowItWorks() {
     >
       <div className="flex flex-col">
         <Stage
-          step="01 · route"
+          step="route"
           title="Each page goes the cheapest way that reads it"
           more={<TextLink href="router/">How the router works</TextLink>}
           evidence={
@@ -57,12 +57,12 @@ export function HowItWorks() {
             </div>
           }
         >
-          The router measures every page before anything is sent. A page with a good text layer is read as text, a
-          scan goes to local OCR, and only a page with charts or handwriting goes to a vision model. Hover a page to
-          see why it went where it did.
+          The router measures every page before anything is sent. A page with a good text layer is read as text, a scan
+          goes to local OCR, and only a page with charts or handwriting goes to a vision model. Hover a page to see why
+          it went where it did.
         </Stage>
         <Stage
-          step="02 · check"
+          step="check"
           title="Personal data and hidden instructions, found before indexing"
           more={<TextLink href={links.hiddenContent}>How hidden text is found</TextLink>}
           evidence={
@@ -78,7 +78,7 @@ export function HowItWorks() {
           flagged. The network is blocked while this runs.
         </Stage>
         <Stage
-          step="03 · trace"
+          step="trace"
           title="Every step written down, page by page"
           more={<TextLink href={links.reportSchema}>The report format</TextLink>}
           evidence={
@@ -89,7 +89,8 @@ export function HowItWorks() {
             />
           }
         >
-          The report keeps the text the loader returned for every page, with each finding, route and timing. Open it in the viewer, diff two runs, or fail a build in CI when ingestion gets worse.
+          The report keeps the text the loader returned for every page, with each finding, route and timing. Open it in
+          the viewer, diff two runs, or fail a build in CI when ingestion gets worse.
         </Stage>
       </div>
     </Section>

@@ -1,4 +1,4 @@
-import { ChevronsUpDownIcon, EyeIcon } from "lucide-react";
+import { CaretUpDownIcon, EyeIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import {
   ModelSelector,
@@ -35,7 +35,12 @@ export function ModelPicker({ label, models, value, onChange, visionOnly = false
   return (
     <ModelSelector open={open} onOpenChange={setOpen}>
       <ModelSelectorTrigger asChild>
-        <Button variant="outline" size="sm" aria-label={label} className="max-w-64 min-w-0 shrink justify-between gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={label}
+          className="max-w-64 min-w-0 shrink justify-between gap-2"
+        >
           {visionOnly && <EyeIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />}
           {value ? (
             <>
@@ -45,7 +50,7 @@ export function ModelPicker({ label, models, value, onChange, visionOnly = false
           ) : (
             <ModelSelectorName className="text-muted-foreground">No priced model</ModelSelectorName>
           )}
-          <ChevronsUpDownIcon className="size-3.5 opacity-50" />
+          <CaretUpDownIcon className="size-3.5 opacity-50" />
         </Button>
       </ModelSelectorTrigger>
       <ModelSelectorContent title={label}>

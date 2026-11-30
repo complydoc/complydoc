@@ -1,4 +1,4 @@
-import { PlayIcon } from "lucide-react";
+import { PlayIcon } from "@phosphor-icons/react";
 import { NotInRun } from "@/components/NotInRun";
 import { Section, SectionStack } from "@/components/Section";
 import { Stat, StatGrid } from "@/components/Stat";
@@ -28,7 +28,12 @@ function Overview({ evals }: { evals: EvalSummary }) {
           note={best ? `${best.reader}, ${best.kept} of ${best.total}` : undefined}
           tone={rate === 1 ? "good" : rate < 0.5 ? "bad" : "warn"}
         />
-        <Stat label="Near misses" value={formatCount(near)} tone={near ? "warn" : "neutral"} note="read close, not as written" />
+        <Stat
+          label="Near misses"
+          value={formatCount(near)}
+          tone={near ? "warn" : "neutral"}
+          note="read close, not as written"
+        />
         <Stat
           label="Failed by every reading"
           value={formatCount(lost)}

@@ -1,4 +1,10 @@
-import { ChevronsDownUpIcon, ChevronsUpDownIcon, SearchIcon, ShieldAlertIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  ArrowsInLineVerticalIcon,
+  ArrowsOutLineVerticalIcon,
+  MagnifyingGlassIcon,
+  ShieldWarningIcon,
+  WarningIcon,
+} from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { tickLabel, ticks } from "@/report/timeAxis";
@@ -146,7 +152,7 @@ export function Waterfall({ roots: tree, selected, onSelect, total }: WaterfallP
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-10 shrink-0 items-center gap-2 border-b px-3">
         <label className="flex min-w-0 flex-1 items-center gap-2">
-          <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" />
+          <MagnifyingGlassIcon className="size-3.5 shrink-0 text-muted-foreground" />
           <input
             type="search"
             value={filter.query}
@@ -161,7 +167,7 @@ export function Waterfall({ roots: tree, selected, onSelect, total }: WaterfallP
           onToggle={() => setFilter({ ...filter, identifiers: !filter.identifiers })}
           label="Only calls that passed on an identifier"
         >
-          <ShieldAlertIcon className="size-3.5" />
+          <ShieldWarningIcon className="size-3.5" />
           Identifiers
         </Only>
         <Only
@@ -169,7 +175,7 @@ export function Waterfall({ roots: tree, selected, onSelect, total }: WaterfallP
           onToggle={() => setFilter({ ...filter, problems: !filter.problems })}
           label="Only calls with a warning or an error"
         >
-          <TriangleAlertIcon className="size-3.5" />
+          <WarningIcon className="size-3.5" />
           Problems
         </Only>
       </div>
@@ -184,7 +190,11 @@ export function Waterfall({ roots: tree, selected, onSelect, total }: WaterfallP
               title={allFolded ? "Expand all" : "Collapse all"}
               className="flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
             >
-              {allFolded ? <ChevronsUpDownIcon className="size-3.5" /> : <ChevronsDownUpIcon className="size-3.5" />}
+              {allFolded ? (
+                <ArrowsOutLineVerticalIcon className="size-3.5" />
+              ) : (
+                <ArrowsInLineVerticalIcon className="size-3.5" />
+              )}
             </button>
           )}
         </span>

@@ -1,6 +1,6 @@
 import { servedReadOnly } from "@/hooks/useLocalReports";
 import { useState } from "react";
-import { EyeOffIcon, Undo2Icon } from "lucide-react";
+import { EyeSlashIcon, ArrowUUpLeftIcon } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,7 +46,7 @@ export function IgnoreButton({ fingerprint, what, quiet = false }: IgnoreButtonP
         </Badge>
         {editable && (
           <Button variant="ghost" size="icon-sm" aria-label="Stop ignoring" onClick={() => void unignore(fingerprint)}>
-            <Undo2Icon />
+            <ArrowUUpLeftIcon />
           </Button>
         )}
       </span>
@@ -77,7 +77,7 @@ export function IgnoreButton({ fingerprint, what, quiet = false }: IgnoreButtonP
               "opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100",
           )}
         >
-          <EyeOffIcon />
+          <EyeSlashIcon />
           Ignore
         </Button>
       </PopoverTrigger>

@@ -12,13 +12,15 @@ from __future__ import annotations
 
 import os
 from collections.abc import Iterable, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from complydoc.extraction.facts import FUZZY_THRESHOLD, Fact, check_facts
 from complydoc.report.compare import diff_reports
 from complydoc.report.json_reader import load_report
 from complydoc.report.models import AuditReport
 from complydoc.sensitive.base import EVIDENCE_ORDER, SEVERITY_WEIGHT
+
+if TYPE_CHECKING:  # pragma: no cover - type-checking imports only
+    from complydoc.extraction.facts import Fact
 
 __all__ = ["Expectation", "ExpectationError", "expect"]
 
@@ -113,14 +115,17 @@ class Expectation:
         return self._check(f"global readiness of at least {score}", failures)
 
     def facts_found(
-        self, facts: Iterable[Fact | str] | None = None, *, threshold: float = FUZZY_THRESHOLD
+        self, facts: Iterable[Fact | str] | None = None, *, threshold: float | None = None
     ) -> Expectation:
         """Every fact found by every loader.
 
         Without `facts`, uses the facts of a `compare_loaders` report.
         """
         if facts is not None:
-            checks = check_facts(self.report, facts, threshold=threshold)
+            from complydoc.extraction.facts import FUZZY_THRESHOLD, check_facts
+
+            effective = FUZZY_THRESHOLD if threshold is None else threshold
+            checks = check_facts(self.report, facts, threshold=effective)
         elif self.report.loader_comparison is not None:
             checks = self.report.loader_comparison.facts
         else:

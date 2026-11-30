@@ -1,4 +1,4 @@
-import { ArrowRightIcon, type LucideIcon } from "lucide-react";
+import { ArrowRightIcon, type Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 import { HUE_TEXT, type Hue } from "@/components/hues";
@@ -16,7 +16,7 @@ export function LinkStat({
   label: string;
   value: ReactNode;
   note?: string;
-  icon: LucideIcon;
+  icon: Icon;
   hue: Hue;
 }) {
   return (
@@ -45,4 +45,3 @@ export function SeeAll({ href, children }: { href: string; children: ReactNode }
     </a>
   );
 }
-

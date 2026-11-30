@@ -39,12 +39,10 @@ from dataclasses import dataclass, field
 
 from complydoc.config.schema import RoutingConfig
 from complydoc.ingest.base import Document, Page
+from complydoc.report.routing import ROUTES
 from complydoc.utils.geometry import coverage_fraction
 
 __all__ = ["ROUTES", "DocumentRouting", "PageRoute", "plan_routes"]
-
-ROUTES = ("text", "ocr", "vision")
-"""Cheapest first."""
 
 _EDGE_PUNCTUATION = ".,;:!?()[]\"'"
 _NUMBER = re.compile(r"[\d][\d.,:/%\-]*")

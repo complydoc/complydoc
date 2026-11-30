@@ -331,7 +331,8 @@ def _aligned_tables(plumber_page: Any, words: list[Any], text: str = "") -> list
 
         try:
             grid = [[(cell or "").strip() for cell in row] for row in candidate.extract()]
-        except Exception:
+        except Exception as exc:
+            _log.debug("skipping unextractable PDF table candidate: %s", exc)
             continue
         filled = [row for row in grid if any(row)]
         columns = max((len(row) for row in filled), default=0)
@@ -355,6 +356,7 @@ def _aligned_tables(plumber_page: Any, words: list[Any], text: str = "") -> list
     return found
 
 
+_log = logging.getLogger(__name__)
 _INVISIBLE = 3
 """The PDF text render mode that paints nothing."""
 
@@ -392,6 +394,15 @@ def _wants_pdfium(options: IngestOptions) -> bool:
     return False
 
 
+def _pdfium_page(pdfium_doc: Any, index: int) -> Any:
+    if pdfium_doc is None or index >= len(pdfium_doc):
+        return None
+    try:
+        return pdfium_doc[index]
+    except Exception:
+        return None
+
+
 def _open_pdfium(path: Path, password: str) -> Any:
     try:
         import pypdfium2 as pdfium
@@ -427,7 +438,8 @@ def _render_pages(path: Path, password: str, indices: list[int], dpi: int) -> di
                 bitmap = page.render(scale=scale, grayscale=True)
                 # `convert` copies, so the picture outlives the bitmap it was read from.
                 rendered[index] = bitmap.to_pil().convert("L")
-            except Exception:
+            except Exception as exc:
+                _log.debug("skipping PDF page %d render: %s", index, exc)
                 continue
             finally:
                 # pdfium keeps a page's decoded content and its bitmap until they are
@@ -445,50 +457,44 @@ class PdfLoader:
     extensions: tuple[str, ...] = (".pdf",)
     format: DocumentFormat = DocumentFormat.PDF
 
-    def load(self, path: Path, options: IngestOptions) -> Document:
-        from complydoc.ingest import ocr as ocr_module
+    @staticmethod
+    def _decrypt(
+        reader: pypdf.PdfReader, path: Path, options: IngestOptions, document: Document
+    ) -> str | None:
+        """Decrypt `reader` if encrypted; return the password used, or None if unreadable."""
+        if not reader.is_encrypted:
+            return ""
+        document.encrypted = True
+        # The supplied password first, then an empty one, which opens a file
+        # that is protected against casual opening but not against reading.
+        for candidate in (options.password, ""):
+            if candidate is None:
+                continue
+            try:
+                if reader.decrypt(candidate):
+                    document.decrypted_with_empty_password = candidate == ""
+                    if candidate == "":
+                        document.load_warnings.append(
+                            "The file is encrypted but opened with an empty password, so it was "
+                            "read in full. Its contents are protected against casual opening only."
+                        )
+                    return candidate
+            except Exception as exc:
+                _log.debug("PDF decrypt attempt failed for %s: %s", path.name, exc)
+                continue
+        document.load_warnings.append(
+            "The file is password protected and neither the supplied password nor "
+            "an empty one opened it, so its content could not be read. Page count, "
+            "text, tables and sensitive data were all left unmeasured."
+            if options.password
+            else "The file is password protected and no password was supplied, so "
+            "its content could not be read. Page count, text, tables and sensitive "
+            "data were all left unmeasured. Pass --password to open it."
+        )
+        return None
 
-        document = Document(path=path, sha256=sha256_of(path), format=self.format)
-
-        try:
-            with _quiet_pypdf():
-                reader = pypdf.PdfReader(str(path))
-        except Exception as exc:
-            raise LoaderError(f"pypdf could not open the file: {exc}") from exc
-
-        password = ""
-        if reader.is_encrypted:
-            document.encrypted = True
-            opened = False
-            # The supplied password first, then an empty one, which opens a file
-            # that is protected against casual opening but not against reading.
-            for candidate in (options.password, ""):
-                if candidate is None:
-                    continue
-                try:
-                    if reader.decrypt(candidate):
-                        opened, password = True, candidate
-                        break
-                except Exception:
-                    continue
-            if not opened:
-                document.load_warnings.append(
-                    "The file is password protected and neither the supplied password nor "
-                    "an empty one opened it, so its content could not be read. Page count, "
-                    "text, tables and sensitive data were all left unmeasured."
-                    if options.password
-                    else "The file is password protected and no password was supplied, so "
-                    "its content could not be read. Page count, text, tables and sensitive "
-                    "data were all left unmeasured. Pass --password to open it."
-                )
-                return document
-            document.decrypted_with_empty_password = password == ""
-            if password == "":
-                document.load_warnings.append(
-                    "The file is encrypted but opened with an empty password, so it was "
-                    "read in full. Its contents are protected against casual opening only."
-                )
-
+    @staticmethod
+    def _read_document_metadata(reader: pypdf.PdfReader, document: Document) -> None:
         try:
             fields = reader.get_fields()
             document.acroform_fields = len(fields) if fields else 0
@@ -501,6 +507,22 @@ class PdfLoader:
         except Exception:
             document.producer = None
 
+    def load(self, path: Path, options: IngestOptions) -> Document:
+        from complydoc.ingest import ocr as ocr_module
+
+        document = Document(path=path, sha256=sha256_of(path), format=self.format)
+
+        try:
+            with _quiet_pypdf():
+                reader = pypdf.PdfReader(str(path))
+        except Exception as exc:
+            raise LoaderError(f"pypdf could not open the file: {exc}") from exc
+
+        password = self._decrypt(reader, path, options, document)
+        if password is None:
+            return document
+        self._read_document_metadata(reader, document)
+
         try:
             with _quiet_pypdf():
                 plumber = pdfplumber.open(str(path), password=password)
@@ -509,19 +531,12 @@ class PdfLoader:
 
         # Opened once, and only when an extractor that reads through it was
         # asked for. The default run never touches it here.
-        pdfium_doc = None
-        if _wants_pdfium(options):
-            pdfium_doc = _open_pdfium(path, password)
+        pdfium_doc = _open_pdfium(path, password) if _wants_pdfium(options) else None
 
         needs_raster: list[int] = []
         with plumber, _quiet_pypdf():
             for index, plumber_page in enumerate(plumber.pages):
-                native = None
-                if pdfium_doc is not None and index < len(pdfium_doc):
-                    try:
-                        native = pdfium_doc[index]
-                    except Exception:
-                        native = None
+                native = _pdfium_page(pdfium_doc, index)
                 page = self._build_page(
                     index, plumber_page, reader, options, document, pdfium_page=native
                 )
@@ -530,15 +545,7 @@ class PdfLoader:
                     page, options
                 ):
                     needs_raster.append(index)
-                # pdfplumber caches every object it parsed off the page, and
-                # holding all of them for the length of the document is what
-                # made a 392-page book use gigabytes. Everything needed
-                # has been copied into `page` by now, and a worker holding one
-                # document at a time keeps memory bounded per worker.
                 _release(plumber_page)
-                # The same holds for pdfium: an open page keeps its parsed content and
-                # its text page until it is closed. Left open, four annual reports
-                # used two thirds more memory than with pdfplumber alone.
                 _close(native)
         _close(pdfium_doc)
 

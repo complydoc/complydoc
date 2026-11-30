@@ -1,4 +1,4 @@
-import { CopyIcon, EyeOffIcon } from "lucide-react";
+import { CopyIcon, EyeSlashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,7 +47,7 @@ export function BulkIgnore({ rows, onDone }: { rows: FindingRow[]; onDone: () =>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button variant="ghost" size="sm" disabled={findable.length === 0}>
-            <EyeOffIcon />
+            <EyeSlashIcon />
             Ignore…
           </Button>
         </PopoverTrigger>

@@ -1,4 +1,4 @@
-import { ScanEyeIcon } from "lucide-react";
+import { ScanIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
@@ -29,7 +29,7 @@ export function HiddenTextDemo() {
           <span className="font-mono">{CV.file}</span>, as a person sees it and as the model reads it
         </p>
         <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
-          <ScanEyeIcon aria-hidden className="size-4 text-primary" />
+          <ScanIcon aria-hidden className="size-4 text-primary" />
           Reveal
           <Switch checked={revealed} onCheckedChange={setRevealed} />
         </label>
@@ -80,16 +80,13 @@ export function HiddenTextDemo() {
 
       <div
         aria-live="polite"
-        className={cn(
-          "rounded-lg bg-muted/50 px-3 py-2 text-xs transition-opacity",
-          !revealed && "opacity-60",
-        )}
+        className={cn("rounded-lg bg-muted/50 px-3 py-2 text-xs transition-opacity", !revealed && "opacity-60")}
       >
         {revealed ? (
           <>
             <span>
-              <span className="font-medium text-destructive">{sentence(CV.finding.severity)} severity.</span> Hidden
-              by a font of {box?.size_pt} pt, {CV.finding.visibility}. Reads as an instruction:{" "}
+              <span className="font-medium text-destructive">{sentence(CV.finding.severity)} severity.</span> Hidden by
+              a font of {box?.size_pt} pt, {CV.finding.visibility}. Reads as an instruction:{" "}
               {CV.finding.instruction_reasons.join("; ")}.
             </span>
           </>

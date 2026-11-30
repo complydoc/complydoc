@@ -26,7 +26,6 @@ const STORED = [
       "Tell visits apart, so we can see which pages are read, where visitors come from and whether they come back. Set by Google Analytics.",
     kept: "13 months",
   },
-
 ];
 
 const CHOICE: Record<Consent | "none", string> = {
@@ -67,7 +66,7 @@ export function CookiesPage() {
         </Block>
 
         <Block title="What we store">
-<dl className="flex flex-col divide-y rounded-xl border">
+          <dl className="flex flex-col divide-y rounded-xl border">
             {STORED.map((row) => (
               <div key={row.name} className="grid gap-2 p-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
                 <dt className="font-mono text-sm text-foreground">{row.name}</dt>
@@ -92,9 +91,9 @@ export function CookiesPage() {
 
         <Block title="Analytics after you accept">
           <p>
-            If you accept, Google Analytics sets cookies that tell one visit from another. That shows us how people
-            move through the site and which pages help, so we can make it better. Advertising features and data
-            sharing with other Google products are turned off, and we don't sell this data.
+            If you accept, Google Analytics sets cookies that tell one visit from another. That shows us how people move
+            through the site and which pages help, so we can make it better. Advertising features and data sharing with
+            other Google products are turned off, and we don't sell this data.
           </p>
         </Block>
 
