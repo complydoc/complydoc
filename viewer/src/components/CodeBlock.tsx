@@ -1,4 +1,4 @@
-import { CheckIcon, ChevronRightIcon, CopyIcon } from "lucide-react";
+import { CheckIcon, CaretRightIcon, CopyIcon } from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -48,7 +48,7 @@ export function CodeBlock({ title, lines, tone = "plain", actions, footer, colla
             onClick={() => setOpen((current) => !current)}
             className="-ml-1 flex items-center gap-1.5 rounded text-xs font-medium tracking-wider text-muted-foreground uppercase hover:text-foreground"
           >
-            <ChevronRightIcon className={cn("size-3.5 transition-transform", open && "rotate-90")} />
+            <CaretRightIcon className={cn("size-3.5 transition-transform", open && "rotate-90")} />
             <h3>{title}</h3>
           </button>
         ) : (

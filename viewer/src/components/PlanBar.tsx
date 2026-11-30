@@ -1,4 +1,4 @@
-import { BookOpenTextIcon, ChevronDownIcon } from "lucide-react";
+import { BookOpenTextIcon, CaretDownIcon } from "@phosphor-icons/react";
 import { ModelPicker } from "@/components/ModelPicker";
 import { ToolName } from "@/components/ToolLogo";
 import { Button } from "@/components/ui/button";
@@ -88,7 +88,7 @@ export function PlanBar() {
           <Button variant="outline" size="sm" className="min-w-0 2xl:hidden">
             <BookOpenTextIcon className="text-muted-foreground" />
             <span className="truncate">{method?.label ?? "Loading plan"}</span>
-            <ChevronDownIcon className="text-muted-foreground" />
+            <CaretDownIcon className="text-muted-foreground" />
           </Button>
         </PopoverTrigger>
         <PopoverContent

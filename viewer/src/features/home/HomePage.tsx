@@ -1,12 +1,11 @@
 import { cn } from "cn";
 import {
-  CircleDollarSignIcon,
-  EyeOffIcon,
-  FileCheckIcon,
+  CurrencyCircleDollarIcon,
+  EyeSlashIcon,
   FileTextIcon,
-  ShieldAlertIcon,
+  ShieldWarningIcon,
   ShieldCheckIcon,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useContext } from "react";
 import { BarList } from "@/components/BarList";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
@@ -82,7 +81,7 @@ export function HomePage({ report }: { report: Report }) {
           <LinkStat
             href="#security"
             label="High-severity identifiers"
-            icon={ShieldAlertIcon}
+            icon={ShieldWarningIcon}
             hue="coral"
             value={formatCount(findings.high)}
             note={`${formatCount(findings.confirmedHigh)} proved by a check`}
@@ -92,7 +91,7 @@ export function HomePage({ report }: { report: Report }) {
           <LinkStat
             href="#security"
             label="Hidden instructions"
-            icon={EyeOffIcon}
+            icon={EyeSlashIcon}
             hue="amber"
             value={formatCount(hidden)}
             note={
@@ -108,7 +107,7 @@ export function HomePage({ report }: { report: Report }) {
           <LinkStat
             href="#cost"
             label="To read it all"
-            icon={CircleDollarSignIcon}
+            icon={CurrencyCircleDollarIcon}
             hue="mint"
             value={formatPageUsd(totals.usd)}
             note={[plan.text?.name, totals.seconds !== null ? formatSeconds(totals.seconds) : null]
@@ -211,7 +210,7 @@ export function HomePage({ report }: { report: Report }) {
             >
               {documents.length === 0 ? (
                 <EmptyState
-                  icon={FileCheckIcon}
+                  icon={FileTextIcon}
                   title="Nothing stands out"
                   description="No document has a finding worth opening first."
                 />
@@ -250,7 +249,7 @@ export function HomePage({ report }: { report: Report }) {
         >
           {byCost.length === 0 ? (
             <EmptyState
-              icon={CircleDollarSignIcon}
+              icon={CurrencyCircleDollarIcon}
               title="Nothing to price"
               description="No document could be priced on the model chosen."
               className="py-6"

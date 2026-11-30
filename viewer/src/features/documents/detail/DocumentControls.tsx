@@ -1,4 +1,4 @@
-import { EyeIcon, EyeOffIcon, ScissorsIcon, ShieldAlertIcon, TextSearchIcon } from "lucide-react";
+import { EyeIcon, EyeSlashIcon, ScissorsIcon, ShieldWarningIcon, FileMagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -32,7 +32,7 @@ export function EyeToggle({
             onClick={() => onChange(!on)}
             aria-label={on ? "Mask the values" : "Show the values"}
           >
-            {on ? <EyeIcon /> : <EyeOffIcon />}
+            {on ? <EyeIcon /> : <EyeSlashIcon />}
             {on ? "Values shown" : "Masked"}
           </Button>
         </span>
@@ -85,11 +85,15 @@ const NONE = "__none__";
 export type Layer = "identifier" | "hidden" | "chunks";
 
 const LAYERS: Record<Layer, { label: string; hint: string; icon: typeof EyeIcon }> = {
-  identifier: { label: "Identifiers", hint: "Mark the personal and financial identifiers found", icon: TextSearchIcon },
+  identifier: {
+    label: "Identifiers",
+    hint: "Mark the personal and financial identifiers found",
+    icon: FileMagnifyingGlassIcon,
+  },
   hidden: {
     label: "Hidden text",
     hint: "Mark the passages hidden from a reader, such as instructions to an AI",
-    icon: ShieldAlertIcon,
+    icon: ShieldWarningIcon,
   },
   chunks: { label: "Chunks", hint: "Draw where the text is cut into chunks", icon: ScissorsIcon },
 };

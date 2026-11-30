@@ -1,14 +1,14 @@
 import {
   CheckIcon,
-  ChevronsUpDownIcon,
-  FileUpIcon,
+  CaretUpDownIcon,
+  FileArrowUpIcon,
   FolderIcon,
   FolderPlusIcon,
-  HistoryIcon,
-  LayoutGridIcon,
-  WorkflowIcon,
+  ClockCounterClockwiseIcon,
+  SquaresFourIcon,
+  TreeStructureIcon,
   XIcon,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { UploadDialog } from "@/features/upload/AuditDocuments";
 import type { Uploader } from "@/hooks/useUpload";
@@ -73,11 +73,11 @@ export function CollectionSwitcher({
               {/* Tinted, so that folded to an icon it reads as which folder is open, not as a page that is. */}
               <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-ink ring-1 ring-primary/50 ring-inset">
                 {!current ? (
-                  <LayoutGridIcon className="size-4" />
+                  <SquaresFourIcon weight="duotone" className="size-4" />
                 ) : current.id.startsWith("pipeline:") ? (
-                  <WorkflowIcon className="size-4" />
+                  <TreeStructureIcon weight="duotone" className="size-4" />
                 ) : (
-                  <FolderIcon className="size-4" />
+                  <FolderIcon weight="duotone" className="size-4" />
                 )}
               </span>
               <span className="grid min-w-0 flex-1 text-left leading-tight">
@@ -86,20 +86,20 @@ export function CollectionSwitcher({
                   {current && run ? `${runKind(run.report)} · ${runLabel(run.report)}` : summary.join(" · ")}
                 </span>
               </span>
-              <ChevronsUpDownIcon className="ml-auto size-4 text-muted-foreground" />
+              <CaretUpDownIcon className="ml-auto size-4 text-muted-foreground" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-72">
             {collections.length > 1 && (
               <DropdownMenuItem onSelect={() => onSelect({ collection: null, run: null })}>
-                <LayoutGridIcon />
+                <SquaresFourIcon />
                 All folders
                 {!current && <CheckIcon className="ml-auto" />}
               </DropdownMenuItem>
             )}
             {[
               { label: "Folders", group: folders, Icon: FolderIcon },
-              { label: "Pipelines", group: pipelines, Icon: WorkflowIcon },
+              { label: "Pipelines", group: pipelines, Icon: TreeStructureIcon },
             ].map(({ label, group, Icon }) =>
               group.length === 0 ? null : (
                 <DropdownMenuGroup key={label}>
@@ -128,7 +128,7 @@ export function CollectionSwitcher({
                 <DropdownMenuGroup>
                   {current.runs.map((item, index) => (
                     <DropdownMenuItem key={item.id} onSelect={() => onSelect({ collection: current.id, run: item.id })}>
-                      <HistoryIcon />
+                      <ClockCounterClockwiseIcon />
                       <span className="grid min-w-0 leading-tight">
                         <span className="truncate">{runKind(item.report)}</span>
                         <span className="truncate text-xs text-muted-foreground">
@@ -151,7 +151,7 @@ export function CollectionSwitcher({
                   setUploading(true);
                 }}
               >
-                <FileUpIcon />
+                <FileArrowUpIcon />
                 Add documents…
               </DropdownMenuItem>
             )}

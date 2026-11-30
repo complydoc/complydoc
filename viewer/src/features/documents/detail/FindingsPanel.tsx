@@ -1,4 +1,4 @@
-import { ChevronDownIcon } from "lucide-react";
+import { CaretDownIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { EvidenceIcon, SeverityIcon } from "@/components/LevelIcons";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -78,7 +78,7 @@ function FindingItem({
           )}
         </span>
         {finding.evidence && !expanded && <EvidenceIcon evidence={finding.evidence} className="mt-0.5 shrink-0" />}
-        <ChevronDownIcon
+        <CaretDownIcon
           className={cn("mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform", expanded && "rotate-180")}
         />
       </button>

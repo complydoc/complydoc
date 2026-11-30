@@ -2,7 +2,7 @@ import { Logo } from "@/components/Logo";
 import { ModeToggle } from "@/components/ModeToggle";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/useTheme";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { links, VEIL, VERSION } from "@/links";
 
 /** The pages besides this one, each in a folder of its own. */
@@ -50,7 +50,7 @@ export function Nav({ home = "" }: { home?: string }) {
           <Button variant="ghost" size="sm" asChild>
             <a href={VEIL}>
               Meet Veil
-              <ArrowUpRight aria-hidden="true" className="text-muted-foreground" />
+              <ArrowUpRightIcon aria-hidden="true" className="text-muted-foreground" />
             </a>
           </Button>
           <Button variant="ghost" size="sm" asChild>

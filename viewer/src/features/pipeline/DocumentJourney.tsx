@@ -1,4 +1,4 @@
-import { FileTextIcon, SearchIcon, TriangleAlertIcon } from "lucide-react";
+import { FileTextIcon, MagnifyingGlassIcon, WarningIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { SeverityIcon } from "@/components/LevelIcons";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,7 @@ function DocumentRow({ journey, selected, onSelect }: { journey: Journey; select
         </span>
         {journey.warnings.length > 0 && (
           <span className="flex items-center gap-0.5 text-xs text-warning" title="Warnings">
-            <TriangleAlertIcon className="size-3.5" />
+            <WarningIcon className="size-3.5" />
             {journey.warnings.length}
           </span>
         )}
@@ -99,7 +99,7 @@ function Way({
         <ul aria-label="Warnings" className="flex flex-col gap-1.5">
           {journey.warnings.map((w, i) => (
             <li key={`${w.code}-${i}`} className="flex items-center gap-2 text-sm text-warning">
-              <TriangleAlertIcon className="size-4 shrink-0" />
+              <WarningIcon className="size-4 shrink-0" />
               {w.message}
             </li>
           ))}
@@ -132,7 +132,7 @@ function Way({
                     <kind.icon className={cn("size-3.5 shrink-0", kind.tone)} aria-label={kind.label} />
                     <span className="truncate">{step.stage.component}</span>
                     {step.warnings.length > 0 && (
-                      <TriangleAlertIcon
+                      <WarningIcon
                         className="size-3.5 shrink-0 text-warning"
                         aria-label={step.warnings.map((w) => w.message).join("; ")}
                       />
@@ -231,7 +231,7 @@ export function DocumentJourney({
         className="flex max-h-72 min-h-0 flex-col border-b lg:max-h-none lg:w-72 lg:border-r lg:border-b-0"
       >
         <label className="flex h-9 shrink-0 items-center gap-2 border-b px-3">
-          <SearchIcon className="size-3.5 text-muted-foreground" />
+          <MagnifyingGlassIcon className="size-3.5 text-muted-foreground" />
           <input
             type="search"
             value={query}

@@ -1,4 +1,4 @@
-import { PencilIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react";
+import { PencilSimpleIcon, PlusIcon, SparkleIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { SeverityIcon } from "@/components/LevelIcons";
 import { Badge } from "@/components/ui/badge";
@@ -60,7 +60,7 @@ export function ConceptsSection({ state, lastRun }: ConceptsSectionProps) {
                   {concept.label}
                   {concept.judge && (
                     <Badge variant="secondary">
-                      <SparklesIcon />
+                      <SparkleIcon />
                       Judged by a model
                     </Badge>
                   )}
@@ -79,7 +79,7 @@ export function ConceptsSection({ state, lastRun }: ConceptsSectionProps) {
                     aria-label={`Edit ${concept.label}`}
                     onClick={() => setEditing(concept.id)}
                   >
-                    <PencilIcon />
+                    <PencilSimpleIcon />
                   </Button>
                   <Button
                     variant="ghost"
@@ -87,7 +87,7 @@ export function ConceptsSection({ state, lastRun }: ConceptsSectionProps) {
                     aria-label={`Remove ${concept.label}`}
                     onClick={() => void remove(concept.id)}
                   >
-                    <Trash2Icon />
+                    <TrashIcon />
                   </Button>
                 </ItemActions>
               )}

@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { RotateCcwIcon } from "lucide-react";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { SeverityIcon } from "@/components/LevelIcons";
 import { Badge } from "@/components/ui/badge";
@@ -58,7 +58,7 @@ function Row({ row, state }: { row: CategoryRow; state: CategoriesState }) {
         className={isChanged(row) ? undefined : "invisible"}
         onClick={() => void state.reset(row.id)}
       >
-        <RotateCcwIcon />
+        <ArrowCounterClockwiseIcon />
       </Button>
     </li>
   );

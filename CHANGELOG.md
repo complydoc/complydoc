@@ -19,6 +19,7 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Changed
 
+- The landing page and viewer use `@phosphor-icons/react` instead of `lucide-react` (`duotone` on navigation, stats, empty states and trace steps, `regular` on controls). The landing page's core stages drop the `01 ·` to `03 ·` prefixes.
 - The viewer's document page has switches for what the text shows: identifiers, hidden
   text and chunks, each on or off. Chunks were a menu; it now appears only to pick a
   splitter when there is more than one. A finding opened in the list lines up under its label.

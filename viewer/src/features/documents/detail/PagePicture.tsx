@@ -1,4 +1,4 @@
-import { ImageOffIcon } from "lucide-react";
+import { ImageBrokenIcon } from "@phosphor-icons/react";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -32,7 +32,7 @@ export function PagePicture({ preview, mark = null, ignored = [] }: PagePictureP
       <Empty className="h-full p-4">
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <ImageOffIcon />
+            <ImageBrokenIcon />
           </EmptyMedia>
           <EmptyTitle>No picture of this page</EmptyTitle>
           <EmptyDescription>

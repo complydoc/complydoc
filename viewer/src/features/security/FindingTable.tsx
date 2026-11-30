@@ -1,4 +1,4 @@
-import { ShieldCheckIcon } from "lucide-react";
+import { ShieldCheckIcon } from "@phosphor-icons/react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { DataTable, type Columns } from "@/components/DataTable";
 import { copyWithToast } from "@/lib/toast";
@@ -7,7 +7,7 @@ import { EvidenceBadge } from "@/components/EvidenceBadge";
 import { SeverityIcon } from "@/components/LevelIcons";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { CopyIcon, DownloadIcon, FileTextIcon, FingerprintIcon } from "lucide-react";
+import { CopyIcon, DownloadSimpleIcon, FileTextIcon, FingerprintIcon } from "@phosphor-icons/react";
 import { toCsv, saveText } from "@/report/csv";
 import { fileName, humanise } from "@/report/format";
 import { documentHref } from "@/report/route";
@@ -187,7 +187,7 @@ export function FindingTable({ rows }: { rows: FindingRow[] }) {
       }
       actions={
         <Button variant="outline" size="sm" onClick={() => saveText("complydoc-findings.csv", findingsCsv(shown))}>
-          <DownloadIcon />
+          <DownloadSimpleIcon />
           Download {severity === "all" ? "all" : `${humanise(severity).toLowerCase()} severity`} as CSV
         </Button>
       }

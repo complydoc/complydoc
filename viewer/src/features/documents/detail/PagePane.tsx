@@ -1,4 +1,4 @@
-import { Maximize2Icon } from "lucide-react";
+import { ArrowsOutSimpleIcon } from "@phosphor-icons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,7 +41,7 @@ export function PagePane({ number, preview, name, mark, ignored = [] }: PagePane
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="ghost" size="icon-sm" aria-label={`Enlarge page ${number}`}>
-                  <Maximize2Icon />
+                  <ArrowsOutSimpleIcon />
                 </Button>
               </DialogTrigger>
               <DialogContent

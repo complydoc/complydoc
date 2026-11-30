@@ -1,4 +1,4 @@
-import { ListTreeIcon } from "lucide-react";
+import { TreeViewIcon } from "@phosphor-icons/react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Hint } from "@/components/Hint";
 import { Button } from "@/components/ui/button";
@@ -146,7 +146,7 @@ export function DocumentDiff({
                     aria-expanded={explaining}
                     onClick={() => setExplaining((open) => !open)}
                   >
-                    <ListTreeIcon />
+                    <TreeViewIcon />
                   </Button>
                 </Hint>
               )}

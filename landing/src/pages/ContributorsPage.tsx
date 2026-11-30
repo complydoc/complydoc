@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { TextLink } from "@/components/Section";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";

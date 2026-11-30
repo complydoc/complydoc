@@ -1,11 +1,11 @@
-import { CircleCheckIcon, CircleDashedIcon, CircleXIcon, type LucideIcon } from "lucide-react";
+import { CheckCircleIcon, CircleDashedIcon, XCircleIcon, type Icon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import type { Outcome } from "@/report/evals";
 
-const LOOK: Record<Outcome, { word: string; icon: LucideIcon; tone: string }> = {
-  kept: { word: "Pass", icon: CircleCheckIcon, tone: "text-success" },
+const LOOK: Record<Outcome, { word: string; icon: Icon; tone: string }> = {
+  kept: { word: "Pass", icon: CheckCircleIcon, tone: "text-success" },
   near: { word: "Near", icon: CircleDashedIcon, tone: "text-warning" },
-  lost: { word: "Fail", icon: CircleXIcon, tone: "text-destructive" },
+  lost: { word: "Fail", icon: XCircleIcon, tone: "text-destructive" },
 };
 
 /** An eval's result: an icon carries the colour, the word beside it stays plain. */

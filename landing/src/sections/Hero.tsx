@@ -1,4 +1,4 @@
-import { ArrowRightIcon, FileLock2Icon, KeyRoundIcon, ScaleIcon, type LucideIcon } from "lucide-react";
+import { ArrowRightIcon, FileLockIcon, KeyIcon, ScalesIcon, type Icon } from "@phosphor-icons/react";
 import { CopyButton } from "@/components/CopyButton";
 import traceDark from "@/assets/screens/trace-dark.webp";
 import traceLight from "@/assets/screens/trace-light.webp";
@@ -9,10 +9,10 @@ import { links } from "@/links";
 
 const INSTALL = "uv tool install complydoc";
 
-const BADGES: { icon: LucideIcon; label: string }[] = [
-  { icon: FileLock2Icon, label: "Runs on your machine" },
-  { icon: KeyRoundIcon, label: "No account, no key" },
-  { icon: ScaleIcon, label: "MIT licensed" },
+const BADGES: { icon: Icon; label: string }[] = [
+  { icon: FileLockIcon, label: "Runs on your machine" },
+  { icon: KeyIcon, label: "No account, no key" },
+  { icon: ScalesIcon, label: "MIT licensed" },
 ];
 
 export function Hero() {
@@ -48,7 +48,7 @@ export function Hero() {
             <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
               {BADGES.map((badge) => (
                 <li key={badge.label} className="flex items-center gap-2">
-                  <badge.icon className="size-4" />
+                  <badge.icon weight="duotone" className="size-4" />
                   {badge.label}
                 </li>
               ))}
