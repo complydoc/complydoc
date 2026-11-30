@@ -1,4 +1,4 @@
-import { FileStackIcon } from "lucide-react";
+import { FilesIcon } from "@phosphor-icons/react";
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +26,7 @@ export function WholeDocument({ report, document }: { report: Report; document: 
     <Popover>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="sm">
-          <FileStackIcon />
+          <FilesIcon />
           Whole
         </Button>
       </PopoverTrigger>

@@ -1,4 +1,4 @@
-import { TriangleAlertIcon } from "lucide-react";
+import { WarningIcon } from "@phosphor-icons/react";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -39,7 +39,7 @@ export class PageErrorBoundary extends Component<Props, State> {
       <Empty className="border py-16">
         <EmptyHeader className="max-w-md">
           <EmptyMedia variant="icon">
-            <TriangleAlertIcon />
+            <WarningIcon />
           </EmptyMedia>
           <EmptyTitle className="text-base">
             {stale ? "The viewer was updated" : "This page could not be shown"}

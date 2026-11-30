@@ -7,7 +7,7 @@
 import { generateDiffFile } from "@git-diff-view/file";
 import { DiffModeEnum, DiffView } from "@git-diff-view/react";
 import "@git-diff-view/react/styles/diff-view-pure.css";
-import { FoldVerticalIcon, UnfoldVerticalIcon } from "lucide-react";
+import { ArrowsInLineVerticalIcon, ArrowsOutLineVerticalIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { FindingRail } from "@/features/documents/detail/FindingRail";
@@ -210,7 +210,7 @@ export default function GitDiff({
               className="ml-auto text-muted-foreground"
               onClick={() => setUnfolded((current) => !current)}
             >
-              {unfolded ? <FoldVerticalIcon /> : <UnfoldVerticalIcon />}
+              {unfolded ? <ArrowsInLineVerticalIcon /> : <ArrowsOutLineVerticalIcon />}
               {unfolded ? "Only what differs" : "All lines"}
             </Button>
           </>

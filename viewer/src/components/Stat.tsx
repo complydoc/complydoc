@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import type { Icon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { cn } from "cn";
 import type { Tone } from "@/report/select";
@@ -12,7 +12,7 @@ interface StatProps {
   /** What the figure says, where it says something: its colour, and a tick on the panel's edge. */
   tone?: Tone;
   /** A small icon before the label, in one of the palette's hues: what the figure is about. */
-  icon?: LucideIcon;
+  icon?: Icon;
   hue?: Hue;
 }
 
@@ -29,7 +29,13 @@ export function Stat({ label, value, note, tone, icon: Icon, hue = "blue" }: Sta
   return (
     <div data-slot="stat" className="flex min-w-0 flex-col gap-1.5 px-5 py-1 first:pl-0">
       <span className="caps truncate">
-        {Icon && <Icon aria-hidden="true" className={cn("mr-1.5 inline size-3.5 align-[-3px]", HUE_TEXT[hue])} />}
+        {Icon && (
+          <Icon
+            weight="duotone"
+            aria-hidden="true"
+            className={cn("mr-1.5 inline size-3.5 align-[-3px]", HUE_TEXT[hue])}
+          />
+        )}
         {label}
       </span>
       <span className={cn("figure truncate text-2xl leading-none font-medium", tone && FIGURE[tone])}>{value}</span>

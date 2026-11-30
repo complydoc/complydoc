@@ -1,16 +1,16 @@
 import {
-  FlaskConicalIcon,
+  FlaskIcon,
   CheckIcon,
   CoinsIcon,
   CopyIcon,
-  FileStackIcon,
+  FilesIcon,
   FileTextIcon,
   GaugeIcon,
   ScissorsIcon,
-  ShieldAlertIcon,
-  WorkflowIcon,
-  type LucideIcon,
-} from "lucide-react";
+  ShieldWarningIcon,
+  TreeStructureIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/EmptyState";
@@ -23,7 +23,7 @@ import { commandFor, type Content } from "@/report/measured";
 import type { Report } from "@/report/types";
 
 interface Copy {
-  icon: LucideIcon;
+  icon: Icon;
   title: string;
   /** What the page or section shows when the run has it. */
   shows: string;
@@ -33,7 +33,7 @@ interface Copy {
 
 const COPY: Record<Content, Copy> = {
   sensitive: {
-    icon: ShieldAlertIcon,
+    icon: ShieldWarningIcon,
     title: "No identifier scan in this run",
     shows:
       "This page lists the personal and financial identifiers in each document, and passages written for a model rather than a reader.",
@@ -50,21 +50,21 @@ const COPY: Record<Content, Copy> = {
     shows: "Readiness scores how much of each document's text can be got off the page.",
   },
   loaders: {
-    icon: FileStackIcon,
+    icon: FilesIcon,
     title: "No loader comparison in this run",
     shows:
       "This page puts document loaders side by side on the same files: the text each returns, the identifiers and facts it keeps, its load time, and which to use for each file type.",
     note: "loaders.yaml names the loaders and the documents. See Comparing loaders in the docs.",
   },
   trace: {
-    icon: WorkflowIcon,
+    icon: TreeStructureIcon,
     title: "No pipeline in this run",
     shows:
       "This page follows an ingestion pipeline stage by stage: what each loader, splitter and embedding model was given and passed on, its settings, the identifiers in its output, and the hosts it sent text to.",
     note: "Wrap your ingestion code in the block, in Python, with complydoc imported as cd. The run is written to .complydoc when the block ends.",
   },
   evals: {
-    icon: FlaskConicalIcon,
+    icon: FlaskIcon,
     title: "No evals in this run",
     shows:
       "This page scores each reading of your documents on the passages you expect it to keep, and shows what a missed one came out as.",
@@ -161,7 +161,7 @@ export function NotInRun({ report, content, size = "page" }: NotInRunProps) {
     <Empty className="border py-16">
       <EmptyHeader className="max-w-md">
         <EmptyMedia variant="icon">
-          <Icon />
+          <Icon weight="duotone" />
         </EmptyMedia>
         <EmptyTitle className="text-base">{title}</EmptyTitle>
         <EmptyDescription>{shows}</EmptyDescription>

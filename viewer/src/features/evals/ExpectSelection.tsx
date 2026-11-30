@@ -1,4 +1,4 @@
-import { FlaskConicalIcon } from "lucide-react";
+import { FlaskIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
@@ -75,7 +75,7 @@ export function ExpectSelection({ document: path }: { document: string }) {
       onMouseDown={(event) => event.preventDefault()}
     >
       <Button size="sm" className="shadow-md" onClick={() => void expect()}>
-        <FlaskConicalIcon />
+        <FlaskIcon />
         Expect this passage
       </Button>
     </div>,

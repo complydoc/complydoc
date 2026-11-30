@@ -1,4 +1,4 @@
-import { ChevronDownIcon, ChevronUpIcon, Maximize2Icon, Minimize2Icon, XIcon } from "lucide-react";
+import { CaretDownIcon, CaretUpIcon, ArrowsOutSimpleIcon, ArrowsInSimpleIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Hint } from "@/components/Hint";
 import { useSidebarEdge } from "@/hooks/useSidebarEdge";
@@ -164,7 +164,7 @@ export function TracePanel({
             disabled={!onPrevious}
             aria-label="Newer run"
           >
-            <ChevronUpIcon className="size-4" />
+            <CaretUpIcon className="size-4" />
           </button>
         </Hint>
         <Hint label="Older run" keys={["↓"]}>
@@ -175,7 +175,7 @@ export function TracePanel({
             disabled={!onNext}
             aria-label="Older run"
           >
-            <ChevronDownIcon className="size-4" />
+            <CaretDownIcon className="size-4" />
           </button>
         </Hint>
         <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">
@@ -188,7 +188,7 @@ export function TracePanel({
             onClick={() => setWide(!wide)}
             aria-label={wide ? "Narrow" : "Widen"}
           >
-            {wide ? <Minimize2Icon className="size-3.5" /> : <Maximize2Icon className="size-3.5" />}
+            {wide ? <ArrowsInSimpleIcon className="size-3.5" /> : <ArrowsOutSimpleIcon className="size-3.5" />}
           </button>
         </Hint>
       </div>

@@ -1,4 +1,4 @@
-import { ScanSearchIcon } from "lucide-react";
+import { FileMagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useContext, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -48,7 +48,7 @@ export function FindPage() {
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <ScanSearchIcon />
+            <FileMagnifyingGlassIcon />
           </EmptyMedia>
           <EmptyTitle>Finding a value needs complydoc ui</EmptyTitle>
           <EmptyDescription>

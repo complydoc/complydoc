@@ -1,5 +1,11 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { CircleDollarSignIcon, FileTextIcon, FileUpIcon, FolderIcon, ShieldAlertIcon } from "lucide-react";
+import {
+  CurrencyCircleDollarIcon,
+  FileTextIcon,
+  FileArrowUpIcon,
+  FolderIcon,
+  ShieldWarningIcon,
+} from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { DataTable, type Columns } from "@/components/DataTable";
 import { Section, SectionStack } from "@/components/Section";
@@ -253,14 +259,14 @@ export function OverviewPage({
           <Stat label="Pages" icon={FileTextIcon} hue="violet" value={formatCount(all.pages)} />
           <Stat
             label="Identifiers"
-            icon={ShieldAlertIcon}
+            icon={ShieldWarningIcon}
             hue="coral"
             value={formatCount(sensitive)}
             {...(unscanned > 0 && { note: `${plural(unscanned, "folder")} not scanned` })}
           />
           <Stat
             label="To read it all"
-            icon={CircleDollarSignIcon}
+            icon={CurrencyCircleDollarIcon}
             hue="mint"
             value={formatPageUsd(all.usd)}
             note={`${all.seconds === null ? "not timed" : formatSeconds(all.seconds)}, under the plan chosen for each`}
@@ -277,7 +283,7 @@ export function OverviewPage({
         aside={
           onAudit && (
             <Button variant="outline" size="sm" onClick={onAudit}>
-              <FileUpIcon />
+              <FileArrowUpIcon />
               Add documents
             </Button>
           )

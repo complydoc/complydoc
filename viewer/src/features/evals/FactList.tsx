@@ -1,4 +1,4 @@
-import { Trash2Icon } from "lucide-react";
+import { TrashIcon } from "@phosphor-icons/react";
 import type { CSSProperties } from "react";
 import { EvalStatus } from "@/components/EvalStatus";
 import { ToolName } from "@/components/ToolLogo";
@@ -137,7 +137,7 @@ export function FactList({ facts, evals, onRemove }: FactListProps) {
                       aria-label={`No longer expect: ${fact.text}`}
                       onClick={() => onRemove(fact)}
                     >
-                      <Trash2Icon />
+                      <TrashIcon />
                     </Button>
                   </Hint>
                 )}

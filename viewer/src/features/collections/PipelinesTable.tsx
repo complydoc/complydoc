@@ -1,5 +1,5 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { WorkflowIcon } from "lucide-react";
+import { TreeStructureIcon } from "@phosphor-icons/react";
 import { DataTable, type Columns } from "@/components/DataTable";
 import { runLabel, type Collection } from "@/report/collections";
 import { formatCount, formatPageUsd, formatSeconds, plural } from "@/report/format";
@@ -43,7 +43,7 @@ function columnsFor(onOpen: (id: string) => void): Columns<Row> {
           onClick={() => onOpen(row.original.id)}
           className="flex items-center gap-2 text-left font-medium underline-offset-4 hover:underline"
         >
-          <WorkflowIcon className="size-4 shrink-0 text-muted-foreground" />
+          <TreeStructureIcon className="size-4 shrink-0 text-muted-foreground" />
           {getValue()}
         </button>
       ),

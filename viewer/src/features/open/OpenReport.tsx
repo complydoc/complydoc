@@ -1,4 +1,4 @@
-import { FileJsonIcon } from "lucide-react";
+import { FileCodeIcon } from "@phosphor-icons/react";
 import { useRef, useState, type DragEvent } from "react";
 import { Logo } from "@/components/Logo";
 import { ModeToggle } from "@/components/ModeToggle";
@@ -77,7 +77,7 @@ export function OpenReport({ dark, onToggleTheme, onFiles, onSamples, error, loc
         >
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <FileJsonIcon />
+              <FileCodeIcon />
             </EmptyMedia>
             <EmptyTitle>
               <h1 className="text-lg">{served ? "No reports yet" : "Open a report"}</h1>

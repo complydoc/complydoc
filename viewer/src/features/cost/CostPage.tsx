@@ -1,4 +1,4 @@
-import { CoinsIcon } from "lucide-react";
+import { CoinsIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { BarList } from "@/components/BarList";
 import { ProviderBadge } from "@/components/ProviderBadge";

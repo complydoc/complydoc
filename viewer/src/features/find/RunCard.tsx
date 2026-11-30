@@ -1,4 +1,4 @@
-import { ChevronRightIcon, FileTextIcon, SendIcon, ShieldCheckIcon } from "lucide-react";
+import { CaretRightIcon, FileTextIcon, PaperPlaneTiltIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatStarted } from "@/features/pipeline/started";
@@ -18,7 +18,7 @@ function Outcome({ run }: { run: RunSighting }) {
   if (how === "sent")
     return (
       <span className="flex items-center gap-1.5 text-sm text-destructive">
-        <SendIcon className="size-3.5" aria-hidden="true" />
+        <PaperPlaneTiltIcon className="size-3.5" aria-hidden="true" />
         Sent to {run.sent_to.join(", ")}
       </span>
     );
@@ -58,7 +58,7 @@ export function RunCard({ run, open: startsOpen, onOpen }: RunCardProps) {
           onClick={() => setOpen(!open)}
           className="flex min-w-0 flex-1 items-center gap-2 text-left disabled:cursor-default"
         >
-          <ChevronRightIcon
+          <CaretRightIcon
             className={cn(
               "size-4 shrink-0 text-muted-foreground transition-transform",
               open && "rotate-90",

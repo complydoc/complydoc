@@ -1,4 +1,4 @@
-import { CheckIcon, FileUpIcon } from "lucide-react";
+import { CheckIcon, FileArrowUpIcon } from "@phosphor-icons/react";
 import { useRef, useState, type DragEvent } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -82,7 +82,7 @@ export function UploadPanel({ upload, onStart }: UploadPanelProps) {
         onDragLeave={() => setDragging(false)}
         onDrop={(event) => void drop(event)}
       >
-        <FileUpIcon className="size-6 text-muted-foreground" aria-hidden="true" />
+        <FileArrowUpIcon className="size-6 text-muted-foreground" aria-hidden="true" />
         <p className="text-sm">Drop documents or a folder</p>
         <div className="flex flex-wrap justify-center gap-2">
           <Button size="sm" onClick={() => files.current?.click()}>

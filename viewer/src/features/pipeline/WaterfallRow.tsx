@@ -1,4 +1,4 @@
-import { ChevronRightIcon, TriangleAlertIcon } from "lucide-react";
+import { CaretRightIcon, WarningIcon } from "@phosphor-icons/react";
 import { ToolLogo } from "@/components/ToolLogo";
 import { hasToolMark } from "@/components/toolMarks";
 import { cn } from "@/lib/utils";
@@ -163,7 +163,7 @@ export function WaterfallRow({
             }}
             className="flex size-4 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted-foreground/15"
           >
-            <ChevronRightIcon className={cn("size-3.5 transition-transform", !folded && "rotate-90")} />
+            <CaretRightIcon className={cn("size-3.5 transition-transform", !folded && "rotate-90")} />
           </button>
         ) : (
           <span className="size-4 shrink-0" />
@@ -173,14 +173,11 @@ export function WaterfallRow({
             <ToolLogo name={stage.component} />
           </span>
         ) : (
-          <kind.icon className={cn("size-3.5 shrink-0", kind.tone)} aria-label={kind.label} />
+          <kind.icon weight="duotone" className={cn("size-3.5 shrink-0", kind.tone)} aria-label={kind.label} />
         )}
         <span className={cn("min-w-0 truncate", span.depth === 0 && "font-medium")}>{name}</span>
         {(stage.warnings?.length ?? 0) > 0 && (
-          <TriangleAlertIcon
-            className="size-3.5 shrink-0 text-warning"
-            aria-label={`${stage.warnings?.length} warnings`}
-          />
+          <WarningIcon className="size-3.5 shrink-0 text-warning" aria-label={`${stage.warnings?.length} warnings`} />
         )}
         {aside && (
           // Only where the column has room for it, rather than cut to a stub; the row's tooltip

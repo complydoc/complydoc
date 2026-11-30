@@ -1,15 +1,15 @@
 import {
-  FileTextIcon,
-  FlaskConicalIcon,
+  FilesIcon,
+  FlaskIcon,
   GaugeIcon,
-  LayoutDashboardIcon,
-  ScanSearchIcon,
+  PulseIcon,
+  FileMagnifyingGlassIcon,
   ScissorsIcon,
-  Settings2Icon,
-  ShieldAlertIcon,
-  WorkflowIcon,
-  type LucideIcon,
-} from "lucide-react";
+  SlidersHorizontalIcon,
+  ShieldWarningIcon,
+  TreeStructureIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import type { Content } from "@/report/measured";
 
 export const PAGES = [
@@ -36,16 +36,16 @@ export const PAGE_CONTENT: Partial<Record<Page, Content>> = {
 };
 
 /** How each page is named and drawn in the navigation. */
-export const PAGE_INFO: Record<Page, { label: string; icon: LucideIcon }> = {
-  home: { label: "Dashboard", icon: LayoutDashboardIcon },
-  pipeline: { label: "Traces", icon: WorkflowIcon },
-  security: { label: "Security", icon: ShieldAlertIcon },
+export const PAGE_INFO: Record<Page, { label: string; icon: Icon }> = {
+  home: { label: "Dashboard", icon: PulseIcon },
+  pipeline: { label: "Traces", icon: TreeStructureIcon },
+  security: { label: "Security", icon: ShieldWarningIcon },
   cost: { label: "Cost & time", icon: GaugeIcon },
-  documents: { label: "Documents", icon: FileTextIcon },
-  find: { label: "Find a value", icon: ScanSearchIcon },
+  documents: { label: "Documents", icon: FilesIcon },
+  find: { label: "Find a value", icon: FileMagnifyingGlassIcon },
   chunks: { label: "Chunks", icon: ScissorsIcon },
-  evals: { label: "Evals", icon: FlaskConicalIcon },
-  settings: { label: "Settings", icon: Settings2Icon },
+  evals: { label: "Evals", icon: FlaskIcon },
+  settings: { label: "Settings", icon: SlidersHorizontalIcon },
 };
 
 /** The key that, after G, opens each page, the way Linear moves between its views. */

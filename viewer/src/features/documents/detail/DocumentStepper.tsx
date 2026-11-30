@@ -1,4 +1,4 @@
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { CaretDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { Keys } from "@/components/Keys";
 import { Button } from "@/components/ui/button";
@@ -57,10 +57,10 @@ export function DocumentStepper({
         {formatCount(position)} / {formatCount(total)}
       </span>
       <Step to={previous} label="Previous document" keys={["["]}>
-        <ChevronUpIcon />
+        <CaretUpIcon />
       </Step>
       <Step to={next} label="Next document" keys={["]"]}>
-        <ChevronDownIcon />
+        <CaretDownIcon />
       </Step>
     </div>
   );

@@ -1,4 +1,4 @@
-import { ArrowDownIcon, FileTextIcon, TriangleAlertIcon } from "lucide-react";
+import { ArrowDownIcon, FileTextIcon, WarningIcon } from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
 import { CodeBlock } from "@/components/CodeBlock";
 import { SeverityIcon } from "@/components/LevelIcons";
@@ -65,7 +65,7 @@ function Warnings({ stage }: { stage: TraceStage }) {
     >
       {warnings.map((w, i) => (
         <li key={`${w.code}-${i}`} className="flex items-start gap-2 text-sm">
-          <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0 text-warning" />
+          <WarningIcon className="mt-0.5 size-3.5 shrink-0 text-warning" />
           <span className="min-w-0">
             {w.message}
             {w.sources.length > 0 && (

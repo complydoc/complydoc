@@ -1,4 +1,4 @@
-import { LockIcon } from "lucide-react";
+import { LockIcon } from "@phosphor-icons/react";
 import { Hint } from "@/components/Hint";
 import { Badge } from "@/components/ui/badge";
 import { servedReadOnly } from "@/hooks/useLocalReports";

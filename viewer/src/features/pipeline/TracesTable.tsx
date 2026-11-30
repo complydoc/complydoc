@@ -1,5 +1,5 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { CircleCheckIcon, CircleXIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckCircleIcon, XCircleIcon, WarningIcon } from "@phosphor-icons/react";
 import { DataTable, type Columns } from "@/components/DataTable";
 import { cn } from "@/lib/utils";
 import { runKind, type Loaded } from "@/report/collections";
@@ -74,9 +74,9 @@ function columnsFor(rows: Row[]): Columns<Row> {
       header: () => <span className="sr-only">Status</span>,
       cell: (c) =>
         c.getValue() ? (
-          <CircleXIcon className="size-4 text-destructive" aria-label={`Raised ${c.getValue()}`} />
+          <XCircleIcon className="size-4 text-destructive" aria-label={`Raised ${c.getValue()}`} />
         ) : (
-          <CircleCheckIcon className="size-4 text-success" aria-label="Finished" />
+          <CheckCircleIcon className="size-4 text-success" aria-label="Finished" />
         ),
       meta: { narrow: true },
     }),
@@ -130,7 +130,7 @@ function columnsFor(rows: Row[]): Columns<Row> {
             cell: (c) =>
               c.getValue() > 0 ? (
                 <span className="inline-flex items-center gap-1 text-warning">
-                  <TriangleAlertIcon className="size-3.5" />
+                  <WarningIcon className="size-3.5" />
                   {formatCount(c.getValue())}
                 </span>
               ) : (

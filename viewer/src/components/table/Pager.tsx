@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 
 interface PagerProps {
@@ -27,7 +27,7 @@ export function Pager({ label, first, size, matching, page, pages, onPrevious, o
           onClick={onPrevious ?? undefined}
           disabled={!onPrevious}
         >
-          <ChevronLeftIcon />
+          <CaretLeftIcon />
         </Button>
         <span className="tabular-nums">
           {page} / {pages}
@@ -39,7 +39,7 @@ export function Pager({ label, first, size, matching, page, pages, onPrevious, o
           onClick={onNext ?? undefined}
           disabled={!onNext}
         >
-          <ChevronRightIcon />
+          <CaretRightIcon />
         </Button>
       </span>
     </nav>

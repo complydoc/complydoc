@@ -1,4 +1,4 @@
-import { BookOpenIcon, ChevronRightIcon } from "lucide-react";
+import { BookOpenTextIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useContext, useState, type ReactNode } from "react";
 import { Logo } from "@/components/Logo";
 import {
@@ -96,7 +96,7 @@ function PageLink({
           aria-description={muted ? "Not in this run" : undefined}
           title={muted ? "Not in this run" : undefined}
         >
-          <Icon />
+          <Icon weight="duotone" />
           <span>{label}</span>
         </a>
       </SidebarMenuButton>
@@ -191,9 +191,7 @@ export function AppSidebar({ report, page, switcher, search }: AppSidebarProps) 
                 >
                   Not in this run
                   <span className="text-muted-foreground/70 tabular-nums">{missing.length}</span>
-                  <ChevronRightIcon
-                    className={cn("ml-auto size-3.5 transition-transform", missingOpen && "rotate-90")}
-                  />
+                  <CaretRightIcon className={cn("ml-auto size-3.5 transition-transform", missingOpen && "rotate-90")} />
                 </button>
               </SidebarGroupLabel>
               {(missingOpen || missing.includes(page)) && (
@@ -216,7 +214,7 @@ export function AppSidebar({ report, page, switcher, search }: AppSidebarProps) 
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={page === "settings"} tooltip={PAGE_INFO.settings.label}>
                 <a href="#settings" aria-current={page === "settings" ? "page" : undefined}>
-                  <Settings />
+                  <Settings weight="duotone" />
                   <span>{PAGE_INFO.settings.label}</span>
                 </a>
               </SidebarMenuButton>
@@ -224,7 +222,7 @@ export function AppSidebar({ report, page, switcher, search }: AppSidebarProps) 
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Documentation">
                 <a href={guideFor(page)} target="_blank" rel="noreferrer">
-                  <BookOpenIcon />
+                  <BookOpenTextIcon weight="duotone" />
                   <span>Documentation</span>
                 </a>
               </SidebarMenuButton>

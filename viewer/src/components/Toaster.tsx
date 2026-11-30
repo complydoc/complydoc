@@ -1,4 +1,4 @@
-import { CheckIcon, InfoIcon } from "lucide-react";
+import { CheckIcon, InfoIcon } from "@phosphor-icons/react";
 import { Toast } from "radix-ui";
 import { useEffect, useState } from "react";
 import { onToast, type Note } from "@/lib/toast";

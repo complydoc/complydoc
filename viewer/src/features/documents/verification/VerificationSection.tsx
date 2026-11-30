@@ -1,4 +1,4 @@
-import { CircleAlertIcon, CircleCheckIcon } from "lucide-react";
+import { WarningCircleIcon, CheckCircleIcon } from "@phosphor-icons/react";
 import { Section } from "@/components/Section";
 import { Stat, StatGrid } from "@/components/Stat";
 import { ToneBadge } from "@/components/ToneBadge";
@@ -35,7 +35,7 @@ export function VerificationSection({ report }: { report: Report }) {
     <Section title="Vision check" aside={summary.model}>
       <div className="flex flex-col gap-4">
         <Alert role="status" className={clean ? "border-success/40 bg-success-soft" : undefined}>
-          {clean ? <CircleCheckIcon className="text-success" /> : <CircleAlertIcon />}
+          {clean ? <CheckCircleIcon className="text-success" /> : <WarningCircleIcon />}
           <AlertTitle className="text-base">{summary.headline}</AlertTitle>
           <AlertDescription>
             Read again from the page images: {scope}. A page agrees when the kept reading holds{" "}
