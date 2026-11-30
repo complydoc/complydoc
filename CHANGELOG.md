@@ -6,7 +6,12 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
-## Unreleased
+## [0.8.4] — 2026-11-30
+
+The MCP checks now give the whole assessment of a document: what it exposes, what it hides and
+whether a model can read it. Names tagged by token-classification models (Veil's among them)
+are masked whole, and the viewer gets a round of polish. Under the hood, the package is
+split into smaller modules with no import cycles, and the repository is scanned by CodeQL.
 
 ### Added
 
@@ -39,6 +44,15 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - Settings no longer shows "looked for every category as shipped" while the categories are
   on their way: placeholder rows hold their place, and coming back to Settings shows the
   last list at once while it is asked for again.
+
+- `run_audit` and the audit command take their settings through a frozen `AuditOptions`
+  dataclass; the keyword arguments keep working. The package's top-level subpackages no longer
+  import each other in cycles, a test keeps it that way, and the largest modules are split
+  into smaller ones.
+- Every package declares its MIT license (PEP 639 metadata for the Python package), a CodeQL
+  workflow scans the Python and TypeScript code, workflows run with read-only permissions, and
+  Biome formats the viewer and landing page. The changelog moved from `src/complydoc/` to the
+  repository root.
 
 ### Fixed
 
