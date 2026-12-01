@@ -21,7 +21,7 @@ interface PageHeaderProps {
   title: string;
   lead: ReactNode;
   /** The printed picture at the right, on the same flat colour as the header. */
-  art?: { light: string; dark: string };
+  art?: string;
   children?: ReactNode;
 }
 
@@ -52,10 +52,9 @@ export function PageHeader({ title, lead, art, children }: PageHeaderProps) {
             eager
             width={2400}
             height={860}
-            light={art.light}
-            dark={art.dark}
+            name={art}
             alt=""
-            className="pointer-events-none -mt-8 h-60 w-full object-[100%_100%] md:h-80 xl:absolute xl:inset-0 xl:-z-10 xl:mt-0 xl:size-full"
+            className="pointer-events-none -mt-8 h-60 w-full [--at:100%_100%] md:h-80 xl:absolute xl:inset-0 xl:-z-10 xl:mt-0 xl:size-full"
           />
         )}
       </section>

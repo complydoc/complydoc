@@ -1,7 +1,5 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { PrintEdge } from "@/art/PrintFall";
-import fieldDark from "@/assets/art/field-dark.webp";
-import fieldLight from "@/assets/art/field-light.webp";
 import { CopyButton } from "@/components/CopyButton";
 import { Poster } from "@/components/Poster";
 import { Button } from "@/components/ui/button";
@@ -59,12 +57,11 @@ export function GetStarted() {
         </div>
         <Poster
           falls
-          light={fieldLight}
-          dark={fieldDark}
+          name="field"
           width={2640}
           height={1200}
           alt="An old filing cabinet in a meadow, plants growing out of its open drawer and three sheets flying off"
-          className="pointer-events-none mt-8 h-[24rem] w-full md:h-auto object-[12%_100%] xl:absolute xl:inset-0 xl:-z-10 xl:mt-0 xl:size-full xl:object-[0%_100%]"
+          className="pointer-events-none mt-8 h-[24rem] w-full md:h-auto [--at:12%_100%] xl:absolute xl:inset-0 xl:-z-10 xl:mt-0 xl:size-full xl:[--at:0%_100%]"
         />
       </section>
     </>
