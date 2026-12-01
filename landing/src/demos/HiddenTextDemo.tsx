@@ -38,6 +38,8 @@ export function HiddenTextDemo() {
       <div className="grid gap-4 sm:grid-cols-[9rem_minmax(0,1fr)]">
         <figure className="relative hidden self-start overflow-hidden rounded-lg border bg-white sm:block">
           <img
+            loading="lazy"
+            decoding="async"
             src={demoImage(CV.image)}
             width={CV.width}
             height={CV.height}

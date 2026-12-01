@@ -1,5 +1,3 @@
-import artDark from "@/assets/art/head-contributors-dark.webp";
-import artLight from "@/assets/art/head-contributors-light.webp";
 import { TextLink } from "@/components/Section";
 import { Separator } from "@/components/ui/separator";
 import contributors from "@/data/contributors.json";
@@ -41,7 +39,7 @@ export function ContributorsPage() {
     <Page>
       <PageHeader
         title="Built in the open"
-        art={{ light: artLight, dark: artDark }}
+        art="head-contributors"
         lead={`complydoc is MIT licensed. ${people.length} people have contributed so far, and the maintainer reads every pull request.`}
       >
         <div className="flex flex-wrap items-center gap-6">

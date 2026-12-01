@@ -1,5 +1,3 @@
-import artDark from "@/assets/art/head-contributors-dark.webp";
-import artLight from "@/assets/art/head-contributors-light.webp";
 import { Page, PageHeader } from "@/pages/Page";
 import { RouterMeasured } from "@/sections/Measured";
 
@@ -9,7 +7,7 @@ export function BenchmarksPage() {
     <Page>
       <PageHeader
         title="Benchmarks"
-        art={{ light: artLight, dark: artDark }}
+        art="head-contributors"
         lead="We compare the router with other ways to read the same pages, on quality and on cost."
       />
       <RouterMeasured />

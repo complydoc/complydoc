@@ -1,21 +1,23 @@
+import { COVER, HEADER, picture } from "@/lib/pictures";
 import { cn } from "@/lib/utils";
 
 interface PosterProps {
-  light: string;
-  dark: string;
+  /** The picture's name: `hero` is `hero-light` on a light page and `hero-dark` on a dark one. */
+  name: string;
   alt: string;
+  /** At the top of a page: the build preloads the one for the reader's theme (scripts/prerender.mjs). */
   eager?: boolean;
   /** Its dots fall into the footer. */
   falls?: boolean;
   width?: number;
   height?: number;
+  /** Sets `--at`, the point of the picture that stays in view when the block crops it. */
   className?: string;
 }
 
 /** A printed illustration whose flat sky continues into the section behind it. */
 export function Poster({
-  light,
-  dark,
+  name,
   alt,
   eager = false,
   falls = false,
@@ -26,14 +28,22 @@ export function Poster({
   const shared = {
     width,
     height,
-    loading: eager ? undefined : ("lazy" as const),
-    decoding: "async" as const,
+    // Lazy even at the top: a hidden picture is then not fetched, so each reader loads one theme's.
+    loading: "lazy" as const,
+    "data-preload": eager || undefined,
     "data-falls": falls || undefined,
   };
+  const sizes = name.startsWith("head-") ? HEADER : COVER;
+  const base = "bg-[position:var(--at)] bg-cover object-[position:var(--at)] object-cover";
   return (
     <>
-      <img {...shared} src={light} alt={alt} className={cn("object-cover dark:hidden", className)} />
-      <img {...shared} src={dark} alt={alt} className={cn("hidden object-cover dark:block", className)} />
+      <img {...picture(`${name}-light`, sizes)} {...shared} alt={alt} className={cn(base, "dark:hidden", className)} />
+      <img
+        {...picture(`${name}-dark`, sizes)}
+        {...shared}
+        alt={alt}
+        className={cn(base, "hidden dark:block", className)}
+      />
     </>
   );
 }

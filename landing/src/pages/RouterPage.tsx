@@ -1,5 +1,3 @@
-import artDark from "@/assets/art/head-router-dark.webp";
-import artLight from "@/assets/art/head-router-light.webp";
 import { RouteMap } from "@/components/RouteMap";
 import { Section, TextLink } from "@/components/Section";
 import { ROUTED_DOCUMENTS, ROUTING_COST_USD, ROUTING_MODEL } from "@/data/routing";
@@ -43,7 +41,7 @@ export function RouterPage() {
     <Page>
       <PageHeader
         title="The router"
-        art={{ light: artLight, dark: artDark }}
+        art="head-router"
         lead="The router reads each page with the cheapest reader that keeps its content, and records why."
       />
 
