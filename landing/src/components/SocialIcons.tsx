@@ -14,7 +14,7 @@ export function SocialLink({ href, label, path }: { href: string; label: string;
       href={href}
       aria-label={label}
       title={label}
-      className="inline-flex size-9 items-center justify-center rounded-full border border-white/15 text-white/70 transition-colors hover:border-white/40 hover:text-white"
+      className="inline-flex size-9 items-center justify-center rounded-full border border-white/15 text-white transition-colors hover:border-white/40 hover:text-white"
       {...(href.startsWith("http") && { target: "_blank", rel: "noreferrer" })}
     >
       <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">

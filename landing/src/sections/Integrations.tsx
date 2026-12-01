@@ -1,6 +1,6 @@
 import { FlaskIcon, TreeStructureIcon } from "@phosphor-icons/react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { CodeTabs, type CodeTab } from "@/components/CodeTabs";
+import { type CodeTab, CodeTabs } from "@/components/CodeTabs";
 import { Section, TextLink } from "@/components/Section";
 import { links, VERSION } from "@/links";
 
@@ -124,7 +124,7 @@ export function Integrations() {
     <Section
       id="integrations"
       title="Works with your existing loaders"
-      lead="complydoc reads documents by their shape, so it needs no adapter per loader and imports no framework you do not use. Pass it a loader, a folder or a list of documents."
+      lead="Pass complydoc a loader, a folder or a list of documents."
     >
       <CodeTabs tabs={TABS} />
       <p className="mt-6 text-sm text-muted-foreground">

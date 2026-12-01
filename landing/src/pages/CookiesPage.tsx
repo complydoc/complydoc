@@ -53,11 +53,11 @@ export function CookiesPage() {
         title="Cookie policy"
         lead={`What this site stores in your browser, why, and how to change your choice. Last updated ${UPDATED}.`}
       />
-      <div className="mx-auto flex max-w-3xl flex-col gap-14 px-6 pb-24">
+      <div className="mx-auto flex max-w-[100rem] flex-col gap-14 px-6 py-24 xl:px-12 *:max-w-3xl">
         <Block title="In short">
           <p>
-            Visits are counted without cookies. Analytics cookies are set only if you click Accept, and you can change
-            your mind at any time.
+            We count visits without cookies. The site sets analytics cookies only if you click Accept, and you can
+            change your choice at any time.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Button onClick={openConsent}>Change cookie settings</Button>

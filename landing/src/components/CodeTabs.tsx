@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Lang } from "@/lib/highlight";
 import { Code } from "./CodeBlock";
@@ -20,7 +20,7 @@ export function CodeTabs({ tabs }: { tabs: CodeTab[] }) {
   const current = tabs.find((tab) => tab.value === active);
 
   return (
-    <Tabs value={active} onValueChange={setActive} className="gap-0 overflow-hidden rounded-xl border bg-card">
+    <Tabs value={active} onValueChange={setActive} className="gap-0 overflow-hidden rounded-2xl border bg-card">
       <div className="flex items-center gap-2 border-b bg-muted/40 pr-2">
         <TabsList variant="line" className="h-11 flex-1 justify-start overflow-x-auto px-2">
           {tabs.map((tab) => (

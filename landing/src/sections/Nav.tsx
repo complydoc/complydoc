@@ -1,15 +1,17 @@
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/Logo";
 import { ModeToggle } from "@/components/ModeToggle";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/hooks/useTheme";
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { cn } from "@/lib/utils";
 import { links, VEIL, VERSION } from "@/links";
 
 /** The pages besides this one, each in a folder of its own. */
 const PAGES = [
   { href: "router/", label: "Router" },
   { href: "gateway/", label: "Gateway" },
-  { href: "#measured", label: "Benchmarks" },
+  { href: "benchmarks/", label: "Benchmarks" },
   { href: "contributors/", label: "Contributors" },
 ];
 
@@ -21,9 +23,21 @@ const PAGES = [
  */
 export function Nav({ home = "" }: { home?: string }) {
   const { dark, toggle } = useTheme();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setScrolled(window.scrollY > 24);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
+  }, []);
+
+  const overPoster = !scrolled;
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-6">
+    <header
+      className={cn("sticky top-0 z-40 border-b", overPoster ? "border-transparent bg-transparent" : "bg-background")}
+    >
+      <div className={cn("mx-auto flex h-14 items-center gap-6 px-6", "max-w-[100rem] xl:px-12")}>
         <a
           href={home || "#top"}
           data-page={home ? "" : undefined}
@@ -43,14 +57,14 @@ export function Nav({ home = "" }: { home?: string }) {
         <div className="ml-auto flex items-center gap-1">
           <a
             href={links.changelog}
-            className="hidden px-2 text-sm text-muted-foreground tabular-nums hover:text-foreground md:inline"
+            className="hidden px-2 text-sm text-foreground tabular-nums hover:text-foreground md:inline"
           >
             v{VERSION}
           </a>
           <Button variant="ghost" size="sm" asChild>
             <a href={VEIL}>
               Meet Veil
-              <ArrowUpRightIcon aria-hidden="true" className="text-muted-foreground" />
+              <ArrowUpRightIcon aria-hidden="true" />
             </a>
           </Button>
           <Button variant="ghost" size="sm" asChild>

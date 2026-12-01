@@ -1,104 +1,97 @@
-import { CopyButton } from "@/components/CopyButton";
+import { type Column, ColumnChart, FigureCard, type Fill } from "@/components/Figures";
+import { PageGrid } from "@/components/PageGrid";
 import { Section, TextLink } from "@/components/Section";
-import { links } from "@/links";
+import { BENCHMARKS, type Benchmark, LOST_SENTENCE, WEB_PAGES } from "@/data/benchmarks";
 
-/** What the router's rules were tested on, and what each test decided. From docs/guides/routing.md. */
-const ROUTER_FINDINGS: { test: string; found: string; decided: string }[] = [
-  {
-    test: "Pages with no text layer, two public parsing benchmarks",
-    found: "Local OCR kept far less of the page than a vision model",
-    decided: "A page with no text layer goes to vision",
-  },
-  {
-    test: "Pages with a poor text layer, same benchmarks",
-    found: "The poor text layer still kept more than OCR",
-    decided: "The free plan reads the text layer",
-  },
-  {
-    test: "Held-out enterprise documents",
-    found: "Without tables to vision: 2.5 points less kept, 8 points fewer pages to vision",
-    decided: "Complex tables go to vision by default",
-  },
-  {
-    test: "150 questions on plainly laid out company filings",
-    found: "42% of pages to vision, and no more questions answered than the text layer",
-    decided: "vision_for_tables: none is offered for corpora like it",
-  },
+const FILLS: Fill[] = ["dim", "grey", "brand", "white", "best"];
+
+const columnsOf = (benchmark: Benchmark): Column[] =>
+  benchmark.policies.map((policy, index) => ({
+    label: policy.name,
+    value: policy.passed,
+    fill: FILLS[index] ?? "grey",
+    note: `$${policy.cost.toFixed(2)}`,
+  }));
+
+const [PARSEBENCH] = BENCHMARKS as [Benchmark, ...Benchmark[]];
+
+const SHARES = [
+  { label: "Text layer", value: WEB_PAGES.text, className: "bg-[#164e6b]" },
+  { label: "Vision model, table with merged headers", value: WEB_PAGES.table, className: "bg-brand" },
+  { label: "Vision model, no text on the page", value: WEB_PAGES.noLayer, className: "bg-white" },
+  { label: "Vision model, mostly picture", value: WEB_PAGES.picture, className: "bg-[#2b87b3]" },
+  { label: "Vision model, unreadable text", value: WEB_PAGES.notText, className: "bg-[#0e3347]" },
 ];
 
-/** The detection benchmark's figures, from `complydoc benchmark` (docs/explanation/accuracy.md). */
-const DETECTION: { value: string; label: string }[] = [
-  { value: "53 of 53", label: "labelled identifiers found, across 39 categories" },
-  { value: "0", label: "wrong flags, on passages full of invoice and order numbers" },
-  { value: "51", label: "passages in the corpus, shipped with the package" },
-];
-
-const BENCHMARK = "complydoc benchmark --verbose";
-
-/** The router's rules and what each was tested on. */
-export function RouterMeasured() {
+function WebPages() {
   return (
-    <Section
-      id="measured"
-      title="How the router is measured"
-      lead="Every rule was kept because it won on a benchmark, page by page, against the cheapest reader that loses nothing."
-    >
-      <div className="flex flex-col gap-6">
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full min-w-[44rem] text-left text-sm">
-            <thead className="border-b text-muted-foreground">
-              <tr>
-                <th className="px-5 py-3 font-medium">Tested on</th>
-                <th className="px-5 py-3 font-medium">What it showed</th>
-                <th className="px-5 py-3 font-medium">What the router does</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ROUTER_FINDINGS.map((row) => (
-                <tr key={row.test} className="border-b align-top last:border-b-0">
-                  <td className="px-5 py-4">{row.test}</td>
-                  <td className="px-5 py-4 text-muted-foreground">{row.found}</td>
-                  <td className="px-5 py-4 font-mono text-xs leading-5">{row.decided}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="text-muted-foreground">
-          Every page carries the reason for its route, so a plan can be argued with.{" "}
-          <TextLink href={links.routing}>The routing guide</TextLink>
-        </p>
-      </div>
-    </Section>
+    <FigureCard title="69% of pages go to the text layer" line="3,073 pages of PDFs from the open web.">
+      <PageGrid shares={SHARES} />
+    </FigureCard>
   );
 }
 
-/** The detection benchmark, rerunnable from the command line. */
-export function DetectionMeasured({ home = "" }: { home?: string }) {
+/** The router against every other way to read the same pages. */
+export function RouterMeasured() {
+  return (
+    <>
+      <Section id="measured" title="Measured on two public benchmarks">
+        <div className="flex flex-col gap-4">
+          <div className="grid gap-4 lg:grid-cols-2">
+            {BENCHMARKS.map((benchmark) => (
+              <FigureCard
+                key={benchmark.name}
+                title={benchmark.name}
+                line={`${benchmark.pages} held-out pages. The router is ${benchmark.gap}.`}
+              >
+                <ColumnChart columns={columnsOf(benchmark)} heads={["Method", "Tests passed", "Per 1,000 pages"]} />
+              </FigureCard>
+            ))}
+          </div>
+        </div>
+      </Section>
+      <Section id="pages" title="When a page needs a vision model">
+        <div className="flex flex-col gap-4">
+          <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+            <WebPages />
+            <FigureCard
+              title="A lost sentence costs answers"
+              line={`${LOST_SENTENCE.questions} questions about sentences that the text layer lost and a vision model kept.`}
+            >
+              <ColumnChart
+                columns={[
+                  { label: "From the text layer", value: LOST_SENTENCE.text, fill: "grey" },
+                  { label: "From the vision model", value: LOST_SENTENCE.vision, fill: "white" },
+                ]}
+                heads={["Reading", "Correct answers"]}
+              />
+            </FigureCard>
+          </div>
+          <p className="mt-6 max-w-3xl text-sm text-pretty text-muted-foreground">
+            These are the results of Router C in our routing study. Since 0.7.2 complydoc ships a variant with a
+            narrower picture rule, which passes 74.9% and 67.5%. The price is for the vision model, deepseek-flash.
+            Unstructured uses none.
+          </p>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+/** The short form for the home page: what the router keeps and costs, and how often it needs vision. */
+export function MeasuredSummary() {
+  const columns = columnsOf(PARSEBENCH).filter((column) => column.fill !== "best" && column.fill !== "grey");
   return (
     <Section
       id="measured"
-      title="Measured, and rerunnable"
-      lead="Detection is scored on a labelled corpus that ships with the package. The router's rules each won on a public benchmark."
+      title="Close to a vision model, at less than half the cost"
+      lead={<TextLink href="benchmarks/">See all the results</TextLink>}
     >
-      <div className="flex flex-col gap-8">
-        <dl className="grid gap-10 sm:grid-cols-3">
-          {DETECTION.map((item) => (
-            <div key={item.label} className="flex flex-col gap-2 border-t pt-5">
-              <dt className="text-4xl font-medium tracking-tight tabular-nums">{item.value}</dt>
-              <dd className="text-pretty text-muted-foreground">{item.label}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="flex flex-wrap items-center gap-3">
-          <code className="rounded-md border bg-card px-3 py-2 font-mono text-sm">
-            <span className="text-muted-foreground select-none">$ </span>
-            {BENCHMARK}
-          </code>
-          <CopyButton text={BENCHMARK} label="Copy the benchmark command" variant="ghost" size="icon" />
-          <TextLink href={links.accuracy}>How it is scored</TextLink>
-          <TextLink href={`${home}router/#measured`}>How the router is measured</TextLink>
-        </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <FigureCard title="ParseBench" line={`Tests passed on ${PARSEBENCH.pages} held-out pages, with Router C.`}>
+          <ColumnChart columns={columns} heads={["Method", "Tests passed", "Per 1,000 pages"]} />
+        </FigureCard>
+        <WebPages />
       </div>
     </Section>
   );

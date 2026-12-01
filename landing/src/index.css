@@ -56,6 +56,10 @@
   --color-destructive-soft: var(--destructive-soft);
   --color-faint: var(--faint);
   --color-blush: var(--blush);
+  --color-poster: var(--poster);
+  --color-poster-ink: var(--poster-ink);
+  --color-poster-paper: var(--poster-paper);
+  --color-brand: var(--brand);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -68,23 +72,23 @@
 :root {
   --radius: 0.625rem;
 
-  --background: #fbfbfa; /* Paper */
-  --foreground: #111111; /* Ink */
+  --background: #ffffff; /* Paper */
+  --foreground: #0a0a0a; /* Ink */
   --card: #ffffff;
-  --card-foreground: #111111;
+  --card-foreground: #0a0a0a;
   --popover: #ffffff;
-  --popover-foreground: #111111;
-  --primary: #56b4e0; /* complydoc baby blue */
-  --primary-foreground: #0b3446;
-  --secondary: #f1f1ef;
-  --secondary-foreground: #333333;
-  --muted: #f1f1ef;
-  --muted-foreground: #666666;
-  --accent: #f1f1ef;
-  --accent-foreground: #111111;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a; /* complydoc baby blue */
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #0a0a0a;
+  --muted: #ffffff;
+  --muted-foreground: #0a0a0a;
+  --accent: #e4f4fb;
+  --accent-foreground: #0a0a0a;
   --destructive: #a4402f; /* Attention */
-  --border: #e8e8e6;
-  --input: #d8d8d4;
+  --border: rgb(10 10 10 / 0.14);
+  --input: rgb(10 10 10 / 0.3);
   --ring: #56b4e0;
 
   --success: #1f9470;
@@ -92,10 +96,12 @@
   --primary-soft: #e4f4fb;
   /* A pink to pair with the baby blue in the landing page's decoration, never meaning good or bad. */
   --blush: #ec8fb8;
+  /* The flat sky of the printed illustrations, so the page continues the picture. */
+  --poster: #8fd0ee;
   --warning: #b0740f;
   --warning-soft: #f7ecd8;
   --destructive-soft: #f6e5e1;
-  --faint: #999999;
+  --faint: #0a0a0a;
 
   --chart-1: #56b4e0;
   --chart-2: #8b939c;
@@ -106,7 +112,7 @@
   --sidebar: #f4f4f2;
   --sidebar-foreground: #333333;
   --sidebar-primary: #56b4e0;
-  --sidebar-primary-foreground: #0b3446;
+  --sidebar-primary-foreground: #06222e;
   --sidebar-accent: #e9e9e6;
   --sidebar-accent-foreground: #111111;
   --sidebar-border: #e8e8e6;
@@ -121,38 +127,42 @@
   --provider-6: #cc4b87;
   --provider-7: #5b6b7f;
   --provider-8: #8a6d3b;
+  --brand: #56b4e0;
+  --poster-ink: #0a0a0a;
+  --poster-paper: #ffffff;
 }
 
 /* Dark is black: the page and the sidebar are one black surface, with no seam
    between them, and cards sit a step above it. */
 .dark {
   --background: #000000;
-  --foreground: #e9e9e7;
-  --card: #0d0e0f;
-  --card-foreground: #e9e9e7;
-  --popover: #0d0e0f;
-  --popover-foreground: #e9e9e7;
+  --foreground: #f4f8fa;
+  --card: #000000;
+  --card-foreground: #f4f8fa;
+  --popover: #000000;
+  --popover-foreground: #f4f8fa;
   --primary: #a3dcf1;
   --primary-foreground: #06222e;
-  --secondary: #18191b;
-  --secondary-foreground: #c9c9c6;
-  --muted: #18191b;
-  --muted-foreground: #9aa0a6;
-  --accent: #18191b;
-  --accent-foreground: #e9e9e7;
+  --secondary: #000000;
+  --secondary-foreground: #f4f8fa;
+  --muted: #000000;
+  --muted-foreground: #f4f8fa;
+  --accent: #0d222b;
+  --accent-foreground: #f4f8fa;
   --destructive: #e08a72;
-  --border: #222427;
-  --input: #2e3135;
+  --border: rgb(255 255 255 / 0.18);
+  --input: rgb(255 255 255 / 0.34);
   --ring: #a3dcf1;
 
   --success: #6ad9b6;
   --success-soft: #11302a;
   --primary-soft: #0d222b;
   --blush: #e27aa9;
+  --poster: #2f4f60;
   --warning: #d9a441;
   --warning-soft: #3a2f1b;
   --destructive-soft: #3a2622;
-  --faint: #71767b;
+  --faint: #f4f8fa;
 
   --chart-1: #a3dcf1;
   --chart-2: #7d858d;
@@ -177,6 +187,9 @@
   --provider-6: #e27aa9;
   --provider-7: #9aa6b5;
   --provider-8: #c4a574;
+  --brand: #a3dcf1;
+  --poster-ink: #000000;
+  --poster-paper: #fafafa;
 }
 
 @layer base {
@@ -200,22 +213,12 @@
   }
 }
 
-/* Character art: one cell per character, lines set close so the mark keeps its shape. */
-@utility ascii {
-  font-family: var(--font-mono);
-  line-height: 1.05;
-  letter-spacing: 0;
-  white-space: pre;
-  font-variant-ligatures: none;
-  user-select: none;
-}
-
 /* Code colours, from complydoc's tokens: the brand blue for keywords, and the
    chart and provider hues for the rest, so code matches the viewer in both themes. */
 :root {
   --code-foreground: var(--foreground);
   --code-background: transparent;
-  --code-token-keyword: var(--primary);
+  --code-token-keyword: var(--provider-2);
   --code-token-string: var(--chart-5);
   --code-token-string-expression: var(--chart-5);
   --code-token-constant: var(--warning);
@@ -235,12 +238,9 @@
   }
 }
 
-/* Behind the product video: baby blue fading into the page, as a wash of colour rather than a picture. */
+/* A flat plate in the poster's sky colour, behind figures. */
 @utility showcase-backdrop {
-  background-image:
-    radial-gradient(ellipse 70% 80% at 15% 0%, color-mix(in oklab, var(--primary) 45%, transparent), transparent 70%),
-    radial-gradient(ellipse 60% 70% at 100% 100%, color-mix(in oklab, var(--primary) 25%, transparent), transparent 70%),
-    linear-gradient(var(--muted), var(--muted));
+  background-color: var(--poster);
 }
 
 /* Moving between the site's pages fades from one to the next instead of flashing. */

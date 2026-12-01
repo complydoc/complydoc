@@ -1,65 +1,82 @@
-import { ArrowRightIcon, FileLockIcon, KeyIcon, ScalesIcon, type Icon } from "@phosphor-icons/react";
-import { CopyButton } from "@/components/CopyButton";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { PrintEdge } from "@/art/PrintFall";
+import heroDark from "@/assets/art/hero-dark.webp";
+import heroLight from "@/assets/art/hero-light.webp";
 import traceDark from "@/assets/screens/trace-dark.webp";
 import traceLight from "@/assets/screens/trace-light.webp";
+import { CopyButton } from "@/components/CopyButton";
+import { Poster } from "@/components/Poster";
 import { Screenshot } from "@/components/Screenshot";
 import { Button } from "@/components/ui/button";
-import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
 import { links } from "@/links";
 
 const INSTALL = "uv tool install complydoc";
 
-const BADGES: { icon: Icon; label: string }[] = [
-  { icon: FileLockIcon, label: "Runs on your machine" },
-  { icon: KeyIcon, label: "No account, no key" },
-  { icon: ScalesIcon, label: "MIT licensed" },
-];
-
 export function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-title">
-      <div className="mx-auto flex max-w-6xl flex-col gap-16 px-6 pt-20 pb-24 md:pt-28 md:pb-32">
-        <div className="grid gap-10 md:grid-cols-2 md:gap-16">
-          <div className="flex flex-col gap-10">
-            <h1 id="hero-title" className="text-5xl font-medium tracking-tight text-balance md:text-6xl">
-              Get document loading right.
-            </h1>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button size="lg" asChild>
-                <a href={links.docs}>
-                  Get started
-                  <ArrowRightIcon data-icon="inline-end" />
-                </a>
-              </Button>
-              <ButtonGroup>
-                <ButtonGroupText className="font-mono text-sm">
-                  <span className="text-muted-foreground select-none">$</span>
-                  {INSTALL}
-                </ButtonGroupText>
-                <CopyButton text={INSTALL} label="Copy the install command" variant="outline" size="icon-lg" />
-              </ButtonGroup>
-            </div>
-          </div>
-          <div className="flex flex-col justify-between gap-10">
-            <p className="text-xl text-pretty md:pt-2">
-              Route every page, trace every step and check what reaches your model. complydoc reads your documents the
-              way your pipeline does, and shows you what it got wrong.
-            </p>
-            <ul className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
-              {BADGES.map((badge) => (
-                <li key={badge.label} className="flex items-center gap-2">
-                  <badge.icon weight="duotone" className="size-4" />
-                  {badge.label}
-                </li>
-              ))}
-            </ul>
+    <>
+      <section
+        id="top"
+        aria-labelledby="hero-title"
+        className="relative isolate -mt-[57px] flex flex-col overflow-hidden bg-poster text-foreground xl:min-h-[min(100svh,62vw)]"
+      >
+        <div className="relative z-10 mx-auto flex w-full max-w-[100rem] flex-col items-start px-6 pt-32 xl:px-12 xl:pt-[clamp(8rem,21svh,14rem)]">
+          <h1
+            id="hero-title"
+            className="max-w-[11ch] text-[clamp(3rem,5.6vw,6.25rem)] leading-[0.98] font-medium tracking-[-0.045em]"
+          >
+            Get document loading right.
+          </h1>
+          <p className="mt-7 max-w-[25rem] text-lg leading-snug text-pretty xl:text-xl xl:leading-snug">
+            Route every page, trace every step and check what reaches your model.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Button
+              size="lg"
+              asChild
+              className="h-12 bg-foreground px-6 text-base text-background hover:bg-foreground/85"
+            >
+              <a href={links.docs}>
+                Get started
+                <ArrowUpRightIcon data-icon="inline-end" />
+              </a>
+            </Button>
+            <span className="inline-flex items-center gap-1 font-mono text-sm">
+              {INSTALL}
+              <CopyButton
+                text={INSTALL}
+                label="Copy the install command"
+                size="icon"
+                className="hover:bg-foreground/10 dark:hover:bg-foreground/10"
+              />
+            </span>
           </div>
         </div>
-        <Screenshot
-          src={{ dark: traceDark, light: traceLight }}
-          alt="The viewer's dashboard for a run: where the time went step by step, readiness, the identifiers that need attention, the documents to look at first and what each one cost"
+        <Poster
+          eager
+          light={heroLight}
+          dark={heroDark}
+          alt="A person in a meadow looks up at a cliff made of stacked paper, with a two-leaved plant growing from the top"
+          className="pointer-events-none mt-4 h-[26rem] w-full md:-mt-32 md:h-auto object-[84%_100%] xl:absolute xl:inset-0 xl:-z-10 xl:mt-0 xl:size-full xl:object-[100%_100%]"
         />
-      </div>
-    </section>
+      </section>
+      <PrintEdge className="text-background" />
+
+      <section aria-label="The report viewer">
+        <div className="mx-auto flex max-w-[100rem] flex-col gap-14 px-6 pt-24 md:pt-32 xl:px-12">
+          <p className="max-w-4xl text-4xl leading-[1.05] font-medium tracking-[-0.035em] text-balance md:text-5xl">
+            complydoc reads your documents the way your pipeline does, and shows you what it got wrong.
+          </p>
+          <Screenshot
+            src={{ dark: traceDark, light: traceLight }}
+            className="shadow-none"
+            alt="The viewer's dashboard for a run: where the time went step by step, readiness, the identifiers that need attention, the documents to look at first and what each one cost"
+          />
+          <p className="-mt-8 text-sm text-muted-foreground">
+            complydoc runs on your machine, needs no account or API key, and is MIT licensed.
+          </p>
+        </div>
+      </section>
+    </>
   );
 }
