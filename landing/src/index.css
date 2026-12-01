@@ -208,6 +208,10 @@
   html {
     scroll-behavior: smooth;
   }
+  /* Some browsers write the alt text in the picture's place until it loads. Screen readers still read it. */
+  img {
+    color: transparent;
+  }
   ::selection {
     @apply bg-primary/20;
   }
