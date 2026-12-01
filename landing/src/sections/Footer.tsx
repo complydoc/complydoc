@@ -1,11 +1,11 @@
-import { GlyphField } from "@/art/GlyphField";
+import { PrintFall } from "@/art/PrintFall";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CookieBanner } from "@/components/CookieBanner";
 import { Logo } from "@/components/Logo";
 import { GITHUB_PATH, LINKEDIN_PATH, MAIL_PATH, SocialLink } from "@/components/SocialIcons";
-import { Button } from "@/components/ui/button";
 import { openConsent } from "@/lib/consent";
 import type { Brand } from "@/lib/logos";
+import { cn } from "@/lib/utils";
 import { CONTACT_EMAIL, LINKEDIN, links, VEIL } from "@/links";
 
 const columns = (home: string) => [
@@ -15,7 +15,7 @@ const columns = (home: string) => [
       { label: "Try it", href: `${home}#try` },
       { label: "Router", href: `${home}router/` },
       { label: "Gateway", href: `${home}gateway/` },
-      { label: "Benchmarks", href: `${home}#measured` },
+      { label: "Benchmarks", href: `${home}benchmarks/` },
       { label: "Integrations", href: `${home}#integrations` },
       { label: "Report viewer", href: links.viewer },
     ],
@@ -67,47 +67,41 @@ const WORKS_WITH: { brand: Brand; name: string }[] = [
 ];
 
 /**
- * The bottom of every page: a black block with a field of characters behind it, the site's
- * links in columns, what it works with, and the legal line. It always uses the dark tokens, in
- * either theme, so it reads the same on a light and a dark page.
+ * The bottom of every page, on the black the closing picture ends in, with its dots falling behind
+ * the links. It always uses the dark tokens, so it reads the same on a light and a dark page.
  *
- * `home` is the way back to the landing page, as for the nav bar.
+ * `home` is the way back to the home page, as for the nav bar.
  */
 export function Footer({ home = "" }: { home?: string }) {
   return (
     <>
-      <footer className="dark relative isolate overflow-hidden border-t border-white/10 bg-[#0a0a0a] text-foreground">
-        <GlyphField />
-        <div className="relative mx-auto flex max-w-6xl flex-col gap-16 px-6 pt-20 pb-10">
+      <footer className="relative isolate bg-poster-ink">
+        <PrintFall />
+        <div
+          className={cn(
+            "dark text-foreground relative mx-auto flex max-w-[100rem] flex-col gap-16 px-6 xl:px-12 pb-10",
+            home ? "pt-24" : "pt-40 md:pt-52",
+          )}
+        >
           <div className="grid gap-14 lg:grid-cols-[5fr_7fr]">
             <div className="flex max-w-md flex-col items-start gap-6">
               <Logo size={24} />
-              <p className="text-4xl font-medium tracking-tight text-balance text-white md:text-5xl">
+              <p className="max-w-xs text-2xl leading-tight font-medium tracking-tight text-balance text-white">
                 Get document loading right.
               </p>
-              <p className="text-pretty text-white/70">Open source and MIT licensed. Runs on your machine.</p>
-              <div className="flex flex-wrap gap-3">
-                <Button size="lg" asChild>
-                  <a href={links.github}>Star on GitHub</a>
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-white/25 bg-transparent text-white hover:bg-white/10 dark:bg-transparent"
-                  asChild
-                >
-                  <a href={links.docs}>Read the docs</a>
-                </Button>
-              </div>
+              <p className="text-pretty text-white">Open source and MIT licensed. Runs on your machine.</p>
             </div>
             <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
               {columns(home).map((column) => (
                 <div key={column.title} className="flex flex-col gap-4">
-                  <p className="font-mono text-xs text-white/50">{column.title}</p>
-                  <ul className="flex flex-col gap-3 text-sm text-white/85">
+                  <p className="text-sm text-white">{column.title}</p>
+                  <ul className="flex flex-col gap-3 text-sm text-white">
                     {column.items.map((item) => (
                       <li key={item.label}>
-                        <a href={item.href} className="transition-colors hover:text-primary">
+                        <a
+                          href={item.href}
+                          className="transition-colors hover:text-white hover:underline hover:underline-offset-4"
+                        >
                           {item.label}
                         </a>
                       </li>
@@ -119,8 +113,8 @@ export function Footer({ home = "" }: { home?: string }) {
           </div>
 
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:gap-10">
-            <p className="shrink-0 font-mono text-xs text-white/50">Works with</p>
-            <ul className="flex flex-wrap items-center gap-x-8 gap-y-5 text-white/75">
+            <p className="shrink-0 text-sm text-white">Works with</p>
+            <ul className="flex flex-wrap items-center gap-x-8 gap-y-5 text-white">
               {WORKS_WITH.map(({ brand, name }) => (
                 <li key={brand} title={name}>
                   <BrandLogo brand={brand} className="size-6 [&_*]:!fill-current" />
@@ -130,7 +124,7 @@ export function Footer({ home = "" }: { home?: string }) {
             </ul>
           </div>
 
-          <div className="flex flex-col gap-6 border-t border-white/15 pt-8 text-sm text-white/60 md:flex-row md:items-center">
+          <div className="flex flex-col gap-6 text-sm text-white md:flex-row md:items-center">
             <p>© {new Date().getFullYear()} complydoc. Logos belong to their owners and show compatibility only.</p>
             <div className="flex gap-6 md:mx-auto">
               <a href={`${home}cookies/`} className="hover:text-white">

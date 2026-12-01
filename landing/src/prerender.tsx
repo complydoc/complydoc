@@ -1,6 +1,7 @@
 import { StrictMode, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { App } from "@/App";
+import { BenchmarksPage } from "@/pages/BenchmarksPage";
 import { ContributorsPage } from "@/pages/ContributorsPage";
 import { CookiesPage } from "@/pages/CookiesPage";
 import { GatewayPage } from "@/pages/GatewayPage";
@@ -14,6 +15,7 @@ const PAGES: Record<string, () => ReactNode> = {
   "index.html": () => <App />,
   "contributors/index.html": () => <ContributorsPage />,
   "router/index.html": () => <RouterPage />,
+  "benchmarks/index.html": () => <BenchmarksPage />,
   "gateway/index.html": () => <GatewayPage />,
   "cookies/index.html": () => <CookiesPage />,
 };

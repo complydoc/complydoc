@@ -2,7 +2,7 @@ import { ScanIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
-import { HIDDEN_DEMO, type HiddenCase, demoImage } from "@/demos/data";
+import { demoImage, HIDDEN_DEMO, type HiddenCase } from "@/demos/data";
 import { cn } from "@/lib/utils";
 
 const CV = HIDDEN_DEMO.cases[0] as HiddenCase;
@@ -91,7 +91,7 @@ export function HiddenTextDemo() {
             </span>
           </>
         ) : (
-          <span className="text-muted-foreground">Look at the page. Then turn on Reveal.</span>
+          <span className="text-muted-foreground">Turn on Reveal to see the hidden line.</span>
         )}
       </div>
     </div>
