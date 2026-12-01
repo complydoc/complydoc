@@ -26,7 +26,7 @@ COPY viewer/ ./
 RUN VITE_SAMPLES=false npm run build
 
 # The wheel, with the viewer in it, as a release builds it.
-FROM --platform=$BUILDPLATFORM python:3.12-slim AS wheel
+FROM --platform=$BUILDPLATFORM python:3.15-slim AS wheel
 RUN pip install --no-cache-dir build
 WORKDIR /src
 COPY pyproject.toml README.md LICENSE ./
@@ -34,7 +34,7 @@ COPY src/complydoc ./src/complydoc
 COPY --from=viewer /viewer/dist ./src/complydoc/viewer/dist
 RUN python -m build --wheel --outdir /wheels
 
-FROM python:3.12-slim AS plain
+FROM python:3.15-slim AS plain
 LABEL org.opencontainers.image.title="complydoc" \
       org.opencontainers.image.description="Compare loaders, trace every step and evaluate what reaches your model. Catch hidden text and personal data, and gate it in CI." \
       org.opencontainers.image.source="https://github.com/complydoc/complydoc" \
