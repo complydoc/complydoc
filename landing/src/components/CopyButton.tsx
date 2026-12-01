@@ -1,6 +1,6 @@
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
 import type { ComponentProps } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -10,11 +10,13 @@ export function CopyButton({
   label = "Copy",
   variant = "ghost",
   size = "icon-xs",
+  className,
 }: {
   text: string;
   label?: string;
   variant?: ComponentProps<typeof Button>["variant"];
   size?: ComponentProps<typeof Button>["size"];
+  className?: string;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -34,7 +36,7 @@ export function CopyButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant={variant} size={size} onClick={copy} aria-label={label}>
+        <Button variant={variant} size={size} onClick={copy} aria-label={label} className={className}>
           {copied ? <CheckIcon /> : <CopyIcon />}
         </Button>
       </TooltipTrigger>

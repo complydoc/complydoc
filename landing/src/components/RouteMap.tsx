@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 const ROUTE_STYLE: Record<Route, { label: string; tile: string }> = {
   text: { label: "Text layer", tile: "bg-secondary border-border" },
   ocr: { label: "Local OCR", tile: "bg-chart-5/25 border-chart-5/50" },
-  vision: { label: "Vision model", tile: "bg-warning-soft border-warning" },
+  vision: { label: "Vision model", tile: "bg-brand border-brand text-[#06222e]" },
 };
 
 interface RouteMapProps {

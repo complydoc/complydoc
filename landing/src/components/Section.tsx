@@ -13,14 +13,17 @@ interface SectionProps {
 export function Section({ id, title, lead, children, className }: SectionProps) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={cn("scroll-mt-14", className)}>
-      <div className="mx-auto max-w-6xl px-6 py-24 md:py-32">
+      <div className="mx-auto max-w-[100rem] px-6 xl:px-12 py-24 md:py-32">
         <header className="mb-14 grid gap-6 md:grid-cols-2 md:gap-16">
           <div className="flex flex-col gap-4">
-            <h2 id={`${id}-title`} className="text-3xl font-medium tracking-tight text-balance md:text-4xl">
+            <h2
+              id={`${id}-title`}
+              className="text-4xl leading-[1.05] font-medium tracking-[-0.035em] text-balance md:text-5xl"
+            >
               {title}
             </h2>
           </div>
-          {lead && <p className="text-lg text-pretty text-muted-foreground md:pt-1">{lead}</p>}
+          {lead && <p className="text-lg text-pretty text-foreground md:pt-1">{lead}</p>}
         </header>
         {children}
       </div>

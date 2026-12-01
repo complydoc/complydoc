@@ -2,9 +2,9 @@ import { CheckIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { LOADER_DEMO, type LoaderPage, demoImage } from "@/demos/data";
-import { type Token, wordDiff } from "@/lib/wordDiff";
+import { demoImage, LOADER_DEMO, type LoaderPage } from "@/demos/data";
 import { cn } from "@/lib/utils";
+import { type Token, wordDiff } from "@/lib/wordDiff";
 
 const PAGE = LOADER_DEMO.pages[0] as LoaderPage;
 const [LEFT, RIGHT] = LOADER_DEMO.loaders.map((l) => l.name) as [string, string];
@@ -71,7 +71,7 @@ export function LoaderDiffDemo() {
                 strokeWidth={4}
                 strokeLinecap="round"
                 vectorEffect="non-scaling-stroke"
-                className="stroke-primary/80"
+                className="stroke-brand/80"
               />
             ))}
           </svg>
