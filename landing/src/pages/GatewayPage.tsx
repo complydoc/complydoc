@@ -1,6 +1,4 @@
 import { LayerArt } from "@/art/LayerArt";
-import artDark from "@/assets/art/head-gateway-dark.webp";
-import artLight from "@/assets/art/head-gateway-light.webp";
 import { CopyButton } from "@/components/CopyButton";
 import { Section, TextLink } from "@/components/Section";
 import { links } from "@/links";
@@ -40,7 +38,7 @@ export function GatewayPage() {
     <Page>
       <PageHeader
         title="The gateway"
-        art={{ light: artLight, dark: artDark }}
+        art="head-gateway"
         lead="Share a folder with any assistant over MCP. The assistant receives clean copies and never the files."
       >
         <div className="flex flex-wrap items-center gap-2">

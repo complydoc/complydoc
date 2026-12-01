@@ -1,7 +1,5 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { PrintEdge } from "@/art/PrintFall";
-import heroDark from "@/assets/art/hero-dark.webp";
-import heroLight from "@/assets/art/hero-light.webp";
 import traceDark from "@/assets/screens/trace-dark.webp";
 import traceLight from "@/assets/screens/trace-light.webp";
 import { CopyButton } from "@/components/CopyButton";
@@ -54,10 +52,9 @@ export function Hero() {
         </div>
         <Poster
           eager
-          light={heroLight}
-          dark={heroDark}
+          name="hero"
           alt="A person in a meadow looks up at a cliff made of stacked paper, with a two-leaved plant growing from the top"
-          className="pointer-events-none mt-4 h-[26rem] w-full md:-mt-32 md:h-auto object-[84%_100%] xl:absolute xl:inset-0 xl:-z-10 xl:mt-0 xl:size-full xl:object-[100%_100%]"
+          className="pointer-events-none mt-4 h-[26rem] w-full md:-mt-32 md:h-auto [--at:84%_100%] xl:absolute xl:inset-0 xl:-z-10 xl:mt-0 xl:size-full xl:[--at:100%_100%]"
         />
       </section>
       <PrintEdge className="text-background" />
