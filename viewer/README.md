@@ -24,7 +24,7 @@ COMPLYDOC_UI=http://127.0.0.1:8518 npm run dev:ui
 ## Stack
 
 React 19, TypeScript (strict), Vite, Tailwind CSS v4, [shadcn/ui](https://ui.shadcn.com)
-on Radix, Lucide icons, Geist fonts, and Vitest with Testing Library.
+on Radix, Lucide icons, Manrope and JetBrains Mono fonts, and Vitest with Testing Library.
 [BRAND.md](BRAND.md) has the colours, type and rules.
 
 ## Folders
