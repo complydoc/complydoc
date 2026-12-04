@@ -2,9 +2,10 @@
 
 Person and organisation names are found by a named entity recognition model. A
 category names the detectors to try, in order: the shipped configuration prefers
-the multilingual `Babelscape/wikineural-multilingual-ner` and falls back to
-spaCy's `en_core_web_sm`, so a plain install still finds names and an install
-with the `multilingual-names` extra finds more of them. Each link names its own
+[Veil 1 Mini](veil-mini/) once it is downloaded, then the multilingual
+`Babelscape/wikineural-multilingual-ner`, then spaCy's `en_core_web_sm`, so a plain
+install still finds names and an install with the `multilingual-names` extra finds more
+of them. Each link names its own
 model in `sensitive.categories.<id>.model`, and any setting can be changed with
 `Config.override`.
 

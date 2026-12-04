@@ -174,6 +174,59 @@ def doctor(config_dir: ConfigOpt = None) -> None:
         console.print(f"Prices: [green]{when}[/], one table for every model")
 
 
+@app.command("download-model", rich_help_panel="Information")
+def download_model(
+    name: Annotated[
+        str | None,
+        typer.Argument(help="The model to download, such as veil-mini. Leave out to list them."),
+    ] = None,
+    force: Annotated[
+        bool, typer.Option("--force", help="Download again even if it is already here.")
+    ] = False,
+) -> None:
+    """Download a model that complydoc reads with, once, to this machine.
+
+    This is the one command that reaches a network, and only for the file you name.
+    Scans never download anything: once the model is here they read with it offline.
+    """
+    from complydoc.sensitive import downloads
+
+    if name is None:
+        table = Table(box=None, pad_edge=False)
+        for column in ("Name", "What it reads", "Size", "Licence", "Here"):
+            table.add_column(column)
+        for spec in downloads.MODELS.values():
+            here = downloads.installed_path(spec.name)
+            table.add_row(
+                spec.name,
+                spec.title,
+                f"{spec.size_mb} MB",
+                spec.licence,
+                str(here) if here else "no",
+            )
+        console.print(table)
+        console.print("\nDownload one with [bold]complydoc download-model NAME[/].")
+        return
+
+    if name not in downloads.MODELS:
+        errors.print(
+            f"[bold red]No model called {escape(name)}.[/] Offered: {', '.join(downloads.MODELS)}."
+        )
+        raise typer.Exit(2)
+    spec = downloads.MODELS[name]
+    console.print(f"Downloading {spec.name} ({spec.size_mb} MB, {spec.licence}) ...")
+    try:
+        path = downloads.install(name, force=force)
+    except (OSError, ValueError) as exc:
+        errors.print(f"[bold red]Could not download {escape(name)}:[/] {escape(str(exc))}")
+        raise typer.Exit(1) from exc
+    console.print(f"[green]Ready:[/] {path}")
+    console.print(
+        "Names and organisations are now read with it. It needs the "
+        '[bold]multilingual-names[/] extra: pip install "complydoc[multilingual-names]".'
+    )
+
+
 @app.command(rich_help_panel="Information")
 def models(
     match: Annotated[

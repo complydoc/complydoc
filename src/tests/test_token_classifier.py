@@ -62,18 +62,22 @@ def test_windows_are_cut_at_line_boundaries():
 
 
 def test_this_detector_is_what_the_shipped_configuration_prefers(config):
-    """And spaCy is the fallback, so a plain install still finds names."""
-    assert configured_models(config.sensitive) == [MODEL]
+    """Then the multilingual model, then spaCy, so a plain install still finds names."""
+    assert configured_models(config.sensitive) == ["veil-mini", MODEL]
     for category in ("person_name", "organisation_name"):
         chain = config.sensitive.categories[category].chain()
-        assert [detector for detector, _ in chain] == ["token_classifier", "ner"]
+        assert [detector for detector, _ in chain] == [
+            "token_classifier",
+            "token_classifier",
+            "ner",
+        ]
         assert chain[-1][1].model is not None
         assert chain[-1][1].model.name == "en_core_web_sm"
 
 
 @pytest.fixture
 def served():
-    """A stand-in for the audit's model: "Jane Doe" is a person, "Acme" an organisation."""
+    """A stand-in for the audit's model, with Veil Mini's labels: Jane Doe, Acme."""
     requests: list[list[str]] = []
 
     def read(model_name, windows):
@@ -81,7 +85,7 @@ def served():
         found = []
         for window in windows:
             entities = []
-            for word, label in (("Jane Doe", "PER"), ("Acme", "ORG")):
+            for word, label in (("Jane Doe", "PERSON"), ("Acme", "ORG")):
                 start = window.find(word)
                 if start >= 0:
                     entities.append((label, start, start + len(word), 0.99))
@@ -435,3 +439,66 @@ def test_a_bioes_model_is_loaded_with_its_own_reader(tmp_path, monkeypatch):
     for page, found in zip(pages, entities, strict=True):
         assert [(label, page[start:end]) for label, start, end, _ in found] == [("PERSON", page)]
     token_classifier._load_once.cache_clear()
+
+
+# ------------------------------------------------------- downloaded models
+
+
+def test_a_downloaded_model_name_is_resolved_to_its_folder(tmp_path, monkeypatch):
+    from complydoc.sensitive import downloads
+
+    monkeypatch.setenv("COMPLYDOC_HOME", str(tmp_path))
+    assert downloads.resolve("veil-mini") == "veil-mini"  # not downloaded: left as it is
+    folder = tmp_path / "models" / "veil-mini"
+    folder.mkdir(parents=True)
+    (folder / "config.json").write_text("{}")
+    assert downloads.resolve("veil-mini") == str(folder)
+    assert downloads.resolve("Babelscape/wikineural-multilingual-ner") == (
+        "Babelscape/wikineural-multilingual-ner"
+    )
+
+
+def test_a_missing_veil_mini_says_how_to_download_it():
+    hint = token_classifier._install_hint("veil-mini")
+    assert "complydoc download-model veil-mini" in hint
+
+
+def test_the_download_is_refused_when_its_checksum_differs(tmp_path, monkeypatch):
+    import io
+    import tarfile
+
+    from complydoc.sensitive import downloads
+
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+        data = b"{}"
+        info = tarfile.TarInfo("veil-1-mini-v0.8/config.json")
+        info.size = len(data)
+        tar.addfile(info, io.BytesIO(data))
+    payload = buffer.getvalue()
+
+    class Reply(io.BytesIO):
+        def __init__(self, data):
+            super().__init__(data)
+            self.headers = {"Content-Length": str(len(data))}
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setenv("COMPLYDOC_HOME", str(tmp_path))
+    monkeypatch.setattr(downloads.urllib.request, "urlopen", lambda *a, **k: Reply(payload))
+    with pytest.raises(ValueError, match="checksum"):
+        downloads.install("veil-mini")
+    assert downloads.installed_path("veil-mini") is None
+
+    import hashlib
+    from dataclasses import replace
+
+    spec = replace(downloads.MODELS["veil-mini"], sha256=hashlib.sha256(payload).hexdigest())
+    monkeypatch.setitem(downloads.MODELS, "veil-mini", spec)
+    folder = downloads.install("veil-mini")
+    assert (folder / "config.json").is_file()
+    assert "Apache" in (folder / "NOTICE").read_text()
