@@ -38,8 +38,8 @@ export default defineConfig({
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/complydoc/complydoc" }],
       editLink: { baseUrl: "https://github.com/complydoc/complydoc/edit/main/docs/" },
       customCss: [
-        "@fontsource-variable/geist",
-        "@fontsource-variable/geist-mono",
+        "@fontsource-variable/manrope",
+        "@fontsource-variable/jetbrains-mono",
         "./src/styles/complydoc.css",
       ],
       expressiveCode: {
@@ -49,7 +49,7 @@ export default defineConfig({
           codePaddingInline: "1.25rem",
           codePaddingBlock: "1rem",
           uiPaddingInline: "1.25rem",
-          codeFontFamily: "'Geist Mono Variable', ui-monospace, monospace",
+          codeFontFamily: "'JetBrains Mono Variable', ui-monospace, monospace",
         },
       },
       sidebar: [

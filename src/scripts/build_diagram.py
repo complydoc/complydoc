@@ -43,8 +43,8 @@ DARK = dict(
     accent_wash="rgba(163,220,241,0.05)",
 )
 
-SANS = "'Geist', 'Helvetica Neue', Helvetica, Arial, sans-serif"
-MONO = "'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
+SANS = "'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif"
+MONO = "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
 
 
 def node(t, x, y, w, h, tag, name, sub, kind="step", tag_w=32):
@@ -148,12 +148,12 @@ def page(t: dict) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>complydoc — architecture</title>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   body {{ margin:0; background:{t["paper"]}; color:{t["ink"]};
-    font-family:'Geist',sans-serif; padding:3rem 2rem; }}
+    font-family:'Manrope',sans-serif; padding:3rem 2rem; }}
   .wrap {{ max-width:1080px; margin:0 auto; }}
-  .eyebrow {{ font-family:'Geist Mono',monospace; font-size:8px; letter-spacing:0.14em;
+  .eyebrow {{ font-family:'JetBrains Mono',monospace; font-size:8px; letter-spacing:0.14em;
     text-transform:uppercase; color:{t["soft"]}; margin:0 0 0.5rem; }}
   h1 {{ font-family:'Instrument Serif',serif; font-weight:400; font-size:1.75rem;
     margin:0 0 0.25rem; }}
@@ -175,8 +175,8 @@ def page(t: dict) -> str:
 
 _FONT_DEFS = (
     "<defs>\n    <style>@import url('https://fonts.googleapis.com/css2?"
-    "family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;"
-    "family=Geist+Mono:wght@400;500;600&amp;display=swap');</style>\n  "
+    "family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;500;600&amp;"
+    "family=JetBrains+Mono:wght@400;500;600&amp;display=swap');</style>\n  "
 )
 
 
