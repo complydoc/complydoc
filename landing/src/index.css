@@ -222,9 +222,10 @@
 :root {
   --code-foreground: var(--foreground);
   --code-background: transparent;
-  --code-token-keyword: var(--provider-2);
-  --code-token-string: var(--chart-5);
-  --code-token-string-expression: var(--chart-5);
+  /* A shade darker than the chart hues in the light theme, so small code text reads at 4.5:1 on white. */
+  --code-token-keyword: color-mix(in oklab, var(--provider-2) 88%, black);
+  --code-token-string: color-mix(in oklab, var(--chart-5) 82%, black);
+  --code-token-string-expression: color-mix(in oklab, var(--chart-5) 82%, black);
   --code-token-constant: var(--warning);
   --code-token-function: var(--provider-3);
   --code-token-parameter: var(--foreground);
@@ -233,6 +234,11 @@
   --code-token-link: var(--primary);
 }
 
+.dark {
+  --code-token-keyword: var(--provider-2);
+  --code-token-string: var(--chart-5);
+  --code-token-string-expression: var(--chart-5);
+}
 @layer components {
   .code {
     @apply font-mono text-[13px] leading-6;
@@ -288,5 +294,19 @@
 @media (prefers-reduced-motion: reduce) {
   .flow-motion {
     display: none;
+  }
+}
+/* On a touch screen the footer's links and the header's buttons get a hit area of at least 40px, without moving anything. */
+@media (pointer: coarse) {
+  footer li > a,
+  footer p > a,
+  footer button {
+    display: inline-block;
+    padding-block: 0.6rem;
+    margin-block: -0.6rem;
+  }
+  header a,
+  header button {
+    min-height: 2.5rem;
   }
 }

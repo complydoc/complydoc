@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { measured } from "@/report/measured";
 import {
   Breadcrumb,
@@ -9,16 +9,6 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { ChunksPage } from "@/features/chunks/ChunksPage";
-import { CostPage } from "@/features/cost/CostPage";
-import { DocumentsPage } from "@/features/documents/DocumentsPage";
-import { EvalsPage } from "@/features/evals/EvalsPage";
-import { FindPage } from "@/features/find/FindPage";
-import { PipelinePage } from "@/features/pipeline/PipelinePage";
-import { ReviewQueue } from "@/features/security/ReviewQueue";
-import { SecurityPage } from "@/features/security/SecurityPage";
-import { HomePage } from "@/features/home/HomePage";
-import { SettingsPage } from "@/features/settings/SettingsPage";
 import { useHashRoute } from "@/hooks/useHashRoute";
 import { ModeToggle } from "@/components/ModeToggle";
 import { PlanBar } from "@/components/PlanBar";
@@ -33,7 +23,6 @@ import { useGoKeys } from "@/hooks/useGoKeys";
 import { PageErrorBoundary } from "@/components/PageErrorBoundary";
 import { cn } from "@/lib/utils";
 import { CollectionSwitcher, type Selection } from "@/components/CollectionSwitcher";
-import { OverviewPage } from "@/features/collections/OverviewPage";
 import { FolderRunsContext } from "@/hooks/useFolderRuns";
 import { leadRun, type Collection, type Loaded } from "@/report/collections";
 import { fileName } from "@/report/format";
@@ -43,6 +32,23 @@ import { askToAudit } from "@/features/upload/askToAudit";
 import { AppSidebar } from "./AppSidebar";
 import { PAGES, PAGE_INFO, type Page } from "./pages";
 import { shortcut } from "@/lib/shortcut";
+
+// Each page is fetched when it is first opened, so the first one shows without the code of all the others.
+const ChunksPage = lazy(() => import("@/features/chunks/ChunksPage").then((m) => ({ default: m.ChunksPage })));
+const CostPage = lazy(() => import("@/features/cost/CostPage").then((m) => ({ default: m.CostPage })));
+const DocumentsPage = lazy(() =>
+  import("@/features/documents/DocumentsPage").then((m) => ({ default: m.DocumentsPage })),
+);
+const EvalsPage = lazy(() => import("@/features/evals/EvalsPage").then((m) => ({ default: m.EvalsPage })));
+const FindPage = lazy(() => import("@/features/find/FindPage").then((m) => ({ default: m.FindPage })));
+const PipelinePage = lazy(() => import("@/features/pipeline/PipelinePage").then((m) => ({ default: m.PipelinePage })));
+const ReviewQueue = lazy(() => import("@/features/security/ReviewQueue").then((m) => ({ default: m.ReviewQueue })));
+const SecurityPage = lazy(() => import("@/features/security/SecurityPage").then((m) => ({ default: m.SecurityPage })));
+const HomePage = lazy(() => import("@/features/home/HomePage").then((m) => ({ default: m.HomePage })));
+const SettingsPage = lazy(() => import("@/features/settings/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const OverviewPage = lazy(() =>
+  import("@/features/collections/OverviewPage").then((m) => ({ default: m.OverviewPage })),
+);
 
 function leadIdOf(collection: Collection | undefined): string | null {
   return collection ? (leadRun(collection)?.id ?? null) : null;
@@ -165,11 +171,13 @@ export function ReportView({
           </header>
           <main className="mx-auto w-full max-w-none p-4 md:p-6">
             <PageErrorBoundary>
-              <OverviewPage
-                collections={collections}
-                onAudit={upload && askToAudit}
-                onOpen={(id) => onSelect({ collection: id, run: leadIdOf(collections.find((c) => c.id === id)) })}
-              />
+              <Suspense fallback={null}>
+                <OverviewPage
+                  collections={collections}
+                  onAudit={upload && askToAudit}
+                  onOpen={(id) => onSelect({ collection: id, run: leadIdOf(collections.find((c) => c.id === id)) })}
+                />
+              </Suspense>
             </PageErrorBoundary>
           </main>
         </SidebarInset>
@@ -251,22 +259,24 @@ export function ReportView({
                   <IgnoreProvider report={report} {...(run.source ? { source: run.source } : {})}>
                     {/* Remounted with the page by the boundary's key, so each page fades in. */}
                     <div className="animate-page-in">
-                      {page === "home" && <HomePage report={report} />}
-                      {page === "pipeline" && <PipelinePage report={report} />}
-                      {page === "security" &&
-                        (detail?.startsWith("review") ? (
-                          <ReviewQueue report={report} at={Number(detail.split("/")[1] ?? 0) || 0} />
-                        ) : (
-                          <SecurityPage report={report} />
-                        ))}
-                      {page === "cost" && <CostPage report={report} />}
-                      {page === "documents" && <DocumentsPage report={report} open={detail} />}
-                      {page === "chunks" && <ChunksPage report={report} />}
-                      {page === "find" && <FindPage />}
-                      {page === "evals" && <EvalsPage report={report} />}
-                      {page === "settings" && (
-                        <SettingsPage report={report} {...(run.source ? { source: run.source } : {})} />
-                      )}
+                      <Suspense fallback={null}>
+                        {page === "home" && <HomePage report={report} />}
+                        {page === "pipeline" && <PipelinePage report={report} />}
+                        {page === "security" &&
+                          (detail?.startsWith("review") ? (
+                            <ReviewQueue report={report} at={Number(detail.split("/")[1] ?? 0) || 0} />
+                          ) : (
+                            <SecurityPage report={report} />
+                          ))}
+                        {page === "cost" && <CostPage report={report} />}
+                        {page === "documents" && <DocumentsPage report={report} open={detail} />}
+                        {page === "chunks" && <ChunksPage report={report} />}
+                        {page === "find" && <FindPage />}
+                        {page === "evals" && <EvalsPage report={report} />}
+                        {page === "settings" && (
+                          <SettingsPage report={report} {...(run.source ? { source: run.source } : {})} />
+                        )}
+                      </Suspense>
                     </div>
                   </IgnoreProvider>
                 </PageErrorBoundary>

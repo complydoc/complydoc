@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import type { Selection } from "@/components/CollectionSwitcher";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { OpenReport } from "@/features/open/OpenReport";
@@ -12,7 +12,8 @@ import { embeddedReports, useReports } from "@/hooks/useReports";
 import { useTheme } from "@/hooks/useTheme";
 import { collectionsOf, leadRun } from "@/report/collections";
 import { fileName } from "@/report/format";
-import { ReportView } from "./ReportView";
+// The report screens are fetched once a report is open: the screen for opening one does not wait for them.
+const ReportView = lazy(() => import("./ReportView").then((m) => ({ default: m.ReportView })));
 
 /** Shows the open reports, or the way to open some. */
 export function App() {
@@ -78,16 +79,18 @@ export function App() {
       {local.status === "loading" && state.loaded.length === 0 ? (
         <LocalLoading sources={local.sources} />
       ) : state.loaded.length > 0 ? (
-        <ReportView
-          collections={collections}
-          selection={selection}
-          onSelect={setChosen}
-          onAdd={(files) => void addFiles(files)}
-          onCloseAll={close}
-          upload={uploader}
-          dark={dark}
-          onToggleTheme={toggle}
-        />
+        <Suspense fallback={null}>
+          <ReportView
+            collections={collections}
+            selection={selection}
+            onSelect={setChosen}
+            onAdd={(files) => void addFiles(files)}
+            onCloseAll={close}
+            upload={uploader}
+            dark={dark}
+            onToggleTheme={toggle}
+          />
+        </Suspense>
       ) : (
         <OpenReport
           dark={dark}

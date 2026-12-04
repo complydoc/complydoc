@@ -108,6 +108,8 @@ export function PrintFall() {
     const footer = canvas?.closest("footer");
     if (!canvas || !footer) return;
     let frame = 0;
+    // The fall is the costliest drawing on the page and sits at its very bottom: wait until it is near the screen.
+    let near = false;
     const pictures = [...document.querySelectorAll<HTMLImageElement>("img[data-falls]")];
     const draw = () => {
       const img = pictures.find((picture) => picture.offsetWidth > 0);
@@ -118,14 +120,24 @@ export function PrintFall() {
     };
     const redraw = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(draw);
+      if (near) frame = requestAnimationFrame(draw);
     };
+    const nearby = new IntersectionObserver(
+      ([entry]) => {
+        const was = near;
+        near = !!entry?.isIntersecting;
+        if (near && !was) redraw();
+      },
+      { rootMargin: "800px 0px" },
+    );
+    nearby.observe(footer);
     const size = new ResizeObserver(redraw);
     size.observe(canvas);
     const theme = new MutationObserver(redraw);
     theme.observe(document.documentElement, { attributeFilter: ["class"] });
     for (const picture of pictures) picture.addEventListener("load", redraw);
     return () => {
+      nearby.disconnect();
       size.disconnect();
       theme.disconnect();
       for (const picture of pictures) picture.removeEventListener("load", redraw);

@@ -35,10 +35,15 @@ export function CookieBanner({ policy }: { policy: string }) {
         </a>
       </p>
       <div className="flex gap-2">
-        <Button size="sm" variant="outline" className="flex-1 sm:flex-none" onClick={() => choose("denied")}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-10 flex-1 sm:h-8 sm:flex-none"
+          onClick={() => choose("denied")}
+        >
           Decline
         </Button>
-        <Button size="sm" className="flex-1 sm:flex-none" onClick={() => choose("granted")}>
+        <Button size="sm" className="h-10 flex-1 sm:h-8 sm:flex-none" onClick={() => choose("granted")}>
           Accept
         </Button>
       </div>
