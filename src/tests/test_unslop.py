@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "unslop.py"
 spec = importlib.util.spec_from_file_location("unslop", SCRIPT)
 assert spec and spec.loader
 unslop = importlib.util.module_from_spec(spec)
+sys.modules["unslop"] = unslop
 spec.loader.exec_module(unslop)
 
 
@@ -40,7 +42,8 @@ def test_other_names_are_flagged(name):
 
 
 def test_assistant_attribution_is_flagged_in_a_line():
-    assert unslop.check_line("README.md", "Co-Authored-By: Claude <noreply@anthropic.com>")
+    line = "Co-Authored-By: Claude <noreply@anthropic.com>"  # unslop: ok
+    assert unslop.check_line("README.md", line)
 
 
 def test_a_waived_line_is_not_flagged():
