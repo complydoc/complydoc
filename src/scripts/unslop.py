@@ -32,7 +32,6 @@ SKIP = (
     "/vendor/",
     "/node_modules/",
     "src/scripts/unslop.py",
-    ".claude/skills/unslop/",
 )
 
 ATTRIBUTION = re.compile(

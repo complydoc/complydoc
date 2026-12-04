@@ -18,65 +18,7 @@ material that must not leave the machine.
 complydoc audit <path> --print-json
 ```
 
-`--print-json` puts the report on stdout and nothing else; progress goes to stderr.
-Parse stdout. Without it, the tool writes `.complydoc/complydoc.json` and prints
-its path; `complydoc ui` opens it in a viewer for a person. `complydoc` with no arguments audits the current directory; it does not
-take a path, so use `complydoc audit <path>` for anything else.
-
-| Command | Scope |
-| --- | --- |
-| `complydoc audit <path>` | Every check: cost, readiness, identifiers and hidden content |
-| `complydoc cost <path>` | Cost only |
-| `complydoc readiness <path>` | Extraction readiness only |
-| `complydoc sensitive <path>` | Identifiers and hidden content only |
-| `complydoc routing <path>` | Which pages need the text layer, local OCR or a vision model, priced as a mix, written as a manifest |
-| `complydoc compare-readers <path>` | Every installed PDF reader and OCR engine on the same pages |
-| `complydoc compare-loaders <file.yaml>` | Several document loaders (LangChain, LlamaIndex, Docling…) on the same files, from a YAML description |
-| `complydoc chunks <path> --splitter module:attr` | Chunks a text splitter makes: sizes, cut sentences and tables, identifiers, facts |
-| `complydoc check <path> --policy policy.yaml` | Rules written in YAML; exits 1 when one fails and 2 when the policy will not load; `--markdown`, `--sarif`. Shipped packs: `finance`, `legal`, `hr` |
-| `complydoc diff <old.json> <new.json>` | Changes between two reports; exits 1 when something got worse |
-| `complydoc clean <path> --out <dir>` | Safe copies: identifiers masked, metadata removed, `--rasterise` for PDFs; `--show` lists what changed |
-| `complydoc assist --report <report.json>` | Drafts quick wins from a finished report with a hosted chat model. **Sends the report to that model**; needs the `assistant` extra |
-| `complydoc doctor` | What is installed, what is missing, and the command that adds it |
-| `complydoc models` | Which models can be priced against (`--new N` for the latest, `--all` for every one) |
-| `complydoc benchmark` | What identifier detection finds and wrongly flags, against a labelled corpus |
-| `complydoc schema` | The shape of the report JSON |
-
-`complydoc chunks <path> --preset common` compares six common splitters in one run.
-
-To trace an ingestion pipeline, wrap its code in Python:
-
-```python
-import complydoc as cd
-
-with cd.observe("ingest") as run:
-    ...  # the pipeline's own loading, splitting and embedding calls
-print(run.summary())
-```
-
-Each LangChain or LlamaIndex loader, splitter, transformer and embedding call becomes a
-step in `run.report.trace`, with its settings, timings, tokens, the identifiers it passed
-on and the hosts it reached; the report is written to `.complydoc/<name>-<time>.json`.
-`complydoc check --report <that file> --policy policy.yaml` with the rules
-`no_identifiers_sent` and `only_hosts` gates it in CI.
-
-Useful flags: `--monthly-volume N` extrapolates cost, `--model <id>` (repeatable)
-narrows the comparison, `--no-ocr` is faster, `--out <dir>` moves the reports,
-`--password <pw>` is tried on encrypted PDFs, `--timeout N` stops a document that hangs,
-`--no-extracted-text` leaves the document text out of the report.
-
-On a folder large enough to be slow, `--jobs 0` spreads the work over every CPU and
-`--sample N` audits N documents instead of all of them. Prefer `--jobs`: it changes only
-how long the run takes. Reach for `--sample` when the user has accepted a partial answer,
-and say in your reply that the figures describe a sample.
-
-To gate a repository on GitHub, the repository is also an action:
-`uses: complydoc/complydoc@v<version>` with `path` and `policy` inputs runs `check`,
-comments on the pull request and can upload SARIF.
-
-Exit code 0 means the run completed, 2 means the arguments or config were wrong. A run
-that finds problems still exits 0, and the findings are in the JSON. Only `check` and
-`diff` exit 1 on findings.
+`--print-json` puts the report on stdout and nothing else. `complydoc` with no arguments audits the current directory and takes no path; use `complydoc audit <path>` for anything else. Exit code 0 means the run completed; a run that finds problems still exits 0 and the findings are in the JSON.
 
 ### Flags that change what leaves the machine or the report
 
@@ -92,51 +34,6 @@ Do not pass these unless the user asked for exactly that:
   `--save-text` files.
 - `--page-images` adds a picture of every page to the report. A picture shows
   every value on the page, so the report then holds them all.
-
-## Reading the JSON
-
-```bash
-complydoc audit ./invoices --print-json | jq '{
-  readiness: .overall.score,
-  sensitive_docs: .aggregate.documents_with_sensitive_data,
-  high: [.documents[].sensitive.matches[] | select(.severity=="high")] | length,
-  hidden_high: .aggregate.content_findings_high,
-  not_scanned: .aggregate.categories_not_scanned,
-  unread: [.documents[] | select(.sensitive.unreadable_pages|length>0) | .relative_path],
-  sent_to: .run.content_sent_to,
-  important: [.limitations[] | select(.severity=="important") | .area]
-}'
-```
-
-- `run.components_run`: which components ran.
-- `run.offline_guard`: `armed` means nothing could leave the machine on its own.
-  `run.content_sent_to` lists any host a classifier sent passages to; empty is normal.
-- `overall.score`: readiness, 0-100, from content, cost path and exposure combined.
-  `overall.factors[]` says what went into it and what weight each carried; a factor
-  with a null score was not measured and was left out rather than counted as nought.
-  `overall.bands` counts documents per band, which is what the mean hides.
-- `documents[].readiness.score`: the content factor alone, 0-100, whether the text
-  can be read off the page. Check `low_confidence`.
-- `quick_wins[]`: what to do next, most documents first. Each names its
-  `documents`, and `actor` says whether complydoc can do it or a person must.
-- `documents[].sensitive.matches[]`: `category`, `page`, `line`, `masked`,
-  `severity`, and `evidence`: `confirmed` (a checksum passed), `corroborated` (a
-  label sits next to it), `pattern` (shape only), `model` (a statistical guess,
-  the weakest). `confidence` is null where the detector produces no score, which
-  is never to be treated as certainty.
-- `documents[].content_findings[]`: passages hidden from a reader or addressed to a
-  model: `visibility` (`confirmed`, `suspected`, `not_measured`, `visible`),
-  `instruction` (`confirmed`, `pattern`, `model`, `none`), `severity`, and a masked
-  `excerpt`. A high-severity one is hidden text telling a model what to do.
-- `cost.models[]`: the folder's cost on each priced model, per path (`text_layer`,
-  `text_ocr`, `vision`), each with `folder_usd`, `per_1000_usd` and `annual_usd`, and
-  the model's `price_source` (`verified` or `imported`).
-- `run.report_detail`: `summary` by default, which leaves out the price of every
-  document on every model and the page geometry. Pass `--detail full` to `audit` or
-  `cost` when those are needed; do not read their absence from a summary as zero.
-- `aggregate.seconds_per_document` and `hours_per_1000_documents`: measured local
-  preparation time, and `ocr_pages_per_second` where OCR ran.
-- `limitations[]`: what this run could not establish, generated from the run itself.
 
 ## What is easy to get wrong
 

@@ -1,6 +1,6 @@
 """Prose that tells a reader or an agent what exists is checked against what does.
 
-These replace sentences that used to sit in CONTRIBUTING.md and the shipped skill and went
+These replace sentences that used to sit in CONTRIBUTING.md and the shipped skill, and went
 stale without anyone noticing: a command renamed, a sample refreshed in one place only.
 """
 
@@ -32,17 +32,17 @@ def test_every_sample_document_is_a_copy_of_a_fixture():
 
 
 def _commands_in_the_skill() -> list[str]:
-    """The `complydoc <command>` names in the skill's command table."""
-    table = SKILL.read_text(encoding="utf-8").split("| Command | Scope |", 1)[1]
-    return re.findall(r"^\| `complydoc (\w[\w-]*)", table, flags=re.MULTILINE)
+    """The `complydoc <command>` names the skill tells an agent to run."""
+    text = SKILL.read_text(encoding="utf-8")
+    return sorted(set(re.findall(r"`complydoc ([a-z][\w-]*)", text)))
 
 
-def test_every_command_the_skill_lists_exists():
+def test_every_command_the_skill_names_exists():
     names = {command.name or command.callback.__name__ for command in app.registered_commands}
     names |= {group.name for group in app.registered_groups}
-    listed = _commands_in_the_skill()
-    assert len(listed) >= 10, "the skill's command table was not found"
-    assert not set(listed) - names, f"the skill lists commands the CLI lacks: {set(listed) - names}"
+    named = set(_commands_in_the_skill())
+    assert "audit" in named, "no commands were found in the skill"
+    assert not named - names, f"the skill names commands the CLI lacks: {sorted(named - names)}"
 
 
 def test_every_flag_the_skill_names_exists_on_some_command():
