@@ -104,7 +104,7 @@ YAML grammars. Its colours are CSS variables set from complydoc's tokens in
 `src/index.css`, so code follows the brand and the light and dark themes.
 
 The viewer's [BRAND.md](../viewer/BRAND.md) applies: tokens, never raw colours;
-Geist and Geist Mono; lowercase complydoc; sentence case; no em dashes in our
+Manrope and JetBrains Mono; lowercase complydoc; sentence case; no em dashes in our
 own copy.
 
 ## Publishing

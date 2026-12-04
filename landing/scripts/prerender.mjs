@@ -9,7 +9,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const { render, files } = await import(pathToFileURL(path.join(root, "dist-ssr/prerender.js")).href);
 
 // The text's own typeface, so it does not change shape after the first paint.
-const font = readdirSync(path.join(root, "dist/assets")).find((name) => /^geist-latin-wght-normal.*\.woff2$/.test(name));
+const font = readdirSync(path.join(root, "dist/assets")).find((name) => /^manrope-latin-wght-normal.*\.woff2$/.test(name));
 
 /** Preload the picture at the top in the reader's theme only. Runs after the script that sets the theme. */
 function preload(html) {
