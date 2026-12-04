@@ -4,6 +4,8 @@ export interface PageRoute {
   number: number;
   route: "text" | "ocr" | "vision";
   reason: string;
+  /** Schema 28: the reader chosen for the page, when routing chose one. */
+  reader?: string;
 }
 
 export type CostPath = "text_layer" | "text_ocr" | "vision";
