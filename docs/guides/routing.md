@@ -91,6 +91,39 @@ vision model. On 150 questions about plainly laid out company filings, it sent 4
 pages to a vision model and answered no more than the text layer: for a corpus like that,
 `none` saves the spend. Choose `all` when what comes next needs rows and columns.
 
+## Choosing a reader per page
+
+With `readers` set, complydoc also picks which reader each vision page goes to. A small model
+predicts, from what complydoc measures on the page and a 224-pixel picture of it, the score each
+reader would get on the page, then takes the reader with the best score less its price:
+
+```yaml
+routing:
+  readers: [text, datalab-balanced, llamaparse-cost-effective, llamaparse-agentic]
+  points_per_cent: 3   # score points given up to save one cent a page
+```
+
+The chosen reader and why are in the manifest:
+
+```json
+{ "page": 4, "route": "vision", "reader": "llamaparse-agentic",
+  "reason": "llamaparse-agentic is expected to score 91 on this page at 1.25¢, datalab-balanced 78 at 0.4¢" }
+```
+
+A page the rules send to vision never goes back to the text layer. `reader_prices` replaces the
+listed prices with yours. The readers the model knows are `text`, `gpt-6-luna`, `muse-ember`,
+`reducto-r1-mini`, `datalab-balanced`, `gemini-3-flash`, `llamaparse-cost-effective`,
+`llamaparse-agentic` and `llamaparse-agentic-plus`.
+
+The model was trained on [ParseBench 2](https://huggingface.co/datasets/llamaindex/ParseBench-2)
+and the outputs its leaderboard publishes for each reader. On files it did not train on, choosing
+among all nine readers at 3 points per cent scored 88.5 at 0.87 cents a page, what LlamaParse
+Agentic scores on every page at 1.25 cents. Between the text layer and Datalab Balanced alone, at
+the share of pages the rules send, it scored 71.6 where the rules score 64.5. These are
+in-distribution numbers, and the benchmark weights chart pages heavily;
+[benchmarks/router](https://github.com/complydoc/complydoc/tree/development/benchmarks/router)
+has every number and the steps to reproduce them.
+
 ## The manifest
 
 ```json

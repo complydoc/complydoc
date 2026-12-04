@@ -217,6 +217,7 @@ def routing_manifest(report: AuditReport) -> dict[str, Any]:
                         "reason": page.reason,
                         "characters": page.characters,
                     }
+                    | ({"reader": page.reader} if page.reader else {})
                     for page in document.routing.pages
                 ],
             }
