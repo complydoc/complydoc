@@ -62,15 +62,11 @@ def test_windows_are_cut_at_line_boundaries():
 
 
 def test_this_detector_is_what_the_shipped_configuration_prefers(config):
-    """Then the multilingual model, then spaCy, so a plain install still finds names."""
-    assert configured_models(config.sensitive) == ["veil-mini", MODEL]
+    """Veil Mini, then spaCy, so a plain install still finds names."""
+    assert configured_models(config.sensitive) == ["veil-mini"]
     for category in ("person_name", "organisation_name"):
         chain = config.sensitive.categories[category].chain()
-        assert [detector for detector, _ in chain] == [
-            "token_classifier",
-            "token_classifier",
-            "ner",
-        ]
+        assert [detector for detector, _ in chain] == ["token_classifier", "ner"]
         assert chain[-1][1].model is not None
         assert chain[-1][1].model.name == "en_core_web_sm"
 

@@ -2,8 +2,7 @@
 
 Person and organisation names are found by a named entity recognition model. A
 category names the detectors to try, in order: the shipped configuration prefers
-[Veil 1 Mini](veil-mini/) once it is downloaded, then the multilingual
-`Babelscape/wikineural-multilingual-ner`, then spaCy's `en_core_web_sm`, so a plain
+[Veil 1 Mini](veil-mini/) once it is downloaded, then spaCy's `en_core_web_sm`, so a plain
 install still finds names and an install with the `multilingual-names` extra finds more
 of them. Each link names its own
 model in `sensitive.categories.<id>.model`, and any setting can be changed with
@@ -90,28 +89,21 @@ organisations from 3,121 to 1,786, at one point less recall.
 
 `en_core_web_sm` is small and English. On the benchmark corpus it finds two
 thirds of the names and reads field labels such as `KUNDENDATEN` as
-organisations; the multilingual model finds all of them, at better precision.
+organisations; a multilingual model finds all of them, at better precision.
 On whole documents the gap is wider still. The numbers are in
 [Detection accuracy](../explanation/accuracy.md).
 
-It is preferred by the shipped configuration, so this is what to install to get
-it. Without the extra the fallback runs instead and nothing breaks.
-
-Install the extra and fetch the weights once. Fetching reaches the network, so
-it happens here rather than during a scan:
+The shipped configuration prefers [Veil 1 Mini](veil-mini/), so this is what to
+install to get it. Without it the fallback runs instead and nothing breaks.
 
 ```bash
-uv tool install --force "complydoc[multilingual-names]"
-"$(uv tool dir)/complydoc/bin/python" -c "from transformers import pipeline; \
-    pipeline('token-classification', model='Babelscape/wikineural-multilingual-ner')"
+pip install "complydoc[multilingual-names]"
+complydoc download-model veil-mini
 ```
 
-With pip, `pip install "complydoc[multilingual-names]"` and run the second command
-with your own `python`. In a checkout of this repository, `uv sync --extra
-multilingual-names` and `uv run python`. `complydoc doctor` prints the command for
-whichever piece is missing.
-
-Then point the two categories at the `token_classifier` detector:
+Fetching reaches the network, so it happens here rather than during a scan. To
+read with another token-classification model, point the two categories at the
+`token_classifier` detector:
 
 ```yaml title="sensitive.yaml"
 categories:
@@ -119,13 +111,13 @@ categories:
     detector: token_classifier
     min_confidence: 0.9
     model:
-      name: Babelscape/wikineural-multilingual-ner
-      entity_labels: [PER]
+      name: /path/to/model
+      entity_labels: [PERSON]
   organisation_name:
     detector: token_classifier
     min_confidence: 0.9
     model:
-      name: Babelscape/wikineural-multilingual-ner
+      name: /path/to/model
       entity_labels: [ORG]
 ```
 
