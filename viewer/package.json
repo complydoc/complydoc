@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@fontsource-variable/onest": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.0",
     "@git-diff-view/file": "^0.1.8",
     "@git-diff-view/react": "^0.1.8",
     "@phosphor-icons/react": "^2.1.10",
