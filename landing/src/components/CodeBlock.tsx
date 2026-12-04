@@ -1,14 +1,34 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { highlight, type Lang } from "@/lib/highlight";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./CopyButton";
 
-/** Highlighted code, shown plain until Shiki has loaded. */
+/** Highlighted code, shown plain until it is near the screen and Shiki has loaded. */
 export function Code({ code, lang }: { code: string; lang: Lang }) {
   const [html, setHtml] = useState<string | null>(null);
+  const [near, setNear] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  // Highlighting is costly, so a block far down the page waits until the reader gets close.
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver === "undefined") return setNear(true);
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setNear(true);
+          watch.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" },
+    );
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
 
   useEffect(() => {
+    if (!near) return;
     let live = true;
     highlight(code, lang).then(
       (result) => live && setHtml(result),
@@ -17,19 +37,21 @@ export function Code({ code, lang }: { code: string; lang: Lang }) {
     return () => {
       live = false;
     };
-  }, [code, lang]);
+  }, [code, lang, near]);
 
   return (
-    <ScrollArea className="w-full">
-      {html ? (
-        <div className="code p-4" dangerouslySetInnerHTML={{ __html: html }} />
-      ) : (
-        <pre className="code p-4">
-          <code>{code}</code>
-        </pre>
-      )}
-      <ScrollBar orientation="horizontal" />
-    </ScrollArea>
+    <div ref={box}>
+      <ScrollArea className="w-full">
+        {html ? (
+          <div className="code p-4" dangerouslySetInnerHTML={{ __html: html }} />
+        ) : (
+          <pre className="code p-4">
+            <code>{code}</code>
+          </pre>
+        )}
+        <ScrollBar orientation="horizontal" />
+      </ScrollArea>
+    </div>
   );
 }
 
