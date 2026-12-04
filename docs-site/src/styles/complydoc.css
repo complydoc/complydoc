@@ -1,9 +1,9 @@
-/* The documentation in the landing page's look: paper and ink, one baby blue, Geist type,
+/* The documentation in the landing page's look: paper and ink, one baby blue, Manrope type,
    hairline borders instead of shadows. */
 
 :root {
-  --sl-font: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --sl-font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --sl-font: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --sl-content-width: 46rem;
   --sl-text-body: 0.95rem;
 }
