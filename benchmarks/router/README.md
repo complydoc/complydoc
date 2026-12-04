@@ -91,3 +91,21 @@ What the numbers mean:
   less.
 - A perfect choice per page would score 95.1 at 0.41 cents. The model is far from it; better page
   signals, not more readers, are where the next points are.
+
+### On documents the model has not seen
+
+[olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench), 1,403 pages (arXiv math,
+old scans, multi-column, tables, tiny text), scored by its own unit tests. None of its readers is
+one the model knows, so the check is narrower: choosing between the text layer and one open vision
+model whose outputs are published in
+[staghado/olmocr-bench-results](https://huggingface.co/datasets/staghado/olmocr-bench-results),
+sending the same share of pages as the rules.
+
+| Vision reader | Text only | Every page | Rules (25% sent) | Model, same 25% | Random 25% | Best possible |
+| --- | --- | --- | --- | --- | --- | --- |
+| GLM-OCR | 30.1 | 71.1 | 50.5 | 50.6 | 40.5 | 64.6 |
+| FireRed-OCR 2B | 30.1 | 60.6 | 47.5 | 46.0 | 37.4 | 61.0 |
+
+Here the model is no better than the rules. What it learned on ParseBench 2 is, to a large extent,
+ParseBench 2: the 7-point gain there does not carry over to these documents. Training on many more
+public pages, with ParseBench 2 and olmOCR-bench kept for testing only, is the next step.

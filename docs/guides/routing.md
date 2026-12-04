@@ -120,7 +120,8 @@ and the outputs its leaderboard publishes for each reader. On files it did not t
 among all nine readers at 3 points per cent scored 88.5 at 0.87 cents a page, what LlamaParse
 Agentic scores on every page at 1.25 cents. Between the text layer and Datalab Balanced alone, at
 the share of pages the rules send, it scored 71.6 where the rules score 64.5. These are
-in-distribution numbers, and the benchmark weights chart pages heavily;
+in-distribution numbers, and the benchmark weights chart pages heavily. On olmOCR-bench,
+documents it was not trained on, it chose no better than the rules;
 [benchmarks/router](https://github.com/complydoc/complydoc/tree/development/benchmarks/router)
 has every number and the steps to reproduce them.
 
