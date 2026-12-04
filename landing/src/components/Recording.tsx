@@ -45,7 +45,7 @@ export function Recording({ video, poster, label, className }: RecordingProps) {
       ref={ref}
       role="img"
       aria-label={label}
-      className={cn("aspect-[16/10] overflow-hidden rounded-xl border bg-card shadow-sm", className)}
+      className={cn("aspect-[16/10] overflow-hidden rounded-2xl border bg-card", className)}
     >
       {/* One clip, for the theme showing: the other is never fetched. Keyed, so a switch of theme starts the new one. */}
       <Clip key={theme} video={video[theme]} poster={poster[theme]} play={seen && !still} />

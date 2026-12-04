@@ -33,7 +33,7 @@ function widths(src: string) {
 export function Screenshot({ src, alt, ratio = 16 / 10, className }: ScreenshotProps) {
   const image = "size-full object-cover object-top-left";
   return (
-    <div className={cn("overflow-hidden rounded-2xl border bg-card shadow-sm", className)}>
+    <div className={cn("overflow-hidden rounded-2xl border bg-card", className)}>
       <AspectRatio ratio={ratio}>
         {typeof src === "string" ? (
           <img src={src} {...widths(src)} alt={alt} loading="lazy" decoding="async" className={image} />
