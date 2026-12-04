@@ -296,7 +296,7 @@
     display: none;
   }
 }
-/* On a touch screen the footer's links and the header's buttons get a hit area of at least 40px, without moving anything. */
+/* On a touch screen the footer's links get a hit area of at least 40px, without moving anything. */
 @media (pointer: coarse) {
   footer li > a,
   footer p > a,
@@ -304,9 +304,5 @@
     display: inline-block;
     padding-block: 0.6rem;
     margin-block: -0.6rem;
-  }
-  header a,
-  header button {
-    min-height: 2.5rem;
   }
 }
