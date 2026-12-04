@@ -28,14 +28,23 @@ from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
 if TYPE_CHECKING:
     from complydoc.ingest.base import Page
 
-__all__ = ["READERS", "THUMBNAIL", "ReaderModel", "page_measurements", "page_vector", "thumbnail"]
+__all__ = [
+    "READERS",
+    "THUMBNAIL",
+    "ReaderModel",
+    "TextOrVision",
+    "measured_vector",
+    "page_measurements",
+    "page_vector",
+    "thumbnail",
+]
 
 THUMBNAIL = 224
 """Side of the square, in pixels, a page is drawn into for the model."""
@@ -113,17 +122,23 @@ def thumbnail(path: Path, index: int, size: int = THUMBNAIL) -> np.ndarray:
     return np.asarray(canvas, dtype=np.uint8)
 
 
+def measured_vector(measured: dict[str, float | None], route: str) -> np.ndarray:
+    """The measurements and the rules' route as numbers, without the picture."""
+    values = [-1.0 if measured.get(k) is None else float(measured[k] or 0) for k in _MEASURED]
+    values += [float(measured["embedded"] or 0), float(measured["native"] or 0)]
+    values.append(float(route == "vision"))
+    return np.asarray(values, dtype=np.float32)
+
+
 def page_vector(measured: dict[str, float | None], route: str, image: np.ndarray) -> np.ndarray:
-    """The model's input: the measurements, the rules' route, and what the picture shows.
+    """The reader model's input: `measured_vector`, and what the picture shows.
 
     From the picture: how much ink and where, how busy its edges are, its tones, and the page
     shrunk to 24 by 24 pixels.
     """
     from PIL import Image
 
-    values = [-1.0 if measured.get(k) is None else float(measured[k] or 0) for k in _MEASURED]
-    values += [float(measured["embedded"] or 0), float(measured["native"] or 0)]
-    values.append(float(route == "vision"))
+    values = list(measured_vector(measured, route))
     pixels = image.astype(np.float32) / 255.0
     ink = 1 - pixels
     values += [
@@ -163,6 +178,17 @@ class _Trees:
         return total
 
 
+def _raw() -> dict[str, Any]:
+    raw: dict[str, Any] = json.loads(
+        (files("complydoc.extraction") / "reader_router.json").read_text()
+    )
+    return raw
+
+
+def _trees(arrays: dict[str, list[float]]) -> _Trees:
+    return _Trees(**{key: np.asarray(value) for key, value in arrays.items()})
+
+
 @dataclass(frozen=True, slots=True)
 class ReaderModel:
     readers: dict[str, _Trees]
@@ -173,14 +199,65 @@ class ReaderModel:
     @classmethod
     @cache
     def load(cls) -> ReaderModel:
-        raw = json.loads((files("complydoc.extraction") / "reader_router.json").read_text())
-        readers = {
-            name: _Trees(**{key: np.asarray(value) for key, value in arrays.items()})
-            for name, arrays in raw["readers"].items()
-        }
+        raw = _raw()
+        readers = {name: _trees(arrays) for name, arrays in raw["readers"].items()}
         return cls(readers=readers, size=raw["features"], trained_on=raw["trained_on"])
 
     def predict(self, vector: np.ndarray) -> dict[str, float]:
         if vector.shape != (self.size,):
             raise ValueError(f"expected {self.size} features, got {vector.shape}")
         return {name: trees.predict(vector) for name, trees in self.readers.items()}
+
+
+@dataclass(frozen=True, slots=True)
+class TextOrVision:
+    """Whether a page's text layer will do, or a vision reader would read it better.
+
+    Two ensembles over `measured_vector`. `quality` predicts the share of the page's words the
+    text layer carries (word F1 against a transcription), learned from about 69,000 public pages
+    whose text is known: DocLayNet and olmOCR-mix. `gain` predicts the points a vision reader
+    adds on the page, learned from ParseBench 2. Each prediction is turned into its rank among
+    the public pages, so neither scale dominates, and the two ranks are added.
+    """
+
+    quality: _Trees
+    gain: _Trees
+    quality_quantiles: np.ndarray
+    gain_quantiles: np.ndarray
+    score_quantiles: np.ndarray
+    """The combined score on the public pages, at each percent."""
+
+    @classmethod
+    @cache
+    def load(cls) -> TextOrVision:
+        raw = _raw()["text_or_vision"]
+        return cls(
+            quality=_trees(raw["quality"]),
+            gain=_trees(raw["gain"]),
+            quality_quantiles=np.asarray(raw["quality_quantiles"]),
+            gain_quantiles=np.asarray(raw["gain_quantiles"]),
+            score_quantiles=np.asarray(raw["score_quantiles"]),
+        )
+
+    def predict(self, vector: np.ndarray) -> tuple[float, float, float]:
+        """The words the text layer keeps (0 to 1), the points vision adds, and their score."""
+        quality, gain = self.quality.predict(vector), self.gain.predict(vector)
+        return quality, gain, self.score(quality, gain)
+
+    def score(self, quality: float, gain: float) -> float:
+        percent = np.linspace(0, 1, len(self.quality_quantiles))
+        return float(
+            np.interp(gain, self.gain_quantiles, percent)
+            + 1
+            - np.interp(quality, self.quality_quantiles, percent)
+        )
+
+    def threshold(self, vision_pct: float) -> float:
+        """The score above which `vision_pct` percent of the public pages would go to vision."""
+        return float(
+            np.interp(
+                1 - vision_pct / 100,
+                np.linspace(0, 1, len(self.score_quantiles)),
+                self.score_quantiles,
+            )
+        )

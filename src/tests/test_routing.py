@@ -377,3 +377,36 @@ def test_quality_alone_picks_the_reader_expected_to_score_highest() -> None:
 def test_an_unknown_reader_is_refused() -> None:
     with pytest.raises(ValueError, match="unknown reader"):
         RoutingConfig(readers=["text", "some-parser"])
+
+
+def _by_model(name: str, pct: float = 30.0) -> list:
+    settings = RoutingConfig(text_or_vision="model", model_vision_pct=pct)
+    return plan_routes(_load(name), settings).pages
+
+
+def test_the_model_leaves_plain_prose_on_the_text_layer() -> None:
+    [page] = _by_model("native_text.pdf")[:1]
+    assert page.route == "text"
+    assert "expected to carry" in page.reason
+
+
+def test_the_model_never_overrides_a_missing_or_broken_text_layer() -> None:
+    for name in ("scanned_page.pdf", "garbled.pdf"):
+        rules = plan_routes(_load(name)).pages
+        assert [p.route for p in _by_model(name, pct=1)] == [p.route for p in rules]
+
+
+def test_a_higher_vision_share_never_sends_fewer_pages() -> None:
+    names = ("native_text.pdf", "two_column.pdf", "merged_header_table.pdf", "dense_text.pdf",
+             "invoice_de.pdf", "supplier_contract_pt.pdf")  # fmt: skip
+    sent = [
+        sum(p.route == "vision" for name in names for p in _by_model(name, pct))
+        for pct in (5, 30, 95)
+    ]
+    assert sent == sorted(sent)
+    assert sent[-1] > sent[0]
+
+
+def test_without_vision_the_model_is_not_consulted() -> None:
+    settings = RoutingConfig(vision=False, text_or_vision="model")
+    assert {p.route for p in plan_routes(_load("native_text.pdf"), settings).pages} == {"text"}

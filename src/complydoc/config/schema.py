@@ -377,6 +377,22 @@ class RoutingConfig(_Base):
     """Scan resolution below which OCR reads poorly. Only used with `vision` off, to say so."""
     min_ocr_confidence: float = 75.0
     """OCR confidence below which a reading is poor. Only used with `vision` off, to say so."""
+    text_or_vision: Literal["rules", "model"] = "rules"
+    """What decides between the text layer and vision on a page whose text layer is text.
+
+    `rules`: the table and picture rules below. `model`: two small models over complydoc's page
+    measurements, one trained on about 69,000 public pages to predict how much of a page's
+    words its text layer carries, one trained on ParseBench 2 to predict what a vision reader
+    adds. On olmOCR-bench, which neither trains on, sending the pages the model ranks first
+    scored 53.9 with GLM-OCR as the vision reader where the rules score 50.5, at the same 25%
+    of pages. A page with no text layer, or a layer that is not text, goes to vision either way.
+    """
+    model_vision_pct: float = Field(default=30.0, gt=0, lt=100)
+    """With `text_or_vision: model`, the share of typical pages to send to vision.
+
+    The threshold is set on the public pages the model was trained on. A folder of scans and
+    formulas sends more than this, a folder of plain reports fewer.
+    """
     vision_for_tables: Literal["all", "complex", "broken", "none"] = "complex"
     """Which pages go to a vision model for their tables.
 

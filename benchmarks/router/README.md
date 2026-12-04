@@ -31,6 +31,7 @@ uv pip install lightgbm scikit-learn huggingface_hub
 python benchmarks/router/fetch.py --parsebench ../ParseBench          # data, outputs, scores
 python benchmarks/router/pages.py ../ParseBench/data_parsebench-2 work/pb2
 ../ParseBench/.venv/bin/python benchmarks/router/gateway.py ../ParseBench/data_parsebench-2 work/pb2.gateway.jsonl
+python benchmarks/router/public_pages.py --out work/public       # 69,000 public pages, labelled
 cd benchmarks/router
 python study.py --parsebench ../../../ParseBench --work ../../work      # results.json
 python train.py --parsebench ../../../ParseBench --work ../../work      # the shipped model
@@ -108,4 +109,35 @@ sending the same share of pages as the rules.
 
 Here the model is no better than the rules. What it learned on ParseBench 2 is, to a large extent,
 ParseBench 2: the 7-point gain there does not carry over to these documents. Training on many more
-public pages, with ParseBench 2 and olmOCR-bench kept for testing only, is the next step.
+public pages, with ParseBench 2 and olmOCR-bench kept for testing only, is what the next section
+does.
+
+### Text or vision, trained on public pages
+
+`public_pages.py` labels about 69,000 public pages, from DocLayNet and olmOCR-mix, with how much
+of each page's known text its text layer carries. A model over complydoc's measurements learns
+that, and a second learns from ParseBench 2 what a vision reader adds; complydoc adds their ranks
+(`routing.text_or_vision: model`). `olmocr.py check` and `study.py` score it.
+
+At the rules' share of pages sent to vision:
+
+| Benchmark | Rules | Model | Random | Best possible |
+| --- | --- | --- | --- | --- |
+| olmOCR-bench, GLM-OCR, 25% | 50.5 | 53.9 | 40.5 | 64.6 |
+| olmOCR-bench, FireRed-OCR, 25% | 47.5 | 49.8 | 37.4 | 61.0 |
+| ParseBench 2, Datalab Balanced, 40% | 64.5 | 69.6 | 60.6 | 78.6 |
+
+With `model_vision_pct` (the share of the public pages that would go to vision):
+
+| `model_vision_pct` | ParseBench 2 | olmOCR-bench, GLM-OCR |
+| --- | --- | --- |
+| 20 | 60.9, 21% sent | 60.7, 44% sent |
+| 30 | 66.9, 33% sent | 64.4, 63% sent |
+| 40 | 71.1, 45% sent | 66.2, 73% sent |
+
+What did not help, tried on the same split: a small CNN fine-tuned on the 69,000 thumbnails
+(under a point on ParseBench 2, nothing on olmOCR-bench); comparing the text layer's boxes with
+the ink on the page and the shape of its words (better at predicting text quality, no better at
+routing); counting tables and formulas in the known text as structure the layer loses. The rest
+of the gap needs to know what a vision reader gets right on pages like these, which the public
+labels do not say.
