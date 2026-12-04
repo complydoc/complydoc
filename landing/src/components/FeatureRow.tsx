@@ -19,7 +19,7 @@ export function FeatureRow({ title, children, points, more, visual, flip = false
   return (
     <article
       className={cn(
-        "grid overflow-hidden rounded-3xl border bg-muted/50 *:min-w-0",
+        "grid overflow-hidden rounded-2xl border bg-muted/50 *:min-w-0",
         flip ? "lg:grid-cols-[6fr_5fr]" : "lg:grid-cols-[5fr_6fr]",
       )}
     >
