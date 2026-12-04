@@ -42,6 +42,7 @@ export function Nav({ home = "" }: { home?: string }) {
           href={home || "#top"}
           data-page={home ? "" : undefined}
           aria-label={home ? "complydoc, home" : "complydoc, back to the top"}
+          className="flex h-10 shrink-0 items-center"
         >
           <Logo size={20} />
         </a>
