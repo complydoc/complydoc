@@ -19,12 +19,19 @@ MARK = (
     "M43 84A72 72 0 0 1 93 20A72 72 0 0 1 43 84Z"
     "M11 34a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"
 )
+# The site's own fonts, from the landing page's packages (run `npm ci` in landing/ first).
+_FONTS = HERE.parents[1] / "landing" / "node_modules" / "@fontsource-variable"
+FONTS = "".join(
+    f"@font-face{{font-family:'{family}';font-weight:100 900;"
+    f"src:url('{(_FONTS / package / 'files' / f'{package}-latin-wght-normal.woff2').as_uri()}')}}"
+    for family, package in (("Manrope", "manrope"), ("JetBrains Mono", "jetbrains-mono"))
+)
 THEMES = {
     "dark": dict(bg="#000000", ink="#e9e9e7", g="#a3dcf1", mu="#9aa0a6", fa="#71767b", br="#222427"),
     "light": dict(bg="#fbfbfa", ink="#111111", g="#56b4e0", mu="#666666", fa="#999999", br="#e8e8e6"),
 }
-SANS = "Geist, 'Helvetica Neue', Helvetica, Arial, sans-serif"
-MONO = "'Geist Mono', ui-monospace, Menlo, monospace"
+SANS = "Manrope, 'Helvetica Neue', Helvetica, Arial, sans-serif"
+MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace"
 # The full descriptor is two sentences. The second does not fit this line at a
 # readable size, so the card keeps the first.
 DESCRIPTOR = "Compare loaders, trace every step and evaluate what reaches your model."
@@ -56,7 +63,7 @@ def render(name: str, width: int, height: int) -> None:
     source = HERE / f"{name}.svg"
     out = HERE / f"{name}.png"
     page = Path(f"/tmp/{name}.html")
-    page.write_text(f'<html><body style="margin:0">{source.read_text()}</body></html>')
+    page.write_text(f'<html><head><style>{FONTS}</style></head><body style="margin:0">{source.read_text()}</body></html>')
     subprocess.run(
         [
             "google-chrome",
