@@ -20,6 +20,7 @@ icon.svg        the icon: the mark in baby blue on the near-black tile
 avatar.svg      the same without rounded corners, for places that round them,
                 such as a GitHub organisation's avatar
 social-preview.svg   the 1280 x 640 card GitHub shows when the repository is shared
+wordmark-light.svg, wordmark-dark.svg   the mark and the name, in one colour
 png/            the same rendered to PNG, for places that take no SVG:
                 avatar-1024, icon-1024, icon-512, mark-blue, social-preview
 ```
@@ -30,8 +31,10 @@ The PNGs are rendered with `rsvg-convert`, for example:
 rsvg-convert -w 1024 -h 1024 brand/logo/avatar.svg -o brand/logo/png/avatar-1024.png
 ```
 
-The wordmarks the README shows, the mark beside `complydoc` in Geist semibold,
-are `.github/images/logo-light.svg` and `logo-dark.svg`. The HTML report
+The wordmark is the mark beside `complydoc` in Manrope SemiBold, turned into
+outlines by `wordmark.py`, which also writes the README's
+`.github/images/logo-light.svg` and `logo-dark.svg`, the large lockups
+`wordmark-light.svg` and `wordmark-dark.svg`, and `social-preview.svg`. The HTML report
 inlines the same mark and icon from `src/complydoc/report/assets.py`, and the
 docs site uses `docs/assets/mark.svg` (white, for the coloured header) and
 `docs/assets/favicon.svg`.

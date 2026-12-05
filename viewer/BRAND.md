@@ -43,7 +43,7 @@ Colour carries state. A colour that doesn't mean anything is grey.
 | `primary-soft` / `primary-ink` | `#dcf1f9` / `#1d6f96` | `#102a35` / `#a3dcf1` | A blue tint behind something; blue text and links |
 | `viz-blue` | `#56b4e0` | `#a3dcf1` | The mark, readiness, loading and documents |
 | `viz-indigo` · `viz-violet` · `viz-mint` · `viz-amber` · `viz-coral` | `#6b7cf0` · `#9a7cf4` · `#2bb38a` · `#e6a23c` · `#ee6b5f` | `#9aa6f7` · `#bba7fb` · `#6ad9b6` · `#f2c26b` · `#f6998e` | Charts and kinds of work: one hue a series |
-| `success` / `success-soft` | `#1f9470` / `#e2f5ee` | `#6ad9b6` / `#11302a` | Ready, kept, recommended |
+| `success` / `success-soft` | `#1d7fb3` / `#e4f4fb` | `#a3dcf1` / `#102a35` | Passed, ready, kept, recommended. Blue, not green |
 | `warning` / `warning-soft` | `#b7791f` / `#fbf0dc` | `#f2c26b` / `#35291a` | Needs work, close, medium severity |
 | `destructive` / `destructive-soft` | `#c8473b` / `#fbe7e4` | `#f6998e` / `#3a2220` | Not ready, missed, high severity |
 | `secondary` / `muted` | `#f1f1ef` | `#18191b` | Neutral badges, quiet fills |
@@ -55,8 +55,11 @@ Rules:
 - Baby blue is the brand, and it is used sparingly: the mark, the main action,
   the active page's icon, the readiness ring, focus. It is not a status.
 - The six `viz` hues are one family. Charts and kinds of work take one each, so
-  the app has colour without colour meaning good or bad; status keeps mint,
+  the app has colour without colour meaning good or bad; status keeps blue,
   amber and coral.
+- Status is blue for passed, amber for needs a look, coral for flagged, as
+  Vercel and Linear do. Every status colour comes with its glyph, so it never
+  relies on colour alone.
 - The attention red is a coral, not a fire engine. It says "look here", not "danger".
 - Dark mode is black, not grey: the page and the sidebar are one black surface,
   cards sit a step above it. It is its own palette, not an inversion. Don't
@@ -64,8 +67,11 @@ Rules:
 
 ## Typography
 
-- **Geist** for everything, **Geist Mono** for code, file keys and quoted
-  document text. Both are bundled with the viewer, never fetched.
+- **Manrope** for everything, **JetBrains Mono** for code, file keys and quoted
+  document text. Both are bundled with the viewer, never fetched. The same two
+  fonts are used on complydoc.io and the Veil site.
+- Weights: 400 for text, 500 for labels and controls, 600 for headings. Nothing
+  heavier.
 - Figures use tabular numbers (set on `body`), so columns of digits line up.
 - Sizes, from the Tailwind scale:
 
@@ -92,11 +98,33 @@ picture and marked in the text.
 
 ## Shape and space
 
-- Radius `0.625rem` for cards, smaller for badges and controls (from shadcn's
-  scale).
-- Space on Tailwind's 4px grid. `gap-4` inside a group, `gap-8` between groups.
+One scale for the viewer, complydoc.io and the Veil site.
+
+- Space on Tailwind's 4px grid: `gap-1` icon to label, `gap-4` inside a group,
+  `gap-8` between groups, `gap-12` from a section heading to its content. Site
+  sections are `py-24 md:py-32`, with a `px-6 xl:px-12` gutter.
+- Radius from `--radius: 0.625rem`: `rounded-sm` (6px) badges and inline code,
+  `rounded-md` (8px) inputs, buttons in the app and menu rows, `rounded-lg`
+  (10px) boxes inside a card, `rounded-xl` (14px) app panels and tables,
+  `rounded-2xl` (18px) cards and screenshots on the sites, `rounded-full` site
+  buttons, toggles and avatars.
+- An inner radius is one step smaller than the one around it.
+- Borders are 1px in the `border` colour. No coloured borders, except the focus
+  ring and a form error. Dashed only for a drop zone.
+- No shadows on the page. Only layers that float get one: menus, dialogs,
+  toasts and the cookie banner.
+- Card padding is `p-4` in the app and `p-6 md:p-8` on the sites.
 - Separate sections with `SectionStack`, which draws a `Separator` between them.
-- Cards are flat: a hairline edge, no heavy shadow.
+
+## Icons
+
+- Phosphor (`@phosphor-icons/react`), regular weight, for everything generic:
+  arrows, copy, settings, close.
+- complydoc's own glyphs ([`brand/glyphs`](../brand/glyphs/README.md)) for product ideas (router, trace, extraction, gateway,
+  personal data, hidden text, model, cost). They are drawn on Phosphor's grid
+  (256 units, 16 stroke, round caps), so the two sets sit together.
+- One glyph per idea, the same everywhere. Always `currentColor`, never on a
+  coloured tile. 16px in tables, 20px in navigation and status, 24px in cards.
 
 ## Components
 

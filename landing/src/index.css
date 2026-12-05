@@ -4,15 +4,15 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 /* Bundled, not fetched, as in the viewer. */
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
-  --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -91,8 +91,8 @@
   --input: rgb(10 10 10 / 0.3);
   --ring: #56b4e0;
 
-  --success: #1f9470;
-  --success-soft: #e2f5ee;
+  --success: #1d7fb3;
+  --success-soft: #e4f4fb;
   --primary-soft: #e4f4fb;
   /* A pink to pair with the baby blue in the landing page's decoration, never meaning good or bad. */
   --blush: #ec8fb8;
@@ -154,8 +154,8 @@
   --input: rgb(255 255 255 / 0.34);
   --ring: #a3dcf1;
 
-  --success: #6ad9b6;
-  --success-soft: #11302a;
+  --success: #a3dcf1;
+  --success-soft: #102a35;
   --primary-soft: #0d222b;
   --blush: #e27aa9;
   --poster: #2f4f60;
@@ -222,9 +222,10 @@
 :root {
   --code-foreground: var(--foreground);
   --code-background: transparent;
-  --code-token-keyword: var(--provider-2);
-  --code-token-string: var(--chart-5);
-  --code-token-string-expression: var(--chart-5);
+  /* A shade darker than the chart hues in the light theme, so small code text reads at 4.5:1 on white. */
+  --code-token-keyword: color-mix(in oklab, var(--provider-2) 88%, black);
+  --code-token-string: color-mix(in oklab, var(--chart-5) 82%, black);
+  --code-token-string-expression: color-mix(in oklab, var(--chart-5) 82%, black);
   --code-token-constant: var(--warning);
   --code-token-function: var(--provider-3);
   --code-token-parameter: var(--foreground);
@@ -233,6 +234,11 @@
   --code-token-link: var(--primary);
 }
 
+.dark {
+  --code-token-keyword: var(--provider-2);
+  --code-token-string: var(--chart-5);
+  --code-token-string-expression: var(--chart-5);
+}
 @layer components {
   .code {
     @apply font-mono text-[13px] leading-6;
@@ -288,5 +294,15 @@
 @media (prefers-reduced-motion: reduce) {
   .flow-motion {
     display: none;
+  }
+}
+/* On a touch screen the footer's links get a hit area of at least 40px, without moving anything. */
+@media (pointer: coarse) {
+  footer li > a,
+  footer p > a,
+  footer button {
+    display: inline-block;
+    padding-block: 0.6rem;
+    margin-block: -0.6rem;
   }
 }

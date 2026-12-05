@@ -277,12 +277,14 @@ categories:
     # `name` is an installed spaCy package or a path to a saved pipeline. See the
     # "Name detection models" guide for drop_short_acronyms, drop_multiline,
     # drop_numbered_headings, spans_key and by_language.
+    # Veil 1 Mini, a multilingual model that runs on a CPU, once it is downloaded
+    # (`complydoc download-model veil-mini`). Until then spaCy is used.
     model:
-      name: Babelscape/wikineural-multilingual-ner
-      entity_labels: [PER]
+      name: veil-mini
+      entity_labels: [PERSON]
       drop_non_names: true
-    # Tried when the model above is not installed, so a plain install
-    # still finds names. It reads English only: see Detection accuracy. On other
+    # Tried when the model above is not downloaded, so a plain install
+    # still finds names. spaCy reads English only: see Detection accuracy. On other
     # languages it reads a lone capitalised word (a city, a heading) as a name, so a
     # name it finds needs two words.
     fallback:
@@ -311,12 +313,14 @@ categories:
     detector: token_classifier
     min_confidence: 0.9
     severity: low
+    # Veil 1 Mini, a multilingual model that runs on a CPU, once it is downloaded
+    # (`complydoc download-model veil-mini`). Until then spaCy is used.
     model:
-      name: Babelscape/wikineural-multilingual-ner
+      name: veil-mini
       entity_labels: [ORG]
       drop_non_organisations: true
-    # Tried when the model above is not installed, so a plain install
-    # still finds names. It reads English only: see Detection accuracy.
+    # Tried when the model above is not downloaded, so a plain install
+    # still finds names. spaCy reads English only: see Detection accuracy.
     fallback:
       - detector: ner
         min_confidence: 0.0
