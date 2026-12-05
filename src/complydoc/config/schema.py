@@ -10,7 +10,7 @@ import datetime as dt
 from collections.abc import Mapping
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Rating = Literal["good", "fair", "poor"]
 Severity = Literal["low", "medium", "high"]
@@ -404,6 +404,33 @@ class RoutingConfig(_Base):
             wanted = values.pop("vision_for_complex_tables")
             values.setdefault("vision_for_tables", "complex" if wanted else "none")
         return values
+
+    readers: list[str] = Field(default_factory=list)
+    """Readers a job can send pages to, from which routing picks one for each page of a PDF.
+
+    Names from `complydoc.extraction.page_model.READERS`: `text` for the page's own text layer,
+    and the ParseBench 2 readers the model was trained on, such as `gpt-6-luna`,
+    `datalab-balanced` or `llamaparse-agentic`. Empty, routing uses its rules alone.
+    """
+    reader_prices: dict[str, float] = Field(default_factory=dict)
+    """US cents per page for a reader, where yours is not the leaderboard's listed price."""
+    points_per_cent: float = Field(default=3.0, ge=0.0)
+    """ParseBench 2 points a page may give up for each cent it saves.
+
+    0 sends every page to the reader expected to score highest. At 3, choosing among all the
+    readers scored 88.5 for 0.87 cents a page on held-out ParseBench 2 pages, where LlamaParse
+    Agentic alone scores 88.5 for 1.25.
+    """
+
+    @field_validator("readers")
+    @classmethod
+    def _known_readers(cls, value: list[str]) -> list[str]:
+        from complydoc.extraction.page_model import READERS
+
+        unknown = [name for name in value if name not in READERS]
+        if unknown:
+            raise ValueError(f"unknown reader {', '.join(unknown)}; known: {', '.join(READERS)}")
+        return value
 
     verify_min_coverage_pct: float = Field(default=90.0, ge=0.0, le=100.0)
     """Share of a vision reading's words the kept reading must hold for a page to agree.

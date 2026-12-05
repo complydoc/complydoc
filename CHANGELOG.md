@@ -16,6 +16,17 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   spaCy answers. The multilingual `wikineural` model is no longer the default, and the
   Claude Desktop extension downloads Veil Mini on first use instead of it. See
   [Veil 1 Mini](https://complydoc.io/docs/guides/veil-mini/).
+- Routing can choose a reader for each page. With `routing.readers` set, a small model predicts
+  the score each reader would get on a page, from complydoc's page measurements and a picture of
+  the page, and picks the best score less `points_per_cent` times the price. Trained on
+  ParseBench 2: among nine readers it scored 88.5 at 0.87 cents a page on held-out files, what
+  LlamaParse Agentic scores at 1.25 cents. The model ships as plain arrays and adds no
+  dependency. See [Page routing](https://complydoc.io/docs/guides/routing/).
+- `benchmarks/router`: the study and training, from public benchmarks and published outputs only.
+
+### Changed
+
+- `schema_version` 28: a routed page has `reader` when one was chosen.
 
 ## [0.8.4] — 2026-11-30
 
