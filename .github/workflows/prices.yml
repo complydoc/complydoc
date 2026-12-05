@@ -26,7 +26,7 @@
 # token opens does not start other workflows, so run the checks on that branch
 # by hand or push to it. A pull request opened with PRICES_TOKEN does start
 # them. With neither the setting nor the secret, the branch is still pushed
-# once and the run fails with these two options. See CONTRIBUTING.md.
+# once and the run fails with these two options.
 name: prices
 
 on:

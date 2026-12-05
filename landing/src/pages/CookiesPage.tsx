@@ -66,7 +66,7 @@ export function CookiesPage() {
         </Block>
 
         <Block title="What we store">
-          <dl className="flex flex-col divide-y rounded-xl border">
+          <dl className="flex flex-col divide-y rounded-2xl border">
             {STORED.map((row) => (
               <div key={row.name} className="grid gap-2 p-5 sm:grid-cols-[10rem_1fr] sm:gap-6">
                 <dt className="font-mono text-sm text-foreground">{row.name}</dt>

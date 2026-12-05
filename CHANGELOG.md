@@ -10,6 +10,12 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- Veil 1 Mini is available in the open-source package. `complydoc download-model veil-mini`
+  fetches it once (about 450 MB, Apache-2.0, checked against a SHA-256), and names and
+  organisations are then read with it by default, on a CPU, offline. Until it is downloaded,
+  spaCy answers. The multilingual `wikineural` model is no longer the default, and the
+  Claude Desktop extension downloads Veil Mini on first use instead of it. See
+  [Veil 1 Mini](https://complydoc.io/docs/guides/veil-mini/).
 - Routing can choose a reader for each page. With `routing.readers` set, a small model predicts
   the score each reader would get on a page, from complydoc's page measurements and a picture of
   the page, and picks the best score less `points_per_cent` times the price. Trained on
