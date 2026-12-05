@@ -1,5 +1,6 @@
 import { Page, PageHeader } from "@/pages/Page";
 import { RouterMeasured } from "@/sections/Measured";
+import { InstructionResults, PiiResults, RouterResults } from "@/sections/Results";
 
 /** Every result, in one place: what the home page's summary and the menu lead to. */
 export function BenchmarksPage() {
@@ -8,8 +9,11 @@ export function BenchmarksPage() {
       <PageHeader
         title="Benchmarks"
         art="head-contributors"
-        lead="We compare the router with other ways to read the same pages, on quality and on cost."
+        lead="Public benchmarks, run the same way for every system we compare with."
       />
+      <RouterResults />
+      <PiiResults />
+      <InstructionResults />
       <RouterMeasured />
     </Page>
   );

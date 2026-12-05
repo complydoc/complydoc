@@ -35,7 +35,7 @@ function WebPages() {
 export function RouterMeasured() {
   return (
     <>
-      <Section id="measured" title="Measured on two public benchmarks">
+      <Section id="measured" title="Earlier router study">
         <div className="flex flex-col gap-4">
           <div className="grid gap-4 lg:grid-cols-2">
             {BENCHMARKS.map((benchmark) => (
