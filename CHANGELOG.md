@@ -6,6 +6,17 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
+## Unreleased
+
+### Added
+
+- Veil 1 Mini is available in the open-source package. `complydoc download-model veil-mini`
+  fetches it once (about 450 MB, Apache-2.0, checked against a SHA-256), and names and
+  organisations are then read with it by default, on a CPU, offline. Until it is downloaded,
+  spaCy answers. The multilingual `wikineural` model is no longer the default, and the
+  Claude Desktop extension downloads Veil Mini on first use instead of it. See
+  [Veil 1 Mini](https://complydoc.io/docs/guides/veil-mini/).
+
 ## [0.8.4] — 2026-11-30
 
 The MCP checks now give the whole assessment of a document: what it exposes, what it hides and

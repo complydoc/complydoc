@@ -86,19 +86,18 @@ the workflow run can download them.
 The default `extras` finds no person or organisation names: that needs a model,
 and a plain install has none. Either keep `all_categories_scanned` at
 `level: warning`, so the gap is reported rather than silently ignored, or fetch
-the model before the check. The weights go to the Hugging Face cache, which the
+the model before the check. The weights go to complydoc's model cache, which the
 check reads from:
 
 ```yaml
       - uses: astral-sh/setup-uv@v10.3.0
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/huggingface
-          key: hf-wikineural-multilingual-ner
+          path: ~/.cache/complydoc
+          key: complydoc-veil-mini
       - run: >-
-          uv run --no-project --with transformers --with torch python -c
-          "from transformers import pipeline;
-          pipeline('token-classification', model='Babelscape/wikineural-multilingual-ner')"
+          uv run --no-project --with "complydoc[multilingual-names]"
+          complydoc download-model veil-mini
       - uses: complydoc/complydoc@v0.8.4
         with:
           path: documents
