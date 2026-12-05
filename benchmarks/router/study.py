@@ -19,7 +19,7 @@ import numpy as np
 from common import PIPELINES, load, regressor
 from sklearn.model_selection import GroupKFold
 
-from complydoc.extraction.page_model import READERS
+from complydoc.extraction.page_model import READERS, TextOrVision, measured_vector
 
 LLAMAPARSE = ["text", "llamaparse-cost-effective", "llamaparse-agentic", "llamaparse-agentic-plus"]
 GATEWAY = dict(
@@ -57,6 +57,40 @@ def by_share(order: np.ndarray, text: np.ndarray, strong: np.ndarray) -> dict[fl
     return out
 
 
+def text_or_vision(pages, current: np.ndarray) -> dict:
+    """The shipped text-or-vision model, its gain part retrained without each page's fold.
+
+    Its quality part never sees ParseBench 2, so it is used as shipped. Pages the rules send to
+    vision for want of a usable text layer go there whatever the model says, as in complydoc.
+    """
+    model = TextOrVision.load()
+    size = len(measured_vector(pages.rows[pages.keys[0]]["measured"], "text"))
+    x = pages.x[:, :size]
+    text, strong = pages.utility["text"], pages.utility[STRONG]
+    quality = np.array([model.quality.predict(row) for row in x])
+    gain = out_of_fold(x, strong - text, pages.groups)
+    score = np.array([model.score(q, g) for q, g in zip(quality, gain, strict=True)])
+    layout = ("a table", "mostly picture")
+    forced = current & np.array(
+        [not pages.rows[k]["reason"].startswith(layout) for k in pages.keys]
+    )
+
+    def run(sent: np.ndarray) -> dict:
+        return {
+            "vision_share": round(float(sent.mean()), 3),
+            "score": round(float(np.where(sent, strong, text).sum()), 2),
+        }
+
+    ranked = np.zeros(len(score), bool)
+    ranked[np.argsort(-score)[: round(current.mean() * len(score))]] = True
+    return {
+        "same_share_as_rules": run(ranked),
+        "by_model_vision_pct": {
+            pct: run((score > model.threshold(pct)) | forced) for pct in (20, 30, 40)
+        },
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--parsebench", type=Path, required=True)
@@ -83,6 +117,8 @@ def main() -> None:
         ),
         "oracle": by_share(np.argsort(-(strong - text)), text, strong),
     }
+
+    results["text_or_vision"] = text_or_vision(pages, current)
 
     chosen = [GATEWAY[pages.gateway.get(k, "agentic_plus")] for k in pages.keys]
     results["parse_gateway"] = {

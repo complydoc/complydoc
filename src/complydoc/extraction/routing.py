@@ -196,6 +196,43 @@ def _readable(page: Page, settings: RoutingConfig) -> bool:
     )
 
 
+def _layout_route(
+    page: Page,
+    settings: RoutingConfig,
+    image_share: float,
+    mostly_picture: bool,
+    text_share: float,
+) -> tuple[str, str]:
+    """The rules for a page whose text layer is text: its tables and how much is picture."""
+    table = _table_needs_vision(page, settings.vision_for_tables)
+    if table is not None:
+        return "vision", table
+    if (
+        mostly_picture
+        and text_share * 100 < settings.min_text_coverage_pct
+        and not _typeset_over_a_background(page, settings)
+    ):
+        return (
+            "vision",
+            f"mostly picture ({image_share * 100:.0f}% of the page) with "
+            f"{text_share * 100:.0f}% text, so the text layer is a caption",
+        )
+    return "text", f"a text layer covering {text_share * 100:.0f}% of the page"
+
+
+def _model_route(page: Page, rules_route: str, settings: RoutingConfig) -> tuple[str, str]:
+    """Text or vision for a page with a text layer, as `TextOrVision` predicts."""
+    from complydoc.extraction.page_model import TextOrVision, measured_vector, page_measurements
+
+    model = TextOrVision.load()
+    quality, gain, score = model.predict(measured_vector(page_measurements(page), rules_route))
+    route = "vision" if score > model.threshold(settings.model_vision_pct) else "text"
+    return route, (
+        f"the text layer is expected to carry {min(max(quality, 0), 1) * 100:.0f}% of the "
+        f"page's words and a vision reader to add {gain:.1f} points"
+    )
+
+
 def _page_route(page: Page, settings: RoutingConfig) -> tuple[str, str]:
     readable = _readable(page, settings)
     image_share = _image_share(page)
@@ -209,20 +246,10 @@ def _page_route(page: Page, settings: RoutingConfig) -> tuple[str, str]:
         broken = _not_text(page, settings)
         if broken is not None:
             return "vision", broken
-        table = _table_needs_vision(page, settings.vision_for_tables)
-        if table is not None:
-            return "vision", table
-        if (
-            mostly_picture
-            and text_share * 100 < settings.min_text_coverage_pct
-            and not _typeset_over_a_background(page, settings)
-        ):
-            return (
-                "vision",
-                f"mostly picture ({image_share * 100:.0f}% of the page) with "
-                f"{text_share * 100:.0f}% text, so the text layer is a caption",
-            )
-        return "text", f"a text layer covering {text_share * 100:.0f}% of the page"
+        route, reason = _layout_route(page, settings, image_share, mostly_picture, text_share)
+        if settings.text_or_vision == "model":
+            return _model_route(page, route, settings)
+        return route, reason
 
     dpi = page.estimated_dpi() if mostly_picture else None
     scan = f"a scan at {dpi:.0f} dpi" if dpi is not None else "a scan" if mostly_picture else None

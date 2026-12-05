@@ -91,6 +91,38 @@ vision model. On 150 questions about plainly laid out company filings, it sent 4
 pages to a vision model and answered no more than the text layer: for a corpus like that,
 `none` saves the spend. Choose `all` when what comes next needs rows and columns.
 
+## Letting a model decide text or vision
+
+The rules look for tables with merged headers and pages that are mostly picture. A page can
+lose more than that to its text layer: a chart, a formula, a reading order the layer scrambles.
+With `text_or_vision: model`, two small models decide instead, from the same measurements:
+
+```yaml
+routing:
+  text_or_vision: model
+  model_vision_pct: 30   # share of typical pages to send to vision
+```
+
+One predicts how much of the page's words the text layer carries. It learned from about 69,000
+public pages whose text is known, from [DocLayNet](https://huggingface.co/datasets/docling-project/DocLayNet-v1.2)
+and [olmOCR-mix](https://huggingface.co/datasets/allenai/olmOCR-mix-1025). The other predicts
+the points a vision reader adds on the page, learned from ParseBench 2. A page without a usable
+text layer goes to vision whatever they say.
+
+Sending the same share of pages to vision as the rules:
+
+| Benchmark | Rules | Model |
+| --- | --- | --- |
+| [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench), GLM-OCR as the vision reader, 25% of pages | 50.5 | 53.9 |
+| olmOCR-bench, FireRed-OCR, 25% | 47.5 | 49.8 |
+| ParseBench 2, Datalab Balanced, 40% | 64.5 | 69.6 |
+
+Neither model trains on olmOCR-bench; on ParseBench 2, each page is scored by a gain model that
+did not see its file. At the default `model_vision_pct`, the model sent 33% of ParseBench 2's
+pages to vision and scored 66.9, and 63% of olmOCR-bench's, which has many scans and formulas,
+and scored 64.4 with GLM-OCR. The models know only what complydoc measures, so most of what a
+perfect choice would gain is still out of reach: 64.6 on olmOCR-bench at 25%.
+
 ## Choosing a reader per page
 
 With `readers` set, complydoc also picks which reader each vision page goes to. A small model

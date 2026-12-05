@@ -22,7 +22,14 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   ParseBench 2: among nine readers it scored 88.5 at 0.87 cents a page on held-out files, what
   LlamaParse Agentic scores at 1.25 cents. The model ships as plain arrays and adds no
   dependency. See [Page routing](https://complydoc.io/docs/guides/routing/).
-- `benchmarks/router`: the study and training, from public benchmarks and published outputs only.
+- `routing.text_or_vision: model` lets two small models decide text layer or vision on a page
+  with a text layer, in place of the table and picture rules. One learned from about 69,000
+  public pages how much of a page's words the text layer carries, the other from ParseBench 2
+  what a vision reader adds. At the rules' share of pages, it scored 53.9 on olmOCR-bench with
+  GLM-OCR, which neither model trains on, where the rules score 50.5. `model_vision_pct` sets
+  how many pages go to vision. Off by default.
+- `benchmarks/router`: the study and training, from public benchmarks and published outputs only. It now also labels public pages
+  (`public_pages.py`) and checks routing on olmOCR-bench (`olmocr.py`).
 
 ### Changed
 

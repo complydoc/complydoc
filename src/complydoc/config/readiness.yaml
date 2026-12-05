@@ -75,6 +75,13 @@ routing:
   # layer. all: every ruled table, when the table's structure matters. none: tables
   # are read as text.
   vision_for_tables: complex
+  # What decides text or vision on a page whose text layer is text. rules: the table
+  # and picture rules above. model: two small models over the page's measurements,
+  # trained on public pages; they send about model_vision_pct of typical pages to
+  # vision, more in a folder of scans and formulas. A page without a usable text
+  # layer goes to vision either way.
+  text_or_vision: rules
+  model_vision_pct: 30
   # The readers a job can send PDF pages to. Given two or more, each page gets the one
   # expected to score highest on it, less points_per_cent for every cent a page costs.
   # text is the page's own text layer; the others are ParseBench 2 readers, such as
