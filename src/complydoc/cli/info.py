@@ -223,7 +223,7 @@ def download_model(
     console.print(f"[green]Ready:[/] {path}")
     console.print(
         "Names and organisations are now read with it. It needs the "
-        '[bold]multilingual-names[/] extra: pip install "complydoc[multilingual-names]".'
+        '[bold]multilingual-names[/] extra: pip install "complydoc\\[multilingual-names]".'
     )
 
 
