@@ -15,9 +15,9 @@ const TABS: CodeTab[] = [
 
 doc = cd.load("annual-report.pdf")   # reads, masks, removes, on your machine
 doc.text                             # what your model gets
-doc.masked                           # 233 values kept out of the text
+doc.masked                           # how many values were masked
 doc.removed                          # hidden passages taken out
-doc.verdict                          # "careful"`,
+doc.verdict                          # ready, careful or stop`,
     note: "Takes a path, a folder, a string, a Docling result or the documents another loader returned.",
   },
   {

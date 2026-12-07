@@ -3,11 +3,9 @@ import { Section } from "@/components/Section";
 import { HARD_DOCS, type HardDoc } from "@/data/hardDocs";
 import { cn } from "@/lib/utils";
 
-const SHADES = ["bg-[#164e6b]", "bg-[#2b87b3]", "bg-brand"];
-
 /** Marks what complydoc changed in a page's text: masked values and removed passages. */
 function Marked({ text }: { text: string }) {
-  const parts = text.split(/(\[hidden text removed\]|[•][•\s\-]*[•](?:[\s\-]?\d+)*)/g);
+  const parts = text.split(/(\[hidden text removed\]|[•][•\s-]*[•](?:[\s-]?\d+)*)/g);
   return (
     <>
       {parts.map((part, i) =>
@@ -32,7 +30,6 @@ export function HardDocs() {
   const [first] = HARD_DOCS as [HardDoc, ...HardDoc[]];
   const [id, setId] = useState(first.id);
   const doc = HARD_DOCS.find((d) => d.id === id) ?? first;
-  const total = doc.readers.reduce((sum, r) => sum + r.pages, 0);
   return (
     <Section
       id="documents"
@@ -59,26 +56,13 @@ export function HardDocs() {
       </div>
       <div className="overflow-hidden rounded-2xl border bg-card">
         <div className="grid grid-cols-1 border-b lg:grid-cols-[1fr_auto]">
-          <div className="flex min-w-0 flex-col gap-3 p-6 md:px-8">
+          <div className="flex min-w-0 flex-col justify-center gap-2 p-6 md:px-8">
             <span className="text-sm text-muted-foreground">{doc.kind}</span>
-            <div className="flex h-2 overflow-hidden rounded-full bg-muted">
-              {doc.readers.map((r, i) => (
-                <div key={r.reader} className={cn("h-full", SHADES[i])} style={{ width: `${(r.pages / total) * 100}%` }} />
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-              {doc.readers.map((r, i) => (
-                <span key={r.reader} className="inline-flex items-center gap-2">
-                  <span className={cn("size-2 rounded-full", SHADES[i])} />
-                  {r.reader} <span className="font-mono text-muted-foreground tabular-nums">{r.pages}</span>
-                </span>
-              ))}
-            </div>
           </div>
-          <dl className="grid grid-cols-2 border-t sm:grid-cols-4 lg:border-t-0 lg:border-l">
+          <dl className="grid grid-cols-3 border-t lg:border-t-0 lg:border-l">
             {doc.facts.map((f) => (
               <div key={f.name} className="flex min-w-28 flex-col gap-1 p-6">
-                <dt className="text-sm text-muted-foreground">{f.name}</dt>
+                <dt className="font-mono text-sm text-muted-foreground">{f.name}</dt>
                 <dd className="font-mono text-2xl tabular-nums">{f.value}</dd>
               </div>
             ))}
@@ -109,6 +93,10 @@ export function HardDocs() {
           ))}
         </ol>
       </div>
+      <p className="mt-6 text-sm text-muted-foreground">
+        Real cd.load output for two of the sample files, with the default install. Veil 1 Mini, a separate download,
+        also masks the names of people and companies.
+      </p>
     </Section>
   );
 }

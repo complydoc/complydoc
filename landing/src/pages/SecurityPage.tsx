@@ -7,7 +7,7 @@ import { InstructionResults, PiiResults } from "@/sections/Results";
 const KINDS: { title: string; lead: string; finds: string[]; before: string; after: string; afterKind: "mask" | "removed" }[] = [
   {
     title: "Personal data",
-    lead: "Masked before the text leaves complydoc. Card and account numbers keep their last digits, so a person can still tell them apart. Names keep nothing.",
+    lead: "Masked before the text leaves complydoc. Card and account numbers keep their last digits, so a person can still tell them apart.",
     finds: [
       "Names of people and organisations",
       "Addresses, postcodes, emails and phone numbers",
@@ -15,8 +15,8 @@ const KINDS: { title: string; lead: string; finds: string[]; before: string; aft
       "National IDs, tax and health numbers from 20 countries",
       "Dates of birth",
     ],
-    before: "Accounts payable contact: Chloe Adeyemi, telephone 0113 496 0877.",
-    after: "Accounts payable contact: ••••• •••••••, telephone •••• ••• 0877.",
+    before: "Sort code: 12-34-56. Account number: 12345678. Telephone 0113 496 0877.",
+    after: "Sort code: ••-34-56. Account number: ••••5678. Telephone •••• ••• 0877.",
     afterKind: "mask",
   },
   {
