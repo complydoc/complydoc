@@ -40,6 +40,14 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 - `schema_version` 28: a routed page has `reader` when one was chosen.
 
+### Fixed
+
+- A PDF page with a text layer and pictures covering a quarter of it or more now says so:
+  a chart or table drawn as a picture is in neither the text layer nor OCR, which only reads
+  pages without text, and it used to drop out of the text without a word. The load warning
+  names the pages, `cd.load` and the MCP checks list them as not checked, and the verdict is
+  `careful` rather than `ready`.
+
 ## [0.8.4] — 2026-11-30
 
 The MCP checks now give the whole assessment of a document: what it exposes, what it hides and
