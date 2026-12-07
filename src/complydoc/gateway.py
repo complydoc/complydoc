@@ -39,7 +39,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from functools import wraps
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, ParamSpec
+from typing import TYPE_CHECKING, Any, Literal, ParamSpec
 
 from complydoc.unmask import (
     REVEAL_LOG,
@@ -125,6 +125,27 @@ class GatewayResult:
     def clean(self) -> bool:
         """True when nothing at all was found: the text is the original."""
         return self.verdict == "ready"
+
+    def langchain(self) -> list[Any]:
+        """One LangChain `Document` per page; the metadata says `source`, `page`, `verdict`."""
+        from complydoc.integrations.langchain import to_documents
+
+        return to_documents(self)
+
+    def llamaindex(self) -> list[Any]:
+        """One LlamaIndex `Document` per page; the metadata says `source`, `page`, `verdict`."""
+        from complydoc.integrations.llamaindex import to_documents
+
+        return to_documents(self)
+
+    def metadata(self, page: int | None = None) -> dict[str, Any]:
+        """What a framework's document should carry about this result."""
+        found: dict[str, Any] = {"verdict": self.verdict}
+        if self.source:
+            found["source"] = self.source
+        if page is not None:
+            found["page"] = page
+        return found
 
     def summary(self) -> str:
         """What the gateway did, in one sentence for a person."""

@@ -10,9 +10,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
+from complydoc.gateway import GatewayResult
 from complydoc.pipeline.steps import Step
 
-__all__ = ["as_transform"]
+__all__ = ["as_transform", "to_documents"]
 
 
 def as_transform(step: Step) -> Any:
@@ -29,3 +30,18 @@ def as_transform(step: Step) -> Any:
             return step(nodes, **kwargs)
 
     return ComplydocTransform()
+
+
+def to_documents(result: GatewayResult) -> list[Any]:
+    """The pages of a gateway result as LlamaIndex documents."""
+    try:
+        from llama_index.core import Document
+    except ImportError as exc:
+        raise ImportError(
+            "to_documents needs llama-index-core: pip install llama-index-core"
+        ) from exc
+
+    return [
+        Document(text=text, metadata=result.metadata(page))
+        for page, text in (result.pages or ((None, result.text),))
+    ]

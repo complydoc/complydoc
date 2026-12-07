@@ -10,6 +10,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- `cd.load(source)`: one call that returns a document's text with identifiers masked and
+  hidden instructions taken out, read offline with the cheapest reader per page. It takes a
+  path, a string, a Docling result, or the documents another loader returned, which come
+  back as the same kind of documents. `.langchain()` and `.llamaindex()` give one document
+  per page. See [Load a document safely](https://complydoc.io/docs/guides/load/).
 - Veil 1 Mini is available in the open-source package. `complydoc download-model veil-mini`
   fetches it once (about 450 MB, Apache-2.0, checked against a SHA-256), and names and
   organisations are then read with it by default, on a CPU, offline. Until it is downloaded,
