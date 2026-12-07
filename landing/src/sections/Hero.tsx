@@ -18,15 +18,13 @@ export function Hero() {
         <div className="relative z-10 mx-auto flex w-full max-w-[100rem] flex-col items-start px-6 pt-32 xl:px-12 xl:pt-[clamp(8rem,21svh,14rem)]">
           <h1
             id="hero-title"
-            className="max-w-[13ch] text-[clamp(3rem,5.6vw,6.25rem)] leading-[0.98] font-medium tracking-[-0.045em]"
+            className="max-w-[14ch] text-[clamp(2.5rem,4.2vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.04em]"
           >
             Secure, efficient and cheap document loading.
           </h1>
-          <p className="mt-7 max-w-[30rem] text-lg leading-snug text-pretty xl:text-xl xl:leading-snug">
-            With state-of-the-art models for extraction routing, prompt
-            injection flagging and PII masking, complydoc handles the boring
-            part of document loading and gives you a pipeline you can inspect,
-            improve and iterate on.
+          <p className="mt-6 max-w-[26rem] text-base leading-snug text-pretty xl:text-lg xl:leading-snug">
+            Extraction routing, PII masking and prompt injection flagging, in
+            one call on your machine.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Button

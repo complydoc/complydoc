@@ -12,7 +12,7 @@ export function HardDocs() {
   return (
     <Section
       id="documents"
-      title="See how complydoc performs"
+      title="See complydoc in action"
       lead="Hard documents, read end to end. One page as you see it, and what your model gets from it."
     >
       <div role="tablist" className="mb-6 flex flex-wrap gap-2">
