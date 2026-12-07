@@ -14,6 +14,7 @@ export default defineConfig(({ isSsrBuild }) => ({
         main: path.resolve(import.meta.dirname, "index.html"),
         contributors: path.resolve(import.meta.dirname, "contributors/index.html"),
         router: path.resolve(import.meta.dirname, "router/index.html"),
+        security: path.resolve(import.meta.dirname, "security/index.html"),
         benchmarks: path.resolve(import.meta.dirname, "benchmarks/index.html"),
         gateway: path.resolve(import.meta.dirname, "gateway/index.html"),
         cookies: path.resolve(import.meta.dirname, "cookies/index.html"),

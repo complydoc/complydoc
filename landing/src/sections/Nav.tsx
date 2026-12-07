@@ -10,6 +10,7 @@ import { links, VEIL, VERSION } from "@/links";
 /** The pages besides this one, each in a folder of its own. */
 const PAGES = [
   { href: "router/", label: "Router" },
+  { href: "security/", label: "Security" },
   { href: "gateway/", label: "Gateway" },
   { href: "benchmarks/", label: "Benchmarks" },
   { href: "contributors/", label: "Contributors" },
