@@ -40,6 +40,12 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 - `schema_version` 28: a routed page has `reader` when one was chosen.
 
+### Fixed
+
+- A masked name, address or email keeps none of its letters. The last characters of a value
+  are shown only when they are digits, so a card or account number still ends in its last
+  four digits, while "Chloe Adeyemi" is now `••••• •••••••` instead of `••••• •••yemi`.
+
 ## [0.8.4] — 2026-11-30
 
 The MCP checks now give the whole assessment of a document: what it exposes, what it hides and
