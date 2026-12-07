@@ -21,9 +21,9 @@ export function GetStarted() {
             <div className="flex flex-col items-start gap-7 xl:col-start-3">
               <h2
                 id="start-title"
-                className="max-w-[10ch] text-[clamp(2.75rem,4.6vw,5rem)] leading-none font-medium tracking-[-0.045em]"
+                className="max-w-[12ch] text-[clamp(2.75rem,4.6vw,5rem)] leading-none font-medium tracking-[-0.045em]"
               >
-                Run it on your own folder
+                Experiment on your documents today
               </h2>
               <p className="max-w-md text-lg leading-snug text-pretty">
                 complydoc blocks network access while it reads documents, and each report records that.

@@ -1,5 +1,5 @@
 import { FigureCard } from "@/components/Figures";
-import { Section, TextLink } from "@/components/Section";
+import { Section } from "@/components/Section";
 import {
   INSTRUCTION_ROWS,
   PARSEBENCH_2,
@@ -60,12 +60,14 @@ export function Measured3() {
   return (
     <Section
       id="measured"
-      title="Measured on public benchmarks"
-      lead={<TextLink href="benchmarks/">See every result</TextLink>}
+      title="See how our models perform"
+      lead="Each model is measured on public benchmarks. Open a chart for the full results."
     >
       <div className="grid gap-4 lg:grid-cols-3">
+        <a href="benchmarks/#router" className="group flex rounded-2xl outline-offset-4 transition-opacity hover:opacity-90">
         <FigureCard
-          title="Read"
+          className="w-full"
+          title="Extraction router"
           line="ParseBench 2, 4,296 pages. Score out of 100. The router matches LlamaParse Agentic for 30% less a page."
         >
           <Rows
@@ -77,8 +79,11 @@ export function Measured3() {
             ])}
           />
         </FigureCard>
+        </a>
+        <a href="benchmarks/#pii" className="group flex rounded-2xl outline-offset-4 transition-opacity hover:opacity-90">
         <FigureCard
-          title="Mask"
+          className="w-full"
+          title="PII masking"
           line="PIIMB, six tasks. F1 per character. Veil 1 Mini runs on a laptop, offline."
         >
           <Rows
@@ -90,8 +95,11 @@ export function Measured3() {
             ])}
           />
         </FigureCard>
+        </a>
+        <a href="benchmarks/#instructions" className="group flex rounded-2xl outline-offset-4 transition-opacity hover:opacity-90">
         <FigureCard
-          title="Remove"
+          className="w-full"
+          title="Hidden instructions"
           line="Held-out documents with an injection inside. Veil Instructions Mini, with the hidden-text checks."
         >
           <div className="grid grid-cols-2 gap-6">
@@ -111,6 +119,7 @@ export function Measured3() {
             </div>
           </div>
         </FigureCard>
+        </a>
       </div>
     </Section>
   );

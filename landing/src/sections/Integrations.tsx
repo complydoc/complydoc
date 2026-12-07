@@ -1,10 +1,24 @@
-import { FlaskIcon, TreeStructureIcon } from "@phosphor-icons/react";
+import { FileTextIcon, FlaskIcon, TreeStructureIcon } from "@phosphor-icons/react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { type CodeTab, CodeTabs } from "@/components/CodeTabs";
 import { Section, TextLink } from "@/components/Section";
 import { links, VERSION } from "@/links";
 
 const TABS: CodeTab[] = [
+  {
+    value: "load",
+    label: "complydoc.load",
+    icon: <FileTextIcon />,
+    lang: "python",
+    code: `import complydoc as cd
+
+doc = cd.load("annual-report.pdf")   # reads, masks, removes, on your machine
+doc.text                             # what your model gets
+doc.masked                           # 233 values kept out of the text
+doc.removed                          # hidden passages taken out
+doc.verdict                          # "careful"`,
+    note: "Takes a path, a folder, a string, a Docling result or the documents another loader returned.",
+  },
   {
     value: "langchain",
     label: "LangChain",
@@ -118,8 +132,8 @@ export function Integrations() {
   return (
     <Section
       id="integrations"
-      title="Works with the loader you have"
-      lead="Hand cd.load what your loader returned. You get the same documents back, cleaned."
+      title="Works with your loaders, or wraps them"
+      lead="Use cd.load on its own, or hand it what your loader returned and get the same documents back, cleaned."
     >
       <CodeTabs tabs={TABS} />
       <p className="mt-6 text-sm text-muted-foreground">
