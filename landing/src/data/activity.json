@@ -1,0 +1,192 @@
+{
+  "merged": [
+    {
+      "number": 219,
+      "title": "Decide text layer or vision with a model trained on public pages",
+      "login": "duartecaldascardoso",
+      "url": "https://github.com/complydoc/complydoc/pull/219",
+      "at": "2026-12-05T09:55:56Z"
+    },
+    {
+      "number": 217,
+      "title": "Choose a reader per page, trained on ParseBench 2",
+      "login": "duartecaldascardoso",
+      "url": "https://github.com/complydoc/complydoc/pull/217",
+      "at": "2026-12-05T09:45:50Z"
+    },
+    {
+      "number": 227,
+      "title": "Offer Veil 1 Mini as the first name model",
+      "login": "duartecaldascardoso",
+      "url": "https://github.com/complydoc/complydoc/pull/227",
+      "at": "2026-12-05T09:16:14Z"
+    },
+    {
+      "number": 226,
+      "title": "Centre the logo in the header",
+      "login": "duartecaldascardoso",
+      "url": "https://github.com/complydoc/complydoc/pull/226",
+      "at": "2026-12-04T19:27:25Z"
+    },
+    {
+      "number": 224,
+      "title": "Speed up the landing page and the viewer on phones",
+      "login": "duartecaldascardoso",
+      "url": "https://github.com/complydoc/complydoc/pull/224",
+      "at": "2026-12-04T18:11:43Z"
+    },
+    {
+      "number": 222,
+      "title": "Brand: Manrope, blue for passed, Manrope wordmark",
+      "login": "duartecaldascardoso",
+      "url": "https://github.com/complydoc/complydoc/pull/222",
+      "at": "2026-12-04T17:44:44Z"
+    }
+  ],
+  "issues": [
+    {
+      "number": 160,
+      "title": "Add a reusable scale benchmark to track performance over time",
+      "url": "https://github.com/complydoc/complydoc/issues/160",
+      "first": false
+    },
+    {
+      "number": 159,
+      "title": "Measure the overhead of observe() on pipelines with thousands of documents",
+      "url": "https://github.com/complydoc/complydoc/issues/159",
+      "first": false
+    },
+    {
+      "number": 158,
+      "title": "Load test the team setup with many reports and users",
+      "url": "https://github.com/complydoc/complydoc/issues/158",
+      "first": false
+    },
+    {
+      "number": 157,
+      "title": "Load test the MCP server on folders with thousands of documents",
+      "url": "https://github.com/complydoc/complydoc/issues/157",
+      "first": false
+    },
+    {
+      "number": 156,
+      "title": "Load test the viewer with large reports and many reports",
+      "url": "https://github.com/complydoc/complydoc/issues/156",
+      "first": false
+    },
+    {
+      "number": 155,
+      "title": "Profile audit memory use and report size on large folders",
+      "url": "https://github.com/complydoc/complydoc/issues/155",
+      "first": false
+    },
+    {
+      "number": 154,
+      "title": "Benchmark audit throughput on 1,000 to 10,000+ documents",
+      "url": "https://github.com/complydoc/complydoc/issues/154",
+      "first": false
+    },
+    {
+      "number": 153,
+      "title": "Measure hidden text false positives on real documents",
+      "url": "https://github.com/complydoc/complydoc/issues/153",
+      "first": false
+    },
+    {
+      "number": 152,
+      "title": "Measure hidden instruction detection on prompt-injection documents",
+      "url": "https://github.com/complydoc/complydoc/issues/152",
+      "first": false
+    },
+    {
+      "number": 151,
+      "title": "Measure PII detection on non-English documents",
+      "url": "https://github.com/complydoc/complydoc/issues/151",
+      "first": false
+    },
+    {
+      "number": 150,
+      "title": "Measure PII detection on CVs and HR documents",
+      "url": "https://github.com/complydoc/complydoc/issues/150",
+      "first": false
+    },
+    {
+      "number": 149,
+      "title": "Measure PII detection on invoices, receipts and forms",
+      "url": "https://github.com/complydoc/complydoc/issues/149",
+      "first": false
+    },
+    {
+      "number": 148,
+      "title": "Measure PII detection on a large corpus of contracts and filings",
+      "url": "https://github.com/complydoc/complydoc/issues/148",
+      "first": false
+    },
+    {
+      "number": 147,
+      "title": "Test complydoc MCP from the container image",
+      "url": "https://github.com/complydoc/complydoc/issues/147",
+      "first": false
+    },
+    {
+      "number": 146,
+      "title": "Test complydoc MCP in Gemini CLI",
+      "url": "https://github.com/complydoc/complydoc/issues/146",
+      "first": true
+    },
+    {
+      "number": 145,
+      "title": "Test complydoc MCP in Windsurf",
+      "url": "https://github.com/complydoc/complydoc/issues/145",
+      "first": true
+    },
+    {
+      "number": 144,
+      "title": "Test complydoc MCP in VS Code (GitHub Copilot)",
+      "url": "https://github.com/complydoc/complydoc/issues/144",
+      "first": true
+    },
+    {
+      "number": 143,
+      "title": "Test complydoc MCP in Codex",
+      "url": "https://github.com/complydoc/complydoc/issues/143",
+      "first": true
+    },
+    {
+      "number": 142,
+      "title": "Test complydoc MCP in Cursor",
+      "url": "https://github.com/complydoc/complydoc/issues/142",
+      "first": true
+    },
+    {
+      "number": 141,
+      "title": "Test complydoc MCP in Claude Code",
+      "url": "https://github.com/complydoc/complydoc/issues/141",
+      "first": true
+    },
+    {
+      "number": 140,
+      "title": "Test complydoc MCP in Claude Desktop",
+      "url": "https://github.com/complydoc/complydoc/issues/140",
+      "first": true
+    },
+    {
+      "number": 138,
+      "title": "Tracking: test complydoc at scale",
+      "url": "https://github.com/complydoc/complydoc/issues/138",
+      "first": false
+    },
+    {
+      "number": 137,
+      "title": "Tracking: PII and hidden instruction detection on large corpora",
+      "url": "https://github.com/complydoc/complydoc/issues/137",
+      "first": false
+    },
+    {
+      "number": 136,
+      "title": "Tracking: test complydoc MCP on every client",
+      "url": "https://github.com/complydoc/complydoc/issues/136",
+      "first": false
+    }
+  ]
+}
