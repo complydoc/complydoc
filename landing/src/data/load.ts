@@ -14,9 +14,9 @@ export const LOAD_LINES: { page: number; runs: Run[] }[] = [
     page: 1,
     runs: [
       "Respondent: ",
-      { masked: "••••••• ••••••••s Ltd", kind: "Organisation name" },
+      { masked: "••••••• ••••••••• Ltd", kind: "Organisation name" },
       ", completed by ",
-      { masked: "•••••• •rant", kind: "Person name" },
+      { masked: "•••••• •••••", kind: "Person name" },
       ".",
     ],
   },
@@ -41,7 +41,7 @@ export const LOAD_LINES: { page: number; runs: Run[] }[] = [
     page: 5,
     runs: [
       "Accounts payable contact: ",
-      { masked: "••••• •••yemi", kind: "Person name" },
+      { masked: "••••• •••••••", kind: "Person name" },
       ", telephone ",
       { masked: "•••• ••• 0877", kind: "Phone number" },
       ".",

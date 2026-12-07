@@ -23,8 +23,9 @@ export function Hero() {
             Get document loading right.
           </h1>
           <p className="mt-7 max-w-[25rem] text-lg leading-snug text-pretty xl:text-xl xl:leading-snug">
-            One call reads each page the right way, masks personal data and
-            takes out hidden instructions. On your machine.
+            Cheaper, safer and more efficient. One call reads each page with
+            the cheapest reader that keeps it, masks personal data and takes
+            out hidden instructions.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Button
