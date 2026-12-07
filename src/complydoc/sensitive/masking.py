@@ -47,7 +47,7 @@ def mask_value(value: str, config: MaskingConfig) -> str:
         keep: set[int] = set()
     else:
         last = significant[-tail:] if tail else []
-        keep = set(last) if last and all(value[i].isdigit() for i in last) else set()
+        keep = set(last) if last and all(value[i].isdecimal() for i in last) else set()
 
     def shown(index: int, char: str) -> str:
         if char.isalnum():
