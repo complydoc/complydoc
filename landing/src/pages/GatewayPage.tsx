@@ -20,12 +20,22 @@ const VERDICTS: { verdict: string; when: string }[] = [
   },
 ];
 
+/** What the assistant can do with the shared folder. Tool names from complydoc's MCP server. */
+const TOOLS: { key: string; value: string }[] = [
+  { key: "open_document", value: "Read a file as a clean copy: personal data masked, hidden text taken out." },
+  { key: "search_documents", value: "Search the folder. Results come back masked too." },
+  { key: "check_document", value: "Say whether a file is ready to send, and why not." },
+  { key: "check_folder", value: "The same for every file in the folder, worst first." },
+  { key: "save_clean_copy", value: "Write the clean copy next to the file, for sharing elsewhere." },
+  { key: "request_unmask", value: "Ask you to show one masked value. You approve each one." },
+];
+
 function Rows({ rows }: { rows: { key: string; value: string }[] }) {
   return (
     <dl className="flex flex-col border-t">
       {rows.map((row) => (
         <div key={row.key} className="grid gap-1 border-b py-4 sm:grid-cols-[13rem_1fr] sm:gap-6">
-          <dt className="font-medium">{row.key}</dt>
+          <dt className={row.key.includes("_") ? "font-mono text-sm leading-6" : "font-medium"}>{row.key}</dt>
           <dd className="text-pretty text-muted-foreground">{row.value}</dd>
         </div>
       ))}
@@ -51,6 +61,14 @@ export function GatewayPage() {
       </PageHeader>
 
       <LayerArt />
+
+      <Section
+        id="tools"
+        title="What the assistant gets"
+        lead="A folder you choose, through tools that only ever return clean copies. The files stay where they are."
+      >
+        <Rows rows={TOOLS} />
+      </Section>
 
       <Section id="verdicts" title="Check a file before you share it">
         <div className="flex flex-col gap-6">

@@ -10,6 +10,7 @@ import { links, VEIL, VERSION } from "@/links";
 /** The pages besides this one, each in a folder of its own. */
 const PAGES = [
   { href: "router/", label: "Router" },
+  { href: "security/", label: "Security" },
   { href: "gateway/", label: "Gateway" },
   { href: "benchmarks/", label: "Benchmarks" },
   { href: "contributors/", label: "Contributors" },
@@ -44,7 +45,7 @@ export function Nav({ home = "" }: { home?: string }) {
           aria-label={home ? "complydoc, home" : "complydoc, back to the top"}
           className="flex h-10 shrink-0 items-center"
         >
-          <Logo size={20} />
+          <Logo withName={false} size={22} />
         </a>
         <nav aria-label="Pages" className="hidden items-center gap-1 md:flex">
           {PAGES.map((page) => (
