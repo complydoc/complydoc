@@ -4,6 +4,7 @@ import { ROUTED_DOCUMENTS, ROUTING_COST_USD, ROUTING_MODEL } from "@/data/routin
 import { cn } from "@/lib/utils";
 import { links } from "@/links";
 import { Page, PageHeader } from "@/pages/Page";
+import { RouterResults } from "@/sections/Results";
 
 const usd = (value: number) => `$${value.toFixed(3)}`;
 
@@ -14,6 +15,29 @@ const RULES: { route: string; when: string }[] = [
     route: "Vision model",
     when: "Scans, unreadable text, tables with merged headers, and pages that are mostly picture",
   },
+];
+
+/** The readers a page can go to, cheapest first. */
+const READERS: { name: string; cost: string; good: string }[] = [
+  {
+    name: "Text layer",
+    cost: "Free, instant",
+    good: "Pages typed into the file, with text a model can read as it is.",
+  },
+  { name: "Local OCR", cost: "Free, on your CPU", good: "Scans and photos with no text in the file." },
+  {
+    name: "Vision model",
+    cost: "Cents a page",
+    good: "Tables with merged headers, charts, forms and pages that are mostly picture.",
+  },
+];
+
+/** What it takes into account for each page, before choosing. */
+const SIGNALS = [
+  "How much of the page is text, and how much is picture",
+  "Whether the text layer reads as words or as broken characters",
+  "Tables, and whether their headers span several columns",
+  "A small model that predicts the score each reader would get on the page",
 ];
 
 /** The four prices a plan quotes, for the sample folder. */
@@ -74,15 +98,42 @@ export function RouterPage() {
         </figure>
       </section>
 
+      <Section
+        id="readers"
+        title="Three readers, one choice per page"
+        lead="The router sends each page to the cheapest reader that keeps its content, so a folder costs a fraction of reading every page with a vision model."
+      >
+        <div className="grid gap-4 md:grid-cols-3">
+          {READERS.map((reader, i) => (
+            <article key={reader.name} className="flex flex-col gap-3 border-t border-foreground/20 pt-6">
+              <span className="font-mono text-sm text-muted-foreground">{i + 1}</span>
+              <h3 className="text-2xl font-medium tracking-tight">{reader.name}</h3>
+              <span className="font-mono text-sm">{reader.cost}</span>
+              <p className="text-pretty text-muted-foreground">{reader.good}</p>
+            </article>
+          ))}
+        </div>
+      </Section>
+
       <Section id="rules" title="How it decides">
         <div className="flex flex-col gap-6">
           <RuleTable rows={RULES} />
+          <ul className="flex flex-col gap-2 pt-4">
+            {SIGNALS.map((signal) => (
+              <li key={signal} className="flex gap-3 text-pretty">
+                <span className="text-muted-foreground">·</span>
+                {signal}
+              </li>
+            ))}
+          </ul>
           <p className="flex gap-8">
             <TextLink href={links.routing}>The routing guide</TextLink>
             <TextLink href="../benchmarks/">The benchmarks</TextLink>
           </p>
         </div>
       </Section>
+
+      <RouterResults title="Measured on public benchmarks" />
     </Page>
   );
 }

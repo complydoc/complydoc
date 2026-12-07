@@ -14,11 +14,11 @@ import { VEIL } from "@/links";
 const FOOTNOTE = "mt-6 max-w-3xl text-sm text-pretty text-muted-foreground";
 
 /** The router on ParseBench 2 and olmOCR-bench, against other routers and readers. */
-export function RouterResults() {
+export function RouterResults({ title = "Router" }: { title?: string } = {}) {
   return (
     <Section
       id="router"
-      title="Router"
+      title={title}
       lead="Pages sent to the reader that suits them, so a folder costs less than reading every page with the best reader."
     >
       <div className="flex flex-col gap-4">
