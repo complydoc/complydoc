@@ -1,26 +1,37 @@
 import { FlaskIcon, TreeStructureIcon } from "@phosphor-icons/react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { Logo } from "@/components/Logo";
 import { type CodeTab, CodeTabs } from "@/components/CodeTabs";
 import { Section, TextLink } from "@/components/Section";
 import { links, VERSION } from "@/links";
 
 const TABS: CodeTab[] = [
   {
+    value: "load",
+    label: "complydoc.load",
+    icon: <Logo withName={false} size={12} />,
+    lang: "python",
+    code: `import complydoc as cd
+
+doc = cd.load("annual-report.pdf")   # reads, masks, removes, on your machine
+doc.text                             # what your model gets
+doc.masked                           # how many values were masked
+doc.removed                          # hidden passages taken out
+doc.verdict                          # ready, careful or stop`,
+    note: "Takes a path, a folder, a string, a Docling result or the documents another loader returned.",
+  },
+  {
     value: "langchain",
     label: "LangChain",
     icon: <BrandLogo brand="langchain" />,
     lang: "python",
     code: `from langchain_pymupdf4llm import PyMuPDF4LLMLoader
-from complydoc.integrations.langchain import as_transformer
 import complydoc as cd
 
-loader = PyMuPDF4LLMLoader("contract.pdf")
-report = cd.inspect_documents(loader)       # text, metadata and network attempts
-report.loader.network_attempts
-report.loader.metadata_keys
+docs = cd.load(PyMuPDF4LLMLoader("contract.pdf").load())   # same documents, cleaned
 
-mask = as_transformer(cd.MaskIdentifiers(metadata=True))
-docs = mask.transform_documents(loader.load())`,
+report = cd.inspect_documents(PyMuPDF4LLMLoader("contract.pdf"))
+report.loader.network_attempts                             # what the loader tried to reach`,
     note: "Any loader with load(), load_data() or lazy_load() works, as does any callable that returns documents.",
   },
   {
@@ -29,13 +40,12 @@ docs = mask.transform_documents(loader.load())`,
     icon: <BrandLogo brand="llamaindex" />,
     lang: "python",
     code: `from llama_index.core import SimpleDirectoryReader
-from llama_index.core.ingestion import IngestionPipeline
-from complydoc.integrations.llamaindex import as_transform
 import complydoc as cd
 
-reader = SimpleDirectoryReader("./documents")
-report = cd.inspect_documents(reader)
+nodes = cd.load(SimpleDirectoryReader("./documents").load_data())
 
+# or as a step in a pipeline, with what each step changed recorded
+from complydoc.integrations.llamaindex import as_transform
 pipeline = IngestionPipeline(transformations=[
     as_transform(cd.MaskIdentifiers()),
     as_transform(cd.DropHiddenPassages()),
@@ -123,12 +133,13 @@ export function Integrations() {
   return (
     <Section
       id="integrations"
-      title="Works with your existing loaders"
-      lead="Pass complydoc a loader, a folder or a list of documents."
+      title="Works with your loaders, or wraps them"
+      lead="Use cd.load on its own, or hand it what your loader returned and get the same documents back, cleaned."
     >
       <CodeTabs tabs={TABS} />
       <p className="mt-6 text-sm text-muted-foreground">
-        <TextLink href={links.api}>Python API</TextLink> · <TextLink href={links.cli}>Command line</TextLink> ·{" "}
+        <TextLink href={links.api}>Python API</TextLink> ·{" "}
+        <TextLink href={links.cli}>Command line</TextLink> ·{" "}
         <TextLink href={links.playground}>Runnable examples</TextLink>
       </p>
     </Section>

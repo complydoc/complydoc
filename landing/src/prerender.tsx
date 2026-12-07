@@ -6,6 +6,7 @@ import { ContributorsPage } from "@/pages/ContributorsPage";
 import { CookiesPage } from "@/pages/CookiesPage";
 import { GatewayPage } from "@/pages/GatewayPage";
 import { RouterPage } from "@/pages/RouterPage";
+import { SecurityPage } from "@/pages/SecurityPage";
 
 /**
  * Each page rendered to HTML at build time (scripts/prerender.mjs), so it shows at once
@@ -15,6 +16,7 @@ const PAGES: Record<string, () => ReactNode> = {
   "index.html": () => <App />,
   "contributors/index.html": () => <ContributorsPage />,
   "router/index.html": () => <RouterPage />,
+  "security/index.html": () => <SecurityPage />,
   "benchmarks/index.html": () => <BenchmarksPage />,
   "gateway/index.html": () => <GatewayPage />,
   "cookies/index.html": () => <CookiesPage />,

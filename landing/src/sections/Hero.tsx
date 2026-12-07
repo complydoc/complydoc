@@ -1,10 +1,7 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { PrintEdge } from "@/art/PrintFall";
-import traceDark from "@/assets/screens/trace-dark.webp";
-import traceLight from "@/assets/screens/trace-light.webp";
 import { CopyButton } from "@/components/CopyButton";
 import { Poster } from "@/components/Poster";
-import { Screenshot } from "@/components/Screenshot";
 import { Button } from "@/components/ui/button";
 import { links } from "@/links";
 
@@ -21,12 +18,13 @@ export function Hero() {
         <div className="relative z-10 mx-auto flex w-full max-w-[100rem] flex-col items-start px-6 pt-32 xl:px-12 xl:pt-[clamp(8rem,21svh,14rem)]">
           <h1
             id="hero-title"
-            className="max-w-[11ch] text-[clamp(3rem,5.6vw,6.25rem)] leading-[0.98] font-medium tracking-[-0.045em]"
+            className="max-w-[14ch] text-[clamp(2.5rem,4.2vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.04em]"
           >
-            Get document loading right.
+            Secure, efficient and cheap document loading.
           </h1>
-          <p className="mt-7 max-w-[25rem] text-lg leading-snug text-pretty xl:text-xl xl:leading-snug">
-            Route every page, trace every step and check what reaches your model.
+          <p className="mt-6 max-w-[26rem] text-base leading-snug text-pretty xl:text-lg xl:leading-snug">
+            Extraction routing, PII masking and prompt injection flagging, in
+            one call on your machine.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Button
@@ -58,22 +56,6 @@ export function Hero() {
         />
       </section>
       <PrintEdge className="text-background" />
-
-      <section aria-label="The report viewer">
-        <div className="mx-auto flex max-w-[100rem] flex-col gap-14 px-6 pt-24 md:pt-32 xl:px-12">
-          <p className="max-w-4xl text-4xl leading-[1.05] font-medium tracking-[-0.035em] text-balance md:text-5xl">
-            complydoc reads your documents the way your pipeline does, and shows you what it got wrong.
-          </p>
-          <Screenshot
-            src={{ dark: traceDark, light: traceLight }}
-            className="shadow-none"
-            alt="The viewer's dashboard for a run: where the time went step by step, readiness, the identifiers that need attention, the documents to look at first and what each one cost"
-          />
-          <p className="-mt-8 text-sm text-muted-foreground">
-            complydoc runs on your machine, needs no account or API key, and is MIT licensed.
-          </p>
-        </div>
-      </section>
     </>
   );
 }

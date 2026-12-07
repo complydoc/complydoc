@@ -1,11 +1,11 @@
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Demos } from "@/sections/Demos";
 import { Footer } from "@/sections/Footer";
 import { GetStarted } from "@/sections/GetStarted";
 import { Hero } from "@/sections/Hero";
-import { HowItWorks } from "@/sections/HowItWorks";
 import { Integrations } from "@/sections/Integrations";
-import { MeasuredSummary } from "@/sections/Measured";
+import { HardDocs } from "@/sections/HardDocs";
+import { Measured3 } from "@/sections/Measured3";
+import { Trace } from "@/sections/Trace";
 import { Nav } from "@/sections/Nav";
 
 export function App() {
@@ -14,9 +14,9 @@ export function App() {
       <Nav />
       <main>
         <Hero />
-        <HowItWorks />
-        <MeasuredSummary />
-        <Demos />
+        <Trace />
+        <Measured3 />
+        <HardDocs />
         <Integrations />
         <GetStarted />
       </main>
