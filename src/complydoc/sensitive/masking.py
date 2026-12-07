@@ -29,7 +29,11 @@ def reveal_allowed(category: str, config: MaskingConfig) -> bool:
 
 
 def mask_value(value: str, config: MaskingConfig) -> str:
-    """Replace every character except the last few, keeping separators visible.
+    """Replace every character except the last few digits, keeping separators visible.
+
+    The tail is shown only when it is all digits, as on a card or account number,
+    where the last four tell one number from another. A name, an address or an
+    email keeps no letters at all: the end of a surname is still part of it.
 
     Separators are kept because they make the shape of the identifier legible —
     a masked sort code should still look like a sort code — without disclosing
@@ -42,7 +46,8 @@ def mask_value(value: str, config: MaskingConfig) -> str:
         # Too short to show any of it without showing effectively all of it.
         keep: set[int] = set()
     else:
-        keep = set(significant[-tail:]) if tail else set()
+        last = significant[-tail:] if tail else []
+        keep = set(last) if last and all(value[i].isdigit() for i in last) else set()
 
     def shown(index: int, char: str) -> str:
         if char.isalnum():
