@@ -23,8 +23,7 @@ export function Hero() {
             Secure, efficient and cheap document loading.
           </h1>
           <p className="mt-6 max-w-[26rem] text-base leading-snug text-pretty xl:text-lg xl:leading-snug">
-            Extraction routing, PII masking and prompt injection flagging, in
-            one call on your machine.
+            Extraction routing, PII masking and prompt injection flagging, in one call on your machine.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Button

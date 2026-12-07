@@ -36,20 +36,35 @@ export function useActivity() {
           rows
             .filter((row) => row.merged_at && isPerson(row.user))
             .sort((a, b) => (b.merged_at ?? "").localeCompare(a.merged_at ?? ""))
-            .map((row) => ({ number: row.number, title: row.title, login: row.user.login, url: row.html_url, at: row.merged_at ?? "" })),
+            .map((row) => ({
+              number: row.number,
+              title: row.title,
+              login: row.user.login,
+              url: row.html_url,
+              at: row.merged_at ?? "",
+            })),
         ).slice(0, 8),
       );
     const open = fetch(`${REPO}/issues?state=open&labels=help%20wanted&per_page=100`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((rows: { number: number; title: string; html_url: string; pull_request?: unknown; labels: { name: string }[] }[]) =>
-        rows
-          .filter((row) => !row.pull_request)
-          .map((row) => ({
-            number: row.number,
-            title: row.title,
-            url: row.html_url,
-            first: row.labels.some((label) => label.name === "good first issue"),
-          })),
+      .then(
+        (
+          rows: {
+            number: number;
+            title: string;
+            html_url: string;
+            pull_request?: unknown;
+            labels: { name: string }[];
+          }[],
+        ) =>
+          rows
+            .filter((row) => !row.pull_request)
+            .map((row) => ({
+              number: row.number,
+              title: row.title,
+              url: row.html_url,
+              first: row.labels.some((label) => label.name === "good first issue"),
+            })),
       );
     Promise.all([pulls, open])
       .then(([m, i]) => {

@@ -1,4 +1,4 @@
-import { StrictMode, type ReactNode } from "react";
+import { type ReactNode, StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { App } from "@/App";
 import { BenchmarksPage } from "@/pages/BenchmarksPage";

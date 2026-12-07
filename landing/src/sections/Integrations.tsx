@@ -1,7 +1,7 @@
 import { FlaskIcon, TreeStructureIcon } from "@phosphor-icons/react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { Logo } from "@/components/Logo";
 import { type CodeTab, CodeTabs } from "@/components/CodeTabs";
+import { Logo } from "@/components/Logo";
 import { Section, TextLink } from "@/components/Section";
 import { links, VERSION } from "@/links";
 
@@ -138,8 +138,7 @@ export function Integrations() {
     >
       <CodeTabs tabs={TABS} />
       <p className="mt-6 text-sm text-muted-foreground">
-        <TextLink href={links.api}>Python API</TextLink> ·{" "}
-        <TextLink href={links.cli}>Command line</TextLink> ·{" "}
+        <TextLink href={links.api}>Python API</TextLink> · <TextLink href={links.cli}>Command line</TextLink> ·{" "}
         <TextLink href={links.playground}>Runnable examples</TextLink>
       </p>
     </Section>
