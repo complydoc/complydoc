@@ -36,6 +36,7 @@ export const links = {
   accuracy: `${DOCS}/explanation/accuracy/`,
   hiddenContent: `${DOCS}/explanation/hidden-content/`,
   routing: `${DOCS}/guides/routing/`,
+  load: `${DOCS}/guides/load/`,
   policy: `${DOCS}/guides/policy/`,
   action: `${DOCS}/guides/github-action/`,
   compareLoaders: `${DOCS}/guides/compare-loaders/`,
