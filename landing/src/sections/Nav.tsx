@@ -44,7 +44,7 @@ export function Nav({ home = "" }: { home?: string }) {
           aria-label={home ? "complydoc, home" : "complydoc, back to the top"}
           className="flex h-10 shrink-0 items-center"
         >
-          <Logo size={20} />
+          <Logo withName={false} size={22} />
         </a>
         <nav aria-label="Pages" className="hidden items-center gap-1 md:flex">
           {PAGES.map((page) => (

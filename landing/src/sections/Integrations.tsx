@@ -1,5 +1,6 @@
-import { FileTextIcon, FlaskIcon, TreeStructureIcon } from "@phosphor-icons/react";
+import { FlaskIcon, TreeStructureIcon } from "@phosphor-icons/react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { Logo } from "@/components/Logo";
 import { type CodeTab, CodeTabs } from "@/components/CodeTabs";
 import { Section, TextLink } from "@/components/Section";
 import { links, VERSION } from "@/links";
@@ -8,7 +9,7 @@ const TABS: CodeTab[] = [
   {
     value: "load",
     label: "complydoc.load",
-    icon: <FileTextIcon />,
+    icon: <Logo withName={false} size={12} />,
     lang: "python",
     code: `import complydoc as cd
 

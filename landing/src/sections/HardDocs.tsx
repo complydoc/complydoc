@@ -3,7 +3,31 @@ import { Section } from "@/components/Section";
 import { HARD_DOCS, type HardDoc } from "@/data/hardDocs";
 import { cn } from "@/lib/utils";
 
-/** Hard real documents: one page as a person sees it, and what complydoc took out of it. */
+const SHADES = ["bg-[#164e6b]", "bg-[#2b87b3]", "bg-brand"];
+
+/** Marks what complydoc changed in a page's text: masked values and removed passages. */
+function Marked({ text }: { text: string }) {
+  const parts = text.split(/(\[hidden text removed\]|[•][•\s\-]*[•](?:[\s\-]?\d+)*)/g);
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 0 ? (
+          part
+        ) : part.startsWith("[") ? (
+          <span key={i} className="rounded-sm bg-warning-soft px-1 text-warning">
+            {part}
+          </span>
+        ) : (
+          <span key={i} className="rounded-sm bg-primary-soft px-0.5 text-primary-ink">
+            {part}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
+/** Whole real documents: every page as a person sees it, beside what the model gets. */
 export function HardDocs() {
   const [first] = HARD_DOCS as [HardDoc, ...HardDoc[]];
   const [id, setId] = useState(first.id);
@@ -13,7 +37,7 @@ export function HardDocs() {
     <Section
       id="documents"
       title="See complydoc in action"
-      lead="Hard documents, read end to end. One page as you see it, and what your model gets from it."
+      lead="Whole documents, read end to end. Every page as you see it, beside what your model gets."
     >
       <div role="tablist" className="mb-6 flex flex-wrap gap-2">
         {HARD_DOCS.map((d) => (
@@ -33,53 +57,57 @@ export function HardDocs() {
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-1 overflow-hidden rounded-2xl border bg-card lg:grid-cols-2">
-        <figure className="flex min-w-0 flex-col gap-3 border-b bg-muted/40 p-6 md:p-8 lg:border-r lg:border-b-0">
-          <img
-            src={doc.page.image}
-            alt={doc.page.alt}
-            loading="lazy"
-            className="w-full rounded-md border bg-white shadow-sm"
-          />
-          <figcaption className="text-sm text-muted-foreground">
-            Page {doc.page.number} · {doc.kind}
-          </figcaption>
-        </figure>
-        <div className="flex min-w-0 flex-col">
-          <pre className="min-w-0 overflow-x-auto p-6 font-mono text-[13px] leading-6 md:p-8">
-            <code>{doc.output}</code>
-          </pre>
-          <div className="mt-auto flex flex-col gap-3 border-t p-6 md:p-8">
-            <span className="text-sm text-muted-foreground">
-              How the {total} pages were read
-            </span>
+      <div className="overflow-hidden rounded-2xl border bg-card">
+        <div className="grid grid-cols-1 border-b lg:grid-cols-[1fr_auto]">
+          <div className="flex min-w-0 flex-col gap-3 p-6 md:px-8">
+            <span className="text-sm text-muted-foreground">{doc.kind}</span>
             <div className="flex h-2 overflow-hidden rounded-full bg-muted">
               {doc.readers.map((r, i) => (
-                <div
-                  key={r.reader}
-                  className={cn("h-full", ["bg-[#164e6b]", "bg-[#2b87b3]", "bg-brand"][i])}
-                  style={{ width: `${(r.pages / total) * 100}%` }}
-                />
+                <div key={r.reader} className={cn("h-full", SHADES[i])} style={{ width: `${(r.pages / total) * 100}%` }} />
               ))}
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
               {doc.readers.map((r, i) => (
                 <span key={r.reader} className="inline-flex items-center gap-2">
-                  <span className={cn("size-2 rounded-full", ["bg-[#164e6b]", "bg-[#2b87b3]", "bg-brand"][i])} />
-                  {r.reader} <span className="font-mono tabular-nums text-muted-foreground">{r.pages}</span>
+                  <span className={cn("size-2 rounded-full", SHADES[i])} />
+                  {r.reader} <span className="font-mono text-muted-foreground tabular-nums">{r.pages}</span>
                 </span>
               ))}
             </div>
           </div>
-          <dl className="grid grid-cols-2 border-t sm:grid-cols-4">
+          <dl className="grid grid-cols-2 border-t sm:grid-cols-4 lg:border-t-0 lg:border-l">
             {doc.facts.map((f) => (
-              <div key={f.name} className="flex flex-col gap-1 border-r p-6 last:border-r-0 max-sm:[&:nth-child(2)]:border-r-0 max-sm:[&:nth-child(-n+2)]:border-b">
+              <div key={f.name} className="flex min-w-28 flex-col gap-1 p-6">
                 <dt className="text-sm text-muted-foreground">{f.name}</dt>
                 <dd className="font-mono text-2xl tabular-nums">{f.value}</dd>
               </div>
             ))}
           </dl>
         </div>
+        <div className="hidden grid-cols-[2fr_3fr] border-b text-sm text-muted-foreground lg:grid">
+          <span className="border-r px-8 py-3">As you see it</span>
+          <span className="px-8 py-3">What your model gets</span>
+        </div>
+        <ol className="max-h-[46rem] overflow-y-auto">
+          {doc.pages.map((page) => (
+            <li key={page.number} className="grid grid-cols-1 border-b last:border-b-0 lg:grid-cols-[2fr_3fr]">
+              <figure className="flex min-w-0 flex-col gap-2 bg-muted/40 p-6 md:px-8 lg:border-r">
+                <img
+                  src={page.image}
+                  alt={`Page ${page.number} of the ${doc.name.toLowerCase()}`}
+                  loading="lazy"
+                  className="w-full rounded-md border bg-white"
+                />
+                <figcaption className="text-sm text-muted-foreground">Page {page.number}</figcaption>
+              </figure>
+              <pre className="min-w-0 overflow-x-auto p-6 font-mono text-[12.5px] leading-6 whitespace-pre-wrap [overflow-wrap:anywhere] md:px-8">
+                <code>
+                  <Marked text={page.text} />
+                </code>
+              </pre>
+            </li>
+          ))}
+        </ol>
       </div>
     </Section>
   );
