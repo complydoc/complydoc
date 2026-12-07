@@ -2,8 +2,8 @@ import { TextLink } from "@/components/Section";
 import { Separator } from "@/components/ui/separator";
 import contributors from "@/data/contributors.json";
 import { links } from "@/links";
-import { useActivity, when } from "@/sections/Activity";
 import { Page, PageHeader } from "@/pages/Page";
+import { useActivity, when } from "@/sections/Activity";
 
 const AVATARS = import.meta.glob<string>("@/assets/contributors/*.png", { eager: true, import: "default" });
 
@@ -36,8 +36,16 @@ const GROUPS: Group[] = [
 ];
 
 const TEACH = [
-  { title: "Add an identifier", href: links.identifiers, more: "A national ID or account number from your country, with its check digits." },
-  { title: "Report a document it reads wrong", href: links.newIssue, more: "A page it misreads, masks wrongly or misses hidden text on." },
+  {
+    title: "Add an identifier",
+    href: links.identifiers,
+    more: "A national ID or account number from your country, with its check digits.",
+  },
+  {
+    title: "Report a document it reads wrong",
+    href: links.newIssue,
+    more: "A page it misreads, masks wrongly or misses hidden text on.",
+  },
   { title: "Fix a guide", href: links.docs, more: "Anything in the docs that was unclear the first time you read it." },
   { title: "Work on complydoc4j", href: links.java, more: "The Java port, tested against the same answers as Python." },
 ];
@@ -70,13 +78,15 @@ export function ContributorsPage() {
               Where you can help
             </h2>
             <p className="text-lg text-pretty md:pt-1">
-              {open.length} open issues need someone. Pick the kind of work you like; each one says what is done when it is
-              done.
+              {open.length} open issues need someone. Pick the kind of work you like; each one says what is done when it
+              is done.
             </p>
           </div>
           <div className="grid gap-4 lg:grid-cols-3">
             {GROUPS.map((group) => {
-              const mine = open.filter((issue) => group.match(issue.title)).sort((a, b) => Number(b.first) - Number(a.first));
+              const mine = open
+                .filter((issue) => group.match(issue.title))
+                .sort((a, b) => Number(b.first) - Number(a.first));
               return (
                 <article key={group.title} className="flex flex-col gap-6 rounded-2xl border bg-card p-6 md:p-8">
                   <div className="flex flex-col gap-2">
@@ -87,7 +97,10 @@ export function ContributorsPage() {
                   <ul className="mt-auto flex flex-col border-t">
                     {mine.slice(0, 5).map((issue) => (
                       <li key={issue.number} className="border-b">
-                        <a href={issue.url} className="flex items-baseline gap-3 py-3 hover:underline hover:underline-offset-4">
+                        <a
+                          href={issue.url}
+                          className="flex items-baseline gap-3 py-3 hover:underline hover:underline-offset-4"
+                        >
                           <span className="font-mono text-sm text-muted-foreground tabular-nums">#{issue.number}</span>
                           <span className="min-w-0 flex-1 text-pretty">{issue.title}</span>
                           {issue.first && <span className="shrink-0 text-sm text-primary-ink">first issue</span>}
@@ -164,7 +177,10 @@ export function ContributorsPage() {
           <ol className="flex flex-col border-t">
             {merged.map((item) => (
               <li key={item.number} className="border-b">
-                <a href={item.url} className="grid gap-1 py-4 hover:underline hover:underline-offset-4 sm:grid-cols-[1fr_12rem_8rem] sm:gap-6">
+                <a
+                  href={item.url}
+                  className="grid gap-1 py-4 hover:underline hover:underline-offset-4 sm:grid-cols-[1fr_12rem_8rem] sm:gap-6"
+                >
                   <span className="text-pretty">{item.title}</span>
                   <span className="text-muted-foreground">@{item.login}</span>
                   <span className="text-muted-foreground sm:text-right">{when(item.at)}</span>

@@ -39,6 +39,7 @@ export function HardDocs() {
       <div role="tablist" className="mb-6 flex flex-wrap gap-2">
         {HARD_DOCS.map((d) => (
           <button
+            type="button"
             key={d.id}
             role="tab"
             aria-selected={d.id === id}

@@ -17,12 +17,19 @@ const RULES: { route: string; when: string }[] = [
   },
 ];
 
-
 /** The readers a page can go to, cheapest first. */
 const READERS: { name: string; cost: string; good: string }[] = [
-  { name: "Text layer", cost: "Free, instant", good: "Pages typed into the file, with text a model can read as it is." },
+  {
+    name: "Text layer",
+    cost: "Free, instant",
+    good: "Pages typed into the file, with text a model can read as it is.",
+  },
   { name: "Local OCR", cost: "Free, on your CPU", good: "Scans and photos with no text in the file." },
-  { name: "Vision model", cost: "Cents a page", good: "Tables with merged headers, charts, forms and pages that are mostly picture." },
+  {
+    name: "Vision model",
+    cost: "Cents a page",
+    good: "Tables with merged headers, charts, forms and pages that are mostly picture.",
+  },
 ];
 
 /** What it takes into account for each page, before choosing. */
@@ -91,7 +98,11 @@ export function RouterPage() {
         </figure>
       </section>
 
-      <Section id="readers" title="Three readers, one choice per page" lead="The router sends each page to the cheapest reader that keeps its content, so a folder costs a fraction of reading every page with a vision model.">
+      <Section
+        id="readers"
+        title="Three readers, one choice per page"
+        lead="The router sends each page to the cheapest reader that keeps its content, so a folder costs a fraction of reading every page with a vision model."
+      >
         <div className="grid gap-4 md:grid-cols-3">
           {READERS.map((reader, i) => (
             <article key={reader.name} className="flex flex-col gap-3 border-t border-foreground/20 pt-6">

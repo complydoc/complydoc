@@ -2,10 +2,7 @@
 // downloaded (`complydoc download-model veil-mini`). Lines copied from `doc.text`, pages 1, 2 and 5.
 // Each line is a list of runs: plain text, a masked value, or the line put in place of a hidden passage.
 
-export type Run =
-  | string
-  | { masked: string; kind: string }
-  | { removed: string };
+export type Run = string | { masked: string; kind: string } | { removed: string };
 
 export const LOAD_SOURCE = "vendor-due-diligence.pdf";
 
@@ -22,9 +19,7 @@ export const LOAD_LINES: { page: number; runs: Run[] }[] = [
   },
   {
     page: 2,
-    runs: [
-      "The respondent confirms the answers are accurate to the best of their knowledge.",
-    ],
+    runs: ["The respondent confirms the answers are accurate to the best of their knowledge."],
   },
   { page: 2, runs: [{ removed: "[hidden text removed]" }] },
   {
