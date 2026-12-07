@@ -146,6 +146,7 @@ def test_the_public_surface_is_exactly_what_was_promised():
         "Gateway",
         "GatewayBlockedError",
         "GatewayResult",
+        "load",
         "Verdict",
         # a masked value a person allows a model to see
         "MaskedSpan",

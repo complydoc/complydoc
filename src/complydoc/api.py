@@ -120,6 +120,7 @@ from complydoc.ingest.extractors.registry import register as register_extractor
 from complydoc.ingest.registry import register as register_loader
 from complydoc.ingest.registry import supported_extensions
 from complydoc.ledger import Trail, find_value
+from complydoc.load import load
 from complydoc.loaders import parsers
 from complydoc.loaders.compare import compare_loaders
 from complydoc.loaders.inspection import inspect_documents
@@ -252,6 +253,7 @@ __all__ = [
     "inspect_documents",
     "iter_audit",
     "launch_ui",
+    "load",
     "load_config",
     "load_report",
     "mask_text",
