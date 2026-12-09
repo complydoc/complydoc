@@ -6,7 +6,7 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
-## Unreleased
+## [0.8.5] — 2026-12-09
 
 ### Added
 
