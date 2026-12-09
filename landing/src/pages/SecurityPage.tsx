@@ -1,7 +1,7 @@
 import { Section, TextLink } from "@/components/Section";
 import { links } from "@/links";
 import { Page, PageHeader } from "@/pages/Page";
-import { InstructionResults, PiiResults } from "@/sections/Results";
+import { InstructionsCard, PiiCard } from "@/sections/Measured3";
 
 /** Two things that must not reach a model: what it should not know, and what tries to direct it. */
 const KINDS: {
@@ -113,8 +113,12 @@ export function SecurityPage() {
         </ol>
       </Section>
 
-      <PiiResults title="Personal data, measured" preview />
-      <InstructionResults title="Hidden instructions, measured" preview />
+      <Section id="measured" title="Measured on public benchmarks">
+        <div className="grid gap-4 lg:grid-cols-3">
+          <PiiCard base="../" />
+          <InstructionsCard base="../" />
+        </div>
+      </Section>
 
       <Section id="where" title="Where it runs">
         <div className="flex flex-col gap-6">
