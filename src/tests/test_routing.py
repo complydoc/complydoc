@@ -410,3 +410,25 @@ def test_a_higher_vision_share_never_sends_fewer_pages() -> None:
 def test_without_vision_the_model_is_not_consulted() -> None:
     settings = RoutingConfig(vision=False, text_or_vision="model")
     assert {p.route for p in plan_routes(_load("native_text.pdf"), settings).pages} == {"text"}
+
+
+def test_a_tier_fills_in_its_settings() -> None:
+    assert RoutingConfig(tier="free").vision is False
+    assert RoutingConfig(tier="economy").text_or_vision == "rules"
+    quality = RoutingConfig(tier="quality")
+    assert (quality.text_or_vision, quality.model_vision_pct) == ("model", 40.0)
+
+
+def test_a_setting_beside_a_tier_wins() -> None:
+    assert RoutingConfig(tier="balanced", model_vision_pct=20).model_vision_pct == 20
+
+
+def test_the_vision_tier_sends_every_page_with_text() -> None:
+    pages = plan_routes(_load("native_text.pdf"), RoutingConfig(tier="vision")).pages
+    assert {p.route for p in pages} == {"vision"}
+
+
+def test_the_free_tier_sends_nothing_to_vision() -> None:
+    for name in ("native_text.pdf", "merged_header_table.pdf", "scanned_page.pdf"):
+        pages = plan_routes(_load(name), RoutingConfig(tier="free")).pages
+        assert "vision" not in {p.route for p in pages}

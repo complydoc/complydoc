@@ -91,6 +91,31 @@ vision model. On 150 questions about plainly laid out company filings, it sent 4
 pages to a vision model and answered no more than the text layer: for a corpus like that,
 `none` saves the spend. Choose `all` when what comes next needs rows and columns.
 
+## Tiers
+
+`routing.tier` picks how much goes to vision in one setting, from cheapest to most thorough:
+
+```yaml
+routing:
+  tier: balanced
+```
+
+Scores on two public benchmarks, on pages or files the models did not train on, with the share
+of pages sent to vision:
+
+| Tier | What decides | ParseBench 2 (Datalab Balanced as the vision reader) | olmOCR-bench (GLM-OCR) |
+| --- | --- | --- | --- |
+| `free` | text layer and OCR, no vision model | 44.8, 0% | 30.1, 0% |
+| `economy` | the table and picture rules, the default | 64.5, 40% | 50.5, 25% |
+| `balanced` | the model below, `model_vision_pct: 30` | 66.9, 33% | 64.4, 63% |
+| `quality` | the model, `model_vision_pct: 40` | 71.1, 45% | 66.2, 73% |
+| `vision` | every page | 84.2, 100% | 71.1, 100% |
+
+olmOCR-bench has many scans and formulas, so the model sends more of it to vision than of a
+folder of reports. A setting given beside a tier, such as `model_vision_pct`, wins over it.
+To also choose which vision reader each page goes to, see `readers` below: over nine
+ParseBench 2 readers it scored 88.5 at 0.87 cents a page.
+
 ## Letting a model decide text or vision
 
 The rules look for tables with merged headers and pages that are mostly picture. A page can

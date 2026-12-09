@@ -246,6 +246,8 @@ def _page_route(page: Page, settings: RoutingConfig) -> tuple[str, str]:
         broken = _not_text(page, settings)
         if broken is not None:
             return "vision", broken
+        if settings.text_or_vision == "vision":
+            return "vision", "every page goes to vision"
         route, reason = _layout_route(page, settings, image_share, mostly_picture, text_share)
         if settings.text_or_vision == "model":
             return _model_route(page, route, settings)
