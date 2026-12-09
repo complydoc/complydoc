@@ -1,6 +1,7 @@
 import { ColumnChart, FigureCard } from "@/components/Figures";
 import { Section, TextLink } from "@/components/Section";
-import { INSTRUCTION_MODELS, INSTRUCTION_ROWS, OLMOCR_BENCH, PARSEBENCH_2, PIIMB, SPY } from "@/data/results";
+import { ScoreCost } from "@/components/ScoreCost";
+import { INSTRUCTION_MODELS, INSTRUCTION_ROWS, OLMOCR_BENCH, PARSEBENCH_2_COST, PIIMB, SPY } from "@/data/results";
 import { VEIL } from "@/links";
 
 /** complydoc's own figures for one area, before the charts that compare it. */
@@ -37,10 +38,10 @@ export function RouterResults({ title = "Router", quiet = false }: { title?: str
           ]}
         />
         <FigureCard
-          title="As good as LlamaParse Agentic for 70% of the price"
-          line="ParseBench 2, 4,296 pages, scored by its own scorer. Score out of 100 and US cents per page."
+          title="More score for each cent"
+          line="ParseBench 2, 4,296 pages, scored by its own scorer. Score out of 100 against US cents per page, on a log scale. The blue line joins complydoc's best choices."
         >
-          <ColumnChart unit="" columns={PARSEBENCH_2} heads={["Reader or router", "Score", "Per page"]} />
+          <ScoreCost points={PARSEBENCH_2_COST} />
         </FigureCard>
         <FigureCard
           title="On olmOCR-bench, which it never saw"
