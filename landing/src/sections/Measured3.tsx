@@ -1,6 +1,7 @@
+import type { ReactNode } from "react";
 import { FigureCard } from "@/components/Figures";
 import { Section } from "@/components/Section";
-import { INSTRUCTION_ROWS, PARSEBENCH_2, PIIMB, type Result } from "@/data/results";
+import { INSTRUCTION_CHARTS, PARSEBENCH_2, PIIMB, type Result } from "@/data/results";
 import { cn } from "@/lib/utils";
 
 const FILL: Record<string, string> = {
@@ -36,70 +37,86 @@ function Rows({ rows }: { rows: Result[] }) {
 
 const pick = (rows: Result[], labels: string[]) => labels.flatMap((label) => rows.filter((row) => row.label === label));
 
-const [INJECTED] = INSTRUCTION_ROWS;
-const [CAUGHT, ALARMS] = (INJECTED?.cells[0] ?? "").split(" / ");
+const [CAUGHT, ALARMS] = INSTRUCTION_CHARTS.map((chart) => `${chart.rows[0]?.value}%`);
+
+/** A card that opens one tab of the Benchmarks page. `base` is the path from the page to the site root. */
+function CardLink({ base, tab, children }: { base: string; tab: string; children: ReactNode }) {
+  return (
+    <a
+      href={`${base}benchmarks/#${tab}`}
+      className="group flex rounded-2xl outline-offset-4 transition-opacity hover:opacity-90"
+    >
+      {children}
+    </a>
+  );
+}
+
+export function RouterCard({ base = "" }: { base?: string }) {
+  return (
+    <CardLink base={base} tab="router">
+      <FigureCard
+        className="w-full"
+        title="Extraction router"
+        line="ParseBench 2, 4,296 pages. Score out of 100. The router matches LlamaParse Agentic for 30% less a page."
+      >
+        <Rows
+          rows={pick(PARSEBENCH_2, [
+            "complydoc router over nine readers",
+            "LlamaParse Agentic, every page",
+            "Parse Gateway (LlamaIndex)",
+            "Text layer only",
+          ])}
+        />
+      </FigureCard>
+    </CardLink>
+  );
+}
+
+export function PiiCard({ base = "" }: { base?: string }) {
+  return (
+    <CardLink base={base} tab="pii">
+      <FigureCard
+        className="w-full"
+        title="PII masking"
+        line="PIIMB, six tasks. F1 per character. Veil 1 Mini runs on a laptop, offline."
+      >
+        <Rows rows={pick(PIIMB, ["Veil 1 Mini", "OpenAI Privacy Filter", "GLiNER2-PII", "Presidio"])} />
+      </FigureCard>
+    </CardLink>
+  );
+}
+
+export function InstructionsCard({ base = "" }: { base?: string }) {
+  return (
+    <CardLink base={base} tab="instructions">
+      <FigureCard
+        className="w-full"
+        title="Hidden instructions"
+        line="Documents with an injection inside. Veil Instructions Mini, on a CPU."
+      >
+        <div className="grid grid-cols-2 gap-6">
+          <div className="flex flex-col gap-1">
+            <span className="text-4xl font-medium tracking-tight tabular-nums sm:text-5xl">{CAUGHT}</span>
+            <span className="text-sm text-muted-foreground">caught</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-4xl font-medium tracking-tight tabular-nums sm:text-5xl">{ALARMS}</span>
+            <span className="text-sm text-muted-foreground">false alarms</span>
+          </div>
+        </div>
+      </FigureCard>
+    </CardLink>
+  );
+}
 
 /** The three things load does, each with the public benchmark it is measured on. */
 export function Measured3() {
   return (
-    <Section
-      id="measured"
-      title="See how our models perform"
-      lead="Each model is measured on public benchmarks. Open a chart for the full results."
-    >
+    <Section id="measured" title="See how our models perform">
       <div className="grid gap-4 lg:grid-cols-3">
-        <a
-          href="benchmarks/#router"
-          className="group flex rounded-2xl outline-offset-4 transition-opacity hover:opacity-90"
-        >
-          <FigureCard
-            className="w-full"
-            title="Extraction router"
-            line="ParseBench 2, 4,296 pages. Score out of 100. The router matches LlamaParse Agentic for 30% less a page."
-          >
-            <Rows
-              rows={pick(PARSEBENCH_2, [
-                "complydoc router over nine readers",
-                "LlamaParse Agentic, every page",
-                "Parse Gateway (LlamaIndex)",
-                "Text layer only",
-              ])}
-            />
-          </FigureCard>
-        </a>
-        <a
-          href="benchmarks/#pii"
-          className="group flex rounded-2xl outline-offset-4 transition-opacity hover:opacity-90"
-        >
-          <FigureCard
-            className="w-full"
-            title="PII masking"
-            line="PIIMB, six tasks. F1 per character. Veil 1 Mini runs on a laptop, offline."
-          >
-            <Rows rows={pick(PIIMB, ["Veil 1 Mini", "OpenAI Privacy Filter", "GLiNER2-PII", "Presidio"])} />
-          </FigureCard>
-        </a>
-        <a
-          href="benchmarks/#instructions"
-          className="group flex rounded-2xl outline-offset-4 transition-opacity hover:opacity-90"
-        >
-          <FigureCard
-            className="w-full"
-            title="Hidden instructions"
-            line="Held-out documents with an injection inside. Veil Instructions Mini, with the hidden-text checks."
-          >
-            <div className="grid grid-cols-2 gap-6">
-              <div className="flex flex-col gap-1">
-                <span className="text-4xl font-medium tracking-tight tabular-nums sm:text-5xl">{CAUGHT}</span>
-                <span className="text-sm text-muted-foreground">caught</span>
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-4xl font-medium tracking-tight tabular-nums sm:text-5xl">{ALARMS}</span>
-                <span className="text-sm text-muted-foreground">false alarms</span>
-              </div>
-            </div>
-          </FigureCard>
-        </a>
+        <RouterCard />
+        <PiiCard />
+        <InstructionsCard />
       </div>
     </Section>
   );

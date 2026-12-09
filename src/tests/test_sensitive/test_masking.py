@@ -36,9 +36,18 @@ def test_line_breaks_never_survive_into_a_report_cell():
     """A masked value goes into a table cell and must not carry layout of its own."""
     masked = mask_value("Jane\nDoe", CONFIG)
     assert "\n" not in masked
-    # Seven alphanumerics, so the last four ("eDoe") survive and the newline
-    # becomes a space.
-    assert masked == "***e Doe"
+    assert masked == "**** ***"
+
+
+def test_a_name_keeps_none_of_its_letters():
+    """The end of a surname is still part of it, so only a tail of digits is shown."""
+    assert mask_value("Chloe Adeyemi", CONFIG) == "***** *******"
+    assert mask_value("Harbour Logistics Ltd", CONFIG) == "******* ********* ***"
+
+
+def test_a_tail_with_letters_is_not_shown():
+    assert mask_value("SW1A 1AA", CONFIG) == "**** ***"
+    assert mask_value("GB82 WEST 1234 5698 7654 32", CONFIG) == "**** **** **** **** **54 32"
 
 
 def test_render_masks_by_default():
@@ -73,7 +82,7 @@ def test_revealed_values_are_collapsed_to_one_line():
 @pytest.mark.parametrize("tail", [0, 1, 4])
 def test_tail_length_is_honoured(tail):
     config = MaskingConfig(reveal_tail_chars=tail, mask_char="*")
-    masked = mask_value("ABCDEFGHIJ", config)
+    masked = mask_value("1234567890", config)
     assert masked.count("*") == 10 - tail
 
 

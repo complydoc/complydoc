@@ -4,7 +4,7 @@ import { ROUTED_DOCUMENTS, ROUTING_COST_USD, ROUTING_MODEL } from "@/data/routin
 import { cn } from "@/lib/utils";
 import { links } from "@/links";
 import { Page, PageHeader } from "@/pages/Page";
-import { RouterResults } from "@/sections/Results";
+import { RouterCard } from "@/sections/Measured3";
 
 const usd = (value: number) => `$${value.toFixed(3)}`;
 
@@ -98,11 +98,7 @@ export function RouterPage() {
         </figure>
       </section>
 
-      <Section
-        id="readers"
-        title="Three readers, one choice per page"
-        lead="The router sends each page to the cheapest reader that keeps its content, so a folder costs a fraction of reading every page with a vision model."
-      >
+      <Section id="readers" title="Three readers, one choice per page">
         <div className="grid gap-4 md:grid-cols-3">
           {READERS.map((reader, i) => (
             <article key={reader.name} className="flex flex-col gap-3 border-t border-foreground/20 pt-6">
@@ -133,7 +129,11 @@ export function RouterPage() {
         </div>
       </Section>
 
-      <RouterResults title="Measured on public benchmarks" />
+      <Section id="measured" title="Measured on public benchmarks">
+        <div className="grid gap-4 lg:grid-cols-3">
+          <RouterCard base="../" />
+        </div>
+      </Section>
     </Page>
   );
 }

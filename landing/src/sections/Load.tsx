@@ -1,6 +1,5 @@
-import { Section, TextLink } from "@/components/Section";
+import { Section } from "@/components/Section";
 import { LOAD_FACTS, LOAD_LINES, LOAD_SOURCE, type Run } from "@/data/load";
-import { links } from "@/links";
 
 const CODE = `import complydoc as cd
 
@@ -11,27 +10,17 @@ function RunText({ run }: { run: Run }) {
   if (typeof run === "string") return <>{run}</>;
   if ("masked" in run)
     return (
-      <span title={run.kind} className="rounded-sm bg-primary-soft px-1 text-primary-ink">
+      <span title={run.kind} className="text-foreground">
         {run.masked}
       </span>
     );
-  return <span className="rounded-sm bg-warning-soft px-1 text-warning">{run.removed}</span>;
+  return <span className="text-muted-foreground">{run.removed}</span>;
 }
 
 /** One call, and what it gave back for a real file. */
 export function Load() {
   return (
-    <Section
-      id="load"
-      title="One call before your model reads"
-      lead={
-        <>
-          <code className="font-mono text-base">cd.load</code> reads every page with the cheapest reader that keeps it,
-          masks personal data and takes out instructions hidden for a model. Nothing leaves your machine.{" "}
-          <TextLink href={links.load}>How load works</TextLink>
-        </>
-      }
-    >
+    <Section id="load" title="One call before your model reads">
       <div className="grid grid-cols-1 overflow-hidden rounded-2xl border bg-card lg:grid-cols-[2fr_3fr]">
         <pre className="min-w-0 overflow-x-auto border-b p-6 font-mono text-sm leading-7 lg:border-r lg:border-b-0 md:p-8">
           <code>{CODE}</code>
