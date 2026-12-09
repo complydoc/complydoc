@@ -119,8 +119,8 @@ export function ColumnChart({
         </thead>
         <tbody>
           {columns.map((column) => (
-            <tr key={column.label} className="border-t border-white/10">
-              <th scope="row" className="py-2 font-normal">
+            <tr key={column.label} className={cn("border-t border-white/10", column.fill === "brand" && "text-brand")}>
+              <th scope="row" className={cn("py-2", column.fill === "brand" ? "font-medium" : "font-normal")}>
                 <span className="flex items-center gap-3">
                   <span
                     aria-hidden="true"

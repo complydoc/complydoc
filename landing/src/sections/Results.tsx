@@ -1,47 +1,53 @@
 import { ColumnChart, FigureCard } from "@/components/Figures";
 import { Section, TextLink } from "@/components/Section";
-import {
-  INSTRUCTION_MODELS,
-  INSTRUCTION_ROWS,
-  OLMOCR_BENCH,
-  PARSEBENCH_2,
-  PARSEBENCH_2_SPLIT,
-  PIIMB,
-  SPY,
-} from "@/data/results";
+import { INSTRUCTION_MODELS, INSTRUCTION_ROWS, OLMOCR_BENCH, PARSEBENCH_2, PIIMB, SPY } from "@/data/results";
 import { VEIL } from "@/links";
+
+/** complydoc's own figures for one area, before the charts that compare it. */
+function Highlights({ items }: { items: [figure: string, what: string][] }) {
+  return (
+    <dl className="mb-12 grid gap-8 sm:grid-cols-3">
+      {items.map(([figure, what]) => (
+        <div key={what} className="flex flex-col gap-2">
+          <dt className="order-2 text-pretty text-muted-foreground">{what}</dt>
+          <dd className="text-5xl font-medium tracking-[-0.04em] tabular-nums md:text-6xl">{figure}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 const FOOTNOTE = "mt-6 max-w-3xl text-sm text-pretty text-muted-foreground";
 
 /** The router on ParseBench 2 and olmOCR-bench, against other routers and readers. */
-export function RouterResults({ title = "Router" }: { title?: string } = {}) {
+export function RouterResults({ title = "Router", quiet = false }: { title?: string; quiet?: boolean } = {}) {
   return (
     <Section
       id="router"
+      quiet={quiet}
       title={title}
       lead="Pages sent to the reader that suits them, so a folder costs less than reading every page with the best reader."
     >
       <div className="flex flex-col gap-4">
+        <Highlights
+          items={[
+            ["88.5", "on ParseBench 2, the score of LlamaParse Agentic"],
+            ["0.87¢", "a page, against 1.25¢ for LlamaParse Agentic"],
+            ["+3.4", "points over the rules on olmOCR-bench, which it never saw"],
+          ]}
+        />
         <FigureCard
           title="As good as LlamaParse Agentic for 70% of the price"
           line="ParseBench 2, 4,296 pages, scored by its own scorer. Score out of 100 and US cents per page."
         >
           <ColumnChart unit="" columns={PARSEBENCH_2} heads={["Reader or router", "Score", "Per page"]} />
         </FigureCard>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <FigureCard
-            title="On ParseBench 2, choosing between two readers"
-            line="Text layer or Datalab, at the share of pages the rules send. Held-out files."
-          >
-            <ColumnChart unit="" columns={PARSEBENCH_2_SPLIT} heads={["Choice", "Score"]} />
-          </FigureCard>
-          <FigureCard
-            title="On olmOCR-bench, which it never saw"
-            line="Text layer or GLM-OCR, 25% of pages sent, scored by the benchmark's unit tests."
-          >
-            <ColumnChart unit="" columns={OLMOCR_BENCH} heads={["Choice", "Score"]} />
-          </FigureCard>
-        </div>
+        <FigureCard
+          title="On olmOCR-bench, which it never saw"
+          line="Text layer or GLM-OCR, 25% of pages sent, scored by the benchmark's unit tests."
+        >
+          <ColumnChart unit="" columns={OLMOCR_BENCH} heads={["Choice", "Score"]} />
+        </FigureCard>
         <p className={FOOTNOTE}>
           The router learned from ParseBench 2 on different files of the same kinds, so that result is in the
           distribution. olmOCR-bench is the check on documents it has not seen, and the gain there is smaller. The steps
@@ -57,14 +63,22 @@ export function RouterResults({ title = "Router" }: { title?: string } = {}) {
 }
 
 /** Veil 1 Mini against other PII detectors, on benchmarks it did not tune on. */
-export function PiiResults() {
+export function PiiResults({ quiet = false }: { quiet?: boolean } = {}) {
   return (
     <Section
       id="pii"
+      quiet={quiet}
       title="Personal data"
       lead="Veil 1 Mini finds names, numbers and addresses on a CPU. It flags the least text wrongly, and it is not the best at everything."
     >
       <div className="flex flex-col gap-4">
+        <Highlights
+          items={[
+            ["71.6", "F1 on PIIMB, first of the five detectors"],
+            ["2.2%", "of text flagged wrongly, the least of the five"],
+            ["54.3", "F1 on SPY legal and medical texts, also first"],
+          ]}
+        />
         <div className="grid gap-4 lg:grid-cols-2">
           <FigureCard
             title="PIIMB"
@@ -92,14 +106,22 @@ export function PiiResults() {
 }
 
 /** Veil Instructions Mini against two public classifiers, on sets none of them trained on. */
-export function InstructionResults() {
+export function InstructionResults({ quiet = false }: { quiet?: boolean } = {}) {
   return (
     <Section
       id="instructions"
+      quiet={quiet}
       title="Hidden instructions"
       lead="Text in a document that tries to direct the model reading it. The classifier works alongside complydoc's checks of how the text is shown."
     >
       <div className="flex flex-col gap-4">
+        <Highlights
+          items={[
+            ["99.6%", "of injections caught in held-out documents"],
+            ["0%", "false alarms on the same documents"],
+            ["96%", "caught in Portuguese, with half the false alarms of the next best"],
+          ]}
+        />
         <FigureCard
           title="Fewest false alarms on real documents"
           line="Sets that none of the three classifiers trained on. Caught is the share of injections found."

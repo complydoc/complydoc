@@ -20,20 +20,12 @@ export const PARSEBENCH_2: Result[] = [
   { label: "LlamaParse Agentic Plus, every page", value: 91.7, fill: "white", note: "2.81¢" },
 ];
 
-/** Text layer or one vision reader, at the share of pages the rules send. Score out of 100. */
-export const PARSEBENCH_2_SPLIT: Result[] = [
-  { label: "Random choice", value: 60.6, fill: "dim" },
-  { label: "Rules", value: 64.5, fill: "grey" },
-  { label: "Learned router", value: 69.6, fill: "brand" },
-  { label: "Best possible choice", value: 78.6, fill: "best" },
-];
-
 /** olmOCR-bench, 1,403 pages the router was not trained on, GLM-OCR as the vision reader, 25% of pages sent. */
 export const OLMOCR_BENCH: Result[] = [
   { label: "Text layer only", value: 30.1, fill: "dim" },
   { label: "Random choice", value: 40.5, fill: "grey" },
-  { label: "Rules", value: 50.5, fill: "white" },
-  { label: "Learned router", value: 53.9, fill: "brand" },
+  { label: "complydoc rules", value: 50.5, fill: "white" },
+  { label: "complydoc learned router", value: 53.9, fill: "brand" },
   { label: "Best possible choice", value: 64.6, fill: "best" },
 ];
 

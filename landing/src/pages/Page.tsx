@@ -62,3 +62,15 @@ export function PageHeader({ title, lead, art, children }: PageHeaderProps) {
     </>
   );
 }
+
+/** A quiet top for pages of results and lists: the title and one line, on the page colour. */
+export function PlainHeader({ title, lead }: { title: string; lead: ReactNode }) {
+  return (
+    <header className="-mt-[57px] bg-background pt-36 md:pt-44">
+      <div className="mx-auto flex max-w-[100rem] flex-col gap-6 px-6 xl:px-12">
+        <h1 className="text-[clamp(3rem,5vw,5rem)] leading-none font-medium tracking-[-0.045em]">{title}</h1>
+        <p className="max-w-xl text-lg text-pretty text-muted-foreground">{lead}</p>
+      </div>
+    </header>
+  );
+}
