@@ -91,11 +91,7 @@ export function SecurityPage() {
                 <p className="rounded-lg bg-muted px-4 py-3 [overflow-wrap:anywhere]">{kind.before}</p>
                 <span className="mt-2 text-muted-foreground">What your model gets</span>
                 <p className="rounded-lg bg-muted px-4 py-3 [overflow-wrap:anywhere]">
-                  <span
-                    className={
-                      kind.afterKind === "mask" ? "text-foreground" : "rounded-sm bg-warning-soft px-1 text-warning"
-                    }
-                  >
+                  <span className={kind.afterKind === "mask" ? "text-foreground" : "text-muted-foreground"}>
                     {kind.after}
                   </span>
                 </p>
@@ -105,11 +101,7 @@ export function SecurityPage() {
         </div>
       </Section>
 
-      <Section
-        id="how"
-        title="How it decides"
-        lead="The same three layers for both, so every finding can be explained. Both examples above are from a sample file, read by cd.load."
-      >
+      <Section id="how" title="How it decides">
         <ol className="grid gap-4 md:grid-cols-3">
           {LAYERS.map((layer, i) => (
             <li key={layer.name} className="flex flex-col gap-3 border-t border-foreground/20 pt-6">
@@ -121,10 +113,10 @@ export function SecurityPage() {
         </ol>
       </Section>
 
-      <PiiResults />
-      <InstructionResults />
+      <PiiResults title="Personal data, measured" preview />
+      <InstructionResults title="Hidden instructions, measured" preview />
 
-      <Section id="where" title="Where it runs" lead="Wherever documents are loaded, and nothing leaves your machine.">
+      <Section id="where" title="Where it runs">
         <div className="flex flex-col gap-6">
           <dl className="flex flex-col border-t">
             {WHERE.map((row) => (

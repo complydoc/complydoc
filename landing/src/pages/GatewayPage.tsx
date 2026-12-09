@@ -62,11 +62,7 @@ export function GatewayPage() {
 
       <LayerArt />
 
-      <Section
-        id="tools"
-        title="What the assistant gets"
-        lead="A folder you choose, through tools that only ever return clean copies. The files stay where they are."
-      >
+      <Section id="tools" title="What the assistant gets">
         <Rows rows={TOOLS} />
       </Section>
 

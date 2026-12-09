@@ -1,7 +1,6 @@
 import contributors from "@/data/contributors.json";
 import { CONTACT_EMAIL, links } from "@/links";
 import { Page, PlainHeader } from "@/pages/Page";
-import { useActivity, when } from "@/sections/Activity";
 
 const AVATARS = import.meta.glob<string>("@/assets/contributors/*.png", { eager: true, import: "default" });
 
@@ -81,7 +80,6 @@ function Heading({ id, children }: { id: string; children: string }) {
 
 export function ContributorsPage() {
   const people = contributors.contributors;
-  const { merged, live } = useActivity();
   return (
     <Page>
       <PlainHeader
@@ -90,6 +88,33 @@ export function ContributorsPage() {
       />
 
       <div className="mx-auto flex max-w-[100rem] flex-col gap-24 px-6 py-20 md:gap-32 md:py-28 xl:px-12">
+        <section aria-labelledby="people-title" className="flex flex-col gap-10">
+          <Heading id="people-title">People</Heading>
+          <ul className="grid gap-x-8 gap-y-10 border-t pt-10 sm:grid-cols-2 lg:grid-cols-3">
+            {people.map((person) => (
+              <li key={person.login}>
+                <a href={person.url} className="group flex items-start gap-4">
+                  <img
+                    src={avatar(person.login)}
+                    alt=""
+                    width={56}
+                    height={56}
+                    className="size-14 shrink-0 rounded-full bg-muted"
+                  />
+                  <span className="flex min-w-0 flex-col gap-1 pt-1">
+                    <span className="truncate text-lg font-medium group-hover:underline group-hover:underline-offset-4">
+                      @{person.login}
+                    </span>
+                    <span className="text-pretty text-muted-foreground">
+                      {person.login === MAINTAINER ? "Maintainer" : person.latest}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section aria-labelledby="now-title" className="flex flex-col gap-10">
           <Heading id="now-title">What we are working on</Heading>
           <dl className="grid gap-x-8 gap-y-8 border-t pt-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -137,57 +162,6 @@ export function ContributorsPage() {
               </a>
             </div>
           </div>
-        </section>
-
-        <section aria-labelledby="people-title" className="flex flex-col gap-10">
-          <Heading id="people-title">People</Heading>
-          <ul className="grid gap-x-8 gap-y-10 border-t pt-10 sm:grid-cols-2 lg:grid-cols-3">
-            {people.map((person) => (
-              <li key={person.login}>
-                <a href={person.url} className="group flex items-start gap-4">
-                  <img
-                    src={avatar(person.login)}
-                    alt=""
-                    width={56}
-                    height={56}
-                    className="size-14 shrink-0 rounded-full bg-muted"
-                  />
-                  <span className="flex min-w-0 flex-col gap-1 pt-1">
-                    <span className="truncate text-lg font-medium group-hover:underline group-hover:underline-offset-4">
-                      @{person.login}
-                    </span>
-                    <span className="text-pretty text-muted-foreground">
-                      {person.login === MAINTAINER ? "Maintainer" : person.latest}
-                    </span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="activity-title" className="flex flex-col gap-10">
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <Heading id="activity-title">Recently merged</Heading>
-            <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-              <span className={live ? "size-2 rounded-full bg-brand" : "size-2 rounded-full bg-muted-foreground/40"} />
-              {live ? "Live from GitHub" : "From the last build"}
-            </span>
-          </div>
-          <ol className="flex flex-col border-t">
-            {merged.map((item) => (
-              <li key={item.number} className="border-b">
-                <a
-                  href={item.url}
-                  className="grid gap-1 py-4 hover:underline hover:underline-offset-4 sm:grid-cols-[1fr_12rem_8rem] sm:gap-6"
-                >
-                  <span className="text-pretty">{item.title}</span>
-                  <span className="text-muted-foreground">@{item.login}</span>
-                  <span className="text-muted-foreground sm:text-right">{when(item.at)}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
         </section>
       </div>
     </Page>

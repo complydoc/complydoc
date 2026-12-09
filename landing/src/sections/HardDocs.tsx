@@ -12,11 +12,11 @@ function Marked({ text }: { text: string }) {
         i % 2 === 0 ? (
           part
         ) : part.startsWith("[") ? (
-          <span key={i} className="rounded-sm bg-warning-soft px-1 text-warning">
+          <span key={i} className="text-muted-foreground">
             {part}
           </span>
         ) : (
-          <span key={i} className="rounded-sm bg-primary-soft px-0.5 text-primary-ink">
+          <span key={i} className="text-foreground">
             {part}
           </span>
         ),
@@ -31,11 +31,7 @@ export function HardDocs() {
   const [id, setId] = useState(first.id);
   const doc = HARD_DOCS.find((d) => d.id === id) ?? first;
   return (
-    <Section
-      id="documents"
-      title="See complydoc in action"
-      lead="Whole documents, read end to end. Every page as you see it, beside what your model gets."
-    >
+    <Section id="documents" title="See complydoc in action">
       <div role="tablist" className="mb-6 flex flex-wrap gap-2">
         {HARD_DOCS.map((d) => (
           <button
