@@ -1,0 +1,76 @@
+# Load a document safely
+
+`cd.load` is one call that gives you a document's text ready to hand to a model: identifiers
+masked, and hidden text and text written as instructions to a model taken out.
+
+```python title="load.py"
+--8<-- "examples/load.py"
+```
+
+It does what [`cd.Gateway`](gateway.md) does, so a document read here and one an assistant
+opens through `complydoc mcp` come out the same. Nothing reaches the network unless you give
+it a vision model, below.
+
+| Step | What happens |
+| --- | --- |
+| Read | Each page is read with the cheapest reader that keeps its content: the text layer, or local OCR for a scan. [Routing](routing.md) says which pages need more. |
+| Mask | Names, organisations, IBANs and the other [categories](categories.md) are masked, with [Veil 1 Mini](veil-mini.md) once it is downloaded. |
+| Take out | Hidden passages, invisible characters and text addressed to a model are replaced by `[hidden text removed]`. A sentence written as an instruction takes the rest of its line with it. Phrasing patterns find the text; [Veil Instructions Mini](veil-instructions-mini.md) also reads what the patterns miss, once it is downloaded. |
+| Say | `doc.verdict` is `ready`, `careful`, `stop` or `unread`; `doc.summary()` says what was done. |
+
+## What it takes
+
+| Give `load` | You get |
+| --- | --- |
+| a path | a `GatewayResult`: `text`, and `pages` one by one |
+| a string | the text cleaned. A string that is a file name for a file that does not exist raises `FileNotFoundError`, so a typo is not read as text |
+| a Docling result or document | its Markdown, cleaned, as a `GatewayResult` |
+| a list of LangChain, LlamaIndex or Haystack documents | the same list, each document cleaned, with its type and metadata kept |
+
+`cd.load(path, block=True)` raises `GatewayBlockedError` for a document that held an
+instruction to a model, or that nothing could be read from. Other options (`engine`,
+`config`, `numbered`) are those of `cd.Gateway`, or pass `gateway=` to reuse one.
+
+## Sending pages to a vision model
+
+By default every page is read offline, from its text layer or with local OCR. To have the
+pages that need it read by a vision model, pick a [routing tier](routing.md#tiers) and give
+`load` the model, as a function of your own that is given a `cd.VisionPage` and returns the
+text. complydoc holds no key and runs no model:
+
+```python
+def read(page: cd.VisionPage) -> str:
+    return my_client.transcribe(page.image)   # your provider, your key
+
+doc = cd.load("report.pdf", tier="balanced", vision=read)
+```
+
+| Tier | Pages sent to vision | ParseBench 2 | olmOCR-bench |
+| --- | --- | --- | --- |
+| `free` | none | 44.8 | 30.1 |
+| `economy` | the routing rules' pages | 64.5 | 50.5 |
+| `balanced` | about 30% of typical pages, picked by a model | 66.9 | 64.4 |
+| `quality` | about 40% | 71.1 | 66.2 |
+| `vision` | every page | 84.2 | 71.1 |
+
+What the model reads is masked and searched for instructions like the rest. A model
+registered with `cd.register_vision_model` is used when `vision=` is not given. `cd.Gateway`
+takes the same `tier` and `vision`.
+
+## With your own loader
+
+`load` does not replace LangChain, LlamaIndex or Docling. Use them to read, and `load` to
+clean what they return, or have `load` read and hand its pages on:
+
+```python
+docs = cd.load(PyPDFLoader("acme.pdf").load())   # LangChain documents, cleaned
+nodes = cd.load("acme.pdf").llamaindex()         # one LlamaIndex Document per page
+```
+
+`.langchain()` and `.llamaindex()` put `source`, `page` and `verdict` in each document's
+metadata.
+
+## Hidden instructions
+
+Instructions are found by patterns, and by a classifier when you register one with
+`cd.register_instruction_classifier`. `load` uses whichever is registered.

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 __all__ = ["SCHEMA_VERSION", "report_shape"]
 
-SCHEMA_VERSION = 27
+SCHEMA_VERSION = 28
 
 
 def report_shape() -> dict[str, object]:

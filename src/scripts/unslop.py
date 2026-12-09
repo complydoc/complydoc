@@ -7,6 +7,7 @@ Reads the lines a branch adds against `development` (or the staged lines, with
   "Generated with Claude Code", or a commit authored as `noreply@anthropic.com`;
 - sales copy in prose: "seamless", "robust", "leverage", "cutting-edge" and the like;
 - emoji in source, docs or site copy;
+- a branch not named `<type>/<slug>` (a `claude/...` branch most of all);
 - code left behind: a bare `except:`, an `except Exception: pass`, a `print(` in
   the package, a `breakpoint()`, a TODO with no issue number.
 
@@ -31,7 +32,6 @@ SKIP = (
     "/vendor/",
     "/node_modules/",
     "src/scripts/unslop.py",
-    ".claude/skills/unslop/",
 )
 
 ATTRIBUTION = re.compile(
@@ -53,6 +53,11 @@ DEBUG = re.compile(r"^\s*(breakpoint\(\)|import pdb|pdb\.set_trace\(\))")
 PRINT = re.compile(r"^\s*print\((?!.*file=sys\.stderr)")
 TODO = re.compile(r"#\s*(TODO|FIXME|XXX)\b(?!.*#\d)")
 WAIVER = "unslop: ok"
+BRANCH_TYPES = (
+    "feature|feat|fix|chore|docs|test|ci|refactor|perf|build|release|hotfix|prices|dependabot"
+)
+BRANCH = re.compile(rf"^({BRANCH_TYPES})/[a-z0-9][a-z0-9._/-]*$")
+LONG_LIVED = ("main", "development", "HEAD")
 
 
 @dataclass
@@ -112,6 +117,13 @@ def check_line(path: str, text: str) -> list[str]:
     return rules
 
 
+def check_branch(name: str) -> list[Finding]:
+    """The branch convention: `<type>/<issue>-<slug>`, never an assistant's `claude/` prefix."""
+    if not name or name in LONG_LIVED or BRANCH.match(name):
+        return []
+    return [Finding("branch", "name is not <type>/<slug> (feature/34-uk-nhs-number)", name)]
+
+
 def check_commits(base: str) -> list[Finding]:
     findings = []
     log = git("log", "--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%B%x1e", f"{base}..HEAD")
@@ -136,7 +148,8 @@ def main() -> int:
         diff, findings = git("diff", "--cached", "-U0"), []
     else:
         base = git("merge-base", arguments.base, "HEAD").strip()
-        diff, findings = git("diff", "-U0", base), check_commits(base)
+        branch = git("rev-parse", "--abbrev-ref", "HEAD").strip()
+        diff, findings = git("diff", "-U0", base), check_branch(branch) + check_commits(base)
 
     for path, number, text in added_lines(diff):
         findings.extend(Finding(f"{path}:{number}", rule, text) for rule in check_line(path, text))

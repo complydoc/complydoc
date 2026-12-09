@@ -32,6 +32,10 @@ __all__ = [
 Classifier = Callable[[str], float]
 
 _classifier: Classifier | None = None
+_chosen = False
+"""Whether a caller chose the classifier, even to choose none. Until then a downloaded
+Veil Instructions Mini is the classifier."""
+_default: Classifier | None = None
 
 _calls = 0
 _failures = 0
@@ -59,6 +63,9 @@ def classifier_calls() -> tuple[int, int]:
 def register_instruction_classifier(classifier: Classifier | None) -> None:
     """Score passages with a classifier as well as the patterns.
 
+    A downloaded Veil Instructions Mini is used without this call; registering one, or
+    None, takes its place (`complydoc download-model veil-instructions-mini`).
+
     `classifier` takes a passage and returns how likely it is to be an injected
     instruction, from 0 to 1. A passage at or above
     `instructions.classifier_threshold` in `hidden.yaml` is reported at the
@@ -69,23 +76,33 @@ def register_instruction_classifier(classifier: Classifier | None) -> None:
     registered in this process only: audits with `jobs` above 1 run their
     documents in worker processes that do not have it.
     """
-    global _classifier
+    global _classifier, _chosen
     _classifier = classifier
+    _chosen = True
 
 
 def registered_classifier() -> Classifier | None:
-    return _classifier
+    """The classifier in use: the one registered, else Veil Instructions Mini when downloaded."""
+    global _default
+    if _chosen:
+        return _classifier
+    if _default is None:
+        from complydoc.hidden.veil_instructions import default_classifier
+
+        _default = default_classifier()
+    return _default
 
 
 def classifier_score(text: str) -> float | None:
     """The registered classifier's score, or None when there is none or it failed."""
     global _calls, _failures
 
-    if _classifier is None or not text.strip():
+    classifier = registered_classifier()
+    if classifier is None or not text.strip():
         return None
     _calls += 1
     try:
-        value = float(_classifier(text))
+        value = float(classifier(text))
     # A registered classifier is caller code; whatever it raises means no score.
     except Exception:
         _failures += 1

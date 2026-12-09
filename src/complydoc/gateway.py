@@ -39,7 +39,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from functools import wraps
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, ParamSpec
+from typing import TYPE_CHECKING, Any, Literal, ParamSpec
 
 from complydoc.unmask import (
     REVEAL_LOG,
@@ -55,6 +55,7 @@ if TYPE_CHECKING:
     from complydoc.config.schema import Config
     from complydoc.extraction.extract import Placed
     from complydoc.mcp.reading import Findings, Reading
+    from complydoc.verification.vision import VisionModel
 
 __all__ = [
     "Gateway",
@@ -126,6 +127,27 @@ class GatewayResult:
         """True when nothing at all was found: the text is the original."""
         return self.verdict == "ready"
 
+    def langchain(self) -> list[Any]:
+        """One LangChain `Document` per page; the metadata says `source`, `page`, `verdict`."""
+        from complydoc.integrations.langchain import to_documents
+
+        return to_documents(self)
+
+    def llamaindex(self) -> list[Any]:
+        """One LlamaIndex `Document` per page; the metadata says `source`, `page`, `verdict`."""
+        from complydoc.integrations.llamaindex import to_documents
+
+        return to_documents(self)
+
+    def metadata(self, page: int | None = None) -> dict[str, Any]:
+        """What a framework's document should carry about this result."""
+        found: dict[str, Any] = {"verdict": self.verdict}
+        if self.source:
+            found["source"] = self.source
+        if page is not None:
+            found["page"] = page
+        return found
+
     def summary(self) -> str:
         """What the gateway did, in one sentence for a person."""
         said: list[str] = []
@@ -170,6 +192,12 @@ class Gateway:
     the first installed, as `complydoc mcp` does, and "none" with complydoc's own. The first
     of the three given wins.
 
+    `tier` picks how many of a PDF's pages go to vision (`free`, `economy`, `balanced`,
+    `quality`, `vision`), in place of the config's `routing.tier`; `vision` is the model
+    that reads them, a function of your own given a `VisionPage`, or the one registered with
+    `cd.register_vision_model`. Without a model, every page is read from its text layer or
+    OCR, offline.
+
     A file is read once and kept until it changes, so reading the same document again is
     free. Both calls run offline.
     """
@@ -183,8 +211,20 @@ class Gateway:
         block: bool = False,
         numbered: bool = False,
         reveal_log: str | os.PathLike[str] | None = REVEAL_LOG,
+        tier: str | None = None,
+        vision: VisionModel | None = None,
     ) -> None:
+        from complydoc.verification.vision import registered_vision_model
+
         self.block = block
+        self.tier = tier
+        self.vision = vision or (registered_vision_model() if tier is not None else None)
+        """The model that reads the pages routing sends to vision; None reads none."""
+        if tier is not None and tier != "free" and self.vision is None:
+            raise ValueError(
+                f"tier {tier!r} sends pages to vision: pass vision=, a function that reads a "
+                "page, or register one with cd.register_vision_model"
+            )
         self.numbered = numbered
         """Whether masked values carry a number, `[#12 IBAN ••••]`, a model can ask for."""
         self.log = RevealLog(reveal_log)
@@ -199,7 +239,7 @@ class Gateway:
             found = engines.find(None if engine == "auto" else engine)
             if found is not None:
                 self.engine, self.config_dir = found.name, found.config_dir
-        self._config = config
+        self._config = _with_tier(config, tier) if config is not None and tier else config
         self._kept: dict[Path, tuple[tuple[float, int], Reading]] = {}
 
     @property
@@ -208,6 +248,8 @@ class Gateway:
             from complydoc.config.loader import load_config
 
             self._config = load_config(self.config_dir)
+            if self.tier is not None:
+                self._config = _with_tier(self._config, self.tier)
         return self._config
 
     def filter(self, text: str) -> GatewayResult:
@@ -223,7 +265,7 @@ class Gateway:
             hidden = find_hidden(text, config=config)
             # Invisible characters out first, so `ig​nore previous instructions` is found.
             clean = strip_invisible(text)
-            spans = instruction_spans(clean, config)
+            spans = instruction_spans(clean, config, rest_of_line=True)
             for start, end in reversed(spans):
                 clean = clean[:start] + REMOVED + clean[end:]
             matches = scan_text(clean, config=config).matches
@@ -291,7 +333,7 @@ class Gateway:
         kept = self._kept.get(path)
         if kept and kept[0] == stamp:
             return kept[1]
-        reading = read_document(path, self.config)
+        reading = read_document(path, self.config, self.vision)
         self._kept[path] = (stamp, reading)
         return reading
 
@@ -373,3 +415,16 @@ def _result(reading: Reading, source: str, numbered: bool) -> GatewayResult:
         pages=tuple(reading.numbered_pages(numbered)),
         source=source,
     )
+
+
+def _with_tier(config: Config, tier: str) -> Config:
+    """`config` with its routing set by `tier` alone, whatever it said about vision before."""
+    from complydoc.config.schema import TIERS, RoutingConfig
+
+    routing = config.readiness.routing
+    if tier not in TIERS:
+        raise ValueError(f"unknown tier {tier!r}: use one of {', '.join(TIERS)}")
+    kept = routing.model_dump(exclude={"tier", "vision", "text_or_vision", "model_vision_pct"})
+    tiered = RoutingConfig.model_validate({**kept, "tier": tier})
+    readiness = config.readiness.model_copy(update={"routing": tiered})
+    return config.model_copy(update={"readiness": readiness})

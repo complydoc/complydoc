@@ -37,9 +37,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from complydoc import offline
-from complydoc.config.schema import ModelPricing, PricingConfig
+from complydoc.config.schema import Config, ModelPricing, PricingConfig
 from complydoc.cost.vision import RenderedSize, vision_tokens
-from complydoc.extraction.routing import DocumentRouting
+from complydoc.extraction.routing import DocumentRouting, plan_routes
 from complydoc.ingest.base import Document, Page
 from complydoc.report.models import (
     SIMILAR_ENOUGH,
@@ -55,7 +55,14 @@ from complydoc.verification.vision import (
     model_name,
 )
 
-__all__ = ["Comparison", "compare", "reading_cost", "render_page", "verify_document"]
+__all__ = [
+    "Comparison",
+    "compare",
+    "read_with_vision",
+    "reading_cost",
+    "render_page",
+    "verify_document",
+]
 
 _IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".gif", ".webp"})
 
@@ -63,6 +70,9 @@ _CONCURRENT_CALLS = 4
 """Pages sent at once. A provider's rate limit is the caller's, so this stays low."""
 
 _MISSING_CHARS = 240
+
+_VISION_LONG_EDGE_PX = 1536
+"""The long edge a page is drawn at to be read in place of its text, the `medium` preset."""
 
 _WORD = re.compile(r"\w+", re.UNICODE)
 
@@ -403,3 +413,37 @@ def verify_document(
         unreadable_pages=unreadable,
         sent_to=_hosts(connections),
     )
+
+
+def read_with_vision(
+    document: Document, settings: Config, model: VisionModel, password: str = ""
+) -> None:
+    """Replace the text of every page routing sends to vision with what `model` read.
+
+    The audit looked for instructions in the text layer, not in what the model read, so they
+    are looked for again here and taken out.
+    """
+    from complydoc.hidden.check import instruction_spans
+
+    routed = plan_routes(document, settings.readiness.routing).pages
+    wanted = {p.number for p in routed if p.route == "vision"}
+    for page in document.pages:
+        if page.number not in wanted:
+            continue
+        image = render_page(document.path, page.number, _VISION_LONG_EDGE_PX, password)
+        if image is None:
+            continue
+        request = VisionPage(
+            document=document.path.name,
+            number=page.number,
+            image=image.image,
+            width_px=image.size.width_px,
+            height_px=image.size.height_px,
+        )
+        with offline.permitted():
+            answer = model(request)
+        text = answer.text if isinstance(answer, VisionReading) else str(answer)
+        if text.strip():
+            for start, end in reversed(instruction_spans(text, settings)):
+                text = text[:start] + "[hidden text removed]" + text[end:]
+            page.text = text

@@ -320,3 +320,115 @@ def test_a_document_reports_its_counts_and_the_route_it_needs():
 @pytest.mark.parametrize("characters", [0, 10, 39])
 def test_a_page_with_almost_no_text_is_not_treated_as_readable(characters):
     assert route_of(page(text="x" * characters, text_share=0.4))[0] == "vision"
+
+
+# Choosing a reader per page, with the model trained on ParseBench 2.
+
+
+def _load(name: str) -> Document:
+    from complydoc.ingest.base import IngestOptions
+    from complydoc.ingest.pdf import PdfLoader
+    from tests.helpers import FIXTURES
+
+    return PdfLoader().load(FIXTURES / name, IngestOptions())
+
+
+def test_without_readers_no_reader_is_chosen() -> None:
+    [decided] = plan_routes(_load("native_text.pdf")).pages[:1]
+    assert decided.reader is None
+
+
+def test_a_scan_never_goes_to_the_text_layer() -> None:
+    settings = RoutingConfig(readers=["text", "gpt-6-luna", "llamaparse-agentic"])
+    for decided in plan_routes(_load("scanned_page.pdf"), settings).pages:
+        assert decided.reader in ("gpt-6-luna", "llamaparse-agentic")
+        assert decided.route == "vision"
+        assert "expected to score" in decided.reason
+
+
+def test_free_pages_stay_on_the_text_layer_when_cents_matter_most() -> None:
+    settings = RoutingConfig(readers=["text", "llamaparse-agentic-plus"], points_per_cent=1000)
+    for decided in plan_routes(_load("native_text.pdf"), settings).pages:
+        assert (decided.reader, decided.route) == ("text", "text")
+
+
+def test_quality_alone_picks_the_reader_expected_to_score_highest() -> None:
+    from complydoc.extraction.page_model import (
+        READERS,
+        ReaderModel,
+        page_measurements,
+        page_vector,
+        thumbnail,
+    )
+    from tests.helpers import FIXTURES
+
+    loaded = _load("merged_header_table.pdf")
+    settings = RoutingConfig(readers=list(READERS), points_per_cent=0)
+    [decided] = plan_routes(loaded, settings).pages[:1]
+    first = loaded.pages[0]
+    rules_route = plan_routes(loaded).pages[0].route
+    vector = page_vector(
+        page_measurements(first), rules_route, thumbnail(FIXTURES / "merged_header_table.pdf", 0)
+    )
+    scores = ReaderModel.load().predict(vector)
+    assert decided.reader == max(scores, key=lambda name: scores[name])
+
+
+def test_an_unknown_reader_is_refused() -> None:
+    with pytest.raises(ValueError, match="unknown reader"):
+        RoutingConfig(readers=["text", "some-parser"])
+
+
+def _by_model(name: str, pct: float = 30.0) -> list:
+    settings = RoutingConfig(text_or_vision="model", model_vision_pct=pct)
+    return plan_routes(_load(name), settings).pages
+
+
+def test_the_model_leaves_plain_prose_on_the_text_layer() -> None:
+    [page] = _by_model("native_text.pdf")[:1]
+    assert page.route == "text"
+    assert "expected to carry" in page.reason
+
+
+def test_the_model_never_overrides_a_missing_or_broken_text_layer() -> None:
+    for name in ("scanned_page.pdf", "garbled.pdf"):
+        rules = plan_routes(_load(name)).pages
+        assert [p.route for p in _by_model(name, pct=1)] == [p.route for p in rules]
+
+
+def test_a_higher_vision_share_never_sends_fewer_pages() -> None:
+    names = ("native_text.pdf", "two_column.pdf", "merged_header_table.pdf", "dense_text.pdf",
+             "invoice_de.pdf", "supplier_contract_pt.pdf")  # fmt: skip
+    sent = [
+        sum(p.route == "vision" for name in names for p in _by_model(name, pct))
+        for pct in (5, 30, 95)
+    ]
+    assert sent == sorted(sent)
+    assert sent[-1] > sent[0]
+
+
+def test_without_vision_the_model_is_not_consulted() -> None:
+    settings = RoutingConfig(vision=False, text_or_vision="model")
+    assert {p.route for p in plan_routes(_load("native_text.pdf"), settings).pages} == {"text"}
+
+
+def test_a_tier_fills_in_its_settings() -> None:
+    assert RoutingConfig(tier="free").vision is False
+    assert RoutingConfig(tier="economy").text_or_vision == "rules"
+    quality = RoutingConfig(tier="quality")
+    assert (quality.text_or_vision, quality.model_vision_pct) == ("model", 40.0)
+
+
+def test_a_setting_beside_a_tier_wins() -> None:
+    assert RoutingConfig(tier="balanced", model_vision_pct=20).model_vision_pct == 20
+
+
+def test_the_vision_tier_sends_every_page_with_text() -> None:
+    pages = plan_routes(_load("native_text.pdf"), RoutingConfig(tier="vision")).pages
+    assert {p.route for p in pages} == {"vision"}
+
+
+def test_the_free_tier_sends_nothing_to_vision() -> None:
+    for name in ("native_text.pdf", "merged_header_table.pdf", "scanned_page.pdf"):
+        pages = plan_routes(_load(name), RoutingConfig(tier="free")).pages
+        assert "vision" not in {p.route for p in pages}

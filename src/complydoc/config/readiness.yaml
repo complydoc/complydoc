@@ -75,6 +75,24 @@ routing:
   # layer. all: every ruled table, when the table's structure matters. none: tables
   # are read as text.
   vision_for_tables: complex
+  # A preset from cheapest to most thorough, which fills in vision, text_or_vision and
+  # model_vision_pct: free (no vision), economy (the rules), balanced (the model, about
+  # 30% of pages), quality (the model, about 40%), vision (every page). Settings given
+  # beside it win. Empty: the settings below as they are.
+  tier: null
+  # What decides text or vision on a page whose text layer is text. rules: the table
+  # and picture rules above. vision: every page. model: two small models over the
+  # page's measurements, trained on public pages; they send about model_vision_pct of
+  # typical pages to vision, more in a folder of scans and formulas. A page without a usable text
+  # layer goes to vision either way.
+  text_or_vision: rules
+  model_vision_pct: 30
+  # The readers a job can send PDF pages to. Given two or more, each page gets the one
+  # expected to score highest on it, less points_per_cent for every cent a page costs.
+  # text is the page's own text layer; the others are ParseBench 2 readers, such as
+  # gpt-6-luna, datalab-balanced or llamaparse-agentic. Empty: the rules above alone.
+  readers: []
+  points_per_cent: 3
   # With --verify: the share of what a vision model read off a page that the kept
   # reading must also hold, for the two to agree. Measured by word, in any order,
   # because a vision model lays a page out its own way.

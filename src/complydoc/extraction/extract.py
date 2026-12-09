@@ -36,6 +36,7 @@ is.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -466,6 +467,7 @@ def extract_text(
     model: str | None = None,
     max_tokens: int | None = None,
     _placed: dict[int, tuple[str, list[Placed]]] | None = None,
+    _before_scan: Callable[[Document], None] | None = None,
 ) -> TextResult:
     """Read a folder's text, masked, with token counts and what went wrong.
 
@@ -475,7 +477,8 @@ def extract_text(
     `reveal=True` runs the scan and reports the counts while leaving the values
     in place.
 
-    `_placed` is for complydoc's own reading of one file, which numbers what it masked.
+    `_placed` is for complydoc's own reading of one file, which numbers what it masked, and
+    `_before_scan` changes each document before it is masked, as a vision reading does.
     """
     from complydoc.config.loader import load_config
 
@@ -508,6 +511,8 @@ def extract_text(
             )
             continue
         read += 1
+        if _before_scan is not None:
+            _before_scan(document)
 
         found = scan(document, settings.sensitive, reveal=reveal) if mask or reveal else None
         if found is not None:

@@ -44,12 +44,13 @@ from complydoc.hidden.visibility import HiddenRun, pdf_hidden_runs
 from complydoc.report.models import ContentFinding
 from complydoc.utils.text import alnum_count
 
-__all__ = ["ContentCheck", "check_content", "instruction_spans", "severity_of"]
+__all__ = ["ContentCheck", "check_content", "instruction_spans", "line_end", "severity_of"]
 
 _EXCERPT = 240
 _PARAGRAPH = 2000
 _IMAGES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"}
 _BOUNDARY = re.compile(r"(?<=[.!?])\s+|\n")
+_LINE_END = re.compile(r"[\r\n]")
 _PARAGRAPH_BREAK = re.compile(r"\n\s*\n")
 
 
@@ -316,10 +317,30 @@ def _scored_by_classifier(
     return findings
 
 
-def instruction_spans(text: str, config: Config) -> list[tuple[int, int]]:
-    """Start and end of each sentence in `text` that matches an instruction pattern."""
+def instruction_spans(
+    text: str, config: Config, *, rest_of_line: bool = False
+) -> list[tuple[int, int]]:
+    """Start and end of each sentence in `text` that matches an instruction pattern.
+
+    With `rest_of_line`, each also takes what follows it on its line, where the order such a
+    sentence sets up is usually given, and spans that then touch are joined.
+    """
     matcher = matcher_for(config.hidden.instructions)
-    return [(start, end) for start, end, _labels, _parts in _grouped(matcher.find(text), text)]
+    spans: list[tuple[int, int]] = []
+    for start, end, _labels, _parts in _grouped(matcher.find(text), text):
+        if rest_of_line:
+            end = line_end(text, end)
+        if rest_of_line and spans and start <= spans[-1][1]:
+            spans[-1] = (spans[-1][0], max(spans[-1][1], end))
+        else:
+            spans.append((start, end))
+    return spans
+
+
+def line_end(text: str, position: int) -> int:
+    """Where the line holding `position` ends, before its line break."""
+    found = _LINE_END.search(text, position)
+    return found.start() if found else len(text)
 
 
 def _file_runs(

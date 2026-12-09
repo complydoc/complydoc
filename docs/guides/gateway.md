@@ -27,7 +27,9 @@ held an instruction to a model or could not be read at all.
 
 When an engine such as Veil is installed, the gateway reads with it, as `complydoc mcp`
 does. `engine="none"` reads with complydoc's own configuration, `engine="veil"` with that
-one only, and `config_dir=` or `config=` with a configuration of your own. Nothing reaches
-the network: the guard is armed for every call.
+one only, and `config_dir=` or `config=` with a configuration of your own.
+`tier="balanced", vision=read` sends the pages a [routing tier](routing.md#tiers) picks to a
+vision model of your own; see [Load a document safely](load.md#sending-pages-to-a-vision-model).
+Without them, nothing reaches the network: the guard is armed for every call.
 
 In Java, complydoc4j has the same gateway: see [Java](java.md).

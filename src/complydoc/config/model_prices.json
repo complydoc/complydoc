@@ -208,7 +208,7 @@
   }
  },
  "embeddings_source_url": "https://github.com/BerriAI/litellm",
- "imported": "2026-11-23",
+ "imported": "2026-12-07",
  "models": {
   "claude-fable-5": {
    "accepts_image": true,
@@ -366,30 +366,6 @@
    "provider": "anthropic",
    "release_date": "2026-09-22"
   },
-  "claude-sonnet-4-5": {
-   "accepts_image": true,
-   "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 1.5,
-   "display_name": "Claude Sonnet 4.5 (latest)",
-   "family": "claude-sonnet-4-5",
-   "input_per_mtok_usd": 3.0,
-   "max_input_tokens": 200000,
-   "output_per_mtok_usd": 15.0,
-   "provider": "anthropic",
-   "release_date": "2025-09-29"
-  },
-  "claude-sonnet-4-5-20250929": {
-   "accepts_image": true,
-   "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 1.5,
-   "display_name": "Claude Sonnet 4.5",
-   "family": "claude-sonnet-4-5",
-   "input_per_mtok_usd": 3.0,
-   "max_input_tokens": 200000,
-   "output_per_mtok_usd": 15.0,
-   "provider": "anthropic",
-   "release_date": "2025-09-29"
-  },
   "claude-sonnet-4-6": {
    "accepts_image": true,
    "accepts_pdf": true,
@@ -510,54 +486,6 @@
    "provider": "deepseek",
    "release_date": "2026-08-13"
   },
-  "devstral-2512": {
-   "accepts_image": false,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "Devstral 2",
-   "family": "devstral",
-   "input_per_mtok_usd": 0.4,
-   "max_input_tokens": 262144,
-   "output_per_mtok_usd": 2.0,
-   "provider": "mistral",
-   "release_date": "2025-12-09"
-  },
-  "devstral-latest": {
-   "accepts_image": false,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "Devstral 2",
-   "family": "devstral",
-   "input_per_mtok_usd": 0.4,
-   "max_input_tokens": 262144,
-   "output_per_mtok_usd": 2.0,
-   "provider": "mistral",
-   "release_date": "2025-12-09"
-  },
-  "devstral-medium-latest": {
-   "accepts_image": false,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "Devstral 2 (latest)",
-   "family": "devstral-medium",
-   "input_per_mtok_usd": 0.4,
-   "max_input_tokens": 262144,
-   "output_per_mtok_usd": 2.0,
-   "provider": "mistral",
-   "release_date": "2025-12-02"
-  },
-  "gemini-2.5-computer-use-preview-10-2025": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "Gemini 2.5 Computer Use Preview 10-2025",
-   "family": "gemini-2.5-computer-use-preview-10",
-   "input_per_mtok_usd": 1.25,
-   "max_input_tokens": 128000,
-   "output_per_mtok_usd": 10.0,
-   "provider": "gemini",
-   "release_date": "2025-10-07"
-  },
   "gemini-2.5-flash": {
    "accepts_image": true,
    "accepts_pdf": true,
@@ -580,7 +508,7 @@
    "max_input_tokens": 1048576,
    "output_per_mtok_usd": 0.4,
    "provider": "gemini",
-   "release_date": "2025-06-17"
+   "release_date": "2025-07-22"
   },
   "gemini-2.5-flash-preview-tts": {
    "accepts_image": false,
@@ -600,9 +528,9 @@
    "batch_input_per_mtok_usd": 0.625,
    "display_name": "Gemini 2.5 Pro",
    "family": "gemini-2.5-pro",
-   "input_per_mtok_usd": 1.25,
+   "input_per_mtok_usd": 0.75,
    "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 10.0,
+   "output_per_mtok_usd": 3.75,
    "provider": "gemini",
    "release_date": "2025-06-17"
   },
@@ -641,18 +569,6 @@
    "output_per_mtok_usd": 1.5,
    "provider": "gemini",
    "release_date": "2026-05-07"
-  },
-  "gemini-3.1-flash-lite-preview": {
-   "accepts_image": true,
-   "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 0.125,
-   "display_name": "Gemini 3.1 Flash Lite Preview",
-   "family": "gemini-3.1-flash-lite-preview",
-   "input_per_mtok_usd": 0.25,
-   "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 1.5,
-   "provider": "gemini",
-   "release_date": "2026-03-03"
   },
   "gemini-3.1-flash-live-preview": {
    "accepts_image": true,
@@ -777,24 +693,24 @@
   "gemini-4-argon": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 1.0,
+   "batch_input_per_mtok_usd": 2.0,
    "display_name": "Gemini 4 Argon",
    "family": "gemini-4-argon",
-   "input_per_mtok_usd": 2.0,
+   "input_per_mtok_usd": 4.0,
    "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 10.0,
+   "output_per_mtok_usd": 20.0,
    "provider": "gemini",
    "release_date": "2026-10-13"
   },
   "gemini-4-carbon": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 1.0,
+   "batch_input_per_mtok_usd": 2.0,
    "display_name": "Gemini 4 Carbon",
    "family": "gemini-4-carbon",
-   "input_per_mtok_usd": 2.0,
+   "input_per_mtok_usd": 4.0,
    "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 10.0,
+   "output_per_mtok_usd": 20.0,
    "provider": "gemini",
    "release_date": "2026-11-10"
   },
@@ -832,7 +748,7 @@
    "max_input_tokens": 1048576,
    "output_per_mtok_usd": 3.75,
    "provider": "gemini",
-   "release_date": "2026-08-13"
+   "release_date": "2026-09-02"
   },
   "gemini-flash-lite-latest": {
    "accepts_image": true,
@@ -846,18 +762,6 @@
    "provider": "gemini",
    "release_date": "2026-07-21"
   },
-  "gemini-omni-flash-preview": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "Gemini Omni Flash Preview",
-   "family": "gemini-omni-flash-preview",
-   "input_per_mtok_usd": 1.5,
-   "max_input_tokens": 131072,
-   "output_per_mtok_usd": 17.5,
-   "provider": "gemini",
-   "release_date": "2026-06-30"
-  },
   "gemini-pro-latest": {
    "accepts_image": true,
    "accepts_pdf": true,
@@ -869,6 +773,18 @@
    "output_per_mtok_usd": 12.0,
    "provider": "gemini",
    "release_date": "2026-02-19"
+  },
+  "glm-4-32b-0414-128k": {
+   "accepts_image": false,
+   "accepts_pdf": false,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "GLM-4-32B-0414-128K",
+   "family": "glm-4-32b-0414-128k",
+   "input_per_mtok_usd": 0.1,
+   "max_input_tokens": 128000,
+   "output_per_mtok_usd": 0.1,
+   "provider": "zai",
+   "release_date": "2025-04-14"
   },
   "glm-4.5": {
    "accepts_image": false,
@@ -913,7 +829,7 @@
    "display_name": "GLM-4.6",
    "family": "glm-4.6",
    "input_per_mtok_usd": 0.6,
-   "max_input_tokens": 204800,
+   "max_input_tokens": 202752,
    "output_per_mtok_usd": 2.2,
    "provider": "zai",
    "release_date": "2025-09-30"
@@ -925,7 +841,7 @@
    "display_name": "GLM-4.6V",
    "family": "glm-4.6v",
    "input_per_mtok_usd": 0.3,
-   "max_input_tokens": 128000,
+   "max_input_tokens": 131072,
    "output_per_mtok_usd": 0.9,
    "provider": "zai",
    "release_date": "2025-12-08"
@@ -937,7 +853,7 @@
    "display_name": "GLM-4.7",
    "family": "glm-4.7",
    "input_per_mtok_usd": 0.6,
-   "max_input_tokens": 204800,
+   "max_input_tokens": 202752,
    "output_per_mtok_usd": 2.2,
    "provider": "zai",
    "release_date": "2025-12-22"
@@ -949,7 +865,7 @@
    "display_name": "GLM-4.7-FlashX",
    "family": "glm-4.7-flashx",
    "input_per_mtok_usd": 0.07,
-   "max_input_tokens": 200000,
+   "max_input_tokens": 202752,
    "output_per_mtok_usd": 0.4,
    "provider": "zai",
    "release_date": "2026-01-19"
@@ -961,22 +877,10 @@
    "display_name": "GLM-5",
    "family": "glm-5",
    "input_per_mtok_usd": 1.0,
-   "max_input_tokens": 204800,
+   "max_input_tokens": 202752,
    "output_per_mtok_usd": 3.2,
    "provider": "zai",
    "release_date": "2026-02-12"
-  },
-  "glm-5-2": {
-   "accepts_image": false,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "GLM-5.2",
-   "family": "glm-5-2",
-   "input_per_mtok_usd": 1.4,
-   "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 4.4,
-   "provider": "mistral",
-   "release_date": "2026-06-13"
   },
   "glm-5-turbo": {
    "accepts_image": false,
@@ -985,7 +889,7 @@
    "display_name": "GLM-5-Turbo",
    "family": "glm-5-turbo",
    "input_per_mtok_usd": 1.2,
-   "max_input_tokens": 200000,
+   "max_input_tokens": 202752,
    "output_per_mtok_usd": 4.0,
    "provider": "zai",
    "release_date": "2026-03-16"
@@ -997,7 +901,7 @@
    "display_name": "GLM-5.1",
    "family": "glm-5.1",
    "input_per_mtok_usd": 1.4,
-   "max_input_tokens": 200000,
+   "max_input_tokens": 202752,
    "output_per_mtok_usd": 4.4,
    "provider": "zai",
    "release_date": "2026-04-07"
@@ -1050,6 +954,30 @@
    "provider": "zai",
    "release_date": "2026-09-18"
   },
+  "glm-5.3-flashx-legal": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "GLM-5.3-FlashX-Legal",
+   "family": "glm-5.3-flashx-legal",
+   "input_per_mtok_usd": 0.37,
+   "max_input_tokens": 1000000,
+   "output_per_mtok_usd": 1.25,
+   "provider": "zai",
+   "release_date": "2026-11-02"
+  },
+  "glm-5.4": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "GLM-5.4",
+   "family": "glm-5.4",
+   "input_per_mtok_usd": 1.4,
+   "max_input_tokens": 1000000,
+   "output_per_mtok_usd": 4.4,
+   "provider": "zai",
+   "release_date": "2026-11-23"
+  },
   "glm-5v-turbo": {
    "accepts_image": true,
    "accepts_pdf": true,
@@ -1057,46 +985,10 @@
    "display_name": "GLM-5V-Turbo",
    "family": "glm-5v-turbo",
    "input_per_mtok_usd": 1.2,
-   "max_input_tokens": 200000,
+   "max_input_tokens": 202752,
    "output_per_mtok_usd": 4.0,
    "provider": "zai",
    "release_date": "2026-04-01"
-  },
-  "gpt-3.5-turbo": {
-   "accepts_image": false,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "GPT-3.5-turbo",
-   "family": "gpt-3.5-turbo",
-   "input_per_mtok_usd": 0.5,
-   "max_input_tokens": 16385,
-   "output_per_mtok_usd": 1.5,
-   "provider": "openai",
-   "release_date": "2023-03-01"
-  },
-  "gpt-4": {
-   "accepts_image": false,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "GPT-4",
-   "family": "gpt-4",
-   "input_per_mtok_usd": 30.0,
-   "max_input_tokens": 8192,
-   "output_per_mtok_usd": 60.0,
-   "provider": "openai",
-   "release_date": "2023-11-06"
-  },
-  "gpt-4-turbo": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "GPT-4 Turbo",
-   "family": "gpt-4-turbo",
-   "input_per_mtok_usd": 10.0,
-   "max_input_tokens": 128000,
-   "output_per_mtok_usd": 30.0,
-   "provider": "openai",
-   "release_date": "2023-11-06"
   },
   "gpt-4.1": {
    "accepts_image": true,
@@ -1122,18 +1014,6 @@
    "provider": "openai",
    "release_date": "2025-04-14"
   },
-  "gpt-4.1-nano": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 0.055,
-   "display_name": "GPT-4.1 nano",
-   "family": "gpt-4.1-nano",
-   "input_per_mtok_usd": 0.1,
-   "max_input_tokens": 1047576,
-   "output_per_mtok_usd": 0.4,
-   "provider": "openai",
-   "release_date": "2025-04-14"
-  },
   "gpt-4o": {
    "accepts_image": true,
    "accepts_pdf": true,
@@ -1143,18 +1023,6 @@
    "input_per_mtok_usd": 2.5,
    "max_input_tokens": 128000,
    "output_per_mtok_usd": 10.0,
-   "provider": "openai",
-   "release_date": "2024-05-13"
-  },
-  "gpt-4o-2024-05-13": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 2.75,
-   "display_name": "GPT-4o (2024-05-13)",
-   "family": "gpt-4o",
-   "input_per_mtok_usd": 5.0,
-   "max_input_tokens": 128000,
-   "output_per_mtok_usd": 15.0,
    "provider": "openai",
    "release_date": "2024-05-13"
   },
@@ -1290,18 +1158,6 @@
    "provider": "openai",
    "release_date": "2026-02-05"
   },
-  "gpt-5.3-codex-spark": {
-   "accepts_image": true,
-   "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "GPT-5.3 Codex Spark",
-   "family": "gpt-5.3-codex-spark",
-   "input_per_mtok_usd": 1.75,
-   "max_input_tokens": 128000,
-   "output_per_mtok_usd": 14.0,
-   "provider": "openai",
-   "release_date": "2026-02-05"
-  },
   "gpt-5.4": {
    "accepts_image": true,
    "accepts_pdf": true,
@@ -1377,12 +1233,12 @@
   "gpt-5.6": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 2.0,
+   "batch_input_per_mtok_usd": 2.5,
    "display_name": "GPT-5.6",
    "family": "gpt-5.6",
-   "input_per_mtok_usd": 4.0,
+   "input_per_mtok_usd": 5.0,
    "max_input_tokens": 1050000,
-   "output_per_mtok_usd": 20.0,
+   "output_per_mtok_usd": 30.0,
    "provider": "openai",
    "release_date": "2026-07-09"
   },
@@ -1401,12 +1257,12 @@
   "gpt-5.6-sol": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 2.0,
+   "batch_input_per_mtok_usd": 2.5,
    "display_name": "GPT-5.6 Sol",
    "family": "gpt-5.6-sol",
-   "input_per_mtok_usd": 4.0,
+   "input_per_mtok_usd": 5.0,
    "max_input_tokens": 1050000,
-   "output_per_mtok_usd": 20.0,
+   "output_per_mtok_usd": 30.0,
    "provider": "openai",
    "release_date": "2026-07-09"
   },
@@ -1433,6 +1289,18 @@
    "output_per_mtok_usd": 50.0,
    "provider": "openai",
    "release_date": "2026-09-04"
+  },
+  "gpt-6-astra-healthcare": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "GPT-6 Astra Healthcare",
+   "family": "gpt-6-astra-healthcare",
+   "input_per_mtok_usd": 10.0,
+   "max_input_tokens": 1050000,
+   "output_per_mtok_usd": 50.0,
+   "provider": "openai",
+   "release_date": "2026-11-24"
   },
   "gpt-6-luna": {
    "accepts_image": true,
@@ -1470,6 +1338,18 @@
    "provider": "openai",
    "release_date": "2026-09-29"
   },
+  "gpt-6.1-sol-healthcare": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "GPT-6.1 Sol Healthcare",
+   "family": "gpt-6.1-sol-healthcare",
+   "input_per_mtok_usd": 2.0,
+   "max_input_tokens": 1050000,
+   "output_per_mtok_usd": 10.0,
+   "provider": "openai",
+   "release_date": "2026-11-24"
+  },
   "gpt-6.1-terra": {
    "accepts_image": true,
    "accepts_pdf": true,
@@ -1494,6 +1374,18 @@
    "provider": "openai",
    "release_date": "2026-11-17"
   },
+  "gpt-6.2-astra-healthcare": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "GPT-6.2 Astra Healthcare",
+   "family": "gpt-6.2-astra-healthcare",
+   "input_per_mtok_usd": 8.0,
+   "max_input_tokens": 1050000,
+   "output_per_mtok_usd": 40.0,
+   "provider": "openai",
+   "release_date": "2026-11-24"
+  },
   "gpt-6.2-sol": {
    "accepts_image": true,
    "accepts_pdf": true,
@@ -1506,15 +1398,27 @@
    "provider": "openai",
    "release_date": "2026-11-17"
   },
+  "gpt-6.2-sol-healthcare": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "GPT-6.2 Sol Healthcare",
+   "family": "gpt-6.2-sol-healthcare",
+   "input_per_mtok_usd": 2.0,
+   "max_input_tokens": 1050000,
+   "output_per_mtok_usd": 10.0,
+   "provider": "openai",
+   "release_date": "2026-11-24"
+  },
   "gpt-daybreak-blue-latest": {
    "accepts_image": true,
    "accepts_pdf": true,
    "batch_input_per_mtok_usd": null,
    "display_name": "Daybreak Blue",
    "family": "gpt-daybreak-blue",
-   "input_per_mtok_usd": 4.0,
+   "input_per_mtok_usd": 5.0,
    "max_input_tokens": 1050000,
-   "output_per_mtok_usd": 20.0,
+   "output_per_mtok_usd": 30.0,
    "provider": "openai",
    "release_date": "2026-08-07"
   },
@@ -1529,18 +1433,6 @@
    "output_per_mtok_usd": 75.0,
    "provider": "openai",
    "release_date": "2026-08-07"
-  },
-  "gpt-realtime-2.1": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "GPT-Realtime-2.1",
-   "family": "gpt-realtime-2.1",
-   "input_per_mtok_usd": 4.0,
-   "max_input_tokens": 128000,
-   "output_per_mtok_usd": 24.0,
-   "provider": "openai",
-   "release_date": "2026-07-06"
   },
   "grok-4.20-0309-non-reasoning": {
    "accepts_image": true,
@@ -1605,7 +1497,7 @@
   "grok-4.6": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 1.6,
    "display_name": "Grok 4.6",
    "family": "grok-4.6",
    "input_per_mtok_usd": 2.0,
@@ -1700,13 +1592,13 @@
   },
   "magistral-medium-latest": {
    "accepts_image": true,
-   "accepts_pdf": false,
+   "accepts_pdf": true,
    "batch_input_per_mtok_usd": null,
    "display_name": "Magistral Medium (latest)",
    "family": "magistral-medium",
-   "input_per_mtok_usd": 2.0,
+   "input_per_mtok_usd": 1.5,
    "max_input_tokens": 262144,
-   "output_per_mtok_usd": 5.0,
+   "output_per_mtok_usd": 7.5,
    "provider": "mistral",
    "release_date": "2025-03-17"
   },
@@ -1715,6 +1607,18 @@
    "accepts_pdf": true,
    "batch_input_per_mtok_usd": null,
    "display_name": "Ministral 3 14B",
+   "family": "ministral-14b",
+   "input_per_mtok_usd": 0.2,
+   "max_input_tokens": 262144,
+   "output_per_mtok_usd": 0.2,
+   "provider": "mistral",
+   "release_date": "2025-12-02"
+  },
+  "ministral-14b-latest": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "Ministral 3 14B (latest)",
    "family": "ministral-14b",
    "input_per_mtok_usd": 0.2,
    "max_input_tokens": 262144,
@@ -1738,13 +1642,13 @@
    "accepts_image": true,
    "accepts_pdf": true,
    "batch_input_per_mtok_usd": null,
-   "display_name": "Ministral 3B (latest)",
+   "display_name": "Ministral 3 3B (latest)",
    "family": "ministral-3b",
    "input_per_mtok_usd": 0.1,
    "max_input_tokens": 131072,
    "output_per_mtok_usd": 0.1,
    "provider": "mistral",
-   "release_date": "2024-10-01"
+   "release_date": "2025-12-02"
   },
   "ministral-8b-2512": {
    "accepts_image": true,
@@ -1762,13 +1666,13 @@
    "accepts_image": true,
    "accepts_pdf": true,
    "batch_input_per_mtok_usd": null,
-   "display_name": "Ministral 8B (latest)",
+   "display_name": "Ministral 3 8B (latest)",
    "family": "ministral-8b",
    "input_per_mtok_usd": 0.15,
    "max_input_tokens": 262144,
    "output_per_mtok_usd": 0.15,
    "provider": "mistral",
-   "release_date": "2024-10-01"
+   "release_date": "2025-12-02"
   },
   "mistral-embed": {
    "accepts_image": false,
@@ -1792,7 +1696,7 @@
    "max_input_tokens": 262144,
    "output_per_mtok_usd": 1.5,
    "provider": "mistral",
-   "release_date": "2024-11-01"
+   "release_date": "2025-12-02"
   },
   "mistral-large-4": {
    "accepts_image": true,
@@ -1804,19 +1708,7 @@
    "max_input_tokens": 1048576,
    "output_per_mtok_usd": 2.1,
    "provider": "mistral",
-   "release_date": "2026-10-06"
-  },
-  "mistral-large-4-0-8": {
-   "accepts_image": true,
-   "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "Mistral Large 4.0.8",
-   "family": "mistral-large-4-0-8",
-   "input_per_mtok_usd": 0.7,
-   "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 2.1,
-   "provider": "mistral",
-   "release_date": "2026-10-06"
+   "release_date": "2026-10-05"
   },
   "mistral-large-latest": {
    "accepts_image": true,
@@ -1828,31 +1720,7 @@
    "max_input_tokens": 1048576,
    "output_per_mtok_usd": 2.1,
    "provider": "mistral",
-   "release_date": "2026-10-06"
-  },
-  "mistral-medium-2505": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "Mistral Medium 3",
-   "family": "mistral-medium",
-   "input_per_mtok_usd": 0.4,
-   "max_input_tokens": 131072,
-   "output_per_mtok_usd": 2.0,
-   "provider": "mistral",
-   "release_date": "2025-05-07"
-  },
-  "mistral-medium-2508": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "Mistral Medium 3.1",
-   "family": "mistral-medium",
-   "input_per_mtok_usd": 0.4,
-   "max_input_tokens": 262144,
-   "output_per_mtok_usd": 2.0,
-   "provider": "mistral",
-   "release_date": "2025-08-12"
+   "release_date": "2026-10-05"
   },
   "mistral-medium-2604": {
    "accepts_image": true,
@@ -1864,7 +1732,7 @@
    "max_input_tokens": 262144,
    "output_per_mtok_usd": 7.5,
    "provider": "mistral",
-   "release_date": "2026-04-29"
+   "release_date": "2026-04-28"
   },
   "mistral-medium-latest": {
    "accepts_image": true,
@@ -1876,19 +1744,7 @@
    "max_input_tokens": 262144,
    "output_per_mtok_usd": 7.5,
    "provider": "mistral",
-   "release_date": "2026-04-29"
-  },
-  "mistral-small-2506": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "Mistral Small 3.2",
-   "family": "mistral-small",
-   "input_per_mtok_usd": 0.1,
-   "max_input_tokens": 128000,
-   "output_per_mtok_usd": 0.3,
-   "provider": "mistral",
-   "release_date": "2025-06-20"
+   "release_date": "2026-04-28"
   },
   "mistral-small-2603": {
    "accepts_image": true,
@@ -1914,30 +1770,6 @@
    "provider": "mistral",
    "release_date": "2026-03-16"
   },
-  "o1": {
-   "accepts_image": true,
-   "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 7.5,
-   "display_name": "o1",
-   "family": "o1",
-   "input_per_mtok_usd": 15.0,
-   "max_input_tokens": 200000,
-   "output_per_mtok_usd": 60.0,
-   "provider": "openai",
-   "release_date": "2024-12-05"
-  },
-  "o1-pro": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 75.0,
-   "display_name": "o1-pro",
-   "family": "o1-pro",
-   "input_per_mtok_usd": 150.0,
-   "max_input_tokens": 200000,
-   "output_per_mtok_usd": 600.0,
-   "provider": "openai",
-   "release_date": "2025-03-19"
-  },
   "o3": {
    "accepts_image": true,
    "accepts_pdf": true,
@@ -1949,18 +1781,6 @@
    "output_per_mtok_usd": 8.0,
    "provider": "openai",
    "release_date": "2025-04-16"
-  },
-  "o3-mini": {
-   "accepts_image": false,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 0.55,
-   "display_name": "o3-mini",
-   "family": "o3-mini",
-   "input_per_mtok_usd": 1.1,
-   "max_input_tokens": 200000,
-   "output_per_mtok_usd": 4.4,
-   "provider": "openai",
-   "release_date": "2024-12-20"
   },
   "o3-pro": {
    "accepts_image": true,
@@ -1974,42 +1794,6 @@
    "provider": "openai",
    "release_date": "2025-06-10"
   },
-  "o4-mini": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 0.605,
-   "display_name": "o4-mini",
-   "family": "o4-mini",
-   "input_per_mtok_usd": 1.1,
-   "max_input_tokens": 200000,
-   "output_per_mtok_usd": 4.4,
-   "provider": "openai",
-   "release_date": "2025-04-16"
-  },
-  "open-mistral-nemo": {
-   "accepts_image": false,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "Open Mistral Nemo",
-   "family": "open-mistral-nemo",
-   "input_per_mtok_usd": 0.15,
-   "max_input_tokens": 128000,
-   "output_per_mtok_usd": 0.15,
-   "provider": "mistral",
-   "release_date": "2024-07-01"
-  },
-  "pixtral-12b": {
-   "accepts_image": true,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "Pixtral 12B",
-   "family": "pixtral-12b",
-   "input_per_mtok_usd": 0.15,
-   "max_input_tokens": 128000,
-   "output_per_mtok_usd": 0.15,
-   "provider": "mistral",
-   "release_date": "2024-09-01"
-  },
   "voxtral-small-2507": {
    "accepts_image": false,
    "accepts_pdf": true,
@@ -2018,7 +1802,7 @@
    "family": "voxtral-small",
    "input_per_mtok_usd": 0.1,
    "max_input_tokens": 32768,
-   "output_per_mtok_usd": 0.4,
+   "output_per_mtok_usd": 0.3,
    "provider": "mistral",
    "release_date": "2025-07-15"
   },
@@ -2030,21 +1814,9 @@
    "family": "voxtral-small",
    "input_per_mtok_usd": 0.1,
    "max_input_tokens": 32768,
-   "output_per_mtok_usd": 0.4,
+   "output_per_mtok_usd": 0.3,
    "provider": "mistral",
    "release_date": "2025-07-15"
-  },
-  "zai-glm-5-2": {
-   "accepts_image": false,
-   "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
-   "display_name": "GLM-5.2",
-   "family": "zai-glm-5-2",
-   "input_per_mtok_usd": 1.4,
-   "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 4.4,
-   "provider": "mistral",
-   "release_date": "2026-06-13"
   },
   "zai-glm-5-3": {
    "accepts_image": false,
@@ -2069,6 +1841,18 @@
    "output_per_mtok_usd": 0.5,
    "provider": "mistral",
    "release_date": "2026-08-26"
+  },
+  "zai-glm-5-4": {
+   "accepts_image": true,
+   "accepts_pdf": false,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "GLM-5.4",
+   "family": "zai-glm-5-4",
+   "input_per_mtok_usd": 1.4,
+   "max_input_tokens": 1048576,
+   "output_per_mtok_usd": 4.4,
+   "provider": "mistral",
+   "release_date": "2026-11-23"
   }
  },
  "source_licence": "MIT",

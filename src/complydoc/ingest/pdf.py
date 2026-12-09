@@ -43,6 +43,7 @@ from complydoc.ingest.extractors.base import Extraction, PageSource
 from complydoc.ingest.extractors.registry import extractor_by_id
 from complydoc.ingest.fidelity import compare_rows
 from complydoc.ingest.registry import register
+from complydoc.utils.geometry import coverage_fraction
 from complydoc.utils.text import (
     MAX_WORDS,
     count,
@@ -556,6 +557,7 @@ class PdfLoader:
         self._apply_ocr(document, options, ocr_module)
         self._apply_ocr_compare(document, options, ocr_module)
         self._apply_second_engines(document, options)
+        _warn_of_pictures(document, options)
         return document
 
     @staticmethod
@@ -798,3 +800,30 @@ class PdfLoader:
 
 
 register(PdfLoader())
+
+
+PICTURE_SHARE = 0.25
+"""Share of a page that pictures must cover for the loader to say they went unread."""
+
+
+def _warn_of_pictures(document: Document, options: IngestOptions) -> None:
+    """Say which pages with a text layer hold pictures whose content the text layer lacks.
+
+    A chart or a table drawn as an image is read by neither the text layer nor OCR, which
+    only runs on pages without text, so without this it disappears from the text silently.
+    """
+    pages = [
+        page.number
+        for page in document.pages
+        if len(page.text.strip()) >= options.ocr_min_chars
+        and page.area_pt > 0
+        and coverage_fraction([b.bbox for b in page.image_blocks], page.width_pt, page.height_pt)
+        >= PICTURE_SHARE
+    ]
+    if pages:
+        document.load_warnings.append(
+            f"{count(len(pages), 'page')} hold pictures covering at least "
+            f"{PICTURE_SHARE:.0%} of the page, and a chart, table or text drawn in a picture is "
+            f"not in the text layer, so their content was not read: "
+            f"{', '.join(str(n) for n in pages)}."
+        )

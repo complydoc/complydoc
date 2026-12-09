@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: complydoc/complydoc@v0.8.4
+      - uses: complydoc/complydoc@v0.8.5
         with:
           path: documents
           policy: policy.yaml
@@ -51,7 +51,7 @@ of the package, edit it, and point `policy` at that file to use your own.
 | --- | --- | --- |
 | `policy` | required | The [policy file](policy.md), or a shipped pack: `finance`, `legal`, `hr` |
 | `path` | `.` | File or folder to check, from the repository root |
-| `version` | the tag | complydoc to install. Empty installs the version in the tag the action was used at (`@v0.8.4` installs 0.8.4), or the latest release for any other ref |
+| `version` | the tag | complydoc to install. Empty installs the version in the tag the action was used at (`@v0.8.5` installs 0.8.5), or the latest release for any other ref |
 | `extras` | `ocr` | Optional extras, comma separated. `multilingual-names` finds names in European languages and is a large download |
 | `args` | | More arguments for `complydoc check`, such as `--timeout 120` |
 | `comment` | `true` | Keep one comment on the pull request with the result |
@@ -86,20 +86,19 @@ the workflow run can download them.
 The default `extras` finds no person or organisation names: that needs a model,
 and a plain install has none. Either keep `all_categories_scanned` at
 `level: warning`, so the gap is reported rather than silently ignored, or fetch
-the model before the check. The weights go to the Hugging Face cache, which the
+the model before the check. The weights go to complydoc's model cache, which the
 check reads from:
 
 ```yaml
       - uses: astral-sh/setup-uv@v10.3.0
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/huggingface
-          key: hf-wikineural-multilingual-ner
+          path: ~/.cache/complydoc
+          key: complydoc-veil-mini
       - run: >-
-          uv run --no-project --with transformers --with torch python -c
-          "from transformers import pipeline;
-          pipeline('token-classification', model='Babelscape/wikineural-multilingual-ner')"
-      - uses: complydoc/complydoc@v0.8.4
+          uv run --no-project --with "complydoc[multilingual-names]"
+          complydoc download-model veil-mini
+      - uses: complydoc/complydoc@v0.8.5
         with:
           path: documents
           policy: policy.yaml

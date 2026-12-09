@@ -10,7 +10,7 @@ import datetime as dt
 from collections.abc import Mapping
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Rating = Literal["good", "fair", "poor"]
 Severity = Literal["low", "medium", "high"]
@@ -343,6 +343,16 @@ class OverallConfig(_Base):
         return self
 
 
+TIERS: dict[str, dict[str, Any]] = {
+    "free": {"vision": False},
+    "economy": {"text_or_vision": "rules"},
+    "balanced": {"text_or_vision": "model", "model_vision_pct": 30.0},
+    "quality": {"text_or_vision": "model", "model_vision_pct": 40.0},
+    "vision": {"text_or_vision": "vision"},
+}
+"""What each `routing.tier` sets."""
+
+
 class RoutingConfig(_Base):
     """When a page needs OCR or a vision model instead of its own text layer.
 
@@ -377,6 +387,32 @@ class RoutingConfig(_Base):
     """Scan resolution below which OCR reads poorly. Only used with `vision` off, to say so."""
     min_ocr_confidence: float = 75.0
     """OCR confidence below which a reading is poor. Only used with `vision` off, to say so."""
+    tier: Literal["free", "economy", "balanced", "quality", "vision"] | None = None
+    """A preset for how many pages go to vision, from cheapest to most thorough.
+
+    `free`: no vision model, the text layer and OCR only. `economy`: the table and picture rules,
+    what routing does without a tier. `balanced`: the model below, sending about 30% of typical
+    pages to vision. `quality`: the model, about 40%. `vision`: every page. A tier fills in
+    `vision`, `text_or_vision` and `model_vision_pct`; a value set next to it wins. Scores on
+    public benchmarks are in the routing guide.
+    """
+    text_or_vision: Literal["rules", "model", "vision"] = "rules"
+    """What decides between the text layer and vision on a page whose text layer is text.
+
+    `rules`: the table and picture rules below. `vision`: every such page goes to vision.
+    `model`: two small models over complydoc's page measurements, one trained on about 69,000
+    public pages to predict how much of a page's words its text layer carries, one trained on
+    ParseBench 2 to predict what a vision reader adds. On olmOCR-bench, which neither trains on,
+    sending the pages the model ranks first scored 53.9 with GLM-OCR as the vision reader where
+    the rules score 50.5, at the same 25% of pages. A page with no text layer, or a layer that
+    is not text, goes to vision either way.
+    """
+    model_vision_pct: float = Field(default=30.0, gt=0, lt=100)
+    """With `text_or_vision: model`, the share of typical pages to send to vision.
+
+    The threshold is set on the public pages the model was trained on. A folder of scans and
+    formulas sends more than this, a folder of plain reports fewer.
+    """
     vision_for_tables: Literal["all", "complex", "broken", "none"] = "complex"
     """Which pages go to a vision model for their tables.
 
@@ -397,6 +433,14 @@ class RoutingConfig(_Base):
 
     @model_validator(mode="before")
     @classmethod
+    def _tier(cls, values: Any) -> Any:
+        """Fill in the settings a tier stands for, keeping any set beside it."""
+        if isinstance(values, dict) and values.get("tier") is not None:
+            values = {**TIERS.get(values["tier"], {}), **values}
+        return values
+
+    @model_validator(mode="before")
+    @classmethod
     def _old_table_setting(cls, values: Any) -> Any:
         """Read `vision_for_complex_tables`, the setting this one replaced."""
         if isinstance(values, dict) and "vision_for_complex_tables" in values:
@@ -404,6 +448,33 @@ class RoutingConfig(_Base):
             wanted = values.pop("vision_for_complex_tables")
             values.setdefault("vision_for_tables", "complex" if wanted else "none")
         return values
+
+    readers: list[str] = Field(default_factory=list)
+    """Readers a job can send pages to, from which routing picks one for each page of a PDF.
+
+    Names from `complydoc.extraction.page_model.READERS`: `text` for the page's own text layer,
+    and the ParseBench 2 readers the model was trained on, such as `gpt-6-luna`,
+    `datalab-balanced` or `llamaparse-agentic`. Empty, routing uses its rules alone.
+    """
+    reader_prices: dict[str, float] = Field(default_factory=dict)
+    """US cents per page for a reader, where yours is not the leaderboard's listed price."""
+    points_per_cent: float = Field(default=3.0, ge=0.0)
+    """ParseBench 2 points a page may give up for each cent it saves.
+
+    0 sends every page to the reader expected to score highest. At 3, choosing among all the
+    readers scored 88.5 for 0.87 cents a page on held-out ParseBench 2 pages, where LlamaParse
+    Agentic alone scores 88.5 for 1.25.
+    """
+
+    @field_validator("readers")
+    @classmethod
+    def _known_readers(cls, value: list[str]) -> list[str]:
+        from complydoc.extraction.page_model import READERS
+
+        unknown = [name for name in value if name not in READERS]
+        if unknown:
+            raise ValueError(f"unknown reader {', '.join(unknown)}; known: {', '.join(READERS)}")
+        return value
 
     verify_min_coverage_pct: float = Field(default=90.0, ge=0.0, le=100.0)
     """Share of a vision reading's words the kept reading must hold for a page to agree.

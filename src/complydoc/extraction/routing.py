@@ -29,21 +29,30 @@ Without one (`vision: false`), routing uses only what costs nothing:
 
 Each page carries the reason for its route, so a plan can be argued with. The
 thresholds are the ones in `readiness.yaml`, under `routing`.
+
+Given the readers a job can call (`readers`), each page of a PDF also gets the reader to send it
+to. The rules above still decide when the text layer is out of the question; among the rest, a
+model trained on ParseBench 2 (`complydoc.extraction.page_model`) predicts each reader's score on
+the page, and the page goes to the one whose score, less `points_per_cent` for every cent it
+costs a page, is highest. A page left with the text layer keeps the `text` route; any other
+reader is a `vision` route.
 """
 
 from __future__ import annotations
 
+import logging
 import re
 import unicodedata
 from dataclasses import dataclass, field
 
 from complydoc.config.schema import RoutingConfig
-from complydoc.ingest.base import Document, Page
+from complydoc.ingest.base import Document, DocumentFormat, Page
 from complydoc.report.routing import ROUTES
 from complydoc.utils.geometry import coverage_fraction
 
 __all__ = ["ROUTES", "DocumentRouting", "PageRoute", "plan_routes"]
 
+_log = logging.getLogger(__name__)
 _EDGE_PUNCTUATION = ".,;:!?()[]\"'"
 _NUMBER = re.compile(r"[\d][\d.,:/%\-]*")
 
@@ -57,6 +66,8 @@ class PageRoute:
     """Why this page takes this route."""
     characters: int
     """Characters of text on the page, for apportioning the text-path cost."""
+    reader: str | None = None
+    """The reader chosen for the page, when routing was given readers to choose between."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,10 +190,51 @@ def _typeset_over_a_background(page: Page, settings: RoutingConfig) -> bool:
     return hidden is not None and hidden < 0.5 and len(page.text) >= settings.max_caption_chars
 
 
-def _page_route(page: Page, settings: RoutingConfig) -> tuple[str, str]:
-    readable = page.text_source in ("native", "loader") and len(page.text.strip()) >= (
+def _readable(page: Page, settings: RoutingConfig) -> bool:
+    return page.text_source in ("native", "loader") and len(page.text.strip()) >= (
         settings.min_characters
     )
+
+
+def _layout_route(
+    page: Page,
+    settings: RoutingConfig,
+    image_share: float,
+    mostly_picture: bool,
+    text_share: float,
+) -> tuple[str, str]:
+    """The rules for a page whose text layer is text: its tables and how much is picture."""
+    table = _table_needs_vision(page, settings.vision_for_tables)
+    if table is not None:
+        return "vision", table
+    if (
+        mostly_picture
+        and text_share * 100 < settings.min_text_coverage_pct
+        and not _typeset_over_a_background(page, settings)
+    ):
+        return (
+            "vision",
+            f"mostly picture ({image_share * 100:.0f}% of the page) with "
+            f"{text_share * 100:.0f}% text, so the text layer is a caption",
+        )
+    return "text", f"a text layer covering {text_share * 100:.0f}% of the page"
+
+
+def _model_route(page: Page, rules_route: str, settings: RoutingConfig) -> tuple[str, str]:
+    """Text or vision for a page with a text layer, as `TextOrVision` predicts."""
+    from complydoc.extraction.page_model import TextOrVision, measured_vector, page_measurements
+
+    model = TextOrVision.load()
+    quality, gain, score = model.predict(measured_vector(page_measurements(page), rules_route))
+    route = "vision" if score > model.threshold(settings.model_vision_pct) else "text"
+    return route, (
+        f"the text layer is expected to carry {min(max(quality, 0), 1) * 100:.0f}% of the "
+        f"page's words and a vision reader to add {gain:.1f} points"
+    )
+
+
+def _page_route(page: Page, settings: RoutingConfig) -> tuple[str, str]:
+    readable = _readable(page, settings)
     image_share = _image_share(page)
     mostly_picture = image_share * 100 >= settings.picture_share_pct
     text_share = _text_share(page)
@@ -194,20 +246,12 @@ def _page_route(page: Page, settings: RoutingConfig) -> tuple[str, str]:
         broken = _not_text(page, settings)
         if broken is not None:
             return "vision", broken
-        table = _table_needs_vision(page, settings.vision_for_tables)
-        if table is not None:
-            return "vision", table
-        if (
-            mostly_picture
-            and text_share * 100 < settings.min_text_coverage_pct
-            and not _typeset_over_a_background(page, settings)
-        ):
-            return (
-                "vision",
-                f"mostly picture ({image_share * 100:.0f}% of the page) with "
-                f"{text_share * 100:.0f}% text, so the text layer is a caption",
-            )
-        return "text", f"a text layer covering {text_share * 100:.0f}% of the page"
+        if settings.text_or_vision == "vision":
+            return "vision", "every page goes to vision"
+        route, reason = _layout_route(page, settings, image_share, mostly_picture, text_share)
+        if settings.text_or_vision == "model":
+            return _model_route(page, route, settings)
+        return route, reason
 
     dpi = page.estimated_dpi() if mostly_picture else None
     scan = f"a scan at {dpi:.0f} dpi" if dpi is not None else "a scan" if mostly_picture else None
@@ -234,18 +278,62 @@ def _page_route(page: Page, settings: RoutingConfig) -> tuple[str, str]:
     return "ocr", "no usable text layer, so the page has to be recognised"
 
 
+def _choose_reader(
+    document: Document, page: Page, route: str, settings: RoutingConfig
+) -> tuple[str, str, str] | None:
+    """The reader for `page`, its route and the reason, or None to leave the page to the rules.
+
+    The text layer is only a candidate where the rules found text on the page.
+    """
+    from complydoc.extraction.page_model import (
+        READERS,
+        ReaderModel,
+        page_measurements,
+        page_vector,
+        thumbnail,
+    )
+
+    try:
+        image = thumbnail(document.path, page.number - 1)
+    except Exception as exc:  # a page pdfium cannot draw keeps the rules' route
+        _log.debug("No thumbnail for %s page %d: %s", document.path, page.number, exc)
+        return None
+    scores = ReaderModel.load().predict(page_vector(page_measurements(page), route, image))
+    text_usable = _readable(page, settings) and _not_text(page, settings) is None
+    prices = {name: settings.reader_prices.get(name, READERS[name]) for name in settings.readers}
+    candidates = [name for name in prices if name != "text" or text_usable]
+    if not candidates:
+        return None
+    best = max(candidates, key=lambda name: scores[name] - settings.points_per_cent * prices[name])
+    runner_up = max(
+        (name for name in candidates if name != best),
+        key=lambda name: scores[name] - settings.points_per_cent * prices[name],
+        default=None,
+    )
+    reason = f"{best} is expected to score {scores[best]:.0f} on this page at {prices[best]:g}¢"
+    if runner_up is not None:
+        reason += f", {runner_up} {scores[runner_up]:.0f} at {prices[runner_up]:g}¢"
+    return best, "text" if best == "text" else "vision", reason
+
+
 def plan_routes(document: Document, settings: RoutingConfig | None = None) -> DocumentRouting:
     """The route each page of `document` needs, with the reason for each."""
     settings = settings or RoutingConfig()
-    return DocumentRouting(
-        pages=[
+    choose = settings.vision and bool(settings.readers) and document.format == DocumentFormat.PDF
+    pages = []
+    for page in document.pages:
+        route, reason = _page_route(page, settings)
+        chosen = _choose_reader(document, page, route, settings) if choose else None
+        reader = None
+        if chosen is not None:
+            reader, route, reason = chosen
+        pages.append(
             PageRoute(
                 number=page.number,
                 route=route,
                 reason=reason,
                 characters=len(page.text),
+                reader=reader,
             )
-            for page in document.pages
-            for route, reason in [_page_route(page, settings)]
-        ]
-    )
+        )
+    return DocumentRouting(pages=pages)

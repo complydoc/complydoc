@@ -43,6 +43,21 @@ complydoc ui ./documents
 see a hidden clause caught, try the one-page contract in
 [`examples/hidden_clause.pdf`](examples/hidden_clause.pdf).
 
+## In your code
+
+```python
+import complydoc as cd
+
+doc = cd.load("contract.pdf")
+doc.text      # identifiers masked, hidden instructions taken out
+doc.verdict   # "ready", "careful", "stop" or "unread"
+doc.langchain()  # or doc.llamaindex(): one Document per page
+```
+
+`cd.load` reads each page with the cheapest reader that keeps it, offline. It works beside
+LangChain, LlamaIndex and Docling: give it what their loaders returned and you get the same
+documents back, cleaned. See [Load a document safely](https://complydoc.io/docs/guides/load/).
+
 ## In your assistant
 
 `complydoc mcp` lets any MCP client, such as Claude, Cursor, VS Code (Copilot),
@@ -91,7 +106,7 @@ time, tokens, cost and the identifiers it passed on. Open it with `complydoc ui`
 ## In CI
 
 ```yaml
-- uses: complydoc/complydoc@v0.8.4
+- uses: complydoc/complydoc@v0.8.5
   with:
     path: documents
     policy: policy.yaml

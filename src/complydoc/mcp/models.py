@@ -13,36 +13,21 @@ import importlib.util
 import subprocess
 import sys
 
-NAME_MODEL = "Babelscape/wikineural-multilingual-ner"
-"""The model `config/sensitive.yaml` reads names with when it is installed."""
+NAME_MODEL = "veil-mini"
+"""The model `config/sensitive.yaml` reads names with when it is downloaded."""
 
-FILES = (
-    "config.json",
-    "model.safetensors",
-    "special_tokens_map.json",
-    "tokenizer.json",
-    "tokenizer_config.json",
-    "vocab.txt",
-)
-"""What reading names takes, about 700 MB: the weights and the tokenizer, nothing else."""
-
-_FETCH = (
-    "from huggingface_hub import snapshot_download\n"
-    f"snapshot_download(repo_id={NAME_MODEL!r}, allow_patterns={list(FILES)!r})\n"
-)
+_FETCH = f"from complydoc.sensitive.downloads import install\ninstall({NAME_MODEL!r})\n"
 
 
 def can_read_names() -> bool:
     """Whether the libraries the name model needs are installed at all."""
-    return all(importlib.util.find_spec(name) for name in ("transformers", "huggingface_hub"))
+    return importlib.util.find_spec("transformers") is not None
 
 
 def name_model_on_disk() -> bool:
-    if not can_read_names():
-        return False
-    from huggingface_hub import try_to_load_from_cache
+    from complydoc.sensitive.downloads import installed_path
 
-    return all(isinstance(try_to_load_from_cache(NAME_MODEL, name), str) for name in FILES)
+    return installed_path(NAME_MODEL) is not None
 
 
 def fetch_name_model() -> subprocess.Popen[bytes] | None:

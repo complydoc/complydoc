@@ -91,6 +91,97 @@ vision model. On 150 questions about plainly laid out company filings, it sent 4
 pages to a vision model and answered no more than the text layer: for a corpus like that,
 `none` saves the spend. Choose `all` when what comes next needs rows and columns.
 
+## Tiers
+
+`routing.tier` picks how much goes to vision in one setting, from cheapest to most thorough:
+
+```yaml
+routing:
+  tier: balanced
+```
+
+Scores on two public benchmarks, on pages or files the models did not train on, with the share
+of pages sent to vision:
+
+| Tier | What decides | ParseBench 2 (Datalab Balanced as the vision reader) | olmOCR-bench (GLM-OCR) |
+| --- | --- | --- | --- |
+| `free` | text layer and OCR, no vision model | 44.8, 0% | 30.1, 0% |
+| `economy` | the table and picture rules, the default | 64.5, 40% | 50.5, 25% |
+| `balanced` | the model below, `model_vision_pct: 30` | 66.9, 33% | 64.4, 63% |
+| `quality` | the model, `model_vision_pct: 40` | 71.1, 45% | 66.2, 73% |
+| `vision` | every page | 84.2, 100% | 71.1, 100% |
+
+olmOCR-bench has many scans and formulas, so the model sends more of it to vision than of a
+folder of reports. A setting given beside a tier, such as `model_vision_pct`, wins over it.
+To also choose which vision reader each page goes to, see `readers` below: over nine
+ParseBench 2 readers it scored 88.5 at 0.87 cents a page.
+
+## Letting a model decide text or vision
+
+The rules look for tables with merged headers and pages that are mostly picture. A page can
+lose more than that to its text layer: a chart, a formula, a reading order the layer scrambles.
+With `text_or_vision: model`, two small models decide instead, from the same measurements:
+
+```yaml
+routing:
+  text_or_vision: model
+  model_vision_pct: 30   # share of typical pages to send to vision
+```
+
+One predicts how much of the page's words the text layer carries. It learned from about 69,000
+public pages whose text is known, from [DocLayNet](https://huggingface.co/datasets/docling-project/DocLayNet-v1.2)
+and [olmOCR-mix](https://huggingface.co/datasets/allenai/olmOCR-mix-1025). The other predicts
+the points a vision reader adds on the page, learned from ParseBench 2. A page without a usable
+text layer goes to vision whatever they say.
+
+Sending the same share of pages to vision as the rules:
+
+| Benchmark | Rules | Model |
+| --- | --- | --- |
+| [olmOCR-bench](https://huggingface.co/datasets/allenai/olmOCR-bench), GLM-OCR as the vision reader, 25% of pages | 50.5 | 53.9 |
+| olmOCR-bench, FireRed-OCR, 25% | 47.5 | 49.8 |
+| ParseBench 2, Datalab Balanced, 40% | 64.5 | 69.6 |
+
+Neither model trains on olmOCR-bench; on ParseBench 2, each page is scored by a gain model that
+did not see its file. At the default `model_vision_pct`, the model sent 33% of ParseBench 2's
+pages to vision and scored 66.9, and 63% of olmOCR-bench's, which has many scans and formulas,
+and scored 64.4 with GLM-OCR. The models know only what complydoc measures, so most of what a
+perfect choice would gain is still out of reach: 64.6 on olmOCR-bench at 25%.
+
+## Choosing a reader per page
+
+With `readers` set, complydoc also picks which reader each vision page goes to. A small model
+predicts, from what complydoc measures on the page and a 224-pixel picture of it, the score each
+reader would get on the page, then takes the reader with the best score less its price:
+
+```yaml
+routing:
+  readers: [text, datalab-balanced, llamaparse-cost-effective, llamaparse-agentic]
+  points_per_cent: 3   # score points given up to save one cent a page
+```
+
+The chosen reader and why are in the manifest:
+
+```json
+{ "page": 4, "route": "vision", "reader": "llamaparse-agentic",
+  "reason": "llamaparse-agentic is expected to score 91 on this page at 1.25¢, datalab-balanced 78 at 0.4¢" }
+```
+
+A page the rules send to vision never goes back to the text layer. `reader_prices` replaces the
+listed prices with yours. The readers the model knows are `text`, `gpt-6-luna`, `muse-ember`,
+`reducto-r1-mini`, `datalab-balanced`, `gemini-3-flash`, `llamaparse-cost-effective`,
+`llamaparse-agentic` and `llamaparse-agentic-plus`.
+
+The model was trained on [ParseBench 2](https://huggingface.co/datasets/llamaindex/ParseBench-2)
+and the outputs its leaderboard publishes for each reader. On files it did not train on, choosing
+among all nine readers at 3 points per cent scored 88.5 at 0.87 cents a page, what LlamaParse
+Agentic scores on every page at 1.25 cents. Between the text layer and Datalab Balanced alone, at
+the share of pages the rules send, it scored 71.6 where the rules score 64.5. These are
+in-distribution numbers, and the benchmark weights chart pages heavily. On olmOCR-bench,
+documents it was not trained on, it chose no better than the rules;
+[benchmarks/router](https://github.com/complydoc/complydoc/tree/development/benchmarks/router)
+has every number and the steps to reproduce them.
+
 ## The manifest
 
 ```json

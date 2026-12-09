@@ -47,6 +47,7 @@ from multiprocessing import parent_process
 from typing import Any
 
 from complydoc.config.schema import SensitiveConfig
+from complydoc.sensitive import downloads
 from complydoc.sensitive.base import (
     DetectorContext,
     Finding,
@@ -97,6 +98,11 @@ def _device() -> str | None:
 
 
 def _install_hint(model_name: str) -> str:
+    if model_name in downloads.MODELS:
+        return (
+            f"run `complydoc download-model {model_name}` once, "
+            f"after you {extra_hint('multilingual-names')}"
+        )
     return f"{hf_model_hint(model_name)}, after you {extra_hint('multilingual-names')}"
 
 
@@ -111,6 +117,8 @@ def _load(model_name: str) -> Any:
 
 @lru_cache(maxsize=2)
 def _load_once(model_name: str) -> Any:
+    requested = model_name
+    model_name = downloads.resolve(model_name)
     # The offline switches are read once, as the library is imported, so these
     # only help when complydoc is the first thing to import it. Anything that
     # imported `transformers` earlier, which LangChain does, leaves the library
@@ -157,7 +165,7 @@ def _load_once(model_name: str) -> Any:
         # Anything else is a fault worth seeing in full, so it is not dressed up
         # as a missing model: saying "not installed" about a library mismatch
         # sends the reader to fetch a model they already have.
-        raise DetectorUnavailableError(f"{_install_hint(model_name)} ({exc})") from exc
+        raise DetectorUnavailableError(f"{_install_hint(requested)} ({exc})") from exc
     except Exception as exc:
         raise DetectorUnavailableError(
             f"the token classifier could not load {model_name!r}: {type(exc).__name__}: {exc}"

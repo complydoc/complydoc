@@ -14,12 +14,15 @@ from typing import TYPE_CHECKING
 
 from complydoc import offline
 from complydoc.audit.run import run_audit
+from complydoc.hidden.check import line_end
 from complydoc.unmask import Stretch, Values, moved, number, stretches
 
 if TYPE_CHECKING:
     from complydoc.config.schema import Config
     from complydoc.extraction.extract import Placed
+    from complydoc.ingest.base import Document
     from complydoc.readiness.analyser import ReadinessReport
+    from complydoc.verification.vision import VisionModel
 
 READY, CAREFUL, STOP = "Ready to send", "Send with care", "Do not send as it is"
 UNREAD = "Could not be read"
@@ -37,6 +40,9 @@ class Findings:
     """(page, excerpt, written as an instruction, why it is hidden)."""
     lengths: list[int] = field(default_factory=list)
     """The full length of each hidden passage, whose excerpt may be cut short."""
+    to_line_end: list[bool] = field(default_factory=list)
+    """Whether the rest of the line goes with the passage: a visible sentence a pattern
+    matched. Hidden text is already whole, and what follows it may be what the reader sees."""
     unread: str | None = None
     """Why nothing in the document could be checked, when nothing could."""
     unread_parts: list[str] = field(default_factory=list)
@@ -172,8 +178,11 @@ class Reader:
         return self.gateway.reading(path)
 
 
-def read_document(path: Path, config: Config) -> Reading:
-    """A document audited, its identifiers masked and its hidden passages taken out."""
+def read_document(path: Path, config: Config, vision: VisionModel | None = None) -> Reading:
+    """A document audited, its identifiers masked and its hidden passages taken out.
+
+    With `vision`, the pages routing sends to vision are read by it instead of their text layer.
+    """
     import complydoc as cd
 
     # OCR on, as open_document reads the document: a scan's identifiers are found by the
@@ -197,6 +206,9 @@ def read_document(path: Path, config: Config) -> Reading:
                 )
             )
             found.lengths.append(passage.characters)
+            found.to_line_end.append(
+                passage.instruction in ("pattern", "confirmed") and not passage.hidden_reasons
+            )
         _score(found, document.readiness)
         if any("password" in warning for warning in document.load_warnings):
             found.unread = "it is password protected"
@@ -206,7 +218,14 @@ def read_document(path: Path, config: Config) -> Reading:
     if found.unread and not report.documents:
         return Reading(findings=found, pages=[], masked=0, removed=0)
     placed: dict[int, tuple[str, list[Placed]]] = {}
-    result = cd.extract_text(path, mask=True, config=config, _placed=placed)
+    before = None
+    if vision is not None:
+        from complydoc.verification.check import read_with_vision
+
+        def before(document: Document) -> None:
+            read_with_vision(document, config, vision)
+
+    result = cd.extract_text(path, mask=True, config=config, _placed=placed, _before_scan=before)
     removed = 0
     pages: list[tuple[int, str]] = []
     kept: list[Stretch] = []
@@ -214,9 +233,11 @@ def read_document(path: Path, config: Config) -> Reading:
         text = chunk.text
         original, covered = placed.get(chunk.page, ("", []))
         here = stretches(chunk.page, original, covered)
-        for (_, excerpt, _, _), length in zip(found.hidden, found.lengths, strict=True):
+        for (_, excerpt, _, _), length, whole_line in zip(
+            found.hidden, found.lengths, found.to_line_end, strict=True
+        ):
             edits: list[tuple[int, int, int]] = []
-            text, n = remove_passage(text, excerpt, length, edits)
+            text, n = remove_passage(text, excerpt, length, edits, to_line_end=whole_line)
             here = moved(here, edits)
             removed += n
         pages.append((chunk.page, text))
@@ -255,6 +276,11 @@ def _unread_part(warning: str) -> str:
     "2 pages carry little or no text layer and OCR is unavailable (…), so their content was
     not read: 3, 4." becomes "pages 3, 4 have no text layer and were not read (…)".
     """
+    if "pictures" in warning:
+        pages = re.search(r"not read: ([\d, ]+)", warning)
+        where = pages.group(1).strip(" ,") if pages else ""
+        said = f"pages {where}" if "," in where else f"page {where}"
+        return f"pictures on {said}, which may hold charts or tables, were not read"
     why = re.search(r"\(([^)]*)\)", warning)
     reason = f" ({why.group(1)})" if why else " (OCR was not requested)"
     pages = re.search(r"not read: ([\d, ]+)", warning)
@@ -279,12 +305,16 @@ def remove_passage(
     excerpt: str,
     length: int | None = None,
     edits: list[tuple[int, int, int]] | None = None,
+    *,
+    to_line_end: bool = False,
 ) -> tuple[str, int]:
     """Take a hidden passage out of the text, however the reader broke its lines.
 
     The excerpt and the text are masked separately, so any character of the excerpt may be
     a mask in the text and the reverse. An excerpt cut short ends with "…": the rest of the
     passage, `length` characters in all, is taken out with it, to the end of its last word.
+
+    With `to_line_end`, what follows the passage on its line is taken out too.
 
     Given `edits`, each passage taken out is added to it as (start, end, length of what
     stands in its place), placed in `text` as it was given.
@@ -320,6 +350,8 @@ def remove_passage(
         out.append(text[position : match.start()])
         out.append(taken(match))
         position = holder.pop() if holder else match.end()
+        if to_line_end:
+            position = line_end(text, position)
         if edits is not None:
             edits.append((match.start(), position, len(REMOVED)))
         count += 1
