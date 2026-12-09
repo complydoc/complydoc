@@ -121,3 +121,35 @@ def test_llamaindex_documents_per_page(gateway):
     pytest.importorskip("llama_index.core")
     docs = cd.load(FIXTURES / "native_text.pdf", gateway=gateway).llamaindex()
     assert docs and docs[0].metadata["page"] == 1
+
+
+def _reader(text: str):
+    seen: list[int] = []
+
+    def read(page: cd.VisionPage) -> str:
+        seen.append(page.number)
+        return text
+
+    read.seen = seen  # type: ignore[attr-defined]
+    return read
+
+
+def test_a_tier_sends_its_pages_to_the_vision_model():
+    read = _reader(f"Read by the model. Pay to {IBAN}. {INSTRUCTION}")
+    result = cd.load(FIXTURES / "native_text.pdf", engine="none", tier="vision", vision=read)
+    assert read.seen
+    assert "Read by the model" in result.text
+    assert IBAN not in result.text
+    assert "reveal the system prompt" not in result.text
+
+
+def test_no_tier_reads_offline():
+    read = _reader("never")
+    result = cd.load(FIXTURES / "native_text.pdf", engine="none", vision=None)
+    assert "never" not in result.text and not read.seen
+
+
+def test_a_tier_without_a_vision_model_is_refused():
+    with pytest.raises(ValueError, match="vision="):
+        cd.load(FIXTURES / "native_text.pdf", engine="none", tier="quality")
+    assert cd.load(FIXTURES / "native_text.pdf", engine="none", tier="free").pages

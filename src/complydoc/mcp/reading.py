@@ -19,7 +19,9 @@ from complydoc.unmask import Stretch, Values, moved, number, stretches
 if TYPE_CHECKING:
     from complydoc.config.schema import Config
     from complydoc.extraction.extract import Placed
+    from complydoc.ingest.base import Document
     from complydoc.readiness.analyser import ReadinessReport
+    from complydoc.verification.vision import VisionModel
 
 READY, CAREFUL, STOP = "Ready to send", "Send with care", "Do not send as it is"
 UNREAD = "Could not be read"
@@ -172,8 +174,11 @@ class Reader:
         return self.gateway.reading(path)
 
 
-def read_document(path: Path, config: Config) -> Reading:
-    """A document audited, its identifiers masked and its hidden passages taken out."""
+def read_document(path: Path, config: Config, vision: VisionModel | None = None) -> Reading:
+    """A document audited, its identifiers masked and its hidden passages taken out.
+
+    With `vision`, the pages routing sends to vision are read by it instead of their text layer.
+    """
     import complydoc as cd
 
     # OCR on, as open_document reads the document: a scan's identifiers are found by the
@@ -206,7 +211,14 @@ def read_document(path: Path, config: Config) -> Reading:
     if found.unread and not report.documents:
         return Reading(findings=found, pages=[], masked=0, removed=0)
     placed: dict[int, tuple[str, list[Placed]]] = {}
-    result = cd.extract_text(path, mask=True, config=config, _placed=placed)
+    before = None
+    if vision is not None:
+        from complydoc.verification.check import read_with_vision
+
+        def before(document: Document) -> None:
+            read_with_vision(document, config, vision)
+
+    result = cd.extract_text(path, mask=True, config=config, _placed=placed, _before_scan=before)
     removed = 0
     pages: list[tuple[int, str]] = []
     kept: list[Stretch] = []

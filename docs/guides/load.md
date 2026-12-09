@@ -8,7 +8,8 @@ masked, and hidden text and text written as instructions to a model taken out.
 ```
 
 It does what [`cd.Gateway`](gateway.md) does, so a document read here and one an assistant
-opens through `complydoc mcp` come out the same. Nothing reaches the network.
+opens through `complydoc mcp` come out the same. Nothing reaches the network unless you give
+it a vision model, below.
 
 | Step | What happens |
 | --- | --- |
@@ -29,6 +30,32 @@ opens through `complydoc mcp` come out the same. Nothing reaches the network.
 `cd.load(path, block=True)` raises `GatewayBlockedError` for a document that held an
 instruction to a model, or that nothing could be read from. Other options (`engine`,
 `config`, `numbered`) are those of `cd.Gateway`, or pass `gateway=` to reuse one.
+
+## Sending pages to a vision model
+
+By default every page is read offline, from its text layer or with local OCR. To have the
+pages that need it read by a vision model, pick a [routing tier](routing.md#tiers) and give
+`load` the model, as a function of your own that is given a `cd.VisionPage` and returns the
+text. complydoc holds no key and runs no model:
+
+```python
+def read(page: cd.VisionPage) -> str:
+    return my_client.transcribe(page.image)   # your provider, your key
+
+doc = cd.load("report.pdf", tier="balanced", vision=read)
+```
+
+| Tier | Pages sent to vision | ParseBench 2 | olmOCR-bench |
+| --- | --- | --- | --- |
+| `free` | none | 44.8 | 30.1 |
+| `economy` | the routing rules' pages | 64.5 | 50.5 |
+| `balanced` | about 30% of typical pages, picked by a model | 66.9 | 64.4 |
+| `quality` | about 40% | 71.1 | 66.2 |
+| `vision` | every page | 84.2 | 71.1 |
+
+What the model reads is masked and searched for instructions like the rest. A model
+registered with `cd.register_vision_model` is used when `vision=` is not given. `cd.Gateway`
+takes the same `tier` and `vision`.
 
 ## With your own loader
 
