@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /** How a column is filled. `best` is a limit nobody reaches, so it is only an outline. */
 export type Fill = "brand" | "white" | "grey" | "dim" | "best";
 
-const FILL: Record<Fill, string> = {
+export const FILL: Record<Fill, string> = {
   brand: "bg-brand",
   white: "bg-white",
   grey: "bg-[#2b87b3]",

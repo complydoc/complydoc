@@ -1,9 +1,18 @@
 import { ColumnChart, FigureCard } from "@/components/Figures";
+import { type Point, ScatterChart } from "@/components/ScatterChart";
 import { Section, TextLink } from "@/components/Section";
-import { INSTRUCTION_MODELS, INSTRUCTION_ROWS, PARSEBENCH_2, PIIMB, SPY } from "@/data/results";
+import { INSTRUCTION_MODELS, INSTRUCTION_ROWS, PIIMB, SPY } from "@/data/results";
 import { VEIL } from "@/links";
 
 const FOOTNOTE = "mt-6 max-w-3xl text-sm text-pretty text-muted-foreground";
+
+const ROUTER_POINTS: Point[] = [
+  { label: "Text layer only", x: 0, y: 44.8, fill: "dim", note: "0.00¢" },
+  { label: "Parse Gateway", x: 1.99, y: 88.3, fill: "grey", side: "bottom", note: "1.99¢" },
+  { label: "LlamaParse Agentic", x: 1.25, y: 88.5, fill: "grey", side: "bottom", note: "1.25¢" },
+  { label: "complydoc router", x: 0.87, y: 88.5, fill: "brand", side: "left", note: "0.87¢" },
+  { label: "LlamaParse Agentic Plus", x: 2.81, y: 91.7, fill: "white", side: "top", note: "2.81¢" },
+];
 
 /** The router on ParseBench 2, against other routers and readers. */
 export function RouterResults({ title = "Router", tight = false }: { title?: string; tight?: boolean } = {}) {
@@ -19,7 +28,28 @@ export function RouterResults({ title = "Router", tight = false }: { title?: str
           title="complydoc matches LlamaParse Agentic for 70% of the price"
           line="ParseBench 2, 4,296 pages, scored by its own scorer. Score out of 100 and US cents per page."
         >
-          <ColumnChart unit="" columns={PARSEBENCH_2} heads={["Reader or router", "Score", "Per page"]} />
+          <ScatterChart
+            points={ROUTER_POINTS}
+            highlight="complydoc router"
+            heads={["Reader or router", "Score", "Per page"]}
+            x={{
+              min: 0.5,
+              max: 4,
+              title: "Cost per page, US cents (log scale)",
+              ticks: [
+                { value: 0.5, label: "0.5¢" },
+                { value: 1, label: "1¢" },
+                { value: 2, label: "2¢" },
+                { value: 4, label: "4¢" },
+              ],
+            }}
+            y={{
+              min: 40,
+              max: 95,
+              title: "Score",
+              ticks: [50, 60, 70, 80, 90].map((value) => ({ value, label: String(value) })),
+            }}
+          />
         </FigureCard>
         <p className={FOOTNOTE}>
           The router learned from ParseBench 2 on different files of the same kinds. The steps are in{" "}
