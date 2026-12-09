@@ -45,6 +45,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - A masked name, address or email keeps none of its letters. The last characters of a value
   are shown only when they are digits, so a card or account number still ends in its last
   four digits, while "Chloe Adeyemi" is now `••••• •••••••` instead of `••••• •••yemi`.
+- A PDF page with a text layer and pictures covering a quarter of it or more now says so:
+  a chart or table drawn as a picture is in neither the text layer nor OCR, which only reads
+  pages without text, and it used to drop out of the text without a word. The load warning
+  names the pages, `cd.load` and the MCP checks list them as not checked, and the verdict is
+  `careful` rather than `ready`.
 
 ## [0.8.4] — 2026-11-30
 
