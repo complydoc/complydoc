@@ -7,14 +7,16 @@ interface SectionProps {
   lead?: ReactNode;
   children: ReactNode;
   className?: string;
+  /** Less space above and below, for a section that sits under tabs. */
+  tight?: boolean;
 }
 
 /** One idea per section: the heading on the left, what it means on the right, then the evidence. */
-export function Section({ id, title, lead, children, className }: SectionProps) {
+export function Section({ id, title, lead, children, className, tight = false }: SectionProps) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={cn("scroll-mt-14", className)}>
-      <div className="mx-auto max-w-[100rem] px-6 xl:px-12 py-24 md:py-32">
-        <header className="mb-14 grid gap-6 md:grid-cols-2 md:gap-16">
+      <div className={cn("mx-auto max-w-[100rem] px-6 xl:px-12", tight ? "py-12 md:py-16" : "py-24 md:py-32")}>
+        <header className={cn("grid gap-6 md:grid-cols-2 md:gap-16", tight ? "mb-10" : "mb-14")}>
           <div className="flex flex-col gap-4">
             <h2
               id={`${id}-title`}

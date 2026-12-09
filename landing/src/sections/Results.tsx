@@ -1,24 +1,17 @@
 import { ColumnChart, FigureCard } from "@/components/Figures";
 import { Section, TextLink } from "@/components/Section";
-import {
-  INSTRUCTION_MODELS,
-  INSTRUCTION_ROWS,
-  OLMOCR_BENCH,
-  PARSEBENCH_2,
-  PARSEBENCH_2_SPLIT,
-  PIIMB,
-  SPY,
-} from "@/data/results";
+import { INSTRUCTION_MODELS, INSTRUCTION_ROWS, PARSEBENCH_2, PIIMB, SPY } from "@/data/results";
 import { VEIL } from "@/links";
 
 const FOOTNOTE = "mt-6 max-w-3xl text-sm text-pretty text-muted-foreground";
 
-/** The router on ParseBench 2 and olmOCR-bench, against other routers and readers. */
-export function RouterResults({ title = "Router" }: { title?: string } = {}) {
+/** The router on ParseBench 2, against other routers and readers. */
+export function RouterResults({ title = "Router", tight = false }: { title?: string; tight?: boolean } = {}) {
   return (
     <Section
       id="router"
       title={title}
+      tight={tight}
       lead="Pages sent to the reader that suits them, so a folder costs less than reading every page with the best reader."
     >
       <div className="flex flex-col gap-4">
@@ -28,24 +21,8 @@ export function RouterResults({ title = "Router" }: { title?: string } = {}) {
         >
           <ColumnChart unit="" columns={PARSEBENCH_2} heads={["Reader or router", "Score", "Per page"]} />
         </FigureCard>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <FigureCard
-            title="On ParseBench 2, choosing between two readers"
-            line="Text layer or Datalab, at the share of pages the rules send. Held-out files."
-          >
-            <ColumnChart unit="" columns={PARSEBENCH_2_SPLIT} heads={["Choice", "Score"]} />
-          </FigureCard>
-          <FigureCard
-            title="On olmOCR-bench, which it never saw"
-            line="Text layer or GLM-OCR, 25% of pages sent, scored by the benchmark's unit tests."
-          >
-            <ColumnChart unit="" columns={OLMOCR_BENCH} heads={["Choice", "Score"]} />
-          </FigureCard>
-        </div>
         <p className={FOOTNOTE}>
-          The router learned from ParseBench 2 on different files of the same kinds, so that result is in the
-          distribution. olmOCR-bench is the check on documents it has not seen, and the gain there is smaller. The steps
-          are in{" "}
+          The router learned from ParseBench 2 on different files of the same kinds. The steps are in{" "}
           <TextLink href="https://github.com/complydoc/complydoc/tree/main/benchmarks/router">
             benchmarks/router
           </TextLink>
@@ -57,10 +34,11 @@ export function RouterResults({ title = "Router" }: { title?: string } = {}) {
 }
 
 /** Veil 1 Mini against other PII detectors, on benchmarks it did not tune on. */
-export function PiiResults() {
+export function PiiResults({ tight = false }: { tight?: boolean } = {}) {
   return (
     <Section
       id="pii"
+      tight={tight}
       title="Personal data"
       lead="Veil 1 Mini finds names, numbers and addresses on a CPU. It flags the least text wrongly, and it is not the best at everything."
     >
@@ -92,10 +70,11 @@ export function PiiResults() {
 }
 
 /** Veil Instructions Mini against two public classifiers, on sets none of them trained on. */
-export function InstructionResults() {
+export function InstructionResults({ tight = false }: { tight?: boolean } = {}) {
   return (
     <Section
       id="instructions"
+      tight={tight}
       title="Hidden instructions"
       lead="Text in a document that tries to direct the model reading it. The classifier works alongside complydoc's checks of how the text is shown."
     >
