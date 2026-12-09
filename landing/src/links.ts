@@ -51,7 +51,6 @@ export const links = {
   java: `${DOCS}/guides/java/`,
   license: `${REPO}/blob/main/LICENSE`,
   contributing: `${REPO}/blob/main/CONTRIBUTING.md`,
-  goodFirstIssues: `${REPO}/issues?q=is%3Aopen+label%3A%22good+first+issue%22`,
   newIssue: `${REPO}/issues/new`,
   image: "https://github.com/complydoc/complydoc/pkgs/container/complydoc",
 } as const;

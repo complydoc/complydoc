@@ -23,7 +23,7 @@ export function RouterResults({ title = "Router" }: { title?: string } = {}) {
     >
       <div className="flex flex-col gap-4">
         <FigureCard
-          title="As good as LlamaParse Agentic for 70% of the price"
+          title="complydoc matches LlamaParse Agentic for 70% of the price"
           line="ParseBench 2, 4,296 pages, scored by its own scorer. Score out of 100 and US cents per page."
         >
           <ColumnChart unit="" columns={PARSEBENCH_2} heads={["Reader or router", "Score", "Per page"]} />
@@ -67,13 +67,13 @@ export function PiiResults() {
       <div className="flex flex-col gap-4">
         <div className="grid gap-4 lg:grid-cols-2">
           <FigureCard
-            title="PIIMB"
+            title="Veil 1 Mini leads on PIIMB"
             line="Six tasks, 1,200 sentences each. F1 per character, and the share of text flagged wrongly."
           >
             <ColumnChart unit="" columns={PIIMB} heads={["Detector", "F1", "Wrongly flagged"]} />
           </FigureCard>
           <FigureCard
-            title="SPY"
+            title="Veil 1 Mini leads on SPY"
             line="300 legal and 300 medical texts in English. F1 per span, and the share of flags that were wrong."
           >
             <ColumnChart unit="" columns={SPY} heads={["Detector", "F1", "Wrong flags"]} />
@@ -101,7 +101,7 @@ export function InstructionResults() {
     >
       <div className="flex flex-col gap-4">
         <FigureCard
-          title="Fewest false alarms on real documents"
+          title="Veil Instructions Mini raises the fewest false alarms on real documents"
           line="Sets that none of the three classifiers trained on. Caught is the share of injections found."
         >
           <table className="w-full text-left text-sm">

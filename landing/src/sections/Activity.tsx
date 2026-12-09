@@ -4,7 +4,6 @@ import snapshot from "@/data/activity.json";
 const REPO = "https://api.github.com/repos/complydoc/complydoc";
 
 type Merged = { number: number; title: string; login: string; url: string; at: string };
-type Issue = { number: number; title: string; url: string; first: boolean };
 type GitHubUser = { login: string; type: string };
 
 /** People only: bots and automation accounts never appear on the page. */
@@ -26,10 +25,9 @@ function dedupe(items: Merged[]) {
 /** The page's activity: a snapshot from the build, replaced by GitHub's live answer once it comes. */
 export function useActivity() {
   const [merged, setMerged] = useState<Merged[]>(snapshot.merged);
-  const [issues, setIssues] = useState<Issue[]>(snapshot.issues);
   const [live, setLive] = useState(false);
   useEffect(() => {
-    const pulls = fetch(`${REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=50`)
+    fetch(`${REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=50`)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((rows: { number: number; title: string; html_url: string; merged_at: string | null; user: GitHubUser }[]) =>
         dedupe(
@@ -44,37 +42,14 @@ export function useActivity() {
               at: row.merged_at ?? "",
             })),
         ).slice(0, 8),
-      );
-    const open = fetch(`${REPO}/issues?state=open&labels=help%20wanted&per_page=100`)
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then(
-        (
-          rows: {
-            number: number;
-            title: string;
-            html_url: string;
-            pull_request?: unknown;
-            labels: { name: string }[];
-          }[],
-        ) =>
-          rows
-            .filter((row) => !row.pull_request)
-            .map((row) => ({
-              number: row.number,
-              title: row.title,
-              url: row.html_url,
-              first: row.labels.some((label) => label.name === "good first issue"),
-            })),
-      );
-    Promise.all([pulls, open])
-      .then(([m, i]) => {
-        setMerged(m);
-        setIssues(i);
+      )
+      .then((rows) => {
+        setMerged(rows);
         setLive(true);
       })
       .catch(() => {}); // The snapshot stays when GitHub is out of reach or the hourly limit is spent.
   }, []);
-  return { merged, issues, live };
+  return { merged, live };
 }
 
 const DAY = 86_400_000;

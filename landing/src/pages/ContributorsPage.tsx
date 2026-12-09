@@ -1,7 +1,6 @@
 import { TextLink } from "@/components/Section";
-import { Separator } from "@/components/ui/separator";
 import contributors from "@/data/contributors.json";
-import { links } from "@/links";
+import { CONTACT_EMAIL, links } from "@/links";
 import { Page, PageHeader } from "@/pages/Page";
 import { useActivity, when } from "@/sections/Activity";
 
@@ -11,27 +10,21 @@ const avatar = (login: string) => Object.entries(AVATARS).find(([path]) => path.
 
 const MAINTAINER = "duartecaldascardoso";
 
-type Group = { title: string; why: string; needs: string; match: (title: string) => boolean };
-
-/** Where help goes furthest now, each filled with the open issues that belong to it. */
-const GROUPS: Group[] = [
+const AREAS = [
   {
     title: "Try it in your assistant",
     why: "Install the MCP server in the assistant you use and tell us what broke.",
     needs: "No code, about an hour",
-    match: (t) => t.startsWith("Test complydoc MCP"),
   },
   {
     title: "Measure it on real documents",
     why: "Run detection on contracts, invoices, CVs or another language, and report what it missed or flagged wrongly.",
     needs: "Documents you can share, some Python",
-    match: (t) => /^Measure (PII|hidden)/.test(t),
   },
   {
     title: "Test it at scale",
     why: "Thousands of documents, many reports, big folders: find where it slows down or runs out of memory.",
     needs: "Python, profiling",
-    match: (t) => /^(Benchmark|Profile|Load test|Measure the overhead|Add a reusable scale)/.test(t),
   },
 ];
 
@@ -52,8 +45,7 @@ const TEACH = [
 
 export function ContributorsPage() {
   const people = contributors.contributors;
-  const { merged, issues, live } = useActivity();
-  const open = issues.filter((issue) => !issue.title.startsWith("Tracking:"));
+  const { merged, live } = useActivity();
   return (
     <Page>
       <PageHeader
@@ -62,11 +54,11 @@ export function ContributorsPage() {
         lead={`complydoc is MIT licensed. ${people.length} people have contributed so far, and the maintainer reads every pull request.`}
       >
         <div className="flex flex-wrap items-center gap-6">
-          <a href={links.goodFirstIssues} className="font-medium underline underline-offset-4">
-            Find a first issue
-          </a>
           <a href={links.contributing} className="font-medium underline underline-offset-4">
             Read CONTRIBUTING.md
+          </a>
+          <a href="#lab" className="font-medium underline underline-offset-4">
+            Work on the internal models
           </a>
         </div>
       </PageHeader>
@@ -77,43 +69,16 @@ export function ContributorsPage() {
             <h2 id="ways-title" className="text-4xl leading-[1.05] font-medium tracking-[-0.035em] md:text-5xl">
               Where you can help
             </h2>
-            <p className="text-lg text-pretty md:pt-1">
-              {open.length} open issues need someone. Pick the kind of work you like; each one says what is done when it
-              is done.
-            </p>
+            <p className="text-lg text-pretty md:pt-1">Pick the kind of work you like.</p>
           </div>
           <div className="grid gap-4 lg:grid-cols-3">
-            {GROUPS.map((group) => {
-              const mine = open
-                .filter((issue) => group.match(issue.title))
-                .sort((a, b) => Number(b.first) - Number(a.first));
-              return (
-                <article key={group.title} className="flex flex-col gap-6 rounded-2xl border bg-card p-6 md:p-8">
-                  <div className="flex flex-col gap-2">
-                    <h3 className="text-2xl font-medium tracking-tight">{group.title}</h3>
-                    <p className="text-pretty text-muted-foreground">{group.why}</p>
-                    <span className="font-mono text-sm">{group.needs}</span>
-                  </div>
-                  <ul className="mt-auto flex flex-col border-t">
-                    {mine.slice(0, 5).map((issue) => (
-                      <li key={issue.number} className="border-b">
-                        <a
-                          href={issue.url}
-                          className="flex items-baseline gap-3 py-3 hover:underline hover:underline-offset-4"
-                        >
-                          <span className="font-mono text-sm text-muted-foreground tabular-nums">#{issue.number}</span>
-                          <span className="min-w-0 flex-1 text-pretty">{issue.title}</span>
-                          {issue.first && <span className="shrink-0 text-sm text-primary-ink">first issue</span>}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                  <span className="text-sm text-muted-foreground">
-                    {mine.length} open{mine.length > 5 ? `, ${mine.length - 5} more on GitHub` : ""}
-                  </span>
-                </article>
-              );
-            })}
+            {AREAS.map((area) => (
+              <article key={area.title} className="flex flex-col gap-2 rounded-2xl border bg-card p-6 md:p-8">
+                <h3 className="text-2xl font-medium tracking-tight">{area.title}</h3>
+                <p className="text-pretty text-muted-foreground">{area.why}</p>
+                <span className="mt-4 font-mono text-sm">{area.needs}</span>
+              </article>
+            ))}
           </div>
           <div className="flex flex-col gap-6 pt-8">
             <h3 className="text-2xl font-medium tracking-tight">Or teach it something new</h3>
@@ -127,6 +92,54 @@ export function ContributorsPage() {
                 </div>
               ))}
             </dl>
+          </div>
+        </div>
+      </section>
+
+      <section id="activity" aria-labelledby="activity-title">
+        <div className="mx-auto flex max-w-[100rem] flex-col gap-10 px-6 py-24 md:py-32 xl:px-12">
+          <div className="flex flex-wrap items-baseline justify-between gap-4 border-t pt-10">
+            <h2 id="activity-title" className="text-3xl font-medium tracking-tight md:text-4xl">
+              What complydoc is doing
+            </h2>
+            <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+              <span className={live ? "size-2 rounded-full bg-brand" : "size-2 rounded-full bg-muted-foreground/40"} />
+              {live ? "Live from GitHub" : "From the last build"}
+            </span>
+          </div>
+          <ol className="flex flex-col border-t">
+            {merged.map((item) => (
+              <li key={item.number} className="border-b">
+                <a
+                  href={item.url}
+                  className="grid gap-1 py-4 hover:underline hover:underline-offset-4 sm:grid-cols-[1fr_12rem_8rem] sm:gap-6"
+                >
+                  <span className="text-pretty">{item.title}</span>
+                  <span className="text-muted-foreground">@{item.login}</span>
+                  <span className="text-muted-foreground sm:text-right">{when(item.at)}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+      <section id="lab" aria-labelledby="lab-title">
+        <div className="mx-auto grid max-w-[100rem] gap-6 px-6 pb-24 md:grid-cols-2 md:gap-16 md:pb-32 xl:px-12">
+          <h2
+            id="lab-title"
+            className="text-4xl leading-[1.05] font-medium tracking-[-0.035em] text-balance md:text-5xl"
+          >
+            The complydoc lab
+          </h2>
+          <div className="flex flex-col gap-6 text-lg text-pretty">
+            <p>
+              complydoc also has a lab for machine learning. It is not public. It is where we do research and train the
+              models behind complydoc and Veil.
+            </p>
+            <p>
+              To work on the internal models, email an explanation of your experience and your CV to{" "}
+              <TextLink href={`mailto:${CONTACT_EMAIL}?subject=Internal%20models`}>{CONTACT_EMAIL}</TextLink>.
+            </p>
           </div>
         </div>
       </section>
@@ -159,35 +172,6 @@ export function ContributorsPage() {
               </li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section id="activity" aria-labelledby="activity-title">
-        <div className="mx-auto flex max-w-[100rem] flex-col gap-10 px-6 pb-24 md:pb-32 xl:px-12">
-          <Separator />
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <h2 id="activity-title" className="text-3xl font-medium tracking-tight md:text-4xl">
-              Recently merged
-            </h2>
-            <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-              <span className={live ? "size-2 rounded-full bg-brand" : "size-2 rounded-full bg-muted-foreground/40"} />
-              {live ? "Live from GitHub" : "From the last build"}
-            </span>
-          </div>
-          <ol className="flex flex-col border-t">
-            {merged.map((item) => (
-              <li key={item.number} className="border-b">
-                <a
-                  href={item.url}
-                  className="grid gap-1 py-4 hover:underline hover:underline-offset-4 sm:grid-cols-[1fr_12rem_8rem] sm:gap-6"
-                >
-                  <span className="text-pretty">{item.title}</span>
-                  <span className="text-muted-foreground">@{item.login}</span>
-                  <span className="text-muted-foreground sm:text-right">{when(item.at)}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
     </Page>

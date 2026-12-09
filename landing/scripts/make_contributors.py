@@ -6,8 +6,7 @@ Run from the repository root, before a release or whenever someone new is merged
 
 - `src/data/contributors.json`: everyone with a commit on `main` or `development`,
   bots left out, most commits first, each with the subject of their latest commit.
-  A snapshot from the day the script ran; the page links to GitHub for anything
-  live, such as issues.
+  A snapshot from the day the script ran; the page asks GitHub for what was merged lately.
 - `src/assets/contributors/<login>.png`: each avatar at 96 pixels, so the page
   asks no other site for pictures when it is read.
 
