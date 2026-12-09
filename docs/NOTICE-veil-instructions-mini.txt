@@ -1,0 +1,30 @@
+Veil Instructions Mini. Copyright 2026 Duarte Cardoso. Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+
+Fine-tuned from microsoft/mdeberta-v3-base (MIT, Microsoft Corporation).
+
+Training data (filtered, cut into passages, and in part machine-translated):
+
+Under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), changes made:
+- HackAPrompt, S. Schulhoff et al., 2023, as included in neuralchemy/Prompt-injection-dataset
+- MEDDOCAN, M. Marimon et al., Barcelona Supercomputing Center, 2019
+- MAPA anonymisation corpus, the MAPA project consortium
+- CUAD, D. Hendrycks et al., The Atticus Project, 2021
+- Translations made with OPUS-MT models, J. Tiedemann and S. Thottingal, University of Helsinki
+
+Under Apache License 2.0:
+- hendzh/PromptShield (D. Jacob et al., 2025)
+- neuralchemy/Prompt-injection-dataset (NeurAlchemy; rows marked Research left out)
+- deepset/prompt-injections
+- jackhhao/jailbreak-classification
+- yanismiraoui/prompt_injections
+- OpenAssistant/oasst1 (LAION and the Open Assistant contributors)
+
+Under the MIT License:
+- microsoft/llmail-inject-challenge (Microsoft)
+- Lakera/gandalf_ignore_instructions (Lakera)
+- HarmBench rows included in neuralchemy/Prompt-injection-dataset
+- Text Anonymization Benchmark (TAB), Norwegian Computing Center
+- LeNER-Br
+
+https://complydoc.io/docs/guides/veil-instructions-mini/

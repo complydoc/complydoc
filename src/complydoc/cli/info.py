@@ -137,6 +137,25 @@ def _report_name_detection(config: Config) -> None:
             console.print(f"[dim]  {escape(line)}[/]")
 
 
+def _report_instruction_model() -> None:
+    from complydoc.hidden.instructions import registered_classifier
+    from complydoc.hidden.veil_instructions import MODEL
+    from complydoc.sensitive import downloads
+
+    if registered_classifier() is not None:
+        console.print("Hidden instructions: [green]patterns and a classifier[/]")
+    elif downloads.installed_path(MODEL) is not None:
+        console.print(
+            "Hidden instructions: [yellow]patterns only[/] — "
+            f"{MODEL} is downloaded but needs the multilingual-names extra"
+        )
+    else:
+        console.print(
+            "Hidden instructions: patterns only "
+            f"[dim](complydoc download-model {MODEL} adds a classifier)[/]"
+        )
+
+
 @app.command(rich_help_panel="Information")
 def doctor(config_dir: ConfigOpt = None) -> None:
     """Report what is installed, what is not, and what that costs you."""
@@ -160,6 +179,7 @@ def doctor(config_dir: ConfigOpt = None) -> None:
         )
 
     _report_name_detection(config)
+    _report_instruction_model()
 
     from complydoc.config.loader import check_staleness
 
@@ -221,10 +241,7 @@ def download_model(
         errors.print(f"[bold red]Could not download {escape(name)}:[/] {escape(str(exc))}")
         raise typer.Exit(1) from exc
     console.print(f"[green]Ready:[/] {path}")
-    console.print(
-        "Names and organisations are now read with it. It needs the "
-        '[bold]multilingual-names[/] extra: pip install "complydoc\\[multilingual-names]".'
-    )
+    console.print(spec.after)
 
 
 @app.command(rich_help_panel="Information")
