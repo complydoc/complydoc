@@ -41,11 +41,7 @@ const [CAUGHT, ALARMS] = INSTRUCTION_CHARTS.map((chart) => `${chart.rows[0]?.val
 /** The three things load does, each with the public benchmark it is measured on. */
 export function Measured3() {
   return (
-    <Section
-      id="measured"
-      title="See how our models perform"
-      lead="Each model is measured on public benchmarks. Open a chart for the full results."
-    >
+    <Section id="measured" title="See how our models perform">
       <div className="grid gap-4 lg:grid-cols-3">
         <a
           href="benchmarks/#router"

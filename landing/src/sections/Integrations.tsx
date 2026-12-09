@@ -131,11 +131,7 @@ jobs:
 
 export function Integrations() {
   return (
-    <Section
-      id="integrations"
-      title="Works with your loaders, or wraps them"
-      lead="Use cd.load on its own, or hand it what your loader returned and get the same documents back, cleaned."
-    >
+    <Section id="integrations" title="Works with your loaders, or wraps them">
       <CodeTabs tabs={TABS} />
       <p className="mt-6 text-sm text-muted-foreground">
         <TextLink href={links.api}>Python API</TextLink> · <TextLink href={links.cli}>Command line</TextLink> ·{" "}

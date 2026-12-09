@@ -98,11 +98,7 @@ export function RouterPage() {
         </figure>
       </section>
 
-      <Section
-        id="readers"
-        title="Three readers, one choice per page"
-        lead="The router sends each page to the cheapest reader that keeps its content, so a folder costs a fraction of reading every page with a vision model."
-      >
+      <Section id="readers" title="Three readers, one choice per page">
         <div className="grid gap-4 md:grid-cols-3">
           {READERS.map((reader, i) => (
             <article key={reader.name} className="flex flex-col gap-3 border-t border-foreground/20 pt-6">
@@ -133,7 +129,7 @@ export function RouterPage() {
         </div>
       </Section>
 
-      <RouterResults title="Measured on public benchmarks" />
+      <RouterResults title="Measured on public benchmarks" preview />
     </Page>
   );
 }
