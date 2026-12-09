@@ -267,6 +267,11 @@ def _unread_part(warning: str) -> str:
     "2 pages carry little or no text layer and OCR is unavailable (…), so their content was
     not read: 3, 4." becomes "pages 3, 4 have no text layer and were not read (…)".
     """
+    if "pictures" in warning:
+        pages = re.search(r"not read: ([\d, ]+)", warning)
+        where = pages.group(1).strip(" ,") if pages else ""
+        said = f"pages {where}" if "," in where else f"page {where}"
+        return f"pictures on {said}, which may hold charts or tables, were not read"
     why = re.search(r"\(([^)]*)\)", warning)
     reason = f" ({why.group(1)})" if why else " (OCR was not requested)"
     pages = re.search(r"not read: ([\d, ]+)", warning)

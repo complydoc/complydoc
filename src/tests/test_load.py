@@ -153,3 +153,33 @@ def test_a_tier_without_a_vision_model_is_refused():
     with pytest.raises(ValueError, match="vision="):
         cd.load(FIXTURES / "native_text.pdf", engine="none", tier="quality")
     assert cd.load(FIXTURES / "native_text.pdf", engine="none", tier="free").pages
+
+
+def _report_with_a_chart(path: Path, chart_height: float) -> Path:
+    """A page of prose and a chart drawn as a picture, like a financial report's."""
+    import numpy as np
+    from PIL import Image
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen import canvas
+
+    c = canvas.Canvas(str(path), pagesize=A4)
+    for line in range(8):
+        c.drawString(60, 780 - 16 * line, "Net cost of operations rose in the fiscal year.")
+    bars = np.full((200, 300), 255, np.uint8)
+    for column, height in enumerate((60, 120, 90, 180)):
+        bars[200 - height :, 30 + 70 * column : 80 + 70 * column] = 40
+    c.drawImage(ImageReader(Image.fromarray(bars)), 60, 600 - chart_height, 470, chart_height)
+    c.save()
+    return path
+
+
+def test_a_chart_drawn_as_a_picture_is_said_to_be_unread(gateway, tmp_path):
+    result = cd.load(_report_with_a_chart(tmp_path / "report.pdf", 300), gateway=gateway)
+    assert result.verdict == "careful"
+    assert "pictures on page 1" in result.summary()
+
+
+def test_a_small_picture_is_not_reported(gateway, tmp_path):
+    result = cd.load(_report_with_a_chart(tmp_path / "logo.pdf", 40), gateway=gateway)
+    assert result.unread is None
