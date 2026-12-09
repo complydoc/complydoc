@@ -4,7 +4,7 @@ import { ROUTED_DOCUMENTS, ROUTING_COST_USD, ROUTING_MODEL } from "@/data/routin
 import { cn } from "@/lib/utils";
 import { links } from "@/links";
 import { Page, PageHeader } from "@/pages/Page";
-import { RouterResults } from "@/sections/Results";
+import { RouterCard } from "@/sections/Measured3";
 
 const usd = (value: number) => `$${value.toFixed(3)}`;
 
@@ -129,7 +129,11 @@ export function RouterPage() {
         </div>
       </Section>
 
-      <RouterResults title="Measured on public benchmarks" preview />
+      <Section id="measured" title="Measured on public benchmarks">
+        <div className="grid gap-4 lg:grid-cols-3">
+          <RouterCard base="../" />
+        </div>
+      </Section>
     </Page>
   );
 }
