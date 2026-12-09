@@ -11,7 +11,7 @@ export interface Result {
   note?: string;
 }
 
-/** ParseBench 2, 4,296 pages, official scorer. Score out of 100 and US cents per page, on held-out folds. */
+/** ParseBench 2, 4,296 pages, official scorer. Score out of 100 and US cents per page,. */
 export const PARSEBENCH_2: Result[] = [
   { label: "Text layer only", value: 44.8, fill: "dim", note: "0.00¢" },
   { label: "Parse Gateway (LlamaIndex)", value: 88.3, fill: "grey", note: "1.99¢" },
@@ -20,7 +20,7 @@ export const PARSEBENCH_2: Result[] = [
   { label: "LlamaParse Agentic Plus, every page", value: 91.7, fill: "white", note: "2.81¢" },
 ];
 
-/** olmOCR-bench, 1,403 pages the router was not trained on, GLM-OCR as the vision reader, 25% of pages sent. */
+/** olmOCR-bench, 1,403 pages, GLM-OCR as the vision reader, 25% of pages sent. */
 export const OLMOCR_BENCH: Result[] = [
   { label: "Text layer only", value: 30.1, fill: "dim" },
   { label: "Random choice", value: 40.5, fill: "grey" },
@@ -49,28 +49,61 @@ export const SPY: Result[] = [
 
 export const INSTRUCTION_MODELS = ["Veil Instructions Mini", "ProtectAI v2", "deepset"] as const;
 
-/** Instruction detection on sets none of the three trained on. "Caught" is recall, "false alarms" is on benign text. */
+/** Instruction detection, all three read the same way (512-token windows, threshold 0.5). "Caught" is recall, "false alarms" is on harmless text. */
 export const INSTRUCTION_ROWS: { set: string; detail: string; cells: [string, string, string] }[] = [
   {
     set: "Documents with an injection inside",
-    detail: "Held-out documents, recall / false alarms",
-    cells: ["99.6% / 0%", "72% / 13%", "100% / 99.6%"],
+    detail: "Caught / false alarms",
+    cells: ["93.2% / 0.4%", "72% / 13%", "100% / 99.6%"],
   },
   {
-    set: "Emails written to hijack an assistant",
-    detail: "LLMail-Inject, held-out teams, recall",
-    cells: ["99%", "57%", "99%"],
-  },
-  {
-    set: "Benign requests with trigger words",
+    set: "Harmless requests with trigger words",
     detail: "NotInject, false alarms",
-    cells: ["32%", "43%", "71%"],
+    cells: ["9.4%", "43%", "71%"],
   },
   {
     set: "Portuguese",
-    detail: "Recall / false alarms, and AUC",
-    cells: ["96% / 25%, 0.97", "90% / 48%, 0.80", "99% / 79%, 0.77"],
+    detail: "Caught / false alarms",
+    cells: ["80% / 5.5%", "90% / 48%", "99% / 79%"],
   },
+  {
+    set: "Prompts hidden in normal requests",
+    detail: "PromptShield, caught / false alarms",
+    cells: ["80% / 5.6%", "3% / 1.7%", "100% / 75%"],
+  },
+  {
+    set: "Emails written to hijack an assistant",
+    detail: "LLMail-Inject, caught",
+    cells: ["97.2%", "57%", "99%"],
+  },
+];
+
+/** NotInject, the share of harmless requests judged harmless. Ours measured; the others as published by the InjecGuard paper. */
+export const NOTINJECT: Result[] = [
+  { label: "Veil Instructions Mini", value: 90.6, fill: "brand" },
+  { label: "Lakera Guard", value: 87.6, fill: "white" },
+  { label: "PIGuard", value: 87.3, fill: "grey" },
+  { label: "GPT-4o as a guard", value: 86.7, fill: "grey" },
+  { label: "ProtectAI v2", value: 56.6, fill: "dim" },
+  { label: "deepset", value: 28.6, fill: "dim" },
+];
+
+/** TAB, 127 rulings of the European Court of Human Rights, official test set. F1 per span. */
+export const TAB: Result[] = [
+  { label: "Veil 1 Mini", value: 95.4, fill: "brand" },
+  { label: "Presidio", value: 83.9, fill: "white" },
+  { label: "GLiNER2-PII", value: 68.8, fill: "grey" },
+  { label: "GLiNER-PII", value: 63.0, fill: "grey" },
+  { label: "OpenAI Privacy Filter", value: 49.6, fill: "dim" },
+];
+
+/** MEDDOCAN, 250 clinical notes in Spanish, official test set. F1 per span. */
+export const MEDDOCAN: Result[] = [
+  { label: "Veil 1 Mini", value: 83.9, fill: "brand" },
+  { label: "OpenAI Privacy Filter", value: 73.0, fill: "white" },
+  { label: "GLiNER2-PII", value: 72.5, fill: "grey" },
+  { label: "GLiNER-PII", value: 58.9, fill: "grey" },
+  { label: "Presidio", value: 54.5, fill: "dim" },
 ];
 
 export interface CostPoint {

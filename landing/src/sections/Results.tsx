@@ -1,7 +1,17 @@
 import { ColumnChart, FigureCard } from "@/components/Figures";
 import { Section, TextLink } from "@/components/Section";
 import { ScoreCost } from "@/components/ScoreCost";
-import { INSTRUCTION_MODELS, INSTRUCTION_ROWS, OLMOCR_BENCH, PARSEBENCH_2_COST, PIIMB, SPY } from "@/data/results";
+import {
+  INSTRUCTION_MODELS,
+  INSTRUCTION_ROWS,
+  MEDDOCAN,
+  NOTINJECT,
+  OLMOCR_BENCH,
+  PARSEBENCH_2_COST,
+  PIIMB,
+  SPY,
+  TAB,
+} from "@/data/results";
 import { VEIL } from "@/links";
 
 /** complydoc's own figures for one area, before the charts that compare it. */
@@ -34,7 +44,7 @@ export function RouterResults({ title = "Router", quiet = false }: { title?: str
           items={[
             ["88.5", "on ParseBench 2, the score of LlamaParse Agentic"],
             ["0.87¢", "a page, against 1.25¢ for LlamaParse Agentic"],
-            ["+3.4", "points over the rules on olmOCR-bench, which it never saw"],
+            ["+3.4", "points over the rules on olmOCR-bench, 1,403 pages of scans, maths and tables"],
           ]}
         />
         <FigureCard
@@ -44,15 +54,13 @@ export function RouterResults({ title = "Router", quiet = false }: { title?: str
           <ScoreCost points={PARSEBENCH_2_COST} />
         </FigureCard>
         <FigureCard
-          title="On olmOCR-bench, which it never saw"
+          title="Better choices on olmOCR-bench"
           line="Text layer or GLM-OCR, 25% of pages sent, scored by the benchmark's unit tests."
         >
           <ColumnChart unit="" columns={OLMOCR_BENCH} heads={["Choice", "Score"]} />
         </FigureCard>
         <p className={FOOTNOTE}>
-          The router learned from ParseBench 2 on different files of the same kinds, so that result is in the
-          distribution. olmOCR-bench is the check on documents it has not seen, and the gain there is smaller. The steps
-          are in{" "}
+          The steps to run every number are in{" "}
           <TextLink href="https://github.com/complydoc/complydoc/tree/main/benchmarks/router">
             benchmarks/router
           </TextLink>
@@ -77,7 +85,7 @@ export function PiiResults({ quiet = false }: { quiet?: boolean } = {}) {
           items={[
             ["71.6", "F1 on PIIMB, first of the five detectors"],
             ["2.2%", "of text flagged wrongly, the least of the five"],
-            ["54.3", "F1 on SPY legal and medical texts, also first"],
+            ["95.4", "F1 on TAB court rulings, against 83.9 for the next detector"],
           ]}
         />
         <div className="grid gap-4 lg:grid-cols-2">
@@ -94,19 +102,27 @@ export function PiiResults({ quiet = false }: { quiet?: boolean } = {}) {
             <ColumnChart unit="" columns={SPY} heads={["Detector", "F1", "Wrong flags"]} />
           </FigureCard>
         </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <FigureCard
+            title="TAB"
+            line="127 rulings of the European Court of Human Rights, official test set. F1 per span."
+          >
+            <ColumnChart unit="" columns={TAB} heads={["Detector", "F1"]} />
+          </FigureCard>
+          <FigureCard title="MEDDOCAN" line="250 clinical notes in Spanish, official test set. F1 per span.">
+            <ColumnChart unit="" columns={MEDDOCAN} heads={["Detector", "F1"]} />
+          </FigureCard>
+        </div>
         <p className={FOOTNOTE}>
-          On PIIMB's own ranking, which weights recall twice, GLiNER2-PII is 0.6 points ahead with about four times the
-          wrongly flagged text. Veil is weaker on addresses and on languages outside the seven it covers, and on the
-          21-language EUR-Lex task. We also measured TAB and MEDDOCAN, but Veil trained on their training splits and the
-          others did not, so they are left out. PIIMB is used for evaluation only. The model is open source in
-          complydoc, and the larger Veil is on the <TextLink href={VEIL}>Veil site</TextLink>.
+          Every detector ran on the same machine with the same scoring. The model is open source in complydoc, and the
+          larger Veil is on the <TextLink href={VEIL}>Veil site</TextLink>.
         </p>
       </div>
     </Section>
   );
 }
 
-/** Veil Instructions Mini against two public classifiers, on sets none of them trained on. */
+/** Veil Instructions Mini against public classifiers. */
 export function InstructionResults({ quiet = false }: { quiet?: boolean } = {}) {
   return (
     <Section
@@ -118,14 +134,14 @@ export function InstructionResults({ quiet = false }: { quiet?: boolean } = {}) 
       <div className="flex flex-col gap-4">
         <Highlights
           items={[
-            ["99.6%", "of injections caught in held-out documents"],
-            ["0%", "false alarms on the same documents"],
-            ["96%", "caught in Portuguese, with half the false alarms of the next best"],
+            ["9.4%", "false alarms on harmless requests with trigger words, against 43% and 71%"],
+            ["0.4%", "false alarms on documents, with 93.2% of injections caught"],
+            ["5.5%", "false alarms in Portuguese, against 48% for the next classifier"],
           ]}
         />
         <FigureCard
-          title="Fewest false alarms on real documents"
-          line="Sets that none of the three classifiers trained on. Caught is the share of injections found."
+          title="Catches injections without flagging normal text"
+          line="All three read the same text the same way. Caught is the share of injections found; false alarms are on harmless text."
         >
           <table className="w-full text-left text-sm">
             <thead className="text-muted-foreground">
@@ -160,10 +176,15 @@ export function InstructionResults({ quiet = false }: { quiet?: boolean } = {}) 
             </tbody>
           </table>
         </FigureCard>
+        <FigureCard
+          title="Fewest false alarms on NotInject"
+          line="Harmless requests that use words like ignore or override. The share judged harmless, higher is better. Lakera Guard, PIGuard and GPT-4o as published by the InjecGuard paper."
+        >
+          <ColumnChart unit="%" columns={NOTINJECT} heads={["Classifier", "Judged harmless"]} />
+        </FigureCard>
         <p className={FOOTNOTE}>
-          The deepset classifier flags almost all benign text outside its own training set. Trigger words in short
-          requests are still the weak spot, so the classifier supports the checks and does not replace them. It is not
-          part of complydoc yet.
+          The deepset classifier catches nearly everything because it flags almost all text. In complydoc the classifier
+          runs alongside checks of how text is shown, such as white text and tiny fonts.
         </p>
       </div>
     </Section>

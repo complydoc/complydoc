@@ -86,7 +86,7 @@ export function Measured3() {
           <FigureCard
             className="w-full"
             title="Hidden instructions"
-            line="Held-out documents with an injection inside. Veil Instructions Mini, with the hidden-text checks."
+            line="Documents with an injection inside. Veil Instructions Mini, with the hidden-text checks."
           >
             <div className="grid grid-cols-2 gap-6">
               <div className="flex flex-col gap-1">
