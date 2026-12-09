@@ -34,6 +34,9 @@ permissions:
 jobs:
   pypi:
     name: upload to PyPI
+    # Model weights are published as releases too (tags like models-*); they carry no wheel
+    # and no image, so only a version release goes on to PyPI and the registry.
+    if: ${{ !startsWith(github.event.release.tag_name || github.event.inputs.tag, 'models-') }}
     runs-on: ubuntu-latest
     # A GitHub environment, so the repository can require a review before this
     # runs and so the deployment is recorded.
@@ -144,6 +147,9 @@ jobs:
 
   image:
     name: publish the container images
+    # Model weights are published as releases too (tags like models-*); they carry no wheel
+    # and no image, so only a version release goes on to PyPI and the registry.
+    if: ${{ !startsWith(github.event.release.tag_name || github.event.inputs.tag, 'models-') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

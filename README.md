@@ -106,7 +106,7 @@ time, tokens, cost and the identifiers it passed on. Open it with `complydoc ui`
 ## In CI
 
 ```yaml
-- uses: complydoc/complydoc@v0.8.4
+- uses: complydoc/complydoc@v0.8.5
   with:
     path: documents
     policy: policy.yaml
