@@ -1,6 +1,6 @@
 import { type Column, ColumnChart, FigureCard, type Fill } from "@/components/Figures";
 import { PageGrid } from "@/components/PageGrid";
-import { Section, TextLink } from "@/components/Section";
+import { Section } from "@/components/Section";
 import { BENCHMARKS, type Benchmark, LOST_SENTENCE, WEB_PAGES } from "@/data/benchmarks";
 
 const FILLS: Fill[] = ["dim", "grey", "brand", "white", "best"];
@@ -82,11 +82,7 @@ export function RouterMeasured() {
 export function MeasuredSummary() {
   const columns = columnsOf(PARSEBENCH).filter((column) => column.fill !== "best" && column.fill !== "grey");
   return (
-    <Section
-      id="measured"
-      title="Close to a vision model, at less than half the cost"
-      lead={<TextLink href="benchmarks/">See all the results</TextLink>}
-    >
+    <Section id="measured" title="Close to a vision model, at less than half the cost">
       <div className="grid gap-4 lg:grid-cols-2">
         <FigureCard title="ParseBench" line={`Tests passed on ${PARSEBENCH.pages} held-out pages, with Router C.`}>
           <ColumnChart columns={columns} heads={["Method", "Tests passed", "Per 1,000 pages"]} />

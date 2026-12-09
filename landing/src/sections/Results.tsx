@@ -1,6 +1,6 @@
 import { ColumnChart, FigureCard } from "@/components/Figures";
-import { Section, TextLink } from "@/components/Section";
 import { ScoreCost } from "@/components/ScoreCost";
+import { Section, TextLink } from "@/components/Section";
 import { INSTRUCTION_CHARTS, MEDDOCAN, OLMOCR_BENCH, PARSEBENCH_2_COST, PIIMB, SPY, TAB } from "@/data/results";
 import { VEIL } from "@/links";
 
@@ -23,12 +23,7 @@ const FOOTNOTE = "mt-6 max-w-3xl text-sm text-pretty text-muted-foreground";
 /** The router on ParseBench 2 and olmOCR-bench, against other routers and readers. */
 export function RouterResults({ title = "Router", quiet = false }: { title?: string; quiet?: boolean } = {}) {
   return (
-    <Section
-      id="router"
-      quiet={quiet}
-      title={title}
-      lead="Pages sent to the reader that suits them, so a folder costs less than reading every page with the best reader."
-    >
+    <Section id="router" quiet={quiet} title={title}>
       <div className="flex flex-col gap-4">
         <Highlights
           items={[
@@ -64,12 +59,7 @@ export function RouterResults({ title = "Router", quiet = false }: { title?: str
 /** Veil 1 Mini against other PII detectors. */
 export function PiiResults({ quiet = false }: { quiet?: boolean } = {}) {
   return (
-    <Section
-      id="pii"
-      quiet={quiet}
-      title="Personal data"
-      lead="Veil 1 Mini finds names, numbers and addresses on a CPU. It finds more than the other detectors and flags less by mistake."
-    >
+    <Section id="pii" quiet={quiet} title="Personal data">
       <div className="flex flex-col gap-4">
         <Highlights
           items={[
@@ -112,12 +102,7 @@ export function PiiResults({ quiet = false }: { quiet?: boolean } = {}) {
 /** Veil Instructions Mini against two public classifiers. */
 export function InstructionResults({ quiet = false }: { quiet?: boolean } = {}) {
   return (
-    <Section
-      id="instructions"
-      quiet={quiet}
-      title="Hidden instructions"
-      lead="Text in a document that tries to direct the model reading it. The classifier works alongside complydoc's checks of how the text is shown."
-    >
+    <Section id="instructions" quiet={quiet} title="Hidden instructions">
       <div className="flex flex-col gap-4">
         <Highlights
           items={[
