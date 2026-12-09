@@ -36,6 +36,8 @@ class ModelSpec:
     """The folder inside the archive that holds the model."""
     notice: str = ""
     """Written beside the weights: who made the model, and under what licence."""
+    after: str = ""
+    """What the model does from now on, said when `download-model` finishes."""
 
 
 MODELS: dict[str, ModelSpec] = {
@@ -57,7 +59,34 @@ MODELS: dict[str, ModelSpec] = {
             "Trained on openly licensed and synthetic documents; the sources and their licences\n"
             "are listed at https://complydoc.io/docs/guides/veil-mini/\n"
         ),
-    )
+        after=(
+            "Names and organisations are now read with it. It needs the "
+            '[bold]multilingual-names[/] extra: pip install "complydoc\\[multilingual-names]".'
+        ),
+    ),
+    "veil-instructions-mini": ModelSpec(
+        name="veil-instructions-mini",
+        title="Veil Instructions Mini, for text written as instructions to an AI model",
+        url=(
+            "https://github.com/complydoc/complydoc/releases/download/"
+            "models-veil-instructions-mini-0.1.0/veil-instructions-mini-v0.1.0.tar.gz"
+        ),
+        sha256="7c46d871b53eb7649d99ee50a634f2f0010eebefb519c61517b3fb7a97f9d167",
+        size_mb=519,
+        licence="Apache-2.0",
+        folder="veil-instructions-mini-v0.1",
+        notice=(
+            "Veil Instructions Mini. Copyright 2026 Duarte Cardoso. Apache License 2.0\n"
+            "(https://www.apache.org/licenses/LICENSE-2.0).\n\n"
+            "Fine-tuned from microsoft/mdeberta-v3-base (MIT, Microsoft Corporation).\n"
+            "https://complydoc.io/docs/guides/veil-instructions-mini/\n"
+        ),
+        after=(
+            "Hidden passages and text written as instructions to a model are now also read "
+            "with it, by cd.load and every other check. It needs the "
+            '[bold]multilingual-names[/] extra: pip install "complydoc\\[multilingual-names]".'
+        ),
+    ),
 }
 
 

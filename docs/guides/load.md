@@ -15,7 +15,7 @@ it a vision model, below.
 | --- | --- |
 | Read | Each page is read with the cheapest reader that keeps its content: the text layer, or local OCR for a scan. [Routing](routing.md) says which pages need more. |
 | Mask | Names, organisations, IBANs and the other [categories](categories.md) are masked, with [Veil 1 Mini](veil-mini.md) once it is downloaded. |
-| Take out | Hidden passages, invisible characters and text addressed to a model are replaced by `[hidden text removed]`. |
+| Take out | Hidden passages, invisible characters and text addressed to a model are replaced by `[hidden text removed]`. Phrasing patterns find the text; [Veil Instructions Mini](veil-instructions-mini.md) also reads what the patterns miss, once it is downloaded. |
 | Say | `doc.verdict` is `ready`, `careful`, `stop` or `unread`; `doc.summary()` says what was done. |
 
 ## What it takes

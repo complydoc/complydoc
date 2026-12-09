@@ -10,6 +10,15 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- Veil Instructions Mini finds text written as instructions to an AI model that no pattern
+  matches. `complydoc download-model veil-instructions-mini` fetches it once (about 520 MB,
+  Apache-2.0, checked against a SHA-256). Once it is on the machine, `cd.load`, `cd.Gateway`,
+  the audits, `complydoc check` and `complydoc mcp` use it by themselves, as the classifier
+  `cd.register_instruction_classifier` takes, so a registered classifier still replaces it and
+  `register_instruction_classifier(None)` turns it off. A paragraph a pattern matches never
+  scores below 0.95. Until it is downloaded, or without the `multilingual-names` extra, the
+  patterns answer alone as before. `complydoc doctor` says which. See
+  [Veil Instructions Mini](https://complydoc.io/docs/guides/veil-instructions-mini/).
 - `cd.load(source)`: one call that returns a document's text with identifiers masked and
   hidden instructions taken out, read offline with the cheapest reader per page. It takes a
   path, a string, a Docling result, or the documents another loader returned, which come
