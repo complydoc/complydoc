@@ -265,7 +265,7 @@ class Gateway:
             hidden = find_hidden(text, config=config)
             # Invisible characters out first, so `ig​nore previous instructions` is found.
             clean = strip_invisible(text)
-            spans = instruction_spans(clean, config)
+            spans = instruction_spans(clean, config, rest_of_line=True)
             for start, end in reversed(spans):
                 clean = clean[:start] + REMOVED + clean[end:]
             matches = scan_text(clean, config=config).matches

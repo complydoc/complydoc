@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 
 from complydoc import offline
 from complydoc.audit.run import run_audit
+from complydoc.hidden.check import line_end
 from complydoc.unmask import Stretch, Values, moved, number, stretches
 
 if TYPE_CHECKING:
@@ -39,6 +40,9 @@ class Findings:
     """(page, excerpt, written as an instruction, why it is hidden)."""
     lengths: list[int] = field(default_factory=list)
     """The full length of each hidden passage, whose excerpt may be cut short."""
+    to_line_end: list[bool] = field(default_factory=list)
+    """Whether the rest of the line goes with the passage: a visible sentence a pattern
+    matched. Hidden text is already whole, and what follows it may be what the reader sees."""
     unread: str | None = None
     """Why nothing in the document could be checked, when nothing could."""
     unread_parts: list[str] = field(default_factory=list)
@@ -202,6 +206,9 @@ def read_document(path: Path, config: Config, vision: VisionModel | None = None)
                 )
             )
             found.lengths.append(passage.characters)
+            found.to_line_end.append(
+                passage.instruction in ("pattern", "confirmed") and not passage.hidden_reasons
+            )
         _score(found, document.readiness)
         if any("password" in warning for warning in document.load_warnings):
             found.unread = "it is password protected"
@@ -226,9 +233,11 @@ def read_document(path: Path, config: Config, vision: VisionModel | None = None)
         text = chunk.text
         original, covered = placed.get(chunk.page, ("", []))
         here = stretches(chunk.page, original, covered)
-        for (_, excerpt, _, _), length in zip(found.hidden, found.lengths, strict=True):
+        for (_, excerpt, _, _), length, whole_line in zip(
+            found.hidden, found.lengths, found.to_line_end, strict=True
+        ):
             edits: list[tuple[int, int, int]] = []
-            text, n = remove_passage(text, excerpt, length, edits)
+            text, n = remove_passage(text, excerpt, length, edits, to_line_end=whole_line)
             here = moved(here, edits)
             removed += n
         pages.append((chunk.page, text))
@@ -296,12 +305,16 @@ def remove_passage(
     excerpt: str,
     length: int | None = None,
     edits: list[tuple[int, int, int]] | None = None,
+    *,
+    to_line_end: bool = False,
 ) -> tuple[str, int]:
     """Take a hidden passage out of the text, however the reader broke its lines.
 
     The excerpt and the text are masked separately, so any character of the excerpt may be
     a mask in the text and the reverse. An excerpt cut short ends with "…": the rest of the
     passage, `length` characters in all, is taken out with it, to the end of its last word.
+
+    With `to_line_end`, what follows the passage on its line is taken out too.
 
     Given `edits`, each passage taken out is added to it as (start, end, length of what
     stands in its place), placed in `text` as it was given.
@@ -337,6 +350,8 @@ def remove_passage(
         out.append(text[position : match.start()])
         out.append(taken(match))
         position = holder.pop() if holder else match.end()
+        if to_line_end:
+            position = line_end(text, position)
         if edits is not None:
             edits.append((match.start(), position, len(REMOVED)))
         count += 1
