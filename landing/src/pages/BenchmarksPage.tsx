@@ -36,7 +36,7 @@ export function BenchmarksPage() {
     <Page>
       <PlainHeader
         title="Benchmarks"
-        lead="complydoc on public benchmarks, run the same way for every system it is compared with. Results as of December 2026."
+        lead="complydoc on public benchmarks, run the same way for every system it is compared with."
       />
       <div className="sticky top-14 z-20 mt-12 bg-background md:mt-16">
         <div className="mx-auto max-w-[100rem] px-6 xl:px-12">
