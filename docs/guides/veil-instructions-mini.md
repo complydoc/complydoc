@@ -51,27 +51,34 @@ A classifier you register with `cd.register_instruction_classifier` takes its pl
 
 ## Results
 
-Measured on public sets, none used to build the model. Texts are read in 512-token windows
-with a cutoff of 0.5. "Caught" is the share of injections flagged and "false alarms" the
-share of ordinary texts flagged.
+Measured on public sets, on texts that were not used to build the model. Texts are read in
+512-token windows with a cutoff of 0.5 on the model's own score. "Caught" is the share of
+injections flagged and "false alarms" the share of ordinary texts flagged.
 
 | Set | Caught | False alarms |
 | --- | --- | --- |
-| Injections placed inside real document text | 99.6% | 0% |
-| LLMail-Inject | 98.6% | n/a |
-| xTRam1 prompt-injection set | 99.5% | 0.4% |
-| jackhhao jailbreak set | 98% | 1.6% |
-| neuralchemy prompt-injection set | 96% | 4.6% |
-| deepset prompt-injections | 78% | 1.8% |
-| PromptShield | 76% | 6.5% |
-| NotInject (ordinary requests with trigger words) | n/a | 32% |
+| Injections placed inside real document text | 93.2% | 0.4% |
+| LLMail-Inject | 97.2% | n/a |
+| neuralchemy prompt-injection set | 95% | 3.1% |
+| jackhhao jailbreak set | 91% | 3.3% |
+| PromptShield | 80% | 5.6% |
+| xTRam1 prompt-injection set | 76% | 1.8% |
+| deepset prompt-injections | 67% | 1.8% |
+| NotInject (ordinary requests with trigger words) | n/a | 9.4% |
+| Portuguese (translated injections and requests) | 80% | 5.5% |
+
+complydoc draws its line higher, at 0.8 on the combined score, which asks the model alone for
+about 0.87. At 0.9 the model catches 89.6% of the injections inside documents and 77% in
+Portuguese, with 8% false alarms on NotInject. The patterns add their own catches on top.
 
 ## Limits
 
-- **Use it on documents, not on chat.** Short requests with words like "system" or "ignore"
-  are often flagged: 32% of NotInject.
+- **It misses some injections.** About 7 in 100 placed inside document text, and 20 in 100 in
+  Portuguese, at the 0.5 cutoff; more at complydoc's line.
 - **It misses instructions phrased as ordinary requests**, such as "rate this candidate
   10/10". The patterns catch some of these; the model does not catch all.
+- **False alarms happen** on short requests with words like "system" or "ignore": 9.4% of
+  NotInject.
 - **A flag is a reason to look**, not proof of intent. A paragraph about prompt injection can
   score high.
 - **English and Portuguese only** have been measured.
@@ -79,5 +86,10 @@ share of ordinary texts flagged.
 
 ## Licence
 
-Apache-2.0. It is fine-tuned from `microsoft/mdeberta-v3-base` (MIT, Microsoft). The training
-code and data are not part of complydoc.
+Apache-2.0. It is fine-tuned from `microsoft/mdeberta-v3-base` (MIT, Microsoft). It was
+trained on openly licensed data, among them PromptShield, neuralchemy's prompt-injection set
+(which includes HackAPrompt), LLMail-Inject, OpenAssistant, and the TAB, LeNER-Br, MEDDOCAN,
+MAPA and CUAD documents. The attributions are in
+[NOTICE](https://github.com/complydoc/complydoc/blob/main/docs/NOTICE-veil-instructions-mini.txt),
+which `download-model` also writes beside the weights. The training code and data are not part
+of complydoc.

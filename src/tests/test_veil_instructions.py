@@ -141,6 +141,13 @@ def test_the_download_is_pinned_to_a_checksum_and_a_licence():
     assert re.fullmatch(r"[0-9a-f]{64}", spec.sha256)
     assert spec.licence == "Apache-2.0"
     assert spec.url.startswith("https://github.com/complydoc/complydoc/releases/download/")
-    assert spec.folder == "veil-instructions-mini-v0.1"
-    assert spec.url.endswith("/veil-instructions-mini-v0.1.0.tar.gz")
+    assert spec.folder == "veil-instructions-mini-v0.2"
+    assert spec.url.endswith("/veil-instructions-mini-v0.2.0.tar.gz")
     assert "Apache" in spec.notice and "mdeberta" in spec.notice
+
+
+def test_the_attributions_beside_the_weights_are_the_ones_in_the_docs():
+    notice = downloads.MODELS["veil-instructions-mini"].notice
+    docs = Path(__file__).parents[2] / "docs" / "NOTICE-veil-instructions-mini.txt"
+    assert docs.read_text(encoding="utf-8") == notice
+    assert "CC BY 4.0" in notice and "HackAPrompt" in notice

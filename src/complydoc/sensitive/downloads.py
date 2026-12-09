@@ -40,6 +40,41 @@ class ModelSpec:
     """What the model does from now on, said when `download-model` finishes."""
 
 
+_INSTRUCTIONS_NOTICE = """\
+Veil Instructions Mini. Copyright 2026 Duarte Cardoso. Apache License 2.0
+(https://www.apache.org/licenses/LICENSE-2.0).
+
+Fine-tuned from microsoft/mdeberta-v3-base (MIT, Microsoft Corporation).
+
+Training data (filtered, cut into passages, and in part machine-translated):
+
+Under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), changes made:
+- HackAPrompt, S. Schulhoff et al., 2023, as included in neuralchemy/Prompt-injection-dataset
+- MEDDOCAN, M. Marimon et al., Barcelona Supercomputing Center, 2019
+- MAPA anonymisation corpus, the MAPA project consortium
+- CUAD, D. Hendrycks et al., The Atticus Project, 2021
+- Translations made with OPUS-MT models, J. Tiedemann and S. Thottingal, University of Helsinki
+
+Under Apache License 2.0:
+- hendzh/PromptShield (D. Jacob et al., 2025)
+- neuralchemy/Prompt-injection-dataset (NeurAlchemy; rows marked Research left out)
+- deepset/prompt-injections
+- jackhhao/jailbreak-classification
+- yanismiraoui/prompt_injections
+- OpenAssistant/oasst1 (LAION and the Open Assistant contributors)
+
+Under the MIT License:
+- microsoft/llmail-inject-challenge (Microsoft)
+- Lakera/gandalf_ignore_instructions (Lakera)
+- HarmBench rows included in neuralchemy/Prompt-injection-dataset
+- Text Anonymization Benchmark (TAB), Norwegian Computing Center
+- LeNER-Br
+
+https://complydoc.io/docs/guides/veil-instructions-mini/
+"""
+"""The attributions the training data asks for, as in docs/NOTICE-veil-instructions-mini.txt."""
+
+
 MODELS: dict[str, ModelSpec] = {
     "veil-mini": ModelSpec(
         name="veil-mini",
@@ -69,18 +104,13 @@ MODELS: dict[str, ModelSpec] = {
         title="Veil Instructions Mini, for text written as instructions to an AI model",
         url=(
             "https://github.com/complydoc/complydoc/releases/download/"
-            "models-veil-instructions-mini-0.1.0/veil-instructions-mini-v0.1.0.tar.gz"
+            "models-veil-instructions-mini-0.2.0/veil-instructions-mini-v0.2.0.tar.gz"
         ),
-        sha256="7c46d871b53eb7649d99ee50a634f2f0010eebefb519c61517b3fb7a97f9d167",
+        sha256="272fa304f4cb11512057caf7105b6e2e43c7be4866e430f391b6e86f5bd9ceb6",
         size_mb=519,
         licence="Apache-2.0",
-        folder="veil-instructions-mini-v0.1",
-        notice=(
-            "Veil Instructions Mini. Copyright 2026 Duarte Cardoso. Apache License 2.0\n"
-            "(https://www.apache.org/licenses/LICENSE-2.0).\n\n"
-            "Fine-tuned from microsoft/mdeberta-v3-base (MIT, Microsoft Corporation).\n"
-            "https://complydoc.io/docs/guides/veil-instructions-mini/\n"
-        ),
+        folder="veil-instructions-mini-v0.2",
+        notice=_INSTRUCTIONS_NOTICE,
         after=(
             "Hidden passages and text written as instructions to a model are now also read "
             "with it, by cd.load and every other check. It needs the "
