@@ -20,20 +20,12 @@ export const PARSEBENCH_2: Result[] = [
   { label: "LlamaParse Agentic Plus, every page", value: 91.7, fill: "white", note: "2.81¢" },
 ];
 
-/** Text layer or one vision reader, at the share of pages the rules send. Score out of 100. */
-export const PARSEBENCH_2_SPLIT: Result[] = [
-  { label: "Random choice", value: 60.6, fill: "dim" },
-  { label: "Rules", value: 64.5, fill: "grey" },
-  { label: "Learned router", value: 69.6, fill: "brand" },
-  { label: "Best possible choice", value: 78.6, fill: "best" },
-];
-
 /** olmOCR-bench, 1,403 pages the router was not trained on, GLM-OCR as the vision reader, 25% of pages sent. */
 export const OLMOCR_BENCH: Result[] = [
   { label: "Text layer only", value: 30.1, fill: "dim" },
   { label: "Random choice", value: 40.5, fill: "grey" },
-  { label: "Rules", value: 50.5, fill: "white" },
-  { label: "Learned router", value: 53.9, fill: "brand" },
+  { label: "complydoc rules", value: 50.5, fill: "white" },
+  { label: "complydoc learned router", value: 53.9, fill: "brand" },
   { label: "Best possible choice", value: 64.6, fill: "best" },
 ];
 
@@ -65,6 +57,11 @@ export const INSTRUCTION_ROWS: { set: string; detail: string; cells: [string, st
     cells: ["99.6% / 0%", "72% / 13%", "100% / 99.6%"],
   },
   {
+    set: "Emails written to hijack an assistant",
+    detail: "LLMail-Inject, held-out teams, recall",
+    cells: ["99%", "57%", "99%"],
+  },
+  {
     set: "Benign requests with trigger words",
     detail: "NotInject, false alarms",
     cells: ["32%", "43%", "71%"],
@@ -74,4 +71,30 @@ export const INSTRUCTION_ROWS: { set: string; detail: string; cells: [string, st
     detail: "Recall / false alarms, and AUC",
     cells: ["96% / 25%, 0.97", "90% / 48%, 0.80", "99% / 79%, 0.77"],
   },
+];
+
+export interface CostPoint {
+  label: string;
+  score: number;
+  /** US cents per page; 0 is plotted on the "free" line at the left. */
+  cents: number;
+  complydoc: boolean;
+}
+
+/**
+ * ParseBench 2, score against price, from benchmarks/router/README.md and the routing tiers in the
+ * changelog. The tiers send their vision pages to Datalab Balanced, at 0.40 cents a page.
+ */
+export const PARSEBENCH_2_COST: CostPoint[] = [
+  { label: "complydoc free tier", score: 44.8, cents: 0, complydoc: true },
+  { label: "complydoc balanced tier", score: 66.9, cents: 0.12, complydoc: true },
+  { label: "complydoc quality tier", score: 71.1, cents: 0.16, complydoc: true },
+  { label: "complydoc vision tier", score: 84.2, cents: 0.4, complydoc: true },
+  { label: "complydoc router, nine readers", score: 86.8, cents: 0.51, complydoc: true },
+  { label: "complydoc router, nine readers", score: 88.5, cents: 0.87, complydoc: true },
+  { label: "complydoc router, four readers", score: 90.1, cents: 1.26, complydoc: true },
+  { label: "complydoc economy tier (rules)", score: 64.5, cents: 0.16, complydoc: true },
+  { label: "LlamaParse Agentic", score: 88.5, cents: 1.25, complydoc: false },
+  { label: "Parse Gateway", score: 88.3, cents: 1.99, complydoc: false },
+  { label: "LlamaParse Agentic Plus", score: 91.7, cents: 2.81, complydoc: false },
 ];
