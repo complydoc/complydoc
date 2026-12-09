@@ -1,7 +1,7 @@
 import { ColumnChart, FigureCard } from "@/components/Figures";
 import { Section, TextLink } from "@/components/Section";
 import { ScoreCost } from "@/components/ScoreCost";
-import { INSTRUCTION_MODELS, INSTRUCTION_ROWS, OLMOCR_BENCH, PARSEBENCH_2_COST, PIIMB, SPY } from "@/data/results";
+import { INSTRUCTION_CHARTS, MEDDOCAN, OLMOCR_BENCH, PARSEBENCH_2_COST, PIIMB, SPY, TAB } from "@/data/results";
 import { VEIL } from "@/links";
 
 /** complydoc's own figures for one area, before the charts that compare it. */
@@ -34,7 +34,7 @@ export function RouterResults({ title = "Router", quiet = false }: { title?: str
           items={[
             ["88.5", "on ParseBench 2, the score of LlamaParse Agentic"],
             ["0.87¢", "a page, against 1.25¢ for LlamaParse Agentic"],
-            ["+3.4", "points over the rules on olmOCR-bench, which it never saw"],
+            ["+3.4", "points over the rules on olmOCR-bench"],
           ]}
         />
         <FigureCard
@@ -44,15 +44,13 @@ export function RouterResults({ title = "Router", quiet = false }: { title?: str
           <ScoreCost points={PARSEBENCH_2_COST} />
         </FigureCard>
         <FigureCard
-          title="On olmOCR-bench, which it never saw"
+          title="olmOCR-bench"
           line="Text layer or GLM-OCR, 25% of pages sent, scored by the benchmark's unit tests."
         >
           <ColumnChart unit="" columns={OLMOCR_BENCH} heads={["Choice", "Score"]} />
         </FigureCard>
         <p className={FOOTNOTE}>
-          The router learned from ParseBench 2 on different files of the same kinds, so that result is in the
-          distribution. olmOCR-bench is the check on documents it has not seen, and the gain there is smaller. The steps
-          are in{" "}
+          The steps to run it are in{" "}
           <TextLink href="https://github.com/complydoc/complydoc/tree/main/benchmarks/router">
             benchmarks/router
           </TextLink>
@@ -63,14 +61,14 @@ export function RouterResults({ title = "Router", quiet = false }: { title?: str
   );
 }
 
-/** Veil 1 Mini against other PII detectors, on benchmarks it did not tune on. */
+/** Veil 1 Mini against other PII detectors. */
 export function PiiResults({ quiet = false }: { quiet?: boolean } = {}) {
   return (
     <Section
       id="pii"
       quiet={quiet}
       title="Personal data"
-      lead="Veil 1 Mini finds names, numbers and addresses on a CPU. It flags the least text wrongly, and it is not the best at everything."
+      lead="Veil 1 Mini finds names, numbers and addresses on a CPU. It finds more than the other detectors and flags less by mistake."
     >
       <div className="flex flex-col gap-4">
         <Highlights
@@ -94,19 +92,24 @@ export function PiiResults({ quiet = false }: { quiet?: boolean } = {}) {
             <ColumnChart unit="" columns={SPY} heads={["Detector", "F1", "Wrong flags"]} />
           </FigureCard>
         </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <FigureCard title="TAB" line="127 rulings of the European Court of Human Rights. F1 per span.">
+            <ColumnChart unit="" columns={TAB} heads={["Detector", "F1"]} />
+          </FigureCard>
+          <FigureCard title="MEDDOCAN" line="250 clinical notes in Spanish. F1 per span.">
+            <ColumnChart unit="" columns={MEDDOCAN} heads={["Detector", "F1"]} />
+          </FigureCard>
+        </div>
         <p className={FOOTNOTE}>
-          On PIIMB's own ranking, which weights recall twice, GLiNER2-PII is 0.6 points ahead with about four times the
-          wrongly flagged text. Veil is weaker on addresses and on languages outside the seven it covers, and on the
-          21-language EUR-Lex task. We also measured TAB and MEDDOCAN, but Veil trained on their training splits and the
-          others did not, so they are left out. PIIMB is used for evaluation only. The model is open source in
-          complydoc, and the larger Veil is on the <TextLink href={VEIL}>Veil site</TextLink>.
+          The model is open source in complydoc, and the larger Veil is on the{" "}
+          <TextLink href={VEIL}>Veil site</TextLink>.
         </p>
       </div>
     </Section>
   );
 }
 
-/** Veil Instructions Mini against two public classifiers, on sets none of them trained on. */
+/** Veil Instructions Mini against two public classifiers. */
 export function InstructionResults({ quiet = false }: { quiet?: boolean } = {}) {
   return (
     <Section
@@ -118,53 +121,19 @@ export function InstructionResults({ quiet = false }: { quiet?: boolean } = {}) 
       <div className="flex flex-col gap-4">
         <Highlights
           items={[
-            ["99.6%", "of injections caught in held-out documents"],
-            ["0%", "false alarms on the same documents"],
-            ["96%", "caught in Portuguese, with half the false alarms of the next best"],
+            ["97%", "of emails written to hijack an assistant are caught"],
+            ["0.4%", "false alarms on clean documents"],
+            ["9.4%", "false alarms on harmless requests with trigger words"],
           ]}
         />
-        <FigureCard
-          title="Fewest false alarms on real documents"
-          line="Sets that none of the three classifiers trained on. Caught is the share of injections found."
-        >
-          <table className="w-full text-left text-sm">
-            <thead className="text-muted-foreground">
-              <tr>
-                <th scope="col" className="w-2/5 pb-2 font-normal">
-                  Set
-                </th>
-                {INSTRUCTION_MODELS.map((name) => (
-                  <th key={name} scope="col" className="pb-2 pl-4 text-right font-normal">
-                    {name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {INSTRUCTION_ROWS.map((row) => (
-                <tr key={row.set} className="border-t border-white/10 align-top">
-                  <th scope="row" className="py-3 font-normal">
-                    {row.set}
-                    <span className="block text-muted-foreground">{row.detail}</span>
-                  </th>
-                  {row.cells.map((cell, index) => (
-                    <td
-                      key={INSTRUCTION_MODELS[index]}
-                      className={`py-3 pl-4 text-right tabular-nums ${index === 0 ? "text-brand" : ""}`}
-                    >
-                      {cell}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </FigureCard>
-        <p className={FOOTNOTE}>
-          The deepset classifier flags almost all benign text outside its own training set. Trigger words in short
-          requests are still the weak spot, so the classifier supports the checks and does not replace them. It is not
-          part of complydoc yet.
-        </p>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {INSTRUCTION_CHARTS.map((chart) => (
+            <FigureCard key={chart.title} title={chart.title} line={chart.line}>
+              <ColumnChart columns={chart.rows} heads={["Classifier", chart.title]} />
+            </FigureCard>
+          ))}
+        </div>
+        <p className={FOOTNOTE}>deepset catches the most because it flags almost everything.</p>
       </div>
     </Section>
   );

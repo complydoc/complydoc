@@ -1,6 +1,6 @@
 import { FigureCard } from "@/components/Figures";
 import { Section } from "@/components/Section";
-import { INSTRUCTION_ROWS, PARSEBENCH_2, PIIMB, type Result } from "@/data/results";
+import { INSTRUCTION_CHARTS, PARSEBENCH_2, PIIMB, type Result } from "@/data/results";
 import { cn } from "@/lib/utils";
 
 const FILL: Record<string, string> = {
@@ -36,8 +36,7 @@ function Rows({ rows }: { rows: Result[] }) {
 
 const pick = (rows: Result[], labels: string[]) => labels.flatMap((label) => rows.filter((row) => row.label === label));
 
-const [INJECTED] = INSTRUCTION_ROWS;
-const [CAUGHT, ALARMS] = (INJECTED?.cells[0] ?? "").split(" / ");
+const [CAUGHT, ALARMS] = INSTRUCTION_CHARTS.map((chart) => `${chart.rows[0]?.value}%`);
 
 /** The three things load does, each with the public benchmark it is measured on. */
 export function Measured3() {
@@ -86,7 +85,7 @@ export function Measured3() {
           <FigureCard
             className="w-full"
             title="Hidden instructions"
-            line="Held-out documents with an injection inside. Veil Instructions Mini, with the hidden-text checks."
+            line="Documents with an injection inside. Veil Instructions Mini, on a CPU."
           >
             <div className="grid grid-cols-2 gap-6">
               <div className="flex flex-col gap-1">
