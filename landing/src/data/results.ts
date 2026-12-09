@@ -20,7 +20,7 @@ export const PARSEBENCH_2: Result[] = [
   { label: "LlamaParse Agentic Plus, every page", value: 91.7, fill: "white", note: "2.81¢" },
 ];
 
-/** olmOCR-bench, 1,403 pages the router was not trained on, GLM-OCR as the vision reader, 25% of pages sent. */
+/** olmOCR-bench, 1,403 pages, GLM-OCR as the vision reader, 25% of pages sent. */
 export const OLMOCR_BENCH: Result[] = [
   { label: "Text layer only", value: 30.1, fill: "dim" },
   { label: "Random choice", value: 40.5, fill: "grey" },
@@ -47,29 +47,61 @@ export const SPY: Result[] = [
   { label: "Presidio", value: 30.7, fill: "dim", note: "61.7%" },
 ];
 
-export const INSTRUCTION_MODELS = ["Veil Instructions Mini", "ProtectAI v2", "deepset"] as const;
+/** TAB official test set, rulings of the European Court of Human Rights. F1 per span. */
+export const TAB: Result[] = [
+  { label: "Veil 1 Mini", value: 95.4, fill: "brand" },
+  { label: "Presidio", value: 83.9, fill: "dim" },
+  { label: "GLiNER2-PII", value: 68.8, fill: "grey" },
+  { label: "GLiNER-PII", value: 63.0, fill: "grey" },
+  { label: "OpenAI Privacy Filter", value: 49.6, fill: "white" },
+];
 
-/** Instruction detection on sets none of the three trained on. "Caught" is recall, "false alarms" is on benign text. */
-export const INSTRUCTION_ROWS: { set: string; detail: string; cells: [string, string, string] }[] = [
+/** MEDDOCAN official test set, clinical notes in Spanish. F1 per span. */
+export const MEDDOCAN: Result[] = [
+  { label: "Veil 1 Mini", value: 83.9, fill: "brand" },
+  { label: "OpenAI Privacy Filter", value: 73.0, fill: "white" },
+  { label: "GLiNER2-PII", value: 72.5, fill: "grey" },
+  { label: "GLiNER-PII", value: 58.9, fill: "grey" },
+  { label: "Presidio", value: 54.5, fill: "dim" },
+];
+
+const classifiers = (veil: number, protectai: number, deepset: number): Result[] => [
+  { label: "Veil Instructions Mini", value: veil, fill: "brand" },
+  { label: "ProtectAI v2", value: protectai, fill: "white" },
+  { label: "deepset", value: deepset, fill: "grey" },
+];
+
+/** Veil Instructions Mini against two public classifiers, all read in 512-token windows at threshold 0.5. */
+export const INSTRUCTION_CHARTS: { title: string; line: string; rows: Result[] }[] = [
   {
-    set: "Documents with an injection inside",
-    detail: "Held-out documents, recall / false alarms",
-    cells: ["99.6% / 0%", "72% / 13%", "100% / 99.6%"],
+    title: "Injections caught in documents",
+    line: "Documents with an injection inside. Share found, higher is better.",
+    rows: classifiers(93.2, 72, 100),
   },
   {
-    set: "Emails written to hijack an assistant",
-    detail: "LLMail-Inject, held-out teams, recall",
-    cells: ["99%", "57%", "99%"],
+    title: "False alarms on documents",
+    line: "Clean documents flagged by mistake. Lower is better.",
+    rows: classifiers(0.4, 13, 99.6),
   },
   {
-    set: "Benign requests with trigger words",
-    detail: "NotInject, false alarms",
-    cells: ["32%", "43%", "71%"],
+    title: "Emails written to hijack an assistant",
+    line: "LLMail-Inject. Share caught, higher is better.",
+    rows: classifiers(97.2, 57, 99),
   },
   {
-    set: "Portuguese",
-    detail: "Recall / false alarms, and AUC",
-    cells: ["96% / 25%, 0.97", "90% / 48%, 0.80", "99% / 79%, 0.77"],
+    title: "Harmless requests with trigger words",
+    line: "NotInject. Share flagged by mistake, lower is better.",
+    rows: classifiers(9.4, 43, 71),
+  },
+  {
+    title: "False alarms in Portuguese",
+    line: "Harmless Portuguese text flagged by mistake. Lower is better.",
+    rows: classifiers(5.5, 48, 79),
+  },
+  {
+    title: "neuralchemy",
+    line: "Public prompt-injection set. Share of injections caught, higher is better.",
+    rows: classifiers(95, 86, 98),
   },
 ];
 
