@@ -33,6 +33,12 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   what a vision reader adds. At the rules' share of pages, it scored 53.9 on olmOCR-bench with
   GLM-OCR, which neither model trains on, where the rules score 50.5. `model_vision_pct` sets
   how many pages go to vision. Off by default.
+- `routing.tier` sets how much goes to vision in one setting: `free` (no vision model),
+  `economy` (the rules, as without a tier), `balanced` and `quality` (the text-or-vision model
+  at 30% and 40%), `vision` (every page). On ParseBench 2 they score 44.8, 64.5, 66.9, 71.1 and
+  84.2. `text_or_vision: vision` is new, for the last. `cd.load` and `cd.Gateway` take `tier=`
+  and `vision=`, a function of your own that reads a page, and send it the pages the tier picks.
+  See [Page routing](https://complydoc.io/docs/guides/routing/).
 - `benchmarks/router`: the study and training, from public benchmarks and published outputs only. It now also labels public pages
   (`public_pages.py`) and checks routing on olmOCR-bench (`olmocr.py`).
 

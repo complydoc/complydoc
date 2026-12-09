@@ -59,8 +59,10 @@ def load(source: Any, *, gateway: Gateway | None = None, **options: Any) -> Any:
       each one cleaned, keeping its type and metadata.
 
     `gateway` is the `cd.Gateway` to read with; without one, `options` (`block`, `numbered`,
-    `engine`, `config`...) make one. `block=True` raises `GatewayBlockedError` for a
-    document that held an instruction to a model or could not be read.
+    `engine`, `config`, `tier`, `vision`...) make one. `tier="balanced"` with `vision=`, a
+    function of your own that reads a `VisionPage`, sends the pages that tier picks to it.
+    `block=True` raises `GatewayBlockedError` for a document that held an instruction to a model
+    or could not be read.
 
     Hidden-instruction detection is the one in `cd.register_instruction_classifier`: a
     classifier registered there is used here, next to the patterns.

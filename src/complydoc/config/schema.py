@@ -343,6 +343,16 @@ class OverallConfig(_Base):
         return self
 
 
+TIERS: dict[str, dict[str, Any]] = {
+    "free": {"vision": False},
+    "economy": {"text_or_vision": "rules"},
+    "balanced": {"text_or_vision": "model", "model_vision_pct": 30.0},
+    "quality": {"text_or_vision": "model", "model_vision_pct": 40.0},
+    "vision": {"text_or_vision": "vision"},
+}
+"""What each `routing.tier` sets."""
+
+
 class RoutingConfig(_Base):
     """When a page needs OCR or a vision model instead of its own text layer.
 
@@ -377,15 +387,25 @@ class RoutingConfig(_Base):
     """Scan resolution below which OCR reads poorly. Only used with `vision` off, to say so."""
     min_ocr_confidence: float = 75.0
     """OCR confidence below which a reading is poor. Only used with `vision` off, to say so."""
-    text_or_vision: Literal["rules", "model"] = "rules"
+    tier: Literal["free", "economy", "balanced", "quality", "vision"] | None = None
+    """A preset for how many pages go to vision, from cheapest to most thorough.
+
+    `free`: no vision model, the text layer and OCR only. `economy`: the table and picture rules,
+    what routing does without a tier. `balanced`: the model below, sending about 30% of typical
+    pages to vision. `quality`: the model, about 40%. `vision`: every page. A tier fills in
+    `vision`, `text_or_vision` and `model_vision_pct`; a value set next to it wins. Scores on
+    public benchmarks are in the routing guide.
+    """
+    text_or_vision: Literal["rules", "model", "vision"] = "rules"
     """What decides between the text layer and vision on a page whose text layer is text.
 
-    `rules`: the table and picture rules below. `model`: two small models over complydoc's page
-    measurements, one trained on about 69,000 public pages to predict how much of a page's
-    words its text layer carries, one trained on ParseBench 2 to predict what a vision reader
-    adds. On olmOCR-bench, which neither trains on, sending the pages the model ranks first
-    scored 53.9 with GLM-OCR as the vision reader where the rules score 50.5, at the same 25%
-    of pages. A page with no text layer, or a layer that is not text, goes to vision either way.
+    `rules`: the table and picture rules below. `vision`: every such page goes to vision.
+    `model`: two small models over complydoc's page measurements, one trained on about 69,000
+    public pages to predict how much of a page's words its text layer carries, one trained on
+    ParseBench 2 to predict what a vision reader adds. On olmOCR-bench, which neither trains on,
+    sending the pages the model ranks first scored 53.9 with GLM-OCR as the vision reader where
+    the rules score 50.5, at the same 25% of pages. A page with no text layer, or a layer that
+    is not text, goes to vision either way.
     """
     model_vision_pct: float = Field(default=30.0, gt=0, lt=100)
     """With `text_or_vision: model`, the share of typical pages to send to vision.
@@ -410,6 +430,14 @@ class RoutingConfig(_Base):
     to a vision model. On questions about plainly laid out company filings it sent 42% of the
     pages to a vision model and answered no more than the text layer, so `none` suits those.
     """
+
+    @model_validator(mode="before")
+    @classmethod
+    def _tier(cls, values: Any) -> Any:
+        """Fill in the settings a tier stands for, keeping any set beside it."""
+        if isinstance(values, dict) and values.get("tier") is not None:
+            values = {**TIERS.get(values["tier"], {}), **values}
+        return values
 
     @model_validator(mode="before")
     @classmethod
