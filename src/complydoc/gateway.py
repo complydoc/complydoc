@@ -199,6 +199,10 @@ class Gateway:
     `cd.register_vision_model`. Without a model, every page is read from its text layer or
     OCR, offline.
 
+    `ocr_pictures=True` also reads, with local OCR, the pictures on pages that have a text
+    layer (a table or a figure saved as an image) and adds what they say after the page's text.
+    Without it only pages with no text layer are read with OCR.
+
     A file is read once and kept until it changes, so reading the same document again is
     free. Both calls run offline.
     """
@@ -216,10 +220,13 @@ class Gateway:
         managed_policy: ManagedPolicy | str | os.PathLike[str] | None = None,
         tier: str | None = None,
         vision: VisionModel | None = None,
+        ocr_pictures: bool = False,
     ) -> None:
         from complydoc.verification.vision import registered_vision_model
 
         self.block = block
+        self.ocr_pictures = ocr_pictures
+        """Whether pictures on pages that have text are read with OCR too, as for a table image."""
         self.tier = tier
         self.vision = vision or (registered_vision_model() if tier is not None else None)
         """The model that reads the pages routing sends to vision; None reads none."""
@@ -346,7 +353,7 @@ class Gateway:
         kept = self._kept.get(path)
         if kept and kept[0] == stamp:
             return kept[1]
-        reading = read_document(path, self.config, self.vision)
+        reading = read_document(path, self.config, self.vision, ocr_pictures=self.ocr_pictures)
         self._kept[path] = (stamp, reading)
         return reading
 

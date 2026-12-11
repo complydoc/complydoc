@@ -178,7 +178,13 @@ class Reader:
         return self.gateway.reading(path)
 
 
-def read_document(path: Path, config: Config, vision: VisionModel | None = None) -> Reading:
+def read_document(
+    path: Path,
+    config: Config,
+    vision: VisionModel | None = None,
+    *,
+    ocr_pictures: bool = False,
+) -> Reading:
     """A document audited, its identifiers masked and its hidden passages taken out.
 
     With `vision`, the pages routing sends to vision are read by it instead of their text layer.
@@ -225,7 +231,14 @@ def read_document(path: Path, config: Config, vision: VisionModel | None = None)
         def before(document: Document) -> None:
             read_with_vision(document, config, vision)
 
-    result = cd.extract_text(path, mask=True, config=config, _placed=placed, _before_scan=before)
+    result = cd.extract_text(
+        path,
+        mask=True,
+        config=config,
+        ocr_pictures=ocr_pictures,
+        _placed=placed,
+        _before_scan=before,
+    )
     removed = 0
     pages: list[tuple[int, str]] = []
     kept: list[Stretch] = []
