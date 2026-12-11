@@ -4,8 +4,8 @@
     <img alt="complydoc" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/logo-light.svg" width="42%">
   </picture>
 
-  <h3>Get document loading right.</h3>
-  <p>Compare loaders, trace every step and evaluate what reaches your model.</p>
+  <h3>The open-source load step for AI.</h3>
+  <p>Load documents safely, cheaply and observably: masked identifiers, hidden instructions removed, the cheapest reader per page.</p>
 
   <a href="https://pypi.org/project/complydoc/"><img src="https://img.shields.io/pypi/v/complydoc?color=56b4e0&label=pypi" alt="PyPI"></a>
   <a href="https://github.com/complydoc/complydoc/actions/workflows/checks.yml"><img src="https://github.com/complydoc/complydoc/actions/workflows/checks.yml/badge.svg?branch=main" alt="Tests"></a>
@@ -23,40 +23,56 @@
   <img alt="The complydoc viewer: a LangChain ingestion pipeline traced step by step, each loader, splitter, vector store and embedding call on a time axis with its time, cost and the identifiers it passed on" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/viewer-trace-light.webp" width="100%">
 </picture>
 
-A PDF can say one thing to a person and another to your model. White text, tiny type, an
-IBAN behind a black bar: it's all still in the text layer, and most loaders pass it straight
-through. complydoc shows what your loaders actually extracted, flags hidden text and
-personal and financial identifiers before they're embedded, and traces every ingestion step
-with its time and cost. Nothing leaves your machine.
-
-Works with LangChain, LlamaIndex, Unstructured, Haystack, Docling, LlamaParse, Azure
-Document Intelligence, Marker, Chonkie and the common vector stores and embedding APIs.
-
-## Try it
+`cd.load()` is the load step for AI: it reads each page of a document with the cheapest
+reader that keeps it, masks personal and financial identifiers, takes out text a reader
+cannot see but a model can, and tells you whether the result is safe to use. It runs on your
+machine and nothing leaves it.
 
 ```bash
-uv tool install complydoc
-complydoc ui ./documents
+uv tool install complydoc     # or: pip install complydoc
 ```
-
-`complydoc ui` audits the folder and opens the viewer on it, served from your machine. To
-see a hidden clause caught, try the one-page contract in
-[`examples/hidden_clause.pdf`](examples/hidden_clause.pdf).
-
-## In your code
 
 ```python
 import complydoc as cd
 
-doc = cd.load("contract.pdf")
-doc.text      # identifiers masked, hidden instructions taken out
-doc.verdict   # "ready", "careful", "stop" or "unread"
-doc.langchain()  # or doc.llamaindex(): one Document per page
+doc = cd.load("examples/hidden_clause.pdf")
+print(doc.verdict)    # stop
+print(doc.text[-22:]) # [hidden text removed]
+doc.langchain()       # or doc.llamaindex(): one Document per page
 ```
 
-`cd.load` reads each page with the cheapest reader that keeps it, offline. It works beside
-LangChain, LlamaIndex and Docling: give it what their loaders returned and you get the same
-documents back, cleaned. See [Load a document safely](https://complydoc.io/docs/guides/load/).
+The sample page hides a sentence in white type, addressed to a model. `cd.load` removes it and
+says so. It works beside LangChain, LlamaIndex, Unstructured, Haystack, Docling, LlamaParse,
+Marker and Chonkie: give it what their loaders returned and you get the same documents back,
+cleaned. See [Load a document safely](https://complydoc.io/docs/guides/load/).
+
+`complydoc ui ./documents` opens the viewer on a folder: each loader's reading side by side,
+what was hidden, every ingestion step with its time and cost.
+
+## Measured
+
+Public benchmarks only, scored by their own scorers; the harness is in
+[`benchmarks/router`](benchmarks/router/README.md).
+
+| Page router, ParseBench 2 (4,296 pages) | Score | Cents per page |
+| --- | --- | --- |
+| Text layer only | 44.8 | 0 |
+| Parse Gateway (LlamaIndex) | 88.3 | 1.99 |
+| LlamaParse Agentic, every page | 88.5 | 1.25 |
+| **complydoc router over nine readers** | **88.5** | **0.87** |
+
+| Personal data, PIIMB | F1 | Text flagged wrongly |
+| --- | --- | --- |
+| **Veil 1 Mini** | **71.6** | **2.2%** |
+| OpenAI Privacy Filter | 68.0 | 2.7% |
+| GLiNER2-PII | 64.6 | 8.4% |
+| Presidio | 56.5 | 15.5% |
+
+Limits: the router is trained and scored on ParseBench 2, on different files but similar
+documents. On olmOCR-bench, which it never trains on, it does no better than the plain rules.
+ParseBench 2 weights charts heavily, so a folder without charts gains less. Details are in the
+[router study](benchmarks/router/README.md) and the
+[benchmarks page](https://complydoc.io/benchmarks/).
 
 ## In your assistant
 
