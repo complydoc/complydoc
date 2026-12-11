@@ -92,7 +92,7 @@ def should_use_onnx(folder: Path) -> bool:
 
 
 def load_onnx_session(model_path: Path, threads: int | None = None) -> tuple[Any, set[str]]:
-    import onnxruntime as ort  # type: ignore[import-untyped]
+    import onnxruntime as ort
 
     opts = ort.SessionOptions()
     n_threads = threads if threads is not None else min(4, os.cpu_count() or 1)
