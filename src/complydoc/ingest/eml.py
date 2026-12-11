@@ -161,6 +161,8 @@ class EmlLoader:
                         else:
                             sub_doc = loader.load(att_path, options)
                     except Exception as exc:
+                        unread_count += 1
+                        unread_types.add(part.get_content_type())
                         document.load_warnings.append(
                             f"Attachment {att_name!r} could not be read ({exc})."
                         )

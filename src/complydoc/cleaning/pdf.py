@@ -25,7 +25,7 @@ __all__ = ["clean_pdf_file"]
 _KEPT_TEXT_NOTE = (
     "The text layer is unchanged: identifiers in the page text are still there, "
     "in full. Pass rasterise to render the pages to images and rebuild the file "
-    "without it, or redact to black out detected identifiers before rasterising."
+    "without it."
 )
 _RASTER_NOTE = (
     "Every page was rendered to an image and the file rebuilt from those, so no "
