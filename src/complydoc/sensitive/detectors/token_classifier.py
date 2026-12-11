@@ -365,9 +365,13 @@ class _BioesReader:
     ) -> list[list[dict[str, Any]]]:
         import torch
 
-        found: list[list[dict[str, Any]]] = []
-        for first in range(0, len(windows), batch_size):
-            batch = list(windows[first : first + batch_size])
+        if not windows:
+            return []
+        order = sorted(range(len(windows)), key=lambda i: len(windows[i]))
+        found: list[list[dict[str, Any]]] = [[] for _ in windows]
+        for first in range(0, len(order), batch_size):
+            idxs = order[first : first + batch_size]
+            batch = [windows[i] for i in idxs]
             encoded = self.tokenizer(
                 batch,
                 return_offsets_mapping=True,
@@ -381,15 +385,15 @@ class _BioesReader:
             with torch.no_grad():
                 logits = self.model(**{k: v.to(self.device) for k, v in encoded.items()}).logits
             logprobs = torch.log_softmax(logits.float(), dim=-1).cpu().tolist()
-            for text, rows, spans, mask in zip(batch, logprobs, offsets, attention, strict=True):
+            for orig_i, text, rows, spans, mask in zip(
+                idxs, batch, logprobs, offsets, attention, strict=True
+            ):
                 real = [i for i, (s, e) in enumerate(spans) if mask[i] and s < e]
-                found.append(
-                    _bioes_entities(
-                        text,
-                        [rows[i] for i in real],
-                        [(int(spans[i][0]), int(spans[i][1])) for i in real],
-                        self.tags,
-                    )
+                found[orig_i] = _bioes_entities(
+                    text,
+                    [rows[i] for i in real],
+                    [(int(spans[i][0]), int(spans[i][1])) for i in real],
+                    self.tags,
                 )
         return found
 

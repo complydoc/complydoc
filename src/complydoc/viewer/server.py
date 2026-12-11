@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import datetime as dt
 import functools
+import gzip
 import ipaddress
 import json
 import mimetypes
@@ -212,15 +213,28 @@ class _Handler(BaseHTTPRequestHandler):
     def _send(
         self, status: HTTPStatus, body: bytes, content_type: str, cache: bool = False
     ) -> None:
+        accept = self.headers.get("Accept-Encoding") or ""
+        mime = content_type.split(";")[0].strip().lower()
+        compressed = (
+            len(body) >= 1024
+            and "gzip" in accept.lower()
+            and mime.startswith(
+                ("text/", "application/json", "application/javascript", "image/svg+xml")
+            )
+        )
+        payload = gzip.compress(body, compresslevel=5) if compressed else body
         self.send_response(status)
         self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
+        if compressed:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
+        self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "max-age=3600" if cache else "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.end_headers()
         if self.command != "HEAD":
-            self.wfile.write(body)
+            self.wfile.write(payload)
 
     def _error(self, status: HTTPStatus, message: str) -> None:
         self._send(status, message.encode("utf-8"), "text/plain; charset=utf-8")

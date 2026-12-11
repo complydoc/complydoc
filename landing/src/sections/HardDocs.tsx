@@ -77,6 +77,7 @@ export function HardDocs() {
                   src={page.image}
                   alt={`Page ${page.number} of the ${doc.name.toLowerCase()}`}
                   loading="lazy"
+                  decoding="async"
                   className="w-full rounded-md border bg-white"
                 />
                 <figcaption className="text-sm text-muted-foreground">Page {page.number}</figcaption>
