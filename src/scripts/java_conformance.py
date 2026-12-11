@@ -7,7 +7,7 @@ complydoc4j's `scripts/update-golden.sh` runs this into its conformance module.
 Python is the reference. The Java version reads the same configuration files and has to
 give the same answers on the same input, so this writes, into one folder:
 
-- `config/`: the shipped `sensitive.yaml`, `hidden.yaml`, `pricing.yaml`, `model_prices.json` and `readiness.yaml`, which the Java version
+- `config/`: the shipped `sensitive.yaml`, `hidden.yaml`, `pricing.yaml`, `model_prices.json`, `readiness.yaml` and the learned `reader_router.json`, which the Java version
   loads as they are.
 - `validators.json`: every validator's verdict on every value in the Python validator
   tests, and on a few thousand generated ones.
@@ -527,6 +527,53 @@ def _clean(out: Path) -> None:
     (folder / "clean.json").write_text(json.dumps(answers, indent=2, ensure_ascii=False) + "\n")
 
 
+_TIER_TEXTS = {
+    "prose": "The committee met on Tuesday to review the quarterly results and agreed that spending on "
+    "infrastructure should rise by four percent next year. " * 12,
+    "short": "Meeting moved to Friday at ten, room 3. Please confirm attendance by reply.",
+    "figures": "\n".join(f"{n:>6}  {n * 17 % 1000:>8}  {n * 31 % 9000:>9}  {n % 7}.{n % 10}" for n in range(1, 120)),
+    "table": "| Region | Q1 | Q2 | Q3 |\n| --- | --- | --- | --- |\n"
+    + "\n".join(f"| R{n} | {n * 3} | {n * 5} | {n * 7} |" for n in range(1, 40)),
+    "capitals": "TERMS AND CONDITIONS OF SALE\nSECTION 4 PAYMENT\nTHE BUYER SHALL PAY THE PRICE IN FULL. " * 6,
+    "noise": "xq9 zz1 ?? ~~ ## qwe rty 7a7 bb##b q1 w2 e3 r4 t5 y6 u7 i8 o9 p0 " * 14,
+    "mixed": "Relatório anual 2025. Receitas: 1 234,56 EUR. Despesas: 987,65 EUR. Resultado: positivo.\n" * 15,
+    "empty": "",
+    "single_word": "Contrato",
+    "long": ("Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor. " * 4 + "\n") * 60,
+    "cjk": "这是一个测试文档。它包含一些中文文字，用于检查路由。" * 20,
+    "control": "\x01\x02 text \x03\x04\x05 broken \ufffd\ufffd mapped \ue000\ue001 font " * 12,
+}
+
+
+def _tiers(out: Path) -> None:
+    """The route of each text's page under each routing tier, with the reason."""
+    from complydoc.config.schema import RoutingConfig
+    from complydoc.extraction.routing import plan_routes
+    from complydoc.ingest.base import IngestOptions
+    from complydoc.ingest.registry import load_document
+
+    inputs = out / "routing" / "inputs"
+    inputs.mkdir(parents=True)
+    for fixture in sorted((out / "texts").glob("*.txt")):
+        shutil.copyfile(fixture, inputs / fixture.name)
+    for name, text in _TIER_TEXTS.items():
+        (inputs / f"{name}.txt").write_text(text, encoding="utf-8")
+    answers: dict[str, object] = {}
+    for source in sorted(inputs.glob("*.txt")):
+        try:
+            document = load_document(source, IngestOptions())
+        except Exception as exc:  # an empty file is not a document
+            answers[source.name] = f"error: {type(exc).__name__}"
+            continue
+        for tier in ("free", "economy", "balanced", "quality", "vision"):
+            plan = plan_routes(document, RoutingConfig(tier=tier))
+            answers[f"{source.name}:{tier}"] = [
+                {"number": p.number, "route": p.route, "reason": p.reason, "characters": p.characters}
+                for p in plan.pages
+            ]
+    (out / "routing" / "tiers.json").write_text(json.dumps(answers, indent=2, ensure_ascii=False) + "\n")
+
+
 def _classifier_score(text: str) -> float:
     """A fixed classifier both versions can run: no model, only what the test needs of one."""
     lowered = text.lower()
@@ -645,8 +692,11 @@ def main(target: str) -> None:
         (out / folder).mkdir(parents=True)
     shutil.rmtree(out / "ledger", ignore_errors=True)
     shutil.rmtree(out / "classifier", ignore_errors=True)
+    shutil.rmtree(out / "routing", ignore_errors=True)
+    (out / "routing").mkdir(parents=True)
     for name in ("sensitive.yaml", "hidden.yaml", "pricing.yaml", "model_prices.json", "readiness.yaml"):
         shutil.copyfile(CONFIG / name, out / "config" / name)
+    shutil.copyfile(CONFIG.parent / "extraction" / "reader_router.json", out / "config" / "reader_router.json")
 
     (out / "validators.json").write_text(json.dumps(_validators(), ensure_ascii=False) + "\n")
 
@@ -666,6 +716,7 @@ def main(target: str) -> None:
     _clean(out)
     _ledger(out)
     _classified(out)
+    _tiers(out)
     print(f"{len(fixtures)} texts and {len(FILES) + len(EXISTING)} files written to {out}")
 
 
