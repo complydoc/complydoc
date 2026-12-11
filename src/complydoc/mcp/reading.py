@@ -185,6 +185,7 @@ def read_document(
     *,
     mask: bool = True,
     detect: bool = True,
+    ocr_pictures: bool = False,
 ) -> Reading:
     """A document audited, its identifiers masked and its hidden passages taken out.
 
@@ -234,7 +235,14 @@ def read_document(
         def before(document: Document) -> None:
             read_with_vision(document, config, vision)
 
-    result = cd.extract_text(path, mask=mask, config=config, _placed=placed, _before_scan=before)
+    result = cd.extract_text(
+        path,
+        mask=mask,
+        config=config,
+        ocr_pictures=ocr_pictures,
+        _placed=placed,
+        _before_scan=before,
+    )
     removed = 0
     pages: list[tuple[int, str]] = []
     kept: list[Stretch] = []

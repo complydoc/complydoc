@@ -498,3 +498,50 @@ def test_the_download_is_refused_when_its_checksum_differs(tmp_path, monkeypatch
     folder = downloads.install("veil-mini")
     assert (folder / "config.json").is_file()
     assert "Apache" in (folder / "NOTICE").read_text()
+
+
+def test_the_onnx_build_installs_into_the_same_folder(tmp_path, monkeypatch):
+    import hashlib
+    import io
+    import tarfile
+    from dataclasses import replace
+
+    from complydoc.sensitive import downloads
+
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        for name in ("config.json", "model.onnx"):
+            data = b"{}"
+            info = tarfile.TarInfo(f"veil-1-mini-v0.8-onnx/{name}")
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    payload = buf.getvalue()
+
+    class Reply(io.BytesIO):
+        headers: dict = {}  # noqa: RUF012
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setenv("COMPLYDOC_HOME", str(tmp_path))
+    monkeypatch.setattr(downloads.urllib.request, "urlopen", lambda *a, **k: Reply(payload))
+    spec = replace(downloads.MODELS["veil-mini"], onnx_sha256=hashlib.sha256(payload).hexdigest())
+    monkeypatch.setitem(downloads.MODELS, "veil-mini", spec)
+    folder = downloads.install("veil-mini", onnx=True)
+    assert (folder / "model.onnx").is_file()
+    assert "Apache" in (folder / "NOTICE").read_text()
+    assert downloads.install("veil-mini", onnx=True) == folder
+
+
+def test_a_model_without_an_onnx_build_is_refused(monkeypatch):
+    from dataclasses import replace
+
+    from complydoc.sensitive import downloads
+
+    spec = replace(downloads.MODELS["veil-mini"], onnx_url="")
+    monkeypatch.setitem(downloads.MODELS, "veil-mini", spec)
+    with pytest.raises(ValueError, match="no ONNX build"):
+        downloads.install("veil-mini", onnx=True)

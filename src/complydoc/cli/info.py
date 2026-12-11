@@ -203,6 +203,13 @@ def download_model(
     force: Annotated[
         bool, typer.Option("--force", help="Download again even if it is already here.")
     ] = False,
+    onnx: Annotated[
+        bool,
+        typer.Option(
+            "--onnx",
+            help="Download the INT8 ONNX build: smaller, faster on CPU, runs without PyTorch.",
+        ),
+    ] = False,
 ) -> None:
     """Download a model that complydoc reads with, once, to this machine.
 
@@ -234,9 +241,14 @@ def download_model(
         )
         raise typer.Exit(2)
     spec = downloads.MODELS[name]
-    console.print(f"Downloading {spec.name} ({spec.size_mb} MB, {spec.licence}) ...")
+    if onnx and not spec.onnx_url:
+        errors.print(f"[bold red]{escape(name)} has no ONNX build.[/]")
+        raise typer.Exit(2)
+    size = spec.onnx_size_mb if onnx else spec.size_mb
+    kind = " ONNX" if onnx else ""
+    console.print(f"Downloading {spec.name}{kind} ({size} MB, {spec.licence}) ...")
     try:
-        path = downloads.install(name, force=force)
+        path = downloads.install(name, force=force, onnx=onnx)
     except (OSError, ValueError) as exc:
         errors.print(f"[bold red]Could not download {escape(name)}:[/] {escape(str(exc))}")
         raise typer.Exit(1) from exc

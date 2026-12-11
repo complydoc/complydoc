@@ -461,6 +461,7 @@ def extract_text(
     mask: bool = True,
     reveal: bool = False,
     ocr: bool = True,
+    ocr_pictures: bool = False,
     recurse: bool = True,
     password: str = "",
     extractor: str | None = None,
@@ -472,6 +473,8 @@ def extract_text(
     """Read a folder's text, masked, with token counts and what went wrong.
 
     `ocr` is on by default here, unlike the audit, so scanned pages are read.
+    `ocr_pictures=True` also reads the pictures on pages that have a text layer, such as a table
+    saved as an image, and adds what they say after the page's text.
 
     `mask=False` returns the text as the page says it, with no scan run at all.
     `reveal=True` runs the scan and reports the counts while leaving the values
@@ -489,7 +492,12 @@ def extract_text(
 
     files, skipped = discover(root, recurse=recurse)
     spec = tokenizer_for(settings, model)
-    options = IngestOptions(ocr=ocr, password=password, extractor=extractor or DEFAULT_EXTRACTOR)
+    options = IngestOptions(
+        ocr=ocr,
+        ocr_pictures=ocr_pictures,
+        password=password,
+        extractor=extractor or DEFAULT_EXTRACTOR,
+    )
 
     warnings = _skipped_warnings(skipped, root)
     chunks: list[Chunk] = []
