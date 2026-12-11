@@ -21,6 +21,20 @@ Scans never download anything: once it is here they read offline.
 
 `complydoc doctor` says which model answers for names.
 
+### Without PyTorch
+
+For CPU-only machines, workers and containers there is an INT8 ONNX build of the same
+model (about 305 MB). It reads with ONNX Runtime and needs no PyTorch:
+
+```bash
+pip install "complydoc[onnx]"
+complydoc download-model veil-mini --onnx
+```
+
+It goes to the same folder, so nothing else changes. On the public PII benchmarks (PIIMB,
+SPY, TAB, MEDDOCAN) it scores within 0.3 points of F1 of the PyTorch model. Set `COMPLYDOC_MODEL_BACKEND=torch`
+to read with PyTorch instead when both are installed.
+
 ## What it reads
 
 The model tags nine kinds of text: people, organisations, addresses, dates, identifiers,

@@ -38,6 +38,11 @@ class ModelSpec:
     """Written beside the weights: who made the model, and under what licence."""
     after: str = ""
     """What the model does from now on, said when `download-model` finishes."""
+    onnx_url: str = ""
+    """The INT8 ONNX build of the same model, for `download-model NAME --onnx`."""
+    onnx_sha256: str = ""
+    onnx_size_mb: int = 0
+    onnx_folder: str = ""
 
 
 _INSTRUCTIONS_NOTICE = """\
@@ -87,6 +92,13 @@ MODELS: dict[str, ModelSpec] = {
         size_mb=449,
         licence="Apache-2.0",
         folder="veil-1-mini-v0.8",
+        onnx_url=(
+            "https://github.com/complydoc/complydoc/releases/download/"
+            "models-veil-1-mini-onnx-0.8.0/veil-1-mini-v0.8-onnx.tar.gz"
+        ),
+        onnx_sha256="0d3986d2229b40c368b07ba61776b9f5faa7d5930f19563c32673ec34e2ed467",
+        onnx_size_mb=305,
+        onnx_folder="veil-1-mini-v0.8-onnx",
         notice=(
             "Veil 1 Mini. Copyright 2026 Duarte Cardoso. Apache License 2.0\n"
             "(https://www.apache.org/licenses/LICENSE-2.0).\n\n"
@@ -110,6 +122,13 @@ MODELS: dict[str, ModelSpec] = {
         size_mb=519,
         licence="Apache-2.0",
         folder="veil-instructions-mini-v0.2",
+        onnx_url=(
+            "https://github.com/complydoc/complydoc/releases/download/"
+            "models-veil-instructions-mini-onnx-0.2.0/veil-instructions-mini-v0.2-onnx.tar.gz"
+        ),
+        onnx_sha256="656fe17e32c18560710f3126055da20e90257481e63614e098319675941e97f7",
+        onnx_size_mb=349,
+        onnx_folder="veil-instructions-mini-v0.2-onnx",
         notice=_INSTRUCTIONS_NOTICE,
         after=(
             "Hidden passages and text written as instructions to a model are now also read "
@@ -149,23 +168,35 @@ def install(
     name: str,
     *,
     force: bool = False,
+    onnx: bool = False,
     progress: Callable[[int, int], None] | None = None,
 ) -> Path:
     """Download, verify and unpack a model; return its folder.
+
+    With `onnx=True` the INT8 ONNX build is fetched instead of the PyTorch one. It goes
+    to the same folder, so everything that reads the model finds it by the same name,
+    and it runs on CPU without PyTorch.
 
     Raises KeyError for a name that is not offered, ValueError when the download does
     not match its checksum (nothing is kept), and OSError when it cannot be fetched.
     """
     spec = MODELS[name]
+    if onnx and not spec.onnx_url:
+        raise ValueError(f"{name} has no ONNX build")
+    url, sha256, folder = (
+        (spec.onnx_url, spec.onnx_sha256, spec.onnx_folder)
+        if onnx
+        else (spec.url, spec.sha256, spec.folder)
+    )
     target = home() / spec.name
-    if not force and installed_path(name) is not None:
+    if not force and installed_path(name) is not None and (target / "model.onnx").is_file() == onnx:
         return target
     home().mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=home(), prefix=f".{spec.name}-") as scratch:
         archive = Path(scratch) / "model.tar.gz"
         digest = hashlib.sha256()
         # The scheme is fixed above; nothing here takes a URL from the caller.
-        with urllib.request.urlopen(spec.url, timeout=60) as reply, archive.open("wb") as out:  # noqa: S310
+        with urllib.request.urlopen(url, timeout=60) as reply, archive.open("wb") as out:  # noqa: S310
             total = int(reply.headers.get("Content-Length") or 0)
             done = 0
             while chunk := reply.read(1 << 20):
@@ -174,17 +205,18 @@ def install(
                 done += len(chunk)
                 if progress:
                     progress(done, total)
-        if digest.hexdigest() != spec.sha256:
+        if digest.hexdigest() != sha256:
             raise ValueError(
                 f"the download of {name} does not match its checksum; nothing was installed"
             )
         unpacked = Path(scratch) / "unpacked"
         with tarfile.open(archive) as tar:
             tar.extractall(unpacked, filter="data")
-        source = unpacked / spec.folder
+        source = unpacked / folder
         if not (source / "config.json").is_file():
             raise ValueError(f"the archive of {name} does not hold a model")
-        (source / "NOTICE").write_text(spec.notice, encoding="utf-8")
+        if spec.notice:
+            (source / "NOTICE").write_text(spec.notice, encoding="utf-8")
         if target.exists():
             shutil.rmtree(target)
         shutil.move(str(source), target)

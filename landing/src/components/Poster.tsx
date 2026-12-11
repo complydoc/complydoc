@@ -30,6 +30,7 @@ export function Poster({
     height,
     // Lazy even at the top: a hidden picture is then not fetched, so each reader loads one theme's.
     loading: "lazy" as const,
+    fetchPriority: eager ? ("high" as const) : undefined,
     "data-preload": eager || undefined,
     "data-falls": falls || undefined,
   };

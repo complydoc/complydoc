@@ -416,26 +416,41 @@ def _open_pdfium(path: Path, password: str) -> Any:
         return None
 
 
-def _render_pages(path: Path, password: str, indices: list[int], dpi: int) -> dict[int, Any]:
+def _needs_plumber(options: IngestOptions) -> bool:
+    """Whether any requested extractor or layout/table pass needs pdfplumber."""
+    if options.extract_layout or options.extract_tables:
+        return True
+    wanted = [options.extractor, *options.compare_extractors]
+    return any(name not in ("pdfium", "pypdf") for name in wanted)
+
+
+def _render_pages(
+    path: Path,
+    password: str,
+    indices: list[int],
+    dpi: int,
+    pdfium_doc: Any = None,
+) -> dict[int, Any]:
     """Rasterise selected pages to greyscale PIL images."""
     if not indices:
         return {}
-    try:
-        import pypdfium2 as pdfium
-    except ImportError:  # pragma: no cover - a core dependency
-        return {}
-
     rendered: dict[int, Any] = {}
-    try:
-        pdf = pdfium.PdfDocument(str(path), password=password or None)
-    except (pdfium.PdfiumError, OSError):
-        return {}
+    owns_doc = pdfium_doc is None
+    if owns_doc:
+        try:
+            import pypdfium2 as pdfium
+        except ImportError:  # pragma: no cover - a core dependency
+            return {}
+        try:
+            pdfium_doc = pdfium.PdfDocument(str(path), password=password or None)
+        except (pdfium.PdfiumError, OSError):
+            return {}
     try:
         scale = dpi / 72.0
         for index in indices:
             page = bitmap = None
             try:
-                page = pdf[index]
+                page = pdfium_doc[index]
                 bitmap = page.render(scale=scale, grayscale=True)
                 # `convert` copies, so the picture outlives the bitmap it was read from.
                 rendered[index] = bitmap.to_pil().convert("L")
@@ -449,8 +464,8 @@ def _render_pages(path: Path, password: str, indices: list[int], dpi: int) -> di
                 _close(bitmap)
                 _close(page)
     finally:
-        with contextlib.suppress(Exception):
-            pdf.close()
+        if owns_doc:
+            _close(pdfium_doc)
     return rendered
 
 
@@ -524,37 +539,56 @@ class PdfLoader:
             return document
         self._read_document_metadata(reader, document)
 
-        try:
-            with _quiet_pypdf():
-                plumber = pdfplumber.open(str(path), password=password)
-        except Exception as exc:
-            raise LoaderError(f"pdfplumber could not open the file: {exc}") from exc
-
         # Opened once, and only when an extractor that reads through it was
         # asked for. The default run never touches it here.
         pdfium_doc = _open_pdfium(path, password) if _wants_pdfium(options) else None
-
         needs_raster: list[int] = []
-        with plumber, _quiet_pypdf():
-            for index, plumber_page in enumerate(plumber.pages):
-                native = _pdfium_page(pdfium_doc, index)
-                page = self._build_page(
-                    index, plumber_page, reader, options, document, pdfium_page=native
-                )
-                document.pages.append(page)
-                if len(needs_raster) < options.max_render_pages and self._needs_raster(
-                    page, options
-                ):
-                    needs_raster.append(index)
-                _release(plumber_page)
-                _close(native)
-        _close(pdfium_doc)
+        try:
+            if _needs_plumber(options):
+                try:
+                    with _quiet_pypdf():
+                        plumber = pdfplumber.open(str(path), password=password)
+                except Exception as exc:
+                    raise LoaderError(f"pdfplumber could not open the file: {exc}") from exc
 
-        rasters = _render_pages(path, password, needs_raster, options.render_dpi)
+                with plumber, _quiet_pypdf():
+                    for index, plumber_page in enumerate(plumber.pages):
+                        native = _pdfium_page(pdfium_doc, index)
+                        page = self._build_page(
+                            index, plumber_page, reader, options, document, pdfium_page=native
+                        )
+                        document.pages.append(page)
+                        if len(needs_raster) < options.max_render_pages and self._needs_raster(
+                            page, options
+                        ):
+                            needs_raster.append(index)
+                        _release(plumber_page)
+                        _close(native)
+            else:
+                page_count = len(pdfium_doc) if pdfium_doc is not None else len(reader.pages)
+                with _quiet_pypdf():
+                    for index in range(page_count):
+                        native = _pdfium_page(pdfium_doc, index)
+                        page = self._build_page(
+                            index, None, reader, options, document, pdfium_page=native
+                        )
+                        document.pages.append(page)
+                        if len(needs_raster) < options.max_render_pages and self._needs_raster(
+                            page, options
+                        ):
+                            needs_raster.append(index)
+                        _close(native)
+
+            rasters = _render_pages(
+                path, password, needs_raster, options.render_dpi, pdfium_doc=pdfium_doc
+            )
+        finally:
+            _close(pdfium_doc)
         for index, image in rasters.items():
             document.pages[index].raster = image
 
         self._apply_ocr(document, options, ocr_module)
+        self._apply_picture_ocr(document, options, ocr_module)
         self._apply_ocr_compare(document, options, ocr_module)
         self._apply_second_engines(document, options)
         _warn_of_pictures(document, options)
@@ -621,7 +655,7 @@ class PdfLoader:
             return True
         thin_text = len(page.text.strip()) < options.ocr_min_chars
         image_heavy = page.image_area_pt > 0.4 * page.area_pt if page.area_pt else False
-        return thin_text or image_heavy
+        return thin_text or image_heavy or _has_pictures(page, options)
 
     def _build_page(
         self,
@@ -632,9 +666,18 @@ class PdfLoader:
         document: Document,
         pdfium_page: Any = None,
     ) -> Page:
-        width = float(plumber_page.width or 0.0)
-        height = float(plumber_page.height or 0.0)
-        rotation = int(getattr(plumber_page, "rotation", 0) or 0)
+        if plumber_page is not None:
+            width = float(plumber_page.width or 0.0)
+            height = float(plumber_page.height or 0.0)
+            rotation = int(getattr(plumber_page, "rotation", 0) or 0)
+        elif pdfium_page is not None:
+            width, height = (float(v) for v in pdfium_page.get_size())
+            rotation = int(pdfium_page.get_rotation() or 0)
+        else:
+            box = reader.pages[index].mediabox
+            width = float(box.width or 0.0)
+            height = float(box.height or 0.0)
+            rotation = int(getattr(reader.pages[index], "rotation", 0) or 0)
 
         page = Page(number=index + 1, width_pt=width, height_pt=height, rotation=rotation)
 
@@ -654,31 +697,33 @@ class PdfLoader:
         # Word geometry from the extractor that was kept. The alignment table
         # pass reuses it.
         words: list[Any] = []
-        if kept.granularity == "word":
+        if plumber_page is not None and kept.granularity == "word":
             try:
                 words = plumber_page.extract_words() or []
             except Exception:
                 words = []
 
-        try:
-            for image in plumber_page.images or []:
-                srcsize = image.get("srcsize") or (None, None)
-                page.image_blocks.append(
-                    ImageBlock(
-                        bbox=_rect_from(image),
-                        width_px=int(srcsize[0]) if srcsize[0] else None,
-                        height_px=int(srcsize[1]) if srcsize[1] else None,
+        if plumber_page is not None:
+            try:
+                for image in plumber_page.images or []:
+                    srcsize = image.get("srcsize") or (None, None)
+                    page.image_blocks.append(
+                        ImageBlock(
+                            bbox=_rect_from(image),
+                            width_px=int(srcsize[0]) if srcsize[0] else None,
+                            height_px=int(srcsize[1]) if srcsize[1] else None,
+                        )
                     )
-                )
-        except Exception as exc:
-            page.notes.append(f"image geometry unavailable: {exc}")
+            except Exception as exc:
+                page.notes.append(f"image geometry unavailable: {exc}")
 
         page.raw_chars = kept.raw_chars
-        try:
-            # Fonts come from the file, whichever extractor was used.
-            page.fonts = {str(c["fontname"]) for c in plumber_page.chars if c.get("fontname")}
-        except Exception:
-            page.fonts = set()
+        if plumber_page is not None:
+            try:
+                # Fonts come from the file, whichever extractor was used.
+                page.fonts = {str(c["fontname"]) for c in plumber_page.chars if c.get("fontname")}
+            except Exception:
+                page.fonts = set()
 
         # Only the extractor that was kept gets to speak for the page. Reading
         # tables through pdfplumber while the report is built from pdfium would
@@ -686,7 +731,7 @@ class PdfLoader:
         # that choosing it was meant to save.
         engine = extractor_by_id(options.extractor)
         reads_tables = engine is None or engine.provides_tables
-        if options.extract_tables and reads_tables:
+        if plumber_page is not None and options.extract_tables and reads_tables:
             try:
                 found = [
                     (info, table)
@@ -751,6 +796,40 @@ class PdfLoader:
             page.ocr_seconds = ocr_module.last_seconds()
 
     @staticmethod
+    def _apply_picture_ocr(document: Document, options: IngestOptions, ocr_module: Any) -> None:
+        """Read the pictures on pages that have text, and add what they say after it."""
+        if not (options.ocr and options.ocr_pictures) or not ocr_module.available():
+            return
+        for page in document.pages:
+            if page.text_source != "native" or page.raster is None:
+                continue
+            if not _has_pictures(page, options):
+                continue
+            scale = page.raster.width / page.width_pt if page.width_pt else 0.0
+            if scale <= 0 or page.rotation:
+                continue
+            found: list[str] = []
+            for block in page.image_blocks:
+                if block.bbox.area < options.picture_share * 0.1 * page.area_pt:
+                    continue
+                box = (
+                    int(block.bbox.x0 * scale),
+                    int(block.bbox.y0 * scale),
+                    int(block.bbox.x1 * scale),
+                    int(block.bbox.y1 * scale),
+                )
+                try:
+                    read = ocr_module.run(page.raster.crop(box))
+                except Exception as exc:
+                    page.notes.append(f"picture OCR failed: {exc}")
+                    continue
+                if read.text.strip():
+                    found.append(read.text.strip())
+            if found:
+                page.picture_text = "\n\n".join(found)
+                page.text = f"{page.text.rstrip()}\n\n{page.picture_text}"
+
+    @staticmethod
     def _apply_ocr(document: Document, options: IngestOptions, ocr_module: Any) -> None:
         candidates = [
             page
@@ -806,6 +885,18 @@ PICTURE_SHARE = 0.25
 """Share of a page that pictures must cover for the loader to say they went unread."""
 
 
+def _has_pictures(page: Page, options: IngestOptions) -> bool:
+    """Whether a page with a text layer holds pictures that cover enough of it to matter."""
+    return bool(
+        options.ocr
+        and options.ocr_pictures
+        and len(page.text.strip()) >= options.ocr_min_chars
+        and page.area_pt > 0
+        and coverage_fraction([b.bbox for b in page.image_blocks], page.width_pt, page.height_pt)
+        >= options.picture_share
+    )
+
+
 def _warn_of_pictures(document: Document, options: IngestOptions) -> None:
     """Say which pages with a text layer hold pictures whose content the text layer lacks.
 
@@ -816,6 +907,7 @@ def _warn_of_pictures(document: Document, options: IngestOptions) -> None:
         page.number
         for page in document.pages
         if len(page.text.strip()) >= options.ocr_min_chars
+        and not page.picture_text
         and page.area_pt > 0
         and coverage_fraction([b.bbox for b in page.image_blocks], page.width_pt, page.height_pt)
         >= PICTURE_SHARE

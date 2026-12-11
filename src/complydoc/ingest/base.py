@@ -8,6 +8,7 @@ estimation, readiness signals and the sensitive data scan all consume the
 from __future__ import annotations
 
 import hashlib
+import zipfile
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -31,8 +32,13 @@ __all__ = [
     "TableInfo",
     "TextBlock",
     "TextSource",
+    "check_zip_archive",
     "sha256_of",
 ]
+
+MAX_ZIP_ENTRIES = 10_000
+MAX_ZIP_PART_BYTES = 50 * 1024 * 1024
+MAX_ZIP_TOTAL_BYTES = 512 * 1024 * 1024
 
 
 class DocumentFormat(StrEnum):
@@ -184,6 +190,8 @@ class Page:
     """
     ocr_confidence: float | None = None
     """The engine's mean confidence in what it read, 0 to 1. None if it did not run."""
+    picture_text: str = ""
+    """What OCR read in pictures on a page that has a text layer; already in `text`."""
     ocr_seconds: float | None = None
     """How long OCR took on this page, on the machine that ran it. None if it did not run."""
     invisible_text_share: float | None = None
@@ -291,11 +299,24 @@ class IngestOptions:
     """Run local OCR on pages with no usable text layer."""
     ocr_min_chars: int = 40
     """Below this many native characters, a page counts as having no text layer."""
+    ocr_pictures: bool = False
+    """With `ocr`, also read the pictures on pages that have a text layer.
+
+    A table or a figure caption drawn as an image is not in the text layer, and OCR otherwise
+    only runs on pages with no text. Each picture covering at least `picture_share` of the
+    page is read, and what it says is added after the page's own text. The text layer is
+    never changed.
+    """
+    picture_share: float = 0.25
+    """Share of the page the pictures cover for it to count as holding picture content."""
     render_dpi: int = 150
     """Resolution used when rasterising a page for OCR or skew measurement."""
     max_render_pages: int = 50
     """Cap on how many pages of one document are rasterised, to bound memory."""
     extract_tables: bool = True
+    extract_layout: bool = True
+    """Extract word/image geometry and fonts via pdfplumber. Skipping this when a non-plumber
+    extractor (e.g. pdfium) is chosen avoids parsing the PDF with pdfminer.six."""
     extractor: str = "complydoc"
     """Which extractor's output the report is built from."""
     compare_extractors: tuple[str, ...] = ()
@@ -333,3 +354,36 @@ def sha256_of(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def check_zip_archive(
+    path_or_archive: Path | zipfile.ZipFile,
+    *,
+    max_entries: int | None = None,
+    max_part_bytes: int | None = None,
+    max_total_bytes: int | None = None,
+) -> None:
+    """Reject zip bombs before an Office parser decompresses the archive."""
+    entries_limit = MAX_ZIP_ENTRIES if max_entries is None else max_entries
+    part_limit = MAX_ZIP_PART_BYTES if max_part_bytes is None else max_part_bytes
+    total_limit = MAX_ZIP_TOTAL_BYTES if max_total_bytes is None else max_total_bytes
+    if isinstance(path_or_archive, zipfile.ZipFile):
+        infos = path_or_archive.infolist()
+    else:
+        try:
+            with zipfile.ZipFile(path_or_archive) as archive:
+                infos = archive.infolist()
+        except (zipfile.BadZipFile, OSError) as exc:
+            raise LoaderError(f"not a valid zip archive: {exc}") from exc
+
+    if len(infos) > entries_limit:
+        raise LoaderError(f"archive has {len(infos)} entries, exceeding the {entries_limit} limit")
+    total = 0
+    for info in infos:
+        if info.file_size > part_limit:
+            limit_mb = max(1, part_limit // (1024 * 1024))
+            raise LoaderError(f"{info.filename} expands beyond the {limit_mb} MB part limit")
+        total += info.file_size
+        if total > total_limit:
+            limit_mb = max(1, total_limit // (1024 * 1024))
+            raise LoaderError(f"archive expands beyond the {limit_mb} MB total limit")

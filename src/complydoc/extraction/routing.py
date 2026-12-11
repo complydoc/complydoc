@@ -44,6 +44,7 @@ import logging
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from typing import Any
 
 from complydoc.config.schema import RoutingConfig
 from complydoc.ingest.base import Document, DocumentFormat, Page
@@ -279,7 +280,12 @@ def _page_route(page: Page, settings: RoutingConfig) -> tuple[str, str]:
 
 
 def _choose_reader(
-    document: Document, page: Page, route: str, settings: RoutingConfig
+    document: Document,
+    page: Page,
+    route: str,
+    settings: RoutingConfig,
+    *,
+    pdf: Any | None = None,
 ) -> tuple[str, str, str] | None:
     """The reader for `page`, its route and the reason, or None to leave the page to the rules.
 
@@ -294,7 +300,7 @@ def _choose_reader(
     )
 
     try:
-        image = thumbnail(document.path, page.number - 1)
+        image = thumbnail(document.path, page.number - 1, pdf=pdf)
     except Exception as exc:  # a page pdfium cannot draw keeps the rules' route
         _log.debug("No thumbnail for %s page %d: %s", document.path, page.number, exc)
         return None
@@ -320,20 +326,32 @@ def plan_routes(document: Document, settings: RoutingConfig | None = None) -> Do
     """The route each page of `document` needs, with the reason for each."""
     settings = settings or RoutingConfig()
     choose = settings.vision and bool(settings.readers) and document.format == DocumentFormat.PDF
+    pdf: Any | None = None
+    if choose and document.pages:
+        try:
+            import pypdfium2 as pdfium
+
+            pdf = pdfium.PdfDocument(str(document.path))
+        except Exception as exc:
+            _log.debug("Could not open %s for thumbnails: %s", document.path, exc)
     pages = []
-    for page in document.pages:
-        route, reason = _page_route(page, settings)
-        chosen = _choose_reader(document, page, route, settings) if choose else None
-        reader = None
-        if chosen is not None:
-            reader, route, reason = chosen
-        pages.append(
-            PageRoute(
-                number=page.number,
-                route=route,
-                reason=reason,
-                characters=len(page.text),
-                reader=reader,
+    try:
+        for page in document.pages:
+            route, reason = _page_route(page, settings)
+            chosen = _choose_reader(document, page, route, settings, pdf=pdf) if choose else None
+            reader = None
+            if chosen is not None:
+                reader, route, reason = chosen
+            pages.append(
+                PageRoute(
+                    number=page.number,
+                    route=route,
+                    reason=reason,
+                    characters=len(page.text),
+                    reader=reader,
+                )
             )
-        )
+    finally:
+        if pdf is not None:
+            pdf.close()
     return DocumentRouting(pages=pages)

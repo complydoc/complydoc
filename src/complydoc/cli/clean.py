@@ -34,6 +34,20 @@ def clean(
             help="PDFs only: render each page to an image, so no text layer survives.",
         ),
     ] = False,
+    redact: Annotated[
+        bool,
+        typer.Option(
+            "--redact",
+            help="PDFs only: black out detected identifiers on rasterised pages.",
+        ),
+    ] = False,
+    certificate: Annotated[
+        Path | None,
+        typer.Option(
+            "--certificate",
+            help="Write a compliance certificate (.json or .html) with file hashes and counts.",
+        ),
+    ] = None,
     show: Annotated[
         bool,
         typer.Option("--show", help="List what each copy changed, and where it was."),
@@ -61,9 +75,17 @@ def clean(
         errors.print(f"[bold red]Nothing to copy[/] in {source}")
         raise typer.Exit(2)
 
-    results = [clean_document(path, out, config, rasterise=rasterise) for path in paths]
+    results = [
+        clean_document(path, out, config, rasterise=rasterise, redact=redact) for path in paths
+    ]
     written = [result for result in results if result.written]
     skipped = [result for result in results if not result.written]
+
+    if certificate is not None:
+        from complydoc.cleaning.certificate import write_certificate
+
+        mode = "redact" if redact else ("rasterise" if rasterise else "mask")
+        write_certificate(results, certificate, mode=mode, offline_guarded=True)
 
     if quiet:
         return

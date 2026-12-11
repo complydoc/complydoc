@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11, <3.14"
 resolution-markers = [
     "python_full_version >= '3.13' and sys_platform == 'win32'",
@@ -788,6 +788,10 @@ notebook = [
 ocr = [
     { name = "rapidocr-onnxruntime" },
 ]
+onnx = [
+    { name = "onnxruntime" },
+    { name = "tokenizers" },
+]
 s3 = [
     { name = "boto3" },
 ]
@@ -848,6 +852,7 @@ requires-dist = [
     { name = "langchain-typesafe", marker = "extra == 'typesafe'", specifier = ">=0.0.1a3" },
     { name = "lxml", specifier = ">=5.0" },
     { name = "numpy", specifier = ">=1.26" },
+    { name = "onnxruntime", marker = "extra == 'onnx'", specifier = ">=1.19" },
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "pandas", marker = "extra == 'notebook'", specifier = ">=2.1" },
     { name = "pdfplumber", specifier = ">=0.11" },
@@ -863,11 +868,12 @@ requires-dist = [
     { name = "rich", specifier = ">=13.7" },
     { name = "spacy", marker = "extra == 'ner'", specifier = ">=3.7" },
     { name = "tiktoken", specifier = ">=0.7" },
+    { name = "tokenizers", marker = "extra == 'onnx'", specifier = ">=0.19" },
     { name = "torch", marker = "extra == 'multilingual-names'", specifier = ">=2.2" },
     { name = "transformers", marker = "extra == 'multilingual-names'", specifier = ">=4.40" },
     { name = "typer", specifier = ">=0.12" },
 ]
-provides-extras = ["assistant", "multilingual-names", "ner", "notebook", "ocr", "s3", "typesafe"]
+provides-extras = ["assistant", "multilingual-names", "ner", "notebook", "ocr", "onnx", "s3", "typesafe"]
 
 [package.metadata.requires-dev]
 dev = [

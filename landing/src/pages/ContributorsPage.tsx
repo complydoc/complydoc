@@ -99,6 +99,8 @@ export function ContributorsPage() {
                     alt=""
                     width={56}
                     height={56}
+                    loading="lazy"
+                    decoding="async"
                     className="size-14 shrink-0 rounded-full bg-muted"
                   />
                   <span className="flex min-w-0 flex-col gap-1 pt-1">

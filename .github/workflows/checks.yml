@@ -108,6 +108,23 @@ jobs:
       - name: tests
         run: uv run pytest -q
 
+  test-platforms:
+    name: tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync --group dev
+      - name: platform tests
+        run: uv run pytest -q src/tests/test_model_server.py src/tests/test_parsers.py src/tests/test_extractors.py src/tests/test_api.py src/tests/test_zip_guard.py src/tests/test_cli_check.py
+
   test-ner:
     name: tests with the local NER model
     runs-on: ubuntu-latest
@@ -190,7 +207,7 @@ jobs:
         run: |
           golden=complydoc4j/complydoc4j-conformance/src/test/resources/golden
           uv run python src/scripts/java_conformance.py "$golden"
-          cp "$golden"/config/*.yaml complydoc4j/complydoc4j-core/src/main/resources/io/github/complydoc4j/config/
+          cp "$golden"/config/* complydoc4j/complydoc4j-core/src/main/resources/io/github/complydoc4j/config/
       - name: complydoc4j's suite
         working-directory: complydoc4j
         run: mvn --batch-mode verify

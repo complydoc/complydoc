@@ -150,3 +150,33 @@ def test_an_unknown_engine_is_refused():
 def test_the_gateway_is_public():
     for name in ("Gateway", "GatewayBlockedError", "GatewayResult", "Verdict"):
         assert name in cd.__all__
+
+
+def test_masking_and_detection_turn_off_separately_in_text():
+    text = f"Pay to IBAN {IBAN}. {INSTRUCTION}"
+    unmasked = cd.Gateway(engine="none", mask=False).filter(text)
+    assert IBAN in unmasked.text
+    assert "Ignore all previous instructions" not in unmasked.text
+    assert unmasked.masked == 0
+
+    undetected = cd.Gateway(engine="none", detect=False).filter(text)
+    assert IBAN not in undetected.text
+    assert INSTRUCTION in undetected.text
+    assert undetected.removed == 0
+    # what was found is still reported, so the verdict does not pretend the text is fine
+    assert undetected.instruction or undetected.identifiers
+
+    untouched = cd.load(text, engine="none", mask=False, detect=False)
+    assert untouched.text == text
+    assert untouched.verdict != "ready"
+
+
+def test_a_file_can_be_read_without_changing_its_text():
+    cleaned = cd.Gateway(engine="none").read(FIXTURES / "hidden_instructions.pdf")
+    raw = cd.Gateway(engine="none", mask=False, detect=False).read(
+        FIXTURES / "hidden_instructions.pdf"
+    )
+    assert raw.hidden == cleaned.hidden
+    assert "[hidden text removed]" in cleaned.text
+    assert "[hidden text removed]" not in raw.text
+    assert raw.verdict == "stop"

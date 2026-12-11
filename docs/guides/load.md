@@ -31,6 +31,22 @@ it a vision model, below.
 instruction to a model, or that nothing could be read from. Other options (`engine`,
 `config`, `numbered`) are those of `cd.Gateway`, or pass `gateway=` to reuse one.
 
+## Turning masking and detection off
+
+Masking and taking out hidden text are separate, and each has its own switch:
+
+```python
+cd.load("report.pdf", mask=False)                 # identifiers stay; hidden text is taken out
+cd.load("report.pdf", detect=False)               # hidden text stays; identifiers are masked
+cd.load("report.pdf", mask=False, detect=False)   # the text as read, unchanged
+```
+
+With both off, `load` still chooses the reader for each page and runs OCR or your vision
+model, so it works as a router that does not touch the text. The result still counts what it
+found and gives its verdict, so `verdict` says `stop` for a document that held an instruction
+even though the instruction was left in. Keep that text away from a model unless you mean it
+to read it.
+
 ## Sending pages to a vision model
 
 By default every page is read offline, from its text layer or with local OCR. To have the

@@ -37,6 +37,7 @@ process to read them rather than loading a copy of the model: see
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import threading
@@ -44,6 +45,7 @@ from collections import OrderedDict
 from collections.abc import Sequence
 from functools import lru_cache
 from multiprocessing import parent_process
+from pathlib import Path
 from typing import Any
 
 from complydoc.config.schema import SensitiveConfig
@@ -119,6 +121,32 @@ def _load(model_name: str) -> Any:
 def _load_once(model_name: str) -> Any:
     requested = model_name
     model_name = downloads.resolve(model_name)
+    folder = Path(model_name)
+
+    from complydoc.utils.onnx_runtime import should_use_onnx
+
+    try:
+        use_onnx = should_use_onnx(folder)
+    except FileNotFoundError as exc:
+        raise DetectorUnavailableError(str(exc)) from exc
+
+    if use_onnx:
+        try:
+            cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+            id2label = cfg.get("id2label") or {}
+            tags = [str(id2label[str(i)]) for i in range(len(id2label))]
+            if _is_bioes(tags):
+                return _OnnxBioesReader(folder, tags)
+        except ImportError as exc:
+            raise DetectorUnavailableError(
+                f"the ONNX token classifier needs the optional extra ({extra_hint('onnx')})"
+            ) from exc
+        except Exception as exc:
+            raise DetectorUnavailableError(
+                f"the ONNX token classifier could not load {model_name!r}: "
+                f"{type(exc).__name__}: {exc}"
+            ) from exc
+
     # The offline switches are read once, as the library is imported, so these
     # only help when complydoc is the first thing to import it. Anything that
     # imported `transformers` earlier, which LangChain does, leaves the library
@@ -241,6 +269,26 @@ def _is_bioes(tags: Sequence[str]) -> bool:
     return any(_parse(tag)[0] in "ES" for tag in tags if _parse(tag)[1])
 
 
+@lru_cache(maxsize=16)
+def _viterbi_tables(
+    tags: tuple[str, ...],
+) -> tuple[
+    tuple[int, ...],
+    tuple[int, ...],
+    tuple[tuple[int, tuple[int, ...]], ...],
+    frozenset[int],
+]:
+    parsed = [_parse(tag) for tag in tags]
+    closed = tuple(k for k, (p, _) in enumerate(parsed) if p in "OES")
+    opening = tuple(k for k, (p, _) in enumerate(parsed) if p in "OBS")
+    inside = tuple(
+        (k, tuple(j for j, (q, other) in enumerate(parsed) if q in "BI" and other == label))
+        for k, (p, label) in enumerate(parsed)
+        if p in "IE"
+    )
+    return closed, opening, inside, frozenset(opening)
+
+
 def _viterbi(logprobs: Sequence[Sequence[float]], tags: Sequence[str]) -> list[int]:
     """The likeliest sequence of tags that is legal in BIOES.
 
@@ -252,25 +300,19 @@ def _viterbi(logprobs: Sequence[Sequence[float]], tags: Sequence[str]) -> list[i
     """
     if not logprobs:
         return []
-    parsed = [_parse(tag) for tag in tags]
-    closed = [k for k, (p, _) in enumerate(parsed) if p in "OES"]
-    opening = [k for k, (p, _) in enumerate(parsed) if p in "OBS"]
-    inside = {
-        k: [j for j, (q, other) in enumerate(parsed) if q in "BI" and other == label]
-        for k, (p, label) in enumerate(parsed)
-        if p in "IE"
-    }
+    closed, opening, inside, starts = _viterbi_tables(tuple(tags))
     impossible = float("-inf")
-    starts = set(opening)
     score = [lp if k in starts else impossible for k, lp in enumerate(logprobs[0])]
     back: list[list[int]] = []
+    n_tags = len(tags)
     for row in logprobs[1:]:
         best = max(closed, key=score.__getitem__)
-        step = [best] * len(tags)
-        new = [impossible] * len(tags)
+        best_score = score[best]
+        step = [best] * n_tags
+        new = [impossible] * n_tags
         for k in opening:
-            new[k] = score[best] + row[k]
-        for k, before in inside.items():
+            new[k] = best_score + row[k]
+        for k, before in inside:
             if before:
                 came = max(before, key=score.__getitem__)
                 step[k] = came
@@ -349,6 +391,62 @@ def _bioes_entities(
     ]
 
 
+class _OnnxBioesReader:
+    """Reads windows with an ONNX BIOES model, without importing torch or transformers."""
+
+    def __init__(self, folder: Path, tags: Sequence[str]) -> None:
+        from complydoc.utils.onnx_runtime import load_fast_tokenizer, load_onnx_session
+
+        self._sess, self._input_names = load_onnx_session(folder / "model.onnx")
+        self._tokenizer, self._pad_id, _, _ = load_fast_tokenizer(folder)
+        self.tags = list(tags)
+        cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+        limit = cfg.get("max_position_embeddings", 512)
+        self.max_length = limit if isinstance(limit, int) and limit <= 8192 else 512
+        self._tokenizer.enable_truncation(max_length=self.max_length)
+        card = folder / "veil_card.json"
+        self._temperature = (
+            float(json.loads(card.read_text(encoding="utf-8")).get("temperature", 1.0))
+            if card.is_file()
+            else 1.0
+        )
+
+    def __call__(
+        self, windows: Sequence[str], batch_size: int = _BATCH
+    ) -> list[list[dict[str, Any]]]:
+        import numpy as np
+
+        from complydoc.utils.onnx_runtime import log_softmax_np, run_onnx
+
+        if not windows:
+            return []
+        order = sorted(range(len(windows)), key=lambda i: len(windows[i]))
+        found: list[list[dict[str, Any]]] = [[] for _ in windows]
+        for first in range(0, len(order), batch_size):
+            idxs = order[first : first + batch_size]
+            batch = [windows[i] for i in idxs]
+            encs = self._tokenizer.encode_batch(batch, add_special_tokens=True)
+            longest = max(len(e.ids) for e in encs)
+            ids = np.full((len(encs), longest), self._pad_id, dtype=np.int64)
+            mask = np.zeros((len(encs), longest), dtype=np.int64)
+            for row_i, enc in enumerate(encs):
+                n = len(enc.ids)
+                ids[row_i, :n] = enc.ids
+                mask[row_i, :n] = 1
+            logits = run_onnx(self._sess, self._input_names, ids, mask)
+            logprobs = log_softmax_np(logits / self._temperature).tolist()
+            for orig_i, text, rows, enc in zip(idxs, batch, logprobs, encs, strict=True):
+                spans = enc.offsets
+                real = [i for i, (s, e) in enumerate(spans) if s < e]
+                found[orig_i] = _bioes_entities(
+                    text,
+                    [rows[i] for i in real],
+                    [(int(spans[i][0]), int(spans[i][1])) for i in real],
+                    self.tags,
+                )
+        return found
+
+
 class _BioesReader:
     """Reads windows with a BIOES model, called as the pipeline is called."""
 
@@ -365,9 +463,13 @@ class _BioesReader:
     ) -> list[list[dict[str, Any]]]:
         import torch
 
-        found: list[list[dict[str, Any]]] = []
-        for first in range(0, len(windows), batch_size):
-            batch = list(windows[first : first + batch_size])
+        if not windows:
+            return []
+        order = sorted(range(len(windows)), key=lambda i: len(windows[i]))
+        found: list[list[dict[str, Any]]] = [[] for _ in windows]
+        for first in range(0, len(order), batch_size):
+            idxs = order[first : first + batch_size]
+            batch = [windows[i] for i in idxs]
             encoded = self.tokenizer(
                 batch,
                 return_offsets_mapping=True,
@@ -378,18 +480,18 @@ class _BioesReader:
             )
             offsets = encoded.pop("offset_mapping").tolist()
             attention = encoded["attention_mask"].tolist()
-            with torch.no_grad():
+            with torch.inference_mode():
                 logits = self.model(**{k: v.to(self.device) for k, v in encoded.items()}).logits
             logprobs = torch.log_softmax(logits.float(), dim=-1).cpu().tolist()
-            for text, rows, spans, mask in zip(batch, logprobs, offsets, attention, strict=True):
+            for orig_i, text, rows, spans, mask in zip(
+                idxs, batch, logprobs, offsets, attention, strict=True
+            ):
                 real = [i for i, (s, e) in enumerate(spans) if mask[i] and s < e]
-                found.append(
-                    _bioes_entities(
-                        text,
-                        [rows[i] for i in real],
-                        [(int(spans[i][0]), int(spans[i][1])) for i in real],
-                        self.tags,
-                    )
+                found[orig_i] = _bioes_entities(
+                    text,
+                    [rows[i] for i in real],
+                    [(int(spans[i][0]), int(spans[i][1])) for i in real],
+                    self.tags,
                 )
         return found
 

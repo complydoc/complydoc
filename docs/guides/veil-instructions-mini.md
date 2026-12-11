@@ -26,6 +26,19 @@ by themselves; there is nothing to register. `complydoc doctor` says whether it 
 Without `transformers` and `torch` (the `multilingual-names` extra) it cannot load, and
 complydoc reads with the patterns alone.
 
+### Without PyTorch
+
+An INT8 ONNX build of the same model (about 350 MB) reads with ONNX Runtime on CPU and needs
+no PyTorch:
+
+```bash
+pip install "complydoc[onnx]"
+complydoc download-model veil-instructions-mini --onnx
+```
+
+It goes to the same folder. On the public instruction sets (deepset, jackhhao, neuralchemy,
+NotInject, LLMail-Inject, PromptShield) its recall and false alarms match the PyTorch model.
+
 ```python
 import complydoc as cd
 

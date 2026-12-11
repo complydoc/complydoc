@@ -18,6 +18,22 @@ financial-summary.pdf p1: 74 tokens (approximate)
   model, so some will have been missed
 ```
 
+## Pages with text and pictures
+
+OCR runs on pages that have no text layer. A page that has some text and also holds a picture,
+such as a table saved as an image, is read from its text layer alone, and the picture is not
+in the text. complydoc says so in the load warnings. To read those pictures too:
+
+```python
+result = cd.extract_text("report.pdf", ocr_pictures=True)
+# or, through the gateway and cd.load:
+doc = cd.load("report.pdf", ocr_pictures=True)
+```
+
+Each picture covering at least a quarter of the page is read, and what it says is added after
+the page's own text. The text layer is not changed, and a page read this way stays
+`native` in the report. It costs one OCR pass per such picture, so it is off by default.
+
 ## Warnings
 
 `result.warnings` is a list of `ExtractionWarning`. Five kinds:
