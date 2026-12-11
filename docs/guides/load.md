@@ -31,6 +31,14 @@ it a vision model, below.
 instruction to a model, or that nothing could be read from. Other options (`engine`,
 `config`, `numbered`) are those of `cd.Gateway`, or pass `gateway=` to reuse one.
 
+## Pages with text and pictures
+
+OCR runs on a page that has no text layer. A page with some text and a picture, such as a
+table saved as an image, is read from its text alone, and `load` warns that the picture was
+not read. `cd.load("report.pdf", ocr_pictures=True)` also reads each picture covering at
+least a quarter of the page with local OCR and adds what it says after the page's text. The
+text layer itself is never changed.
+
 ## Sending pages to a vision model
 
 By default every page is read offline, from its text layer or with local OCR. To have the
