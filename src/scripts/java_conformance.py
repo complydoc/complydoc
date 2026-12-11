@@ -527,6 +527,48 @@ def _clean(out: Path) -> None:
     (folder / "clean.json").write_text(json.dumps(answers, indent=2, ensure_ascii=False) + "\n")
 
 
+def _ledger(out: Path) -> None:
+    """Where values went: the reports above, and one pipeline report with a vector store, searched."""
+    import complydoc as cd
+    from complydoc.fingerprint import identifier_fingerprint
+
+    folder = out / "ledger"
+    reports = folder / "reports"
+    reports.mkdir(parents=True)
+    for report in sorted((out / "reports").glob("*.json")):
+        shutil.copyfile(report, reports / report.name)
+    iban = "PT50 0002 0123 1234 5678 9015 4"
+    fingerprint = identifier_fingerprint("iban", iban)
+    stage = {
+        "kind": "store",
+        "component": "Chroma",
+        "method": "add_documents",
+        "parent": None,
+        "hosts": ["api.example.com"],
+        "ids": ["doc-1", "doc-2", "/home/user/secret.pdf"],
+        "parameters": {"collection_name": "invoices"},
+        "identifiers": [{"fingerprint": fingerprint, "label": "IBAN", "masked": "•••• 9015 4", "occurrences": 2,
+                         "items": [0, 2]}],
+    }
+    pipeline = {
+        "run": {"schema_version": 28, "started_at": "2026-12-12T09:00:00+00:00", "target": "/work/invoices",
+                "context": {"commit": "abc123"}},
+        "documents": [],
+        "trace": {"name": "invoice-ingest", "kind": "pipeline", "stages": [
+            {"kind": "load", "component": "PyPDFLoader", "method": "load", "parent": None, "hosts": [],
+             "identifiers": [{"fingerprint": fingerprint, "label": "IBAN", "masked": "•••• 9015 4"}]},
+            stage,
+            {**stage, "ids": ["doc-3"], "identifiers": [{"fingerprint": fingerprint, "label": "IBAN",
+                                                         "masked": "•••• 9015 4", "occurrences": 1, "items": [0]}]},
+        ]},
+    }
+    (reports / "pipeline.json").write_text(json.dumps(pipeline, indent=2, ensure_ascii=False) + "\n")
+    answers: dict[str, object] = {}
+    for query in (iban, "gb29nwbk60161331926819", "no such value", fingerprint):
+        answers[query] = cd.find_value(query, reports).to_dict()
+    (folder / "ledger.json").write_text(json.dumps(answers, indent=2, ensure_ascii=False) + "\n")
+
+
 CLEANED = {
     "hidden_cells.xlsx",
     "hidden_mail.eml",
@@ -559,6 +601,7 @@ def main(target: str) -> None:
     for folder in ("config", "texts", "reports", "files", "clean"):
         shutil.rmtree(out / folder, ignore_errors=True)
         (out / folder).mkdir(parents=True)
+    shutil.rmtree(out / "ledger", ignore_errors=True)
     for name in ("sensitive.yaml", "hidden.yaml", "pricing.yaml", "model_prices.json", "readiness.yaml"):
         shutil.copyfile(CONFIG / name, out / "config" / name)
 
@@ -578,6 +621,7 @@ def main(target: str) -> None:
         _neutral(out / "reports" / f"{fixture.stem}.json")
     _files(out)
     _clean(out)
+    _ledger(out)
     print(f"{len(fixtures)} texts and {len(FILES) + len(EXISTING)} files written to {out}")
 
 
