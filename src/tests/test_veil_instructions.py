@@ -91,7 +91,7 @@ def test_registering_none_turns_it_off(downloaded):
     assert instructions.classifier_score(POLITE) is None
 
 
-def test_a_model_that_cannot_be_loaded_leaves_the_patterns_alone(tmp_path, monkeypatch):
+def test_a_model_that_cannot_be_loaded_leaves_the_patterns_alone(tmp_path, monkeypatch, caplog):
     monkeypatch.setenv("COMPLYDOC_HOME", str(tmp_path))
     folder = tmp_path / "models" / veil_instructions.MODEL
     folder.mkdir(parents=True)
@@ -101,8 +101,38 @@ def test_a_model_that_cannot_be_loaded_leaves_the_patterns_alone(tmp_path, monke
         raise OSError("no weights")
 
     monkeypatch.setattr(veil_instructions, "_read_with", broken)
-    assert veil_instructions.default_classifier() is None
+    with caplog.at_level("DEBUG", logger=veil_instructions.__name__):
+        assert veil_instructions.default_classifier() is None
     assert instructions.registered_classifier() is None
+    assert "could not load" in caplog.text
+
+
+def test_concurrent_read_with_loads_model_once(tmp_path, monkeypatch):
+    import threading
+    import time
+
+    calls = 0
+
+    class FakeReader:
+        def __init__(self, folder: Path) -> None:
+            nonlocal calls
+            time.sleep(0.05)
+            calls += 1
+            self.folder = folder
+
+    monkeypatch.setattr(veil_instructions, "ModelReader", FakeReader)
+    results: list[object] = []
+    threads = [
+        threading.Thread(target=lambda: results.append(veil_instructions._read_with(tmp_path)))
+        for _ in range(4)
+    ]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert calls == 1
+    assert len(results) == 4
+    assert len({id(r) for r in results}) == 1
 
 
 # --- cd.load -------------------------------------------------------------------

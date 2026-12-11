@@ -19,15 +19,17 @@ It runs inside the network guard and loads from the folder on disk only.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import threading
 from collections.abc import Callable
-from functools import lru_cache
 from multiprocessing import parent_process
 from pathlib import Path
 from typing import Any
 
 from complydoc.sensitive import downloads
+
+_log = logging.getLogger(__name__)
 
 __all__ = ["MODEL", "WINDOW", "ModelReader", "combine", "default_classifier"]
 
@@ -110,7 +112,6 @@ class ModelReader:
         return best
 
 
-@lru_cache(maxsize=1)
 def _patterns() -> Callable[[str], bool]:
     from complydoc.config.loader import load_config
     from complydoc.hidden.instructions import matcher_for
@@ -120,13 +121,18 @@ def _patterns() -> Callable[[str], bool]:
 
 
 _reader: tuple[Path, ModelReader] | None = None
+_reader_lock = threading.Lock()
 
 
 def _read_with(folder: Path) -> ModelReader:
     global _reader
-    if _reader is None or _reader[0] != folder:
-        _reader = (folder, ModelReader(folder))
-    return _reader[1]
+    current = _reader
+    if current is not None and current[0] == folder:
+        return current[1]
+    with _reader_lock:
+        if _reader is None or _reader[0] != folder:
+            _reader = (folder, ModelReader(folder))
+        return _reader[1]
 
 
 def default_classifier() -> Callable[[str], float] | None:
@@ -141,6 +147,7 @@ def default_classifier() -> Callable[[str], float] | None:
     try:
         reader = _read_with(folder)
     except Exception:
+        _log.debug("could not load %s from %s", MODEL, folder, exc_info=True)
         return None
     matches = _patterns()
 

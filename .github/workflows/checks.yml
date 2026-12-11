@@ -88,6 +88,8 @@ jobs:
         run: uv run ruff format --check src/complydoc src/tests src/scripts
       - name: mypy
         run: uv run mypy src/complydoc
+      - name: versions
+        run: uv run python src/scripts/bump_version.py --check
 
   test:
     name: tests (python ${{ matrix.python }})
