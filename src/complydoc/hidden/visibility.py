@@ -37,6 +37,7 @@ from __future__ import annotations
 import contextlib
 import ctypes
 import functools
+import logging
 import math
 import re
 from collections import Counter
@@ -47,6 +48,8 @@ from typing import Any
 import numpy as np
 
 from complydoc.config.schema import VisibilityConfig
+
+_log = logging.getLogger(__name__)
 
 __all__ = ["HiddenRun", "pdf_hidden_runs", "runs_from_chars"]
 
@@ -423,6 +426,7 @@ class _ImageCover:
         try:
             bitmap = self.image.get_bitmap(render=True, scale_to_original=False)
         except Exception:
+            _log.debug("could not render PDF image bitmap", exc_info=True)
             return None
         try:
             array = np.array(bitmap.to_numpy(), copy=True)
@@ -485,6 +489,7 @@ def _skipped_origin(obj: Any, config: VisibilityConfig) -> tuple[float, float] |
         left, bottom, _right, _top = obj.get_bounds()
         a, b, c, d, _e, _f = obj.get_matrix().get()
     except Exception:
+        _log.debug("could not read PDF text object bounds or matrix", exc_info=True)
         return None
     # The size the text is drawn at: its font size times the object's own scale. Its
     # box says nothing here, since an empty text object, which many PDFs carry on
@@ -505,6 +510,7 @@ def _visible_image_bounds(raw: Any, obj: Any) -> tuple[float, float, float, floa
     try:
         left, bottom, right, top = (float(value) for value in obj.get_bounds())
     except Exception:
+        _log.debug("could not read PDF image bounds", exc_info=True)
         return None
     if right <= left or top <= bottom:
         return None
@@ -517,6 +523,7 @@ def _visible_image_bounds(raw: Any, obj: Any) -> tuple[float, float, float, floa
     try:
         paths = int(raw.FPDFClipPath_CountPaths(clip))
     except Exception:
+        _log.debug("could not count PDF clip paths", exc_info=True)
         return (left, bottom, right, top)
     if paths <= 0:
         return (left, bottom, right, top)
@@ -538,6 +545,7 @@ def _clip_box(raw: Any, clip: Any, paths: int) -> tuple[float, float, float, flo
         try:
             segments = int(raw.FPDFClipPath_CountPathSegments(clip, path_index))
         except Exception:
+            _log.debug("could not count PDF clip path segments", exc_info=True)
             return None
         for segment_index in range(segments):
             segment = raw.FPDFClipPath_GetPathSegment(clip, path_index, segment_index)
@@ -692,6 +700,7 @@ def _tiny_segments(
     try:
         content = _pypdf_reader(str(path), password, path.stat().st_mtime_ns).pages[number - 1]
     except Exception:
+        _log.debug("could not open PDF page %d with pypdf", number, exc_info=True)
         return []
 
     found: list[tuple[float, float, str]] = []
@@ -708,6 +717,7 @@ def _tiny_segments(
     try:
         content.extract_text(visitor_text=visit)
     except Exception:
+        _log.debug("could not extract zero-size text on page %d", number, exc_info=True)
         return []
     return found
 
