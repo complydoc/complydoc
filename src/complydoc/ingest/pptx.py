@@ -26,6 +26,7 @@ from complydoc.ingest.base import (
     Page,
     Rect,
     TableInfo,
+    check_zip_archive,
     sha256_of,
 )
 from complydoc.ingest.registry import register
@@ -218,6 +219,7 @@ def _slide(
 
 def read_presentation(path: Path) -> Presentation:
     """Every slide's text, tables, pictures and notes, in presentation order."""
+    check_zip_archive(path)
     try:
         archive = zipfile.ZipFile(path)
     except (zipfile.BadZipFile, OSError) as exc:

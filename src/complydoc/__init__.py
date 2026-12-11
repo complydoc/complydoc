@@ -35,14 +35,30 @@ passed as `verify_with` — and the report names every host either one reached.
 
 from __future__ import annotations
 
+import importlib
+from typing import TYPE_CHECKING, Any
+
 # Before the import below, which reaches code that reads it back off this module.
 __version__ = "0.8.5"
 
-from complydoc import api as _api
-from complydoc.api import *  # noqa: F403
+if TYPE_CHECKING:
+    from complydoc.api import *  # noqa: F403
 
-# Written as `+=` rather than unpacked into the list: type checkers read that form, and
-# without it an editor reports every name below as unknown.
-__all__ = ["__version__"]
-__all__ += _api.__all__
-"""The public surface: everything `complydoc.api` exports, plus the version."""
+
+def __getattr__(name: str) -> Any:
+    if name == "__all__":
+        api = importlib.import_module("complydoc.api")
+        names = ["__version__", *api.__all__]
+        globals()["__all__"] = names
+        return names
+    api = importlib.import_module("complydoc.api")
+    if name in api.__all__:
+        value = getattr(api, name)
+        globals()[name] = value
+        return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    api = importlib.import_module("complydoc.api")
+    return sorted(set(globals()) | {"__version__", *api.__all__})

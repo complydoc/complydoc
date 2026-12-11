@@ -1,3 +1,9 @@
-# Files in assets/ carry a hash of their content in the name, so a browser can keep them for good.
+# Hashed assets are content-addressed and safe to cache forever.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
