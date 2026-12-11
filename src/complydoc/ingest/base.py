@@ -184,6 +184,8 @@ class Page:
     """
     ocr_confidence: float | None = None
     """The engine's mean confidence in what it read, 0 to 1. None if it did not run."""
+    picture_text: str = ""
+    """What OCR read in pictures on a page that has a text layer; already in `text`."""
     ocr_seconds: float | None = None
     """How long OCR took on this page, on the machine that ran it. None if it did not run."""
     invisible_text_share: float | None = None
@@ -291,6 +293,16 @@ class IngestOptions:
     """Run local OCR on pages with no usable text layer."""
     ocr_min_chars: int = 40
     """Below this many native characters, a page counts as having no text layer."""
+    ocr_pictures: bool = False
+    """With `ocr`, also read the pictures on pages that have a text layer.
+
+    A table or a figure caption drawn as an image is not in the text layer, and OCR otherwise
+    only runs on pages with no text. Each picture covering at least `picture_share` of the
+    page is read, and what it says is added after the page's own text. The text layer is
+    never changed.
+    """
+    picture_share: float = 0.25
+    """Share of the page the pictures cover for it to count as holding picture content."""
     render_dpi: int = 150
     """Resolution used when rasterising a page for OCR or skew measurement."""
     max_render_pages: int = 50

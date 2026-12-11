@@ -555,6 +555,7 @@ class PdfLoader:
             document.pages[index].raster = image
 
         self._apply_ocr(document, options, ocr_module)
+        self._apply_picture_ocr(document, options, ocr_module)
         self._apply_ocr_compare(document, options, ocr_module)
         self._apply_second_engines(document, options)
         _warn_of_pictures(document, options)
@@ -621,7 +622,7 @@ class PdfLoader:
             return True
         thin_text = len(page.text.strip()) < options.ocr_min_chars
         image_heavy = page.image_area_pt > 0.4 * page.area_pt if page.area_pt else False
-        return thin_text or image_heavy
+        return thin_text or image_heavy or _has_pictures(page, options)
 
     def _build_page(
         self,
@@ -751,6 +752,40 @@ class PdfLoader:
             page.ocr_seconds = ocr_module.last_seconds()
 
     @staticmethod
+    def _apply_picture_ocr(document: Document, options: IngestOptions, ocr_module: Any) -> None:
+        """Read the pictures on pages that have text, and add what they say after it."""
+        if not (options.ocr and options.ocr_pictures) or not ocr_module.available():
+            return
+        for page in document.pages:
+            if page.text_source != "native" or page.raster is None:
+                continue
+            if not _has_pictures(page, options):
+                continue
+            scale = page.raster.width / page.width_pt if page.width_pt else 0.0
+            if scale <= 0 or page.rotation:
+                continue
+            found: list[str] = []
+            for block in page.image_blocks:
+                if block.bbox.area < options.picture_share * 0.1 * page.area_pt:
+                    continue
+                box = (
+                    int(block.bbox.x0 * scale),
+                    int(block.bbox.y0 * scale),
+                    int(block.bbox.x1 * scale),
+                    int(block.bbox.y1 * scale),
+                )
+                try:
+                    read = ocr_module.run(page.raster.crop(box))
+                except Exception as exc:
+                    page.notes.append(f"picture OCR failed: {exc}")
+                    continue
+                if read.text.strip():
+                    found.append(read.text.strip())
+            if found:
+                page.picture_text = "\n\n".join(found)
+                page.text = f"{page.text.rstrip()}\n\n{page.picture_text}"
+
+    @staticmethod
     def _apply_ocr(document: Document, options: IngestOptions, ocr_module: Any) -> None:
         candidates = [
             page
@@ -806,6 +841,18 @@ PICTURE_SHARE = 0.25
 """Share of a page that pictures must cover for the loader to say they went unread."""
 
 
+def _has_pictures(page: Page, options: IngestOptions) -> bool:
+    """Whether a page with a text layer holds pictures that cover enough of it to matter."""
+    return bool(
+        options.ocr
+        and options.ocr_pictures
+        and len(page.text.strip()) >= options.ocr_min_chars
+        and page.area_pt > 0
+        and coverage_fraction([b.bbox for b in page.image_blocks], page.width_pt, page.height_pt)
+        >= options.picture_share
+    )
+
+
 def _warn_of_pictures(document: Document, options: IngestOptions) -> None:
     """Say which pages with a text layer hold pictures whose content the text layer lacks.
 
@@ -816,6 +863,7 @@ def _warn_of_pictures(document: Document, options: IngestOptions) -> None:
         page.number
         for page in document.pages
         if len(page.text.strip()) >= options.ocr_min_chars
+        and not page.picture_text
         and page.area_pt > 0
         and coverage_fraction([b.bbox for b in page.image_blocks], page.width_pt, page.height_pt)
         >= PICTURE_SHARE
