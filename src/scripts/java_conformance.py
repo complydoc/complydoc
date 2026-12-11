@@ -1,3 +1,4 @@
+# ruff: noqa: E501, RUF001
 """Write what complydoc4j is checked against: the Python package's own answers.
 
     uv run --group integrations python src/scripts/java_conformance.py <golden folder>
@@ -531,15 +532,23 @@ _TIER_TEXTS = {
     "prose": "The committee met on Tuesday to review the quarterly results and agreed that spending on "
     "infrastructure should rise by four percent next year. " * 12,
     "short": "Meeting moved to Friday at ten, room 3. Please confirm attendance by reply.",
-    "figures": "\n".join(f"{n:>6}  {n * 17 % 1000:>8}  {n * 31 % 9000:>9}  {n % 7}.{n % 10}" for n in range(1, 120)),
+    "figures": "\n".join(
+        f"{n:>6}  {n * 17 % 1000:>8}  {n * 31 % 9000:>9}  {n % 7}.{n % 10}" for n in range(1, 120)
+    ),
     "table": "| Region | Q1 | Q2 | Q3 |\n| --- | --- | --- | --- |\n"
     + "\n".join(f"| R{n} | {n * 3} | {n * 5} | {n * 7} |" for n in range(1, 40)),
-    "capitals": "TERMS AND CONDITIONS OF SALE\nSECTION 4 PAYMENT\nTHE BUYER SHALL PAY THE PRICE IN FULL. " * 6,
+    "capitals": "TERMS AND CONDITIONS OF SALE\nSECTION 4 PAYMENT\nTHE BUYER SHALL PAY THE PRICE IN FULL. "
+    * 6,
     "noise": "xq9 zz1 ?? ~~ ## qwe rty 7a7 bb##b q1 w2 e3 r4 t5 y6 u7 i8 o9 p0 " * 14,
-    "mixed": "Relatório anual 2025. Receitas: 1 234,56 EUR. Despesas: 987,65 EUR. Resultado: positivo.\n" * 15,
+    "mixed": "Relatório anual 2025. Receitas: 1 234,56 EUR. Despesas: 987,65 EUR. Resultado: positivo.\n"
+    * 15,
     "empty": "",
     "single_word": "Contrato",
-    "long": ("Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor. " * 4 + "\n") * 60,
+    "long": (
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor. " * 4
+        + "\n"
+    )
+    * 60,
     "cjk": "这是一个测试文档。它包含一些中文文字，用于检查路由。" * 20,
     "control": "\x01\x02 text \x03\x04\x05 broken \ufffd\ufffd mapped \ue000\ue001 font " * 12,
 }
@@ -568,10 +577,17 @@ def _tiers(out: Path) -> None:
         for tier in ("free", "economy", "balanced", "quality", "vision"):
             plan = plan_routes(document, RoutingConfig(tier=tier))
             answers[f"{source.name}:{tier}"] = [
-                {"number": p.number, "route": p.route, "reason": p.reason, "characters": p.characters}
+                {
+                    "number": p.number,
+                    "route": p.route,
+                    "reason": p.reason,
+                    "characters": p.characters,
+                }
                 for p in plan.pages
             ]
-    (out / "routing" / "tiers.json").write_text(json.dumps(answers, indent=2, ensure_ascii=False) + "\n")
+    (out / "routing" / "tiers.json").write_text(
+        json.dumps(answers, indent=2, ensure_ascii=False) + "\n"
+    )
 
 
 def _classifier_score(text: str) -> float:
@@ -613,7 +629,9 @@ def _classified(out: Path) -> None:
             )
     finally:
         register_instruction_classifier(None)
-    (folder / "classifier.json").write_text(json.dumps(answers, indent=2, ensure_ascii=False) + "\n")
+    (folder / "classifier.json").write_text(
+        json.dumps(answers, indent=2, ensure_ascii=False) + "\n"
+    )
 
 
 def _ledger(out: Path) -> None:
@@ -636,22 +654,58 @@ def _ledger(out: Path) -> None:
         "hosts": ["api.example.com"],
         "ids": ["doc-1", "doc-2", "/home/user/secret.pdf"],
         "parameters": {"collection_name": "invoices"},
-        "identifiers": [{"fingerprint": fingerprint, "label": "IBAN", "masked": "•••• 9015 4", "occurrences": 2,
-                         "items": [0, 2]}],
+        "identifiers": [
+            {
+                "fingerprint": fingerprint,
+                "label": "IBAN",
+                "masked": "•••• 9015 4",
+                "occurrences": 2,
+                "items": [0, 2],
+            }
+        ],
     }
     pipeline = {
-        "run": {"schema_version": 28, "started_at": "2026-12-12T09:00:00+00:00", "target": "/work/invoices",
-                "context": {"commit": "abc123"}},
+        "run": {
+            "schema_version": 28,
+            "started_at": "2026-12-12T09:00:00+00:00",
+            "target": "/work/invoices",
+            "context": {"commit": "abc123"},
+        },
         "documents": [],
-        "trace": {"name": "invoice-ingest", "kind": "pipeline", "stages": [
-            {"kind": "load", "component": "PyPDFLoader", "method": "load", "parent": None, "hosts": [],
-             "identifiers": [{"fingerprint": fingerprint, "label": "IBAN", "masked": "•••• 9015 4"}]},
-            stage,
-            {**stage, "ids": ["doc-3"], "identifiers": [{"fingerprint": fingerprint, "label": "IBAN",
-                                                         "masked": "•••• 9015 4", "occurrences": 1, "items": [0]}]},
-        ]},
+        "trace": {
+            "name": "invoice-ingest",
+            "kind": "pipeline",
+            "stages": [
+                {
+                    "kind": "load",
+                    "component": "PyPDFLoader",
+                    "method": "load",
+                    "parent": None,
+                    "hosts": [],
+                    "identifiers": [
+                        {"fingerprint": fingerprint, "label": "IBAN", "masked": "•••• 9015 4"}
+                    ],
+                },
+                stage,
+                {
+                    **stage,
+                    "ids": ["doc-3"],
+                    "identifiers": [
+                        {
+                            "fingerprint": fingerprint,
+                            "label": "IBAN",
+                            "masked": "•••• 9015 4",
+                            "occurrences": 1,
+                            "items": [0],
+                        }
+                    ],
+                },
+            ],
+        },
     }
-    (reports / "pipeline.json").write_text(json.dumps(pipeline, indent=2, ensure_ascii=False) + "\n")
+    (reports / "pipeline.json").write_text(
+        json.dumps(pipeline, indent=2, ensure_ascii=False) + "\n"
+    )
     answers: dict[str, object] = {}
     for query in (iban, "gb29nwbk60161331926819", "no such value", fingerprint):
         answers[query] = cd.find_value(query, reports).to_dict()
@@ -694,9 +748,17 @@ def main(target: str) -> None:
     shutil.rmtree(out / "classifier", ignore_errors=True)
     shutil.rmtree(out / "routing", ignore_errors=True)
     (out / "routing").mkdir(parents=True)
-    for name in ("sensitive.yaml", "hidden.yaml", "pricing.yaml", "model_prices.json", "readiness.yaml"):
+    for name in (
+        "sensitive.yaml",
+        "hidden.yaml",
+        "pricing.yaml",
+        "model_prices.json",
+        "readiness.yaml",
+    ):
         shutil.copyfile(CONFIG / name, out / "config" / name)
-    shutil.copyfile(CONFIG.parent / "extraction" / "reader_router.json", out / "config" / "reader_router.json")
+    shutil.copyfile(
+        CONFIG.parent / "extraction" / "reader_router.json", out / "config" / "reader_router.json"
+    )
 
     (out / "validators.json").write_text(json.dumps(_validators(), ensure_ascii=False) + "\n")
 
