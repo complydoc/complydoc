@@ -6,6 +6,16 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
+## [Unreleased]
+
+### Added
+
+- `ocr_pictures=True` on `cd.Gateway`, `cd.load` and `cd.extract_text` reads, with local OCR,
+  the pictures on pages that have a text layer, such as a table saved as an image, and adds
+  what they say after the page's text. Until now OCR ran only on pages with no text, so a table
+  in a picture on a page with a paragraph was left unread, with only a warning. Off by default;
+  the text layer is never changed.
+
 ## [0.8.5] — 2026-12-09
 
 ### Added
