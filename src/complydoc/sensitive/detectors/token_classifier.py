@@ -241,6 +241,26 @@ def _is_bioes(tags: Sequence[str]) -> bool:
     return any(_parse(tag)[0] in "ES" for tag in tags if _parse(tag)[1])
 
 
+@lru_cache(maxsize=16)
+def _viterbi_tables(
+    tags: tuple[str, ...],
+) -> tuple[
+    tuple[int, ...],
+    tuple[int, ...],
+    tuple[tuple[int, tuple[int, ...]], ...],
+    frozenset[int],
+]:
+    parsed = [_parse(tag) for tag in tags]
+    closed = tuple(k for k, (p, _) in enumerate(parsed) if p in "OES")
+    opening = tuple(k for k, (p, _) in enumerate(parsed) if p in "OBS")
+    inside = tuple(
+        (k, tuple(j for j, (q, other) in enumerate(parsed) if q in "BI" and other == label))
+        for k, (p, label) in enumerate(parsed)
+        if p in "IE"
+    )
+    return closed, opening, inside, frozenset(opening)
+
+
 def _viterbi(logprobs: Sequence[Sequence[float]], tags: Sequence[str]) -> list[int]:
     """The likeliest sequence of tags that is legal in BIOES.
 
@@ -252,25 +272,19 @@ def _viterbi(logprobs: Sequence[Sequence[float]], tags: Sequence[str]) -> list[i
     """
     if not logprobs:
         return []
-    parsed = [_parse(tag) for tag in tags]
-    closed = [k for k, (p, _) in enumerate(parsed) if p in "OES"]
-    opening = [k for k, (p, _) in enumerate(parsed) if p in "OBS"]
-    inside = {
-        k: [j for j, (q, other) in enumerate(parsed) if q in "BI" and other == label]
-        for k, (p, label) in enumerate(parsed)
-        if p in "IE"
-    }
+    closed, opening, inside, starts = _viterbi_tables(tuple(tags))
     impossible = float("-inf")
-    starts = set(opening)
     score = [lp if k in starts else impossible for k, lp in enumerate(logprobs[0])]
     back: list[list[int]] = []
+    n_tags = len(tags)
     for row in logprobs[1:]:
         best = max(closed, key=score.__getitem__)
-        step = [best] * len(tags)
-        new = [impossible] * len(tags)
+        best_score = score[best]
+        step = [best] * n_tags
+        new = [impossible] * n_tags
         for k in opening:
-            new[k] = score[best] + row[k]
-        for k, before in inside.items():
+            new[k] = best_score + row[k]
+        for k, before in inside:
             if before:
                 came = max(before, key=score.__getitem__)
                 step[k] = came
@@ -382,7 +396,7 @@ class _BioesReader:
             )
             offsets = encoded.pop("offset_mapping").tolist()
             attention = encoded["attention_mask"].tolist()
-            with torch.no_grad():
+            with torch.inference_mode():
                 logits = self.model(**{k: v.to(self.device) for k, v in encoded.items()}).logits
             logprobs = torch.log_softmax(logits.float(), dim=-1).cpu().tolist()
             for orig_i, text, rows, spans, mask in zip(

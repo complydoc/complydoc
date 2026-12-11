@@ -302,6 +302,9 @@ class IngestOptions:
     max_render_pages: int = 50
     """Cap on how many pages of one document are rasterised, to bound memory."""
     extract_tables: bool = True
+    extract_layout: bool = True
+    """Extract word/image geometry and fonts via pdfplumber. Skipping this when a non-plumber
+    extractor (e.g. pdfium) is chosen avoids parsing the PDF with pdfminer.six."""
     extractor: str = "complydoc"
     """Which extractor's output the report is built from."""
     compare_extractors: tuple[str, ...] = ()

@@ -416,26 +416,41 @@ def _open_pdfium(path: Path, password: str) -> Any:
         return None
 
 
-def _render_pages(path: Path, password: str, indices: list[int], dpi: int) -> dict[int, Any]:
+def _needs_plumber(options: IngestOptions) -> bool:
+    """Whether any requested extractor or layout/table pass needs pdfplumber."""
+    if options.extract_layout or options.extract_tables:
+        return True
+    wanted = [options.extractor, *options.compare_extractors]
+    return any(name not in ("pdfium", "pypdf") for name in wanted)
+
+
+def _render_pages(
+    path: Path,
+    password: str,
+    indices: list[int],
+    dpi: int,
+    pdfium_doc: Any = None,
+) -> dict[int, Any]:
     """Rasterise selected pages to greyscale PIL images."""
     if not indices:
         return {}
-    try:
-        import pypdfium2 as pdfium
-    except ImportError:  # pragma: no cover - a core dependency
-        return {}
-
     rendered: dict[int, Any] = {}
-    try:
-        pdf = pdfium.PdfDocument(str(path), password=password or None)
-    except (pdfium.PdfiumError, OSError):
-        return {}
+    owns_doc = pdfium_doc is None
+    if owns_doc:
+        try:
+            import pypdfium2 as pdfium
+        except ImportError:  # pragma: no cover - a core dependency
+            return {}
+        try:
+            pdfium_doc = pdfium.PdfDocument(str(path), password=password or None)
+        except (pdfium.PdfiumError, OSError):
+            return {}
     try:
         scale = dpi / 72.0
         for index in indices:
             page = bitmap = None
             try:
-                page = pdf[index]
+                page = pdfium_doc[index]
                 bitmap = page.render(scale=scale, grayscale=True)
                 # `convert` copies, so the picture outlives the bitmap it was read from.
                 rendered[index] = bitmap.to_pil().convert("L")
@@ -449,8 +464,8 @@ def _render_pages(path: Path, password: str, indices: list[int], dpi: int) -> di
                 _close(bitmap)
                 _close(page)
     finally:
-        with contextlib.suppress(Exception):
-            pdf.close()
+        if owns_doc:
+            _close(pdfium_doc)
     return rendered
 
 
@@ -524,33 +539,51 @@ class PdfLoader:
             return document
         self._read_document_metadata(reader, document)
 
-        try:
-            with _quiet_pypdf():
-                plumber = pdfplumber.open(str(path), password=password)
-        except Exception as exc:
-            raise LoaderError(f"pdfplumber could not open the file: {exc}") from exc
-
         # Opened once, and only when an extractor that reads through it was
         # asked for. The default run never touches it here.
         pdfium_doc = _open_pdfium(path, password) if _wants_pdfium(options) else None
-
         needs_raster: list[int] = []
-        with plumber, _quiet_pypdf():
-            for index, plumber_page in enumerate(plumber.pages):
-                native = _pdfium_page(pdfium_doc, index)
-                page = self._build_page(
-                    index, plumber_page, reader, options, document, pdfium_page=native
-                )
-                document.pages.append(page)
-                if len(needs_raster) < options.max_render_pages and self._needs_raster(
-                    page, options
-                ):
-                    needs_raster.append(index)
-                _release(plumber_page)
-                _close(native)
-        _close(pdfium_doc)
+        try:
+            if _needs_plumber(options):
+                try:
+                    with _quiet_pypdf():
+                        plumber = pdfplumber.open(str(path), password=password)
+                except Exception as exc:
+                    raise LoaderError(f"pdfplumber could not open the file: {exc}") from exc
 
-        rasters = _render_pages(path, password, needs_raster, options.render_dpi)
+                with plumber, _quiet_pypdf():
+                    for index, plumber_page in enumerate(plumber.pages):
+                        native = _pdfium_page(pdfium_doc, index)
+                        page = self._build_page(
+                            index, plumber_page, reader, options, document, pdfium_page=native
+                        )
+                        document.pages.append(page)
+                        if len(needs_raster) < options.max_render_pages and self._needs_raster(
+                            page, options
+                        ):
+                            needs_raster.append(index)
+                        _release(plumber_page)
+                        _close(native)
+            else:
+                page_count = len(pdfium_doc) if pdfium_doc is not None else len(reader.pages)
+                with _quiet_pypdf():
+                    for index in range(page_count):
+                        native = _pdfium_page(pdfium_doc, index)
+                        page = self._build_page(
+                            index, None, reader, options, document, pdfium_page=native
+                        )
+                        document.pages.append(page)
+                        if len(needs_raster) < options.max_render_pages and self._needs_raster(
+                            page, options
+                        ):
+                            needs_raster.append(index)
+                        _close(native)
+
+            rasters = _render_pages(
+                path, password, needs_raster, options.render_dpi, pdfium_doc=pdfium_doc
+            )
+        finally:
+            _close(pdfium_doc)
         for index, image in rasters.items():
             document.pages[index].raster = image
 
@@ -632,9 +665,18 @@ class PdfLoader:
         document: Document,
         pdfium_page: Any = None,
     ) -> Page:
-        width = float(plumber_page.width or 0.0)
-        height = float(plumber_page.height or 0.0)
-        rotation = int(getattr(plumber_page, "rotation", 0) or 0)
+        if plumber_page is not None:
+            width = float(plumber_page.width or 0.0)
+            height = float(plumber_page.height or 0.0)
+            rotation = int(getattr(plumber_page, "rotation", 0) or 0)
+        elif pdfium_page is not None:
+            width, height = (float(v) for v in pdfium_page.get_size())
+            rotation = int(pdfium_page.get_rotation() or 0)
+        else:
+            box = reader.pages[index].mediabox
+            width = float(box.width or 0.0)
+            height = float(box.height or 0.0)
+            rotation = int(getattr(reader.pages[index], "rotation", 0) or 0)
 
         page = Page(number=index + 1, width_pt=width, height_pt=height, rotation=rotation)
 
@@ -654,31 +696,33 @@ class PdfLoader:
         # Word geometry from the extractor that was kept. The alignment table
         # pass reuses it.
         words: list[Any] = []
-        if kept.granularity == "word":
+        if plumber_page is not None and kept.granularity == "word":
             try:
                 words = plumber_page.extract_words() or []
             except Exception:
                 words = []
 
-        try:
-            for image in plumber_page.images or []:
-                srcsize = image.get("srcsize") or (None, None)
-                page.image_blocks.append(
-                    ImageBlock(
-                        bbox=_rect_from(image),
-                        width_px=int(srcsize[0]) if srcsize[0] else None,
-                        height_px=int(srcsize[1]) if srcsize[1] else None,
+        if plumber_page is not None:
+            try:
+                for image in plumber_page.images or []:
+                    srcsize = image.get("srcsize") or (None, None)
+                    page.image_blocks.append(
+                        ImageBlock(
+                            bbox=_rect_from(image),
+                            width_px=int(srcsize[0]) if srcsize[0] else None,
+                            height_px=int(srcsize[1]) if srcsize[1] else None,
+                        )
                     )
-                )
-        except Exception as exc:
-            page.notes.append(f"image geometry unavailable: {exc}")
+            except Exception as exc:
+                page.notes.append(f"image geometry unavailable: {exc}")
 
         page.raw_chars = kept.raw_chars
-        try:
-            # Fonts come from the file, whichever extractor was used.
-            page.fonts = {str(c["fontname"]) for c in plumber_page.chars if c.get("fontname")}
-        except Exception:
-            page.fonts = set()
+        if plumber_page is not None:
+            try:
+                # Fonts come from the file, whichever extractor was used.
+                page.fonts = {str(c["fontname"]) for c in plumber_page.chars if c.get("fontname")}
+            except Exception:
+                page.fonts = set()
 
         # Only the extractor that was kept gets to speak for the page. Reading
         # tables through pdfplumber while the report is built from pdfium would
@@ -686,7 +730,7 @@ class PdfLoader:
         # that choosing it was meant to save.
         engine = extractor_by_id(options.extractor)
         reads_tables = engine is None or engine.provides_tables
-        if options.extract_tables and reads_tables:
+        if plumber_page is not None and options.extract_tables and reads_tables:
             try:
                 found = [
                     (info, table)
