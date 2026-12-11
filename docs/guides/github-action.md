@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: complydoc/complydoc@v0.8.5
+      - uses: complydoc/complydoc@v0.8.6
         with:
           path: documents
           policy: policy.yaml
@@ -51,7 +51,7 @@ of the package, edit it, and point `policy` at that file to use your own.
 | --- | --- | --- |
 | `policy` | required | The [policy file](policy.md), or a shipped pack: `finance`, `legal`, `hr` |
 | `path` | `.` | File or folder to check, from the repository root |
-| `version` | the tag | complydoc to install. Empty installs the version in the tag the action was used at (`@v0.8.5` installs 0.8.5), or the latest release for any other ref |
+| `version` | the tag | complydoc to install. Empty installs the version in the tag the action was used at (`@v0.8.6` installs 0.8.6), or the latest release for any other ref |
 | `extras` | `ocr` | Optional extras, comma separated. `multilingual-names` finds names in European languages and is a large download |
 | `args` | | More arguments for `complydoc check`, such as `--timeout 120` |
 | `comment` | `true` | Keep one comment on the pull request with the result |
@@ -98,7 +98,7 @@ check reads from:
       - run: >-
           uv run --no-project --with "complydoc[multilingual-names]"
           complydoc download-model veil-mini
-      - uses: complydoc/complydoc@v0.8.5
+      - uses: complydoc/complydoc@v0.8.6
         with:
           path: documents
           policy: policy.yaml
