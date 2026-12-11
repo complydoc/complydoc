@@ -342,7 +342,7 @@ def sha256_of(path: Path) -> str:
 
 
 def check_zip_archive(
-    path: Path,
+    path_or_archive: Path | zipfile.ZipFile,
     *,
     max_entries: int | None = None,
     max_part_bytes: int | None = None,
@@ -352,11 +352,14 @@ def check_zip_archive(
     entries_limit = MAX_ZIP_ENTRIES if max_entries is None else max_entries
     part_limit = MAX_ZIP_PART_BYTES if max_part_bytes is None else max_part_bytes
     total_limit = MAX_ZIP_TOTAL_BYTES if max_total_bytes is None else max_total_bytes
-    try:
-        with zipfile.ZipFile(path) as archive:
-            infos = archive.infolist()
-    except (zipfile.BadZipFile, OSError) as exc:
-        raise LoaderError(f"not a valid zip archive: {exc}") from exc
+    if isinstance(path_or_archive, zipfile.ZipFile):
+        infos = path_or_archive.infolist()
+    else:
+        try:
+            with zipfile.ZipFile(path_or_archive) as archive:
+                infos = archive.infolist()
+        except (zipfile.BadZipFile, OSError) as exc:
+            raise LoaderError(f"not a valid zip archive: {exc}") from exc
 
     if len(infos) > entries_limit:
         raise LoaderError(f"archive has {len(infos)} entries, exceeding the {entries_limit} limit")

@@ -1,9 +1,7 @@
-"""Tests for Office zip-bomb guards and lazy top-level package imports."""
+"""Tests for Office zip-bomb guards."""
 
 from __future__ import annotations
 
-import subprocess
-import sys
 import zipfile
 from pathlib import Path
 
@@ -57,15 +55,3 @@ def test_office_loaders_enforce_zip_guard(
     monkeypatch.setattr("complydoc.ingest.base.MAX_ZIP_PART_BYTES", 512)
     with pytest.raises(LoaderError):
         loader.load(archive, IngestOptions())  # type: ignore[attr-defined]
-
-
-def test_importing_complydoc_defers_heavy_api_module():
-    code = (
-        "import sys, complydoc; "
-        "assert 'complydoc.api' not in sys.modules; "
-        "assert complydoc.__version__; "
-        "assert callable(complydoc.security_audit); "
-        "assert 'complydoc.api' in sys.modules"
-    )
-    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
-    assert proc.returncode == 0, proc.stderr

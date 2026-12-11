@@ -219,7 +219,6 @@ def _slide(
 
 def read_presentation(path: Path) -> Presentation:
     """Every slide's text, tables, pictures and notes, in presentation order."""
-    check_zip_archive(path)
     try:
         archive = zipfile.ZipFile(path)
     except (zipfile.BadZipFile, OSError) as exc:
@@ -227,6 +226,7 @@ def read_presentation(path: Path) -> Presentation:
             "not a readable PowerPoint file; it may be encrypted or in the older .ppt format"
         ) from exc
     with archive:
+        check_zip_archive(archive)
         root = _xml(archive, "ppt/presentation.xml")
         size = root.find(f"{_P}sldSz")
         width_emu, height_emu = _emu(size, "cx") or 0, _emu(size, "cy") or 0
