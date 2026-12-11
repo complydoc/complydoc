@@ -41,4 +41,14 @@ for (const file of files) {
   writeFileSync(target, filled.replace('<div id="root"></div>', `<div id="root">${html}</div>`));
   console.log(`prerendered ${file} (${Math.round(html.length / 1024)} kB)`);
 }
+const urls = files
+  .map((file) => {
+    const route = file === "index.html" ? "" : file.replace(/index\.html$/, "");
+    return `  <url><loc>https://complydoc.io/${route}</loc></url>`;
+  })
+  .join("\n");
+writeFileSync(
+  path.join(root, "dist/sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+);
 rmSync(path.join(root, "dist-ssr"), { recursive: true, force: true });

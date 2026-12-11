@@ -26,6 +26,7 @@ from complydoc.ingest.base import (
     Page,
     Rect,
     TableInfo,
+    check_zip_archive,
     sha256_of,
 )
 from complydoc.ingest.registry import register
@@ -225,6 +226,7 @@ def read_presentation(path: Path) -> Presentation:
             "not a readable PowerPoint file; it may be encrypted or in the older .ppt format"
         ) from exc
     with archive:
+        check_zip_archive(archive)
         root = _xml(archive, "ppt/presentation.xml")
         size = root.find(f"{_P}sldSz")
         width_emu, height_emu = _emu(size, "cx") or 0, _emu(size, "cy") or 0

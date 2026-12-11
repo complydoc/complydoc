@@ -8,6 +8,7 @@ estimation, readiness signals and the sensitive data scan all consume the
 from __future__ import annotations
 
 import hashlib
+import zipfile
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -31,8 +32,13 @@ __all__ = [
     "TableInfo",
     "TextBlock",
     "TextSource",
+    "check_zip_archive",
     "sha256_of",
 ]
+
+MAX_ZIP_ENTRIES = 10_000
+MAX_ZIP_PART_BYTES = 50 * 1024 * 1024
+MAX_ZIP_TOTAL_BYTES = 512 * 1024 * 1024
 
 
 class DocumentFormat(StrEnum):
@@ -333,3 +339,36 @@ def sha256_of(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def check_zip_archive(
+    path_or_archive: Path | zipfile.ZipFile,
+    *,
+    max_entries: int | None = None,
+    max_part_bytes: int | None = None,
+    max_total_bytes: int | None = None,
+) -> None:
+    """Reject zip bombs before an Office parser decompresses the archive."""
+    entries_limit = MAX_ZIP_ENTRIES if max_entries is None else max_entries
+    part_limit = MAX_ZIP_PART_BYTES if max_part_bytes is None else max_part_bytes
+    total_limit = MAX_ZIP_TOTAL_BYTES if max_total_bytes is None else max_total_bytes
+    if isinstance(path_or_archive, zipfile.ZipFile):
+        infos = path_or_archive.infolist()
+    else:
+        try:
+            with zipfile.ZipFile(path_or_archive) as archive:
+                infos = archive.infolist()
+        except (zipfile.BadZipFile, OSError) as exc:
+            raise LoaderError(f"not a valid zip archive: {exc}") from exc
+
+    if len(infos) > entries_limit:
+        raise LoaderError(f"archive has {len(infos)} entries, exceeding the {entries_limit} limit")
+    total = 0
+    for info in infos:
+        if info.file_size > part_limit:
+            limit_mb = max(1, part_limit // (1024 * 1024))
+            raise LoaderError(f"{info.filename} expands beyond the {limit_mb} MB part limit")
+        total += info.file_size
+        if total > total_limit:
+            limit_mb = max(1, total_limit // (1024 * 1024))
+            raise LoaderError(f"archive expands beyond the {limit_mb} MB total limit")

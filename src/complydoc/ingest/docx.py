@@ -21,6 +21,7 @@ from complydoc.ingest.base import (
     LoaderError,
     Page,
     TableInfo,
+    check_zip_archive,
     sha256_of,
 )
 from complydoc.ingest.registry import register
@@ -93,6 +94,7 @@ class DocxLoader:
             page_count_known=False,
         )
 
+        check_zip_archive(path)
         try:
             source = docx.Document(str(path))
         except (PackageNotFoundError, ValueError, KeyError) as exc:
