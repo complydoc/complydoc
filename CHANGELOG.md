@@ -8,21 +8,45 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.6] — 2026-12-11
+
 ### Added
 
+- Veil 1 Mini and Veil Instructions Mini as INT8 ONNX builds that read on a CPU without
+  PyTorch. `complydoc download-model veil-mini --onnx` (about 305 MB) and
+  `complydoc download-model veil-instructions-mini --onnx` (about 350 MB) install into the same
+  folder as the PyTorch builds, so nothing else changes; `pip install "complydoc[onnx]"` adds
+  ONNX Runtime. On the public benchmarks they score within 0.3 points F1 of the PyTorch models
+  (names) and match their recall and false alarms (instructions). `COMPLYDOC_MODEL_BACKEND`
+  (`auto`, `onnx`, `torch`) picks the backend.
+- `complydoc clean --redact` paints solid boxes over the identifiers it finds in a PDF and
+  rebuilds the file with no text layer and no metadata; `--certificate PATH` writes a JSON or
+  printable HTML certificate with the hashes of the source and the output, the time, the offline
+  guard and the counts per category, and never the values.
+- `.eml` files are read with their attachments (PDF, Office, HTML, text and nested `.eml`, up to
+  three levels and 50 MB each), appended as pages.
+- Team governance for `cd.Gateway` and `complydoc mcp`: a managed policy
+  (`COMPLYDOC_MANAGED_POLICY`) that can block on instructions, sensitive data, unread pages or
+  labels, and an append-only audit log (`COMPLYDOC_AUDIT_LOG`) that records no text and no values.
+- `mask=False` and `detect=False` on `cd.load` and `cd.Gateway` turn masking and the taking
+  out of hidden or instruction-like text off, each on its own. With both off the text comes
+  back as read, and the result still counts what was found and gives its verdict.
 - `ocr_pictures=True` on `cd.Gateway`, `cd.load` and `cd.extract_text` reads, with local OCR,
   the pictures on pages that have a text layer, such as a table saved as an image, and adds
   what they say after the page's text. Until now OCR ran only on pages with no text, so a table
   in a picture on a page with a paragraph was left unread, with only a warning. Off by default;
   the text layer is never changed.
 
+### Changed
+
+- Faster reading: instruction passages are scored in batches and by length, a PDF is opened once
+  per router pass, model windows are sorted, and the viewer serves gzip. Loading a package no
+  longer imports every module. Office files are checked for zip bombs.
+
 ## [0.8.5] — 2026-12-09
 
 ### Added
 
-- `mask=False` and `detect=False` on `cd.load` and `cd.Gateway` turn masking and the taking
-  out of hidden or instruction-like text off, each on its own. With both off the text comes
-  back as read, and the result still counts what was found and gives its verdict.
 - Veil Instructions Mini finds text written as instructions to an AI model that no pattern
   matches. `complydoc download-model veil-instructions-mini` fetches it once (about 520 MB,
   Apache-2.0, checked against a SHA-256). Once it is on the machine, `cd.load`, `cd.Gateway`,
