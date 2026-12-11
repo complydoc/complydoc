@@ -190,7 +190,7 @@ jobs:
         run: |
           golden=complydoc4j/complydoc4j-conformance/src/test/resources/golden
           uv run python src/scripts/java_conformance.py "$golden"
-          cp "$golden"/config/*.yaml complydoc4j/complydoc4j-core/src/main/resources/io/github/complydoc4j/config/
+          cp "$golden"/config/* complydoc4j/complydoc4j-core/src/main/resources/io/github/complydoc4j/config/
       - name: complydoc4j's suite
         working-directory: complydoc4j
         run: mvn --batch-mode verify
