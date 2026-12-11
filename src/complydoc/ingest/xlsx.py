@@ -14,6 +14,7 @@ from complydoc.ingest.base import (
     LoaderError,
     Page,
     TableInfo,
+    check_zip_archive,
     sha256_of,
 )
 from complydoc.ingest.registry import register
@@ -31,6 +32,7 @@ class XlsxLoader:
             page_count_known=False,
         )
 
+        check_zip_archive(path)
         try:
             workbook = openpyxl.load_workbook(
                 str(path), read_only=False, data_only=True, keep_links=False
