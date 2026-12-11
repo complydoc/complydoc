@@ -7,7 +7,7 @@ complydoc4j's `scripts/update-golden.sh` runs this into its conformance module.
 Python is the reference. The Java version reads the same configuration files and has to
 give the same answers on the same input, so this writes, into one folder:
 
-- `config/`: the shipped `sensitive.yaml`, `hidden.yaml`, `pricing.yaml` and `model_prices.json`, which the Java version
+- `config/`: the shipped `sensitive.yaml`, `hidden.yaml`, `pricing.yaml`, `model_prices.json` and `readiness.yaml`, which the Java version
   loads as they are.
 - `validators.json`: every validator's verdict on every value in the Python validator
   tests, and on a few thousand generated ones.
@@ -512,7 +512,7 @@ def main(target: str) -> None:
     for folder in ("config", "texts", "reports", "files"):
         shutil.rmtree(out / folder, ignore_errors=True)
         (out / folder).mkdir(parents=True)
-    for name in ("sensitive.yaml", "hidden.yaml", "pricing.yaml", "model_prices.json"):
+    for name in ("sensitive.yaml", "hidden.yaml", "pricing.yaml", "model_prices.json", "readiness.yaml"):
         shutil.copyfile(CONFIG / name, out / "config" / name)
 
     (out / "validators.json").write_text(json.dumps(_validators(), ensure_ascii=False) + "\n")
