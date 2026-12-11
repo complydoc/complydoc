@@ -20,6 +20,9 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- `mask=False` and `detect=False` on `cd.load` and `cd.Gateway` turn masking and the taking
+  out of hidden or instruction-like text off, each on its own. With both off the text comes
+  back as read, and the result still counts what was found and gives its verdict.
 - Veil Instructions Mini finds text written as instructions to an AI model that no pattern
   matches. `complydoc download-model veil-instructions-mini` fetches it once (about 520 MB,
   Apache-2.0, checked against a SHA-256). Once it is on the machine, `cd.load`, `cd.Gateway`,

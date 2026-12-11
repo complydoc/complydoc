@@ -183,11 +183,15 @@ def read_document(
     config: Config,
     vision: VisionModel | None = None,
     *,
+    mask: bool = True,
+    detect: bool = True,
     ocr_pictures: bool = False,
 ) -> Reading:
     """A document audited, its identifiers masked and its hidden passages taken out.
 
     With `vision`, the pages routing sends to vision are read by it instead of their text layer.
+    `mask=False` leaves identifiers in the text and `detect=False` leaves hidden and instruction
+    passages in it; the findings are reported either way.
     """
     import complydoc as cd
 
@@ -233,7 +237,7 @@ def read_document(
 
     result = cd.extract_text(
         path,
-        mask=True,
+        mask=mask,
         config=config,
         ocr_pictures=ocr_pictures,
         _placed=placed,
@@ -247,7 +251,10 @@ def read_document(
         original, covered = placed.get(chunk.page, ("", []))
         here = stretches(chunk.page, original, covered)
         for (_, excerpt, _, _), length, whole_line in zip(
-            found.hidden, found.lengths, found.to_line_end, strict=True
+            found.hidden if detect else [],
+            found.lengths if detect else [],
+            found.to_line_end if detect else [],
+            strict=True,
         ):
             edits: list[tuple[int, int, int]] = []
             text, n = remove_passage(text, excerpt, length, edits, to_line_end=whole_line)
