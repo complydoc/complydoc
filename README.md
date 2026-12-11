@@ -69,8 +69,7 @@ Public benchmarks only, scored by their own scorers; the harness is in
 | Presidio | 56.5 | 15.5% |
 
 Limits: the router is trained and scored on ParseBench 2, on different files but similar
-documents. On olmOCR-bench, which it never trains on, it does no better than the plain rules.
-ParseBench 2 weights charts heavily, so a folder without charts gains less. Details are in the
+documents. ParseBench 2 weights charts heavily, so a folder without charts gains less. Details are in the
 [router study](benchmarks/router/README.md) and the
 [benchmarks page](https://complydoc.io/benchmarks/).
 
