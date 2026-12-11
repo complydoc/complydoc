@@ -178,10 +178,19 @@ class Reader:
         return self.gateway.reading(path)
 
 
-def read_document(path: Path, config: Config, vision: VisionModel | None = None) -> Reading:
+def read_document(
+    path: Path,
+    config: Config,
+    vision: VisionModel | None = None,
+    *,
+    mask: bool = True,
+    detect: bool = True,
+) -> Reading:
     """A document audited, its identifiers masked and its hidden passages taken out.
 
     With `vision`, the pages routing sends to vision are read by it instead of their text layer.
+    `mask=False` leaves identifiers in the text and `detect=False` leaves hidden and instruction
+    passages in it; the findings are reported either way.
     """
     import complydoc as cd
 
@@ -225,7 +234,7 @@ def read_document(path: Path, config: Config, vision: VisionModel | None = None)
         def before(document: Document) -> None:
             read_with_vision(document, config, vision)
 
-    result = cd.extract_text(path, mask=True, config=config, _placed=placed, _before_scan=before)
+    result = cd.extract_text(path, mask=mask, config=config, _placed=placed, _before_scan=before)
     removed = 0
     pages: list[tuple[int, str]] = []
     kept: list[Stretch] = []
@@ -234,7 +243,10 @@ def read_document(path: Path, config: Config, vision: VisionModel | None = None)
         original, covered = placed.get(chunk.page, ("", []))
         here = stretches(chunk.page, original, covered)
         for (_, excerpt, _, _), length, whole_line in zip(
-            found.hidden, found.lengths, found.to_line_end, strict=True
+            found.hidden if detect else [],
+            found.lengths if detect else [],
+            found.to_line_end if detect else [],
+            strict=True,
         ):
             edits: list[tuple[int, int, int]] = []
             text, n = remove_passage(text, excerpt, length, edits, to_line_end=whole_line)

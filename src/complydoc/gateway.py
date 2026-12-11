@@ -198,6 +198,10 @@ class Gateway:
     `cd.register_vision_model`. Without a model, every page is read from its text layer or
     OCR, offline.
 
+    `mask=False` leaves identifiers in the text and `detect=False` leaves hidden and
+    instruction-like passages in it, each on its own. The result still counts what it found and
+    gives its verdict, so the gateway can read and route a document without changing its text.
+
     A file is read once and kept until it changes, so reading the same document again is
     free. Both calls run offline.
     """
@@ -213,10 +217,16 @@ class Gateway:
         reveal_log: str | os.PathLike[str] | None = REVEAL_LOG,
         tier: str | None = None,
         vision: VisionModel | None = None,
+        mask: bool = True,
+        detect: bool = True,
     ) -> None:
         from complydoc.verification.vision import registered_vision_model
 
         self.block = block
+        self.mask = mask
+        """Whether identifiers are replaced in the text; findings are reported either way."""
+        self.detect = detect
+        """Whether hidden and instruction passages are taken out; findings are still reported."""
         self.tier = tier
         self.vision = vision or (registered_vision_model() if tier is not None else None)
         """The model that reads the pages routing sends to vision; None reads none."""
@@ -266,11 +276,17 @@ class Gateway:
             # Invisible characters out first, so `ig​nore previous instructions` is found.
             clean = strip_invisible(text)
             spans = instruction_spans(clean, config, rest_of_line=True)
-            for start, end in reversed(spans):
-                clean = clean[:start] + REMOVED + clean[end:]
+            if self.detect:
+                for start, end in reversed(spans):
+                    clean = clean[:start] + REMOVED + clean[end:]
+            else:
+                clean = text
             matches = scan_text(clean, config=config).matches
             placed: list[Placed] = []
             masked = mask_text(clean, config=config, _placed=placed)
+            if not self.mask:
+                masked = replace(masked, text=clean, masked=0)
+                placed = []
         found = stretches(None, clean, sorted(placed, key=lambda p: p.start))
         values = number([(None, masked.text)], found, config.sensitive.masking)
         identifiers = Counter(match.label for match in matches)
@@ -288,8 +304,8 @@ class Gateway:
                     text=values.marked(None, masked.text) if self.numbered else masked.text,
                     verdict=verdict,
                     masked=masked.masked,
-                    removed=len(spans),
-                    invisible=len(text) - len(strip_invisible(text)),
+                    removed=len(spans) if self.detect else 0,
+                    invisible=len(text) - len(strip_invisible(text)) if self.detect else 0,
                     identifiers=dict(sorted(identifiers.items())),
                     sensitive=tuple(sorted(sensitive)),
                     hidden=len(hidden),
@@ -333,7 +349,7 @@ class Gateway:
         kept = self._kept.get(path)
         if kept and kept[0] == stamp:
             return kept[1]
-        reading = read_document(path, self.config, self.vision)
+        reading = read_document(path, self.config, self.vision, mask=self.mask, detect=self.detect)
         self._kept[path] = (stamp, reading)
         return reading
 
