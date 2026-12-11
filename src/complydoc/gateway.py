@@ -41,6 +41,7 @@ from functools import wraps
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, ParamSpec
 
+from complydoc.governance import AuditLog, ManagedPolicy, load_managed_policy
 from complydoc.unmask import (
     REVEAL_LOG,
     Approve,
@@ -211,6 +212,8 @@ class Gateway:
         block: bool = False,
         numbered: bool = False,
         reveal_log: str | os.PathLike[str] | None = REVEAL_LOG,
+        audit_log: str | os.PathLike[str] | None = None,
+        managed_policy: ManagedPolicy | str | os.PathLike[str] | None = None,
         tier: str | None = None,
         vision: VisionModel | None = None,
     ) -> None:
@@ -229,6 +232,15 @@ class Gateway:
         """Whether masked values carry a number, `[#12 IBAN ••••]`, a model can ask for."""
         self.log = RevealLog(reveal_log)
         """Every request to `reveal`, without the values; None as the path keeps no log."""
+        audit_target = audit_log if audit_log is not None else os.environ.get("COMPLYDOC_AUDIT_LOG")
+        self.audit_log = AuditLog(audit_target)
+        """Optional JSONL trail of every `read`/`filter` call (set via `COMPLYDOC_AUDIT_LOG`)."""
+        self.managed_policy: ManagedPolicy | None = (
+            managed_policy
+            if isinstance(managed_policy, ManagedPolicy)
+            else load_managed_policy(managed_policy)
+        )
+        """Optional organisation policy enforced even when `block=False`."""
         self._values: OrderedDict[str, tuple[Values, str | None]] = OrderedDict()
         self.engine: str | None = None
         """The engine the gateway reads with, such as "Veil"; None for complydoc's own."""
@@ -297,7 +309,8 @@ class Gateway:
                     unscanned=tuple(sorted(masked.unscanned)),
                 ),
                 values,
-            )
+            ),
+            action="filter",
         )
 
     def read(self, path: str | os.PathLike[str]) -> GatewayResult:
@@ -305,7 +318,7 @@ class Gateway:
         target = Path(path).expanduser()
         reading = self.reading(target)
         result = _result(reading, str(target), self.numbered)
-        return self._passed(self._kept_values(result, reading.values))
+        return self._passed(self._kept_values(result, reading.values), action="read")
 
     def __call__(self, text: str) -> str:
         """The filtered text alone: `gateway(text)` where a function of text is wanted."""
@@ -372,8 +385,20 @@ class Gateway:
         spans = values.spans if self.numbered else ()
         return replace(result, key=key, spans=spans)
 
-    def _passed(self, result: GatewayResult) -> GatewayResult:
+    def _passed(self, result: GatewayResult, *, action: str = "filter") -> GatewayResult:
+        block_reason: str | None = None
         if self.block and (result.instruction or result.verdict == "unread"):
+            block_reason = "gateway:block"
+        elif self.managed_policy is not None:
+            block_reason = self.managed_policy.block_reason(result)
+        self.audit_log.record(
+            action=action,
+            result=result,
+            engine=self.engine,
+            blocked=block_reason is not None,
+            block_reason=block_reason,
+        )
+        if block_reason is not None:
             raise GatewayBlockedError(result)
         return result
 
