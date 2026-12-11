@@ -68,6 +68,7 @@ s3 = ["boto3>=1.28"]
 # Names in the languages these documents are written in. Heavier than `ner` by
 # an order of magnitude, and measurably better at them: see Detection accuracy.
 multilingual-names = ["transformers>=4.40", "torch>=2.2"]
+onnx = ["onnxruntime>=1.19", "tokenizers>=0.19"]
 # A hosted judgement service for passages that read as instructions to a model.
 # Off unless the caller asks for it: it sends text off the machine, which is the
 # one thing the rest of this tool is built not to do.
@@ -236,6 +237,10 @@ module = [
     "spacy.*",
     "torch.*",
     "transformers.*",
+    "onnxruntime",
+    "onnxruntime.*",
+    "tokenizers",
+    "tokenizers.*",
     "huggingface_hub",
     "huggingface_hub.*",
     "tiktoken.*",
