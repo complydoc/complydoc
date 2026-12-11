@@ -37,6 +37,7 @@ process to read them rather than loading a copy of the model: see
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import threading
@@ -44,6 +45,7 @@ from collections import OrderedDict
 from collections.abc import Sequence
 from functools import lru_cache
 from multiprocessing import parent_process
+from pathlib import Path
 from typing import Any
 
 from complydoc.config.schema import SensitiveConfig
@@ -119,6 +121,32 @@ def _load(model_name: str) -> Any:
 def _load_once(model_name: str) -> Any:
     requested = model_name
     model_name = downloads.resolve(model_name)
+    folder = Path(model_name)
+
+    from complydoc.utils.onnx_runtime import should_use_onnx
+
+    try:
+        use_onnx = should_use_onnx(folder)
+    except FileNotFoundError as exc:
+        raise DetectorUnavailableError(str(exc)) from exc
+
+    if use_onnx:
+        try:
+            cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+            id2label = cfg.get("id2label") or {}
+            tags = [str(id2label[str(i)]) for i in range(len(id2label))]
+            if _is_bioes(tags):
+                return _OnnxBioesReader(folder, tags)
+        except ImportError as exc:
+            raise DetectorUnavailableError(
+                f"the ONNX token classifier needs the optional extra ({extra_hint('onnx')})"
+            ) from exc
+        except Exception as exc:
+            raise DetectorUnavailableError(
+                f"the ONNX token classifier could not load {model_name!r}: "
+                f"{type(exc).__name__}: {exc}"
+            ) from exc
+
     # The offline switches are read once, as the library is imported, so these
     # only help when complydoc is the first thing to import it. Anything that
     # imported `transformers` earlier, which LangChain does, leaves the library
@@ -361,6 +389,62 @@ def _bioes_entities(
         for span in merged
         if any(ch.isalnum() for ch in text[span["start"] : span["end"]])
     ]
+
+
+class _OnnxBioesReader:
+    """Reads windows with an ONNX BIOES model, without importing torch or transformers."""
+
+    def __init__(self, folder: Path, tags: Sequence[str]) -> None:
+        from complydoc.utils.onnx_runtime import load_fast_tokenizer, load_onnx_session
+
+        self._sess, self._input_names = load_onnx_session(folder / "model.onnx")
+        self._tokenizer, self._pad_id, _, _ = load_fast_tokenizer(folder)
+        self.tags = list(tags)
+        cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+        limit = cfg.get("max_position_embeddings", 512)
+        self.max_length = limit if isinstance(limit, int) and limit <= 8192 else 512
+        self._tokenizer.enable_truncation(max_length=self.max_length)
+        card = folder / "veil_card.json"
+        self._temperature = (
+            float(json.loads(card.read_text(encoding="utf-8")).get("temperature", 1.0))
+            if card.is_file()
+            else 1.0
+        )
+
+    def __call__(
+        self, windows: Sequence[str], batch_size: int = _BATCH
+    ) -> list[list[dict[str, Any]]]:
+        import numpy as np
+
+        from complydoc.utils.onnx_runtime import log_softmax_np, run_onnx
+
+        if not windows:
+            return []
+        order = sorted(range(len(windows)), key=lambda i: len(windows[i]))
+        found: list[list[dict[str, Any]]] = [[] for _ in windows]
+        for first in range(0, len(order), batch_size):
+            idxs = order[first : first + batch_size]
+            batch = [windows[i] for i in idxs]
+            encs = self._tokenizer.encode_batch(batch, add_special_tokens=True)
+            longest = max(len(e.ids) for e in encs)
+            ids = np.full((len(encs), longest), self._pad_id, dtype=np.int64)
+            mask = np.zeros((len(encs), longest), dtype=np.int64)
+            for row_i, enc in enumerate(encs):
+                n = len(enc.ids)
+                ids[row_i, :n] = enc.ids
+                mask[row_i, :n] = 1
+            logits = run_onnx(self._sess, self._input_names, ids, mask)
+            logprobs = log_softmax_np(logits / self._temperature).tolist()
+            for orig_i, text, rows, enc in zip(idxs, batch, logprobs, encs, strict=True):
+                spans = enc.offsets
+                real = [i for i, (s, e) in enumerate(spans) if s < e]
+                found[orig_i] = _bioes_entities(
+                    text,
+                    [rows[i] for i in real],
+                    [(int(spans[i][0]), int(spans[i][1])) for i in real],
+                    self.tags,
+                )
+        return found
 
 
 class _BioesReader:

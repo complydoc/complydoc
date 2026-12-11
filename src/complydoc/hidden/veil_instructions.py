@@ -85,17 +85,38 @@ class ModelReader:
     """The model in `folder`, scoring a text as the highest P(injection) over its windows."""
 
     def __init__(self, folder: Path) -> None:
-        import torch
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
-
-        self._torch = torch
-        self._tokenizer = AutoTokenizer.from_pretrained(str(folder), local_files_only=True)
-        self._model = (
-            AutoModelForSequenceClassification.from_pretrained(str(folder), local_files_only=True)
-            .float()
-            .to(_best_device(torch))
-            .eval()
+        from complydoc.utils.onnx_runtime import (
+            load_fast_tokenizer,
+            load_onnx_session,
+            should_use_onnx,
         )
+
+        if should_use_onnx(folder):
+            self._backend = "onnx"
+            self._sess, self._input_names = load_onnx_session(folder / "model.onnx")
+            self._fast_tok, self._pad_id, self._cls_id, self._sep_id = load_fast_tokenizer(folder)
+            self._fast_tok.no_truncation()
+        else:
+            import torch
+            from transformers import AutoModelForSequenceClassification, AutoTokenizer
+
+            self._backend = "torch"
+            self._torch = torch
+            self._tokenizer = AutoTokenizer.from_pretrained(str(folder), local_files_only=True)
+            self._model = (
+                AutoModelForSequenceClassification.from_pretrained(
+                    str(folder), local_files_only=True
+                )
+                .float()
+                .to(_best_device(torch))
+                .eval()
+            )
+            self._pad_id = (
+                self._tokenizer.pad_token_id if self._tokenizer.pad_token_id is not None else 0
+            )
+            self._cls_id = self._tokenizer.cls_token_id
+            self._sep_id = self._tokenizer.sep_token_id
+
         meta = folder / "train-meta.json"
         settings: dict[str, Any] = json.loads(meta.read_text("utf-8")) if meta.is_file() else {}
         self._temperature = float(settings.get("temperature", 1.0))
@@ -104,8 +125,21 @@ class ModelReader:
     def score_many(self, texts: Sequence[str], batch: int = 16) -> list[float]:
         if not texts:
             return []
-        tok = self._tokenizer
-        encoded = tok(list(texts), add_special_tokens=False, truncation=False)["input_ids"]
+        is_onnx = getattr(self, "_backend", "torch") == "onnx"
+        if is_onnx:
+            encoded = [
+                e.ids for e in self._fast_tok.encode_batch(list(texts), add_special_tokens=False)
+            ]
+            cls_id = self._cls_id
+            sep_id = self._sep_id
+            pad = self._pad_id
+        else:
+            tok = self._tokenizer
+            encoded = tok(list(texts), add_special_tokens=False, truncation=False)["input_ids"]
+            cls_id = getattr(self, "_cls_id", tok.cls_token_id)
+            sep_id = getattr(self, "_sep_id", tok.sep_token_id)
+            pad = getattr(self, "_pad_id", tok.pad_token_id if tok.pad_token_id is not None else 0)
+
         body = WINDOW - 2
         step = body - OVERLAP
         windows: list[list[int]] = []
@@ -113,17 +147,44 @@ class ModelReader:
         for owner, ids in enumerate(encoded):
             position = 0
             while True:
-                windows.append(
-                    [tok.cls_token_id, *ids[position : position + body], tok.sep_token_id]
+                chunk_ids = ids[position : position + body]
+                seq = (
+                    ([cls_id] if cls_id is not None else [])
+                    + chunk_ids
+                    + ([sep_id] if sep_id is not None else [])
                 )
+                windows.append(seq)
                 owners.append(owner)
                 if position + body >= len(ids):
                     break
                 position += step
         order = sorted(range(len(windows)), key=lambda i: len(windows[i]))
         best = [0.0] * len(texts)
+
+        if is_onnx:
+            import numpy as np
+
+            from complydoc.utils.onnx_runtime import run_onnx, softmax_np
+
+            with self._lock:
+                for start in range(0, len(order), batch):
+                    idxs = order[start : start + batch]
+                    chunk = [windows[i] for i in idxs]
+                    longest = max(len(w) for w in chunk)
+                    inputs = np.full((len(chunk), longest), pad, dtype=np.int64)
+                    mask = np.zeros((len(chunk), longest), dtype=np.int64)
+                    for row_i, w in enumerate(chunk):
+                        inputs[row_i, : len(w)] = w
+                        mask[row_i, : len(w)] = 1
+                    logits = run_onnx(self._sess, self._input_names, inputs, mask)
+                    probs = softmax_np(logits / self._temperature)[:, 1].tolist()
+                    for idx, prob in zip(idxs, probs, strict=True):
+                        owner = owners[idx]
+                        if prob > best[owner]:
+                            best[owner] = float(prob)
+            return best
+
         torch = self._torch
-        pad = tok.pad_token_id if tok.pad_token_id is not None else 0
         with self._lock, torch.inference_mode():
             device = self._model.device
             for start in range(0, len(order), batch):
