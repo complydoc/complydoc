@@ -286,15 +286,17 @@ def plan_audit(
 
     # Pages are rasterised only for OCR, page images, OCR comparison or the skew signal.
     wants_raster = ocr or page_images or ocr_compare or "readiness" in requested
+    chosen_extractor = extractor or DEFAULT_EXTRACTOR
     options = IngestOptions(
         ocr=ocr,
         render_dpi=render_dpi,
         extract_tables="readiness" in requested,
+        extract_layout="readiness" in requested or chosen_extractor not in ("pdfium", "pypdf"),
         render_all_pages=page_images or ocr_compare,
         ocr_compare=ocr_compare,
         max_render_pages=50 if (wants_raster or page_images) else 0,
         password=password,
-        extractor=extractor or DEFAULT_EXTRACTOR,
+        extractor=chosen_extractor,
         compare_extractors=tuple(compare_extractors),
         compare_engines=tuple(compare_engines),
         # Several readings of every page are only kept when the run keeps text.

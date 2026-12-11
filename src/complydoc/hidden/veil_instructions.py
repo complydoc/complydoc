@@ -31,7 +31,16 @@ from complydoc.sensitive import downloads
 
 _log = logging.getLogger(__name__)
 
-__all__ = ["MODEL", "WINDOW", "ModelReader", "combine", "default_classifier"]
+__all__ = [
+    "MODEL",
+    "WINDOW",
+    "ModelReader",
+    "combine",
+    "default_classifier",
+    "model_installed",
+    "score_texts",
+    "use_server",
+]
 
 MODEL = "veil-instructions-mini"
 WINDOW = 512
@@ -115,7 +124,7 @@ class ModelReader:
         best = [0.0] * len(texts)
         torch = self._torch
         pad = tok.pad_token_id if tok.pad_token_id is not None else 0
-        with self._lock, torch.no_grad():
+        with self._lock, torch.inference_mode():
             device = self._model.device
             for start in range(0, len(order), batch):
                 idxs = order[start : start + batch]
@@ -149,6 +158,17 @@ def _patterns() -> Callable[[str], bool]:
 
 _reader: tuple[Path, ModelReader] | None = None
 _reader_lock = threading.Lock()
+_server: Callable[[Sequence[str]], list[float]] | None = None
+
+
+def use_server(score_many: Callable[[Sequence[str]], list[float]] | None) -> None:
+    """Ask the audit's model server instead of loading a copy in this worker."""
+    global _server
+    _server = score_many
+
+
+def model_installed() -> bool:
+    return downloads.installed_path(MODEL) is not None
 
 
 def _read_with(folder: Path) -> ModelReader:
@@ -162,10 +182,29 @@ def _read_with(folder: Path) -> ModelReader:
         return _reader[1]
 
 
+def score_texts(texts: Sequence[str]) -> list[float]:
+    """Score passages with the local model in this process (used by ModelServer)."""
+    folder = downloads.installed_path(MODEL)
+    if folder is None:
+        raise RuntimeError(f"{MODEL} is not installed")
+    return _read_with(folder).score_many(texts)
+
+
+class _RemoteReader:
+    def __init__(self, score_many: Callable[[Sequence[str]], list[float]]) -> None:
+        self._score_many = score_many
+
+    def score_many(self, texts: Sequence[str]) -> list[float]:
+        return self._score_many(texts)
+
+    def __call__(self, text: str) -> float:
+        return self._score_many([text])[0]
+
+
 class _CombinedClassifier:
     """Combines pattern matches and ModelReader scores, supporting single and batched calls."""
 
-    def __init__(self, matches: Callable[[str], bool], reader: ModelReader) -> None:
+    def __init__(self, matches: Callable[[str], bool], reader: ModelReader | _RemoteReader) -> None:
         self._matches = matches
         self._reader = reader
 
@@ -186,6 +225,8 @@ def default_classifier() -> Callable[[str], float] | None:
     None when the model is not downloaded, when `transformers` or `torch` is missing, or when
     the folder cannot be loaded. It never raises and never downloads.
     """
+    if _server is not None:
+        return _CombinedClassifier(_patterns(), _RemoteReader(_server))
     folder = downloads.installed_path(MODEL)
     if folder is None:
         return None

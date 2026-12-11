@@ -35,7 +35,14 @@ from typing import Any
 
 from complydoc.sensitive.registry import DetectorUnavailableError
 
-__all__ = ["Entity", "ModelServer", "ServerAddress", "connect"]
+__all__ = [
+    "Entity",
+    "ModelServer",
+    "ScoreInstructions",
+    "ServerAddress",
+    "connect",
+    "connect_instructions",
+]
 
 Entity = tuple[str, int, int, float]
 """One entity in a window: its label, start, end and score."""
@@ -46,12 +53,21 @@ ServerAddress = tuple[Any, bytes]
 Classify = Callable[[str, Sequence[str]], list[list[Entity]]]
 """Reads windows with the named model: one list of entities per window."""
 
+ScoreInstructions = Callable[[Sequence[str]], list[float]]
+"""Scores passages with the instruction classifier: one probability per passage."""
+
 
 class ModelServer:
-    """Answers workers' requests with a model loaded in this process."""
+    """Answers workers' requests with models loaded in this process."""
 
-    def __init__(self, classify: Classify, warm: Callable[[], object] | None = None) -> None:
+    def __init__(
+        self,
+        classify: Classify,
+        warm: Callable[[], object] | None = None,
+        score_instructions: ScoreInstructions | None = None,
+    ) -> None:
         self._classify = classify
+        self._score_instructions = score_instructions
         self._key = os.urandom(32)
         self._listener = Listener(authkey=self._key)
         self._lock = threading.Lock()
@@ -88,12 +104,20 @@ class ModelServer:
         with connection:
             while True:
                 try:
-                    model_name, windows = connection.recv()
+                    request = connection.recv()
                 except (EOFError, OSError):
                     return
                 try:
                     with self._lock:
-                        reply: tuple[str, Any] = ("ok", self._classify(model_name, windows))
+                        if len(request) == 3 and request[0] == "instructions":
+                            if self._score_instructions is None:
+                                raise DetectorUnavailableError(
+                                    "instruction classifier is not served by this model server"
+                                )
+                            reply: tuple[str, Any] = ("ok", self._score_instructions(request[2]))
+                        else:
+                            model_name, windows = request
+                            reply = ("ok", self._classify(model_name, windows))
                 except DetectorUnavailableError as exc:
                     reply = ("unavailable", str(exc))
                 except Exception as exc:
@@ -121,3 +145,22 @@ def connect(address: ServerAddress) -> Classify:
         return list(value)
 
     return classify
+
+
+def connect_instructions(address: ServerAddress) -> ScoreInstructions:
+    """A function that asks the server to score instruction passages, for a worker."""
+    location, key = address
+    connection = Client(location, authkey=key)
+    lock = threading.Lock()
+
+    def score_many(texts: Sequence[str]) -> list[float]:
+        with lock:
+            connection.send(("instructions", None, list(texts)))
+            status, value = connection.recv()
+        if status == "unavailable":
+            raise DetectorUnavailableError(value)
+        if status != "ok":
+            raise RuntimeError(f"the audit's model server could not score the text: {value}")
+        return list(value)
+
+    return score_many

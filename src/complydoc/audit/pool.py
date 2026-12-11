@@ -44,6 +44,9 @@ from complydoc.report.models import (
 )
 from complydoc.sensitive.detectors.model_server import ModelServer, ServerAddress
 from complydoc.sensitive.detectors.model_server import connect as connect_models
+from complydoc.sensitive.detectors.model_server import (
+    connect_instructions as connect_instruction_model,
+)
 from complydoc.utils.files import relative_to_root
 from complydoc.verification.vision import (
     register_vision_model,
@@ -171,48 +174,69 @@ def _pool_context(work: Work) -> Any:
     return get_context("spawn")
 
 
-def _name_model_warmer(work: Work) -> Callable[[], None] | None:
-    """What loads the run's name models ahead of its first page; None if it needs none."""
+def _wants_instruction_server(work: Work) -> bool:
+    from complydoc.hidden import veil_instructions
+
+    return (
+        "sensitive" in work.requested
+        and work.classifier is None
+        and veil_instructions.model_installed()
+    )
+
+
+def _model_warmer(work: Work) -> tuple[Callable[[], None] | None, bool]:
+    """Loads local models ahead of the first page, and reports if instructions are served."""
+    from complydoc.hidden import veil_instructions
     from complydoc.sensitive.detectors import token_classifier
 
-    if "sensitive" not in work.requested:
-        return None
-    names = token_classifier.configured_models(work.config.sensitive)
-    if not names:
-        return None
+    names = (
+        token_classifier.configured_models(work.config.sensitive)
+        if "sensitive" in work.requested
+        else ()
+    )
+    serve_instructions = _wants_instruction_server(work)
+    if not names and not serve_instructions:
+        return None, False
 
     def warm() -> None:
         for name in names:
             token_classifier.model_available(name)
+        if serve_instructions:
+            veil_instructions.default_classifier()
 
-    return warm
+    return warm, serve_instructions
 
 
 def _warm_in_background(work: Work) -> None:
-    """Load the name model on a thread while the first document is read.
+    """Load the local models on a thread while the first document is read.
 
-    Loading it takes two to three seconds, most of a small folder's run; reading
+    Loading takes two to three seconds, most of a small folder's run; reading
     the first document takes about as long, and the two need not wait on each other.
     """
-    warm = _name_model_warmer(work)
+    warm, _ = _model_warmer(work)
     if warm is not None:
         threading.Thread(target=warm, name="complydoc-warm", daemon=True).start()
 
 
 @contextmanager
 def _served_models(work: Work) -> Iterator[ServerAddress | None]:
-    """Serve this process's name model to the workers, where the run reads names with one.
+    """Serve this process's local models to the workers, where the run uses them.
 
-    The model is loaded while the workers start and read, not before: loading it
-    first held every worker back by the two seconds it takes.
+    The models are loaded while the workers start and read, not before: loading them
+    first held every worker back by the seconds it takes.
     """
+    from complydoc.hidden import veil_instructions
     from complydoc.sensitive.detectors import token_classifier
 
-    warm = _name_model_warmer(work)
+    warm, serve_instructions = _model_warmer(work)
     if warm is None:
         yield None
         return
-    server = ModelServer(token_classifier.classify_windows, warm)
+    server = ModelServer(
+        token_classifier.classify_windows,
+        warm,
+        score_instructions=veil_instructions.score_texts if serve_instructions else None,
+    )
     try:
         yield server.address
     finally:
@@ -254,11 +278,15 @@ def _worker_init(work: Work, models: ServerAddress | None, ocr_threads: int) -> 
     ocr_module.set_threads(ocr_threads)
     offline.arm()
     if models is not None:
+        from complydoc.hidden import veil_instructions
         from complydoc.sensitive.detectors import token_classifier
 
         # A worker that cannot reach the audit's model loads its own, on the CPU.
         with suppress(OSError):
             token_classifier.use_server(connect_models(models))
+        if work.classifier is None and veil_instructions.model_installed():
+            with suppress(OSError):
+                veil_instructions.use_server(connect_instruction_model(models))
     if work.classifier is not None:
         # After the guard, and after the fork rather than in the preload: a
         # classifier of the caller's may load a model, and `warm` is explicit

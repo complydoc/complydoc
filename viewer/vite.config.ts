@@ -41,6 +41,24 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   // Relative asset paths, so the built viewer opens from disk as well as from a server.
   base: "./",
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (id.includes("/node_modules/recharts/") || id.includes("/node_modules/d3-")) return "charts";
+          if (id.includes("/node_modules/@tanstack/react-table/")) return "table";
+          if (
+            id.includes("/node_modules/react/") ||
+            id.includes("/node_modules/react-dom/") ||
+            id.includes("/node_modules/scheduler/")
+          ) {
+            return "react";
+          }
+        },
+      },
+    },
+  },
   server: ui
     ? {
         proxy: {
