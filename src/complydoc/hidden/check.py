@@ -28,7 +28,7 @@ from complydoc.fingerprint import passage_fingerprint
 from complydoc.hidden.instructions import (
     InstructionMatch,
     InstructionMatcher,
-    classifier_score,
+    classifier_scores,
     matcher_for,
     registered_classifier,
 )
@@ -150,10 +150,10 @@ def check_content(
 
 def _hidden_by_formatting(runs: list[HiddenRun], reading: _Reading) -> list[ContentFinding]:
     """Passages the file itself hides: white text, hidden styles, hidden sheets."""
+    texts = [strip_invisible(run.text) for run in runs]
+    scores = classifier_scores(texts)
     findings: list[ContentFinding] = []
-    for run in runs:
-        text = strip_invisible(run.text)
-        score = classifier_score(text)
+    for run, text, score in zip(runs, texts, scores, strict=True):
         instruction, reasons = _instruction(reading.matcher.find(text), score, reading.threshold)
         if run.only_if_instruction and instruction == "none":
             continue
@@ -252,11 +252,13 @@ def _matched_by_pattern(
     covered: list[tuple[int, int]] = []
     stripped = strip_invisible(text)
 
+    items: list[tuple[int, int, list[str], str]] = []
     for start, end, labels, matched in _grouped(reading.matcher.find(stripped), stripped):
         if all(reading.seen_already(part) for part in matched):
             continue
-        excerpt = stripped[start:end]
-        score = classifier_score(excerpt)
+        items.append((start, end, labels, stripped[start:end]))
+    scores = classifier_scores([excerpt for _, _, _, excerpt in items])
+    for (start, end, labels, excerpt), score in zip(items, scores, strict=True):
         covered.append((start, end))
         findings.append(
             _finding(
@@ -291,6 +293,7 @@ def _scored_by_classifier(
         return []
 
     findings: list[ContentFinding] = []
+    paragraphs: list[str] = []
     stripped = strip_invisible(text)
     for start, end in _paragraphs(stripped):
         if any(start < right and left < end for left, right in covered):
@@ -298,7 +301,9 @@ def _scored_by_classifier(
         paragraph = stripped[start:end]
         if alnum_count(paragraph) < reading.minimum or reading.seen_already(paragraph):
             continue
-        score = classifier_score(paragraph)
+        paragraphs.append(paragraph)
+    scores = classifier_scores(paragraphs)
+    for paragraph, score in zip(paragraphs, scores, strict=True):
         if score is None or score < reading.threshold:
             continue
         findings.append(

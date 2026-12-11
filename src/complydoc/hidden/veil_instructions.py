@@ -22,7 +22,7 @@ import json
 import logging
 import math
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from multiprocessing import parent_process
 from pathlib import Path
 from typing import Any
@@ -61,6 +61,17 @@ def combine(patterns: bool, model: float) -> float:
     return max(score, PATTERN_SCORE) if patterns else score
 
 
+def _best_device(torch: Any) -> str:
+    if parent_process() is not None:
+        return "cpu"
+    if torch.cuda.is_available():
+        return "cuda"
+    mps = getattr(torch.backends, "mps", None)
+    if mps is not None and mps.is_available():
+        return "mps"
+    return "cpu"
+
+
 class ModelReader:
     """The model in `folder`, scoring a text as the highest P(injection) over its windows."""
 
@@ -73,7 +84,7 @@ class ModelReader:
         self._model = (
             AutoModelForSequenceClassification.from_pretrained(str(folder), local_files_only=True)
             .float()
-            .to("cuda" if torch.cuda.is_available() and parent_process() is None else "cpu")
+            .to(_best_device(torch))
             .eval()
         )
         meta = folder / "train-meta.json"
@@ -81,26 +92,35 @@ class ModelReader:
         self._temperature = float(settings.get("temperature", 1.0))
         self._lock = threading.Lock()
 
-    def __call__(self, text: str, batch: int = 16) -> float:
+    def score_many(self, texts: Sequence[str], batch: int = 16) -> list[float]:
+        if not texts:
+            return []
         tok = self._tokenizer
-        ids = tok(text, add_special_tokens=False, truncation=False)["input_ids"]
+        encoded = tok(list(texts), add_special_tokens=False, truncation=False)["input_ids"]
         body = WINDOW - 2
         step = body - OVERLAP
         windows: list[list[int]] = []
-        position = 0
-        while True:
-            windows.append([tok.cls_token_id, *ids[position : position + body], tok.sep_token_id])
-            if position + body >= len(ids):
-                break
-            position += step
-        best = 0.0
+        owners: list[int] = []
+        for owner, ids in enumerate(encoded):
+            position = 0
+            while True:
+                windows.append(
+                    [tok.cls_token_id, *ids[position : position + body], tok.sep_token_id]
+                )
+                owners.append(owner)
+                if position + body >= len(ids):
+                    break
+                position += step
+        order = sorted(range(len(windows)), key=lambda i: len(windows[i]))
+        best = [0.0] * len(texts)
         torch = self._torch
+        pad = tok.pad_token_id if tok.pad_token_id is not None else 0
         with self._lock, torch.no_grad():
-            for start in range(0, len(windows), batch):
-                chunk = windows[start : start + batch]
+            device = self._model.device
+            for start in range(0, len(order), batch):
+                idxs = order[start : start + batch]
+                chunk = [windows[i] for i in idxs]
                 longest = max(len(w) for w in chunk)
-                pad = tok.pad_token_id if tok.pad_token_id is not None else 0
-                device = self._model.device
                 inputs = torch.tensor(
                     [w + [pad] * (longest - len(w)) for w in chunk], device=device
                 )
@@ -108,8 +128,15 @@ class ModelReader:
                     [[1] * len(w) + [0] * (longest - len(w)) for w in chunk], device=device
                 )
                 logits = self._model(input_ids=inputs, attention_mask=mask).logits.float()
-                best = max(best, float((logits / self._temperature).softmax(-1)[:, 1].max()))
+                probs = (logits / self._temperature).softmax(-1)[:, 1].tolist()
+                for idx, prob in zip(idxs, probs, strict=True):
+                    owner = owners[idx]
+                    if prob > best[owner]:
+                        best[owner] = float(prob)
         return best
+
+    def __call__(self, text: str, batch: int = 16) -> float:
+        return self.score_many([text], batch=batch)[0]
 
 
 def _patterns() -> Callable[[str], bool]:
@@ -135,6 +162,24 @@ def _read_with(folder: Path) -> ModelReader:
         return _reader[1]
 
 
+class _CombinedClassifier:
+    """Combines pattern matches and ModelReader scores, supporting single and batched calls."""
+
+    def __init__(self, matches: Callable[[str], bool], reader: ModelReader) -> None:
+        self._matches = matches
+        self._reader = reader
+
+    def __call__(self, text: str) -> float:
+        return combine(self._matches(text), self._reader(text))
+
+    def score_many(self, texts: Sequence[str]) -> list[float]:
+        batch_fn = getattr(self._reader, "score_many", None)
+        if callable(batch_fn):
+            raw = batch_fn(texts)
+            return [combine(self._matches(t), float(s)) for t, s in zip(texts, raw, strict=True)]
+        return [self(t) for t in texts]
+
+
 def default_classifier() -> Callable[[str], float] | None:
     """The classifier of the downloaded model, or None when there is nothing to read with.
 
@@ -149,9 +194,4 @@ def default_classifier() -> Callable[[str], float] | None:
     except Exception:
         _log.debug("could not load %s from %s", MODEL, folder, exc_info=True)
         return None
-    matches = _patterns()
-
-    def classify(text: str) -> float:
-        return combine(matches(text), reader(text))
-
-    return classify
+    return _CombinedClassifier(_patterns(), reader)

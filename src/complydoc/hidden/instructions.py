@@ -8,8 +8,9 @@ and the report weighs it together with whether the text is visible.
 
 from __future__ import annotations
 
+import logging
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 from complydoc.config.schema import InstructionsConfig
@@ -23,6 +24,7 @@ __all__ = [
     "InstructionMatcher",
     "classifier_calls",
     "classifier_score",
+    "classifier_scores",
     "matcher_for",
     "register_instruction_classifier",
     "registered_classifier",
@@ -108,6 +110,33 @@ def classifier_score(text: str) -> float | None:
         _failures += 1
         return None
     return round(min(1.0, max(0.0, value)), 3)
+
+
+def classifier_scores(texts: Sequence[str]) -> list[float | None]:
+    """Score many passages, batching when the registered classifier exposes `score_many`."""
+    global _calls
+
+    classifier = registered_classifier()
+    if classifier is None or not texts:
+        return [None] * len(texts)
+    non_empty = [i for i, t in enumerate(texts) if t.strip()]
+    if not non_empty:
+        return [None] * len(texts)
+    batch_fn = getattr(classifier, "score_many", None)
+    if callable(batch_fn) and len(non_empty) > 1:
+        try:
+            raw = batch_fn([texts[i] for i in non_empty])
+            out: list[float | None] = [None] * len(texts)
+            for idx, val in zip(non_empty, raw, strict=True):
+                out[idx] = round(min(1.0, max(0.0, float(val))), 3)
+            _calls += len(non_empty)
+            return out
+        except Exception:
+            logging.getLogger(__name__).debug(
+                "batched classifier score_many failed; falling back to per-passage scoring",
+                exc_info=True,
+            )
+    return [classifier_score(t) for t in texts]
 
 
 SENDS_TEXT_OFF_THE_MACHINE = frozenset({"jev"})

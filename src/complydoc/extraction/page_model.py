@@ -104,18 +104,27 @@ def page_measurements(page: Page) -> dict[str, float | None]:
     }
 
 
-def thumbnail(path: Path, index: int, size: int = THUMBNAIL) -> np.ndarray:
+def thumbnail(
+    path: Path, index: int, size: int = THUMBNAIL, *, pdf: Any | None = None
+) -> np.ndarray:
     """Page `index` of the PDF at `path` in grey, fitted into a white `size` square."""
-    import pypdfium2 as pdfium
     from PIL import Image
 
-    pdf = pdfium.PdfDocument(str(path))
+    if pdf is None:
+        import pypdfium2 as pdfium
+
+        doc: Any = pdfium.PdfDocument(str(path))
+        owns_pdf = True
+    else:
+        doc = pdf
+        owns_pdf = False
     try:
-        page = pdf[index]
+        page = doc[index]
         width, height = page.get_size()
         image = page.render(scale=2 * size / max(width, height, 1)).to_pil().convert("L")
     finally:
-        pdf.close()
+        if owns_pdf:
+            doc.close()
     image.thumbnail((size, size))
     canvas = Image.new("L", (size, size), 255)
     canvas.paste(image, ((size - image.width) // 2, (size - image.height) // 2))
