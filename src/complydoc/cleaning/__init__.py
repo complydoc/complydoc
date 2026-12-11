@@ -96,21 +96,28 @@ def clean_document(
     config: Config | None = None,
     *,
     rasterise: bool = False,
+    redact: bool = False,
 ) -> CleanResult:
     """Write a safe copy of `path` into `out_dir`, and say what was done to it.
 
     `rasterise` applies to PDFs only: each page is rendered to an image and the
-    file rebuilt from those, so the text layer does not survive.
+    file rebuilt from those, so the text layer does not survive. `redact` also
+    paints solid black boxes over detected identifiers before rebuilding the PDF.
     """
     from complydoc import offline
 
     # Guarded for the call only: a caller's own network use carries on afterwards.
     with offline.guarded():
-        return _clean_document(path, out_dir, config, rasterise=rasterise)
+        return _clean_document(path, out_dir, config, rasterise=rasterise, redact=redact)
 
 
 def _clean_document(
-    path: str | Path, out_dir: str | Path, config: Config | None, *, rasterise: bool
+    path: str | Path,
+    out_dir: str | Path,
+    config: Config | None,
+    *,
+    rasterise: bool,
+    redact: bool,
 ) -> CleanResult:
     from complydoc.extraction.strings import resolve_config
 
@@ -150,4 +157,4 @@ def _clean_document(
 
     from complydoc.cleaning.pdf import clean_pdf_file
 
-    return clean_pdf_file(source, target, settings, rasterise=rasterise)
+    return clean_pdf_file(source, target, settings, rasterise=rasterise, redact=redact)

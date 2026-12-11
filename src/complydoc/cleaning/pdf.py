@@ -15,8 +15,9 @@ returns them in full.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
-from complydoc.cleaning import CleanResult
+from complydoc.cleaning import CleanChange, CleanResult
 from complydoc.config.schema import Config
 
 __all__ = ["clean_pdf_file"]
@@ -24,22 +25,32 @@ __all__ = ["clean_pdf_file"]
 _KEPT_TEXT_NOTE = (
     "The text layer is unchanged: identifiers in the page text are still there, "
     "in full. Pass rasterise to render the pages to images and rebuild the file "
-    "without it."
+    "without it, or redact to black out detected identifiers before rasterising."
 )
 _RASTER_NOTE = (
     "Every page was rendered to an image and the file rebuilt from those, so no "
     "text layer survives. Nothing in the copy can be selected, searched or read "
     "by a text extractor, and a model reading it needs OCR or vision."
 )
+_REDACT_NOTE = (
+    "Detected identifiers were painted over with solid black boxes on rasterised "
+    "page images and the PDF was rebuilt without a text layer or metadata."
+)
 
 
 def clean_pdf_file(
-    source: Path, target: Path, settings: Config, *, rasterise: bool = False
+    source: Path,
+    target: Path,
+    settings: Config,
+    *,
+    rasterise: bool = False,
+    redact: bool = False,
 ) -> CleanResult:
-    del settings  # A PDF copy masks nothing: see the module docstring.
     result = CleanResult(source=source, format="pdf")
     try:
-        if rasterise:
+        if redact:
+            _redact_and_rasterise(source, target, settings, result)
+        elif rasterise:
             _rasterise(source, target, result)
         else:
             _strip_metadata(source, target, result)
@@ -97,3 +108,91 @@ def _rasterise(source: Path, target: Path, result: CleanResult) -> None:
     result.output = target
     result.metadata_removed = sorted(str(key).lstrip("/") for key in dict(reader.metadata or {}))
     result.notes.append(_RASTER_NOTE)
+
+
+def _word_stream(words: list[dict[str, Any]]) -> tuple[str, list[tuple[int, int, dict[str, Any]]]]:
+    parts: list[str] = []
+    spans: list[tuple[int, int, dict[str, Any]]] = []
+    cursor = 0
+    for word in words:
+        token = str(word.get("text", ""))
+        if not token:
+            continue
+        if parts:
+            parts.append(" ")
+            cursor += 1
+        start = cursor
+        parts.append(token)
+        cursor += len(token)
+        spans.append((start, cursor, word))
+    return "".join(parts), spans
+
+
+def _redact_and_rasterise(
+    source: Path, target: Path, settings: Config, result: CleanResult
+) -> None:
+    import pdfplumber
+    import pypdf
+    import pypdfium2 as pdfium
+    from PIL import Image, ImageDraw
+
+    from complydoc.sensitive.scanner import scan_text
+
+    dpi = 150.0
+    scale = dpi / 72.0
+    pad_px = 2
+
+    document = pdfium.PdfDocument(str(source))
+    pages: list[Image.Image] = []
+    try:
+        with pdfplumber.open(str(source)) as plumber:
+            for index in range(len(document)):
+                img = document[index].render(scale=scale).to_pil().convert("RGB")
+                if index < len(plumber.pages):
+                    p_page = plumber.pages[index]
+                    words = p_page.extract_words(keep_blank_chars=False, use_text_flow=True) or []
+                    stream, word_spans = _word_stream(words)
+                    if stream:
+                        matches, unavailable = scan_text(stream, settings.sensitive)
+                        result.unscanned_categories.update(unavailable)
+                        draw = ImageDraw.Draw(img)
+                        width, height = img.size
+                        for match in matches:
+                            m_start = max(0, match.column)
+                            m_end = m_start + match.length
+                            hit = False
+                            for w_start, w_end, word in word_spans:
+                                if w_end <= m_start or w_start >= m_end:
+                                    continue
+                                x0 = max(0, int(float(word["x0"]) * scale) - pad_px)
+                                y0 = max(0, int(float(word["top"]) * scale) - pad_px)
+                                x1 = min(width, int(float(word["x1"]) * scale) + pad_px)
+                                y1 = min(height, int(float(word["bottom"]) * scale) + pad_px)
+                                draw.rectangle((x0, y0, x1, y1), fill=(0, 0, 0))
+                                hit = True
+                            if hit:
+                                result.masked += 1
+                                if match.evidence == "confirmed":
+                                    result.masked_confirmed += 1
+                                result.changes.append(
+                                    CleanChange(
+                                        category=match.category,
+                                        label=match.label,
+                                        masked=match.masked,
+                                        where=f"page {index + 1}",
+                                    )
+                                )
+                pages.append(img)
+    finally:
+        document.close()
+
+    if not pages:
+        result.skipped = "the file has no pages to render"
+        return
+
+    pages[0].save(target, "PDF", resolution=dpi, save_all=len(pages) > 1, append_images=pages[1:])
+
+    reader = pypdf.PdfReader(str(source))
+    result.output = target
+    result.metadata_removed = sorted(str(key).lstrip("/") for key in dict(reader.metadata or {}))
+    result.notes.append(_REDACT_NOTE)
