@@ -493,6 +493,53 @@ def _files(out: Path) -> None:
     _neutral(folder / "audit.json", {str(folder.resolve()): "<files>", str(folder): "<files>"})
 
 
+def _clean(out: Path) -> None:
+    """What `clean_document` says of each fixture, and the text its copy reads back as."""
+    import dataclasses
+
+    import complydoc as cd
+
+    folder = out / "clean"
+    sources = [p for p in sorted((out / "files").iterdir()) if p.name in CLEANED]
+    sources.append(out / "texts" / "identifiers_eu.txt")
+    answers: dict[str, object] = {}
+    with tempfile.TemporaryDirectory() as scratch:
+        for source in sources:
+            for rasterise in (False, True) if source.suffix == ".pdf" else (False,):
+                result = cd.clean_document(source, Path(scratch) / source.stem, rasterise=rasterise)
+                key = source.name + (":rasterised" if rasterise else "")
+                record = {
+                    "format": result.format,
+                    "masked": result.masked,
+                    "masked_confirmed": result.masked_confirmed,
+                    "metadata_removed": result.metadata_removed,
+                    "unscanned_categories": result.unscanned_categories,
+                    "changes": [dataclasses.asdict(c) for c in result.changes],
+                    "notes": result.notes,
+                    "skipped": result.skipped,
+                    "written": result.written,
+                    "text": None,
+                }
+                if result.output is not None:
+                    read = cd.extract_text(result.output, mask=False, ocr=False)
+                    record["text"] = [c.text for c in read.chunks]
+                answers[key] = record
+    (folder / "clean.json").write_text(json.dumps(answers, indent=2, ensure_ascii=False) + "\n")
+
+
+CLEANED = {
+    "hidden_cells.xlsx",
+    "hidden_mail.eml",
+    "hidden_notes.md",
+    "hidden_page.html",
+    "hidden_runs.docx",
+    "hidden_slides.pptx",
+    "sample.docx",
+    "sample.xlsx",
+    "sensitive_sample.pdf",
+}
+
+
 def _neutral(path: Path, extra: dict[str, str] | None = None) -> None:
     """The report with this machine's folders named, not spelled out."""
     text = path.read_text(encoding="utf-8")
@@ -509,7 +556,7 @@ def main(target: str) -> None:
     from complydoc.config.loader import load_config
 
     out = Path(target)
-    for folder in ("config", "texts", "reports", "files"):
+    for folder in ("config", "texts", "reports", "files", "clean"):
         shutil.rmtree(out / folder, ignore_errors=True)
         (out / folder).mkdir(parents=True)
     for name in ("sensitive.yaml", "hidden.yaml", "pricing.yaml", "model_prices.json", "readiness.yaml"):
@@ -530,6 +577,7 @@ def main(target: str) -> None:
             shutil.copyfile(written, out / "reports" / f"{fixture.stem}.json")
         _neutral(out / "reports" / f"{fixture.stem}.json")
     _files(out)
+    _clean(out)
     print(f"{len(fixtures)} texts and {len(FILES) + len(EXISTING)} files written to {out}")
 
 
