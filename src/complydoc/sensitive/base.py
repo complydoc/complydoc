@@ -24,6 +24,7 @@ __all__ = [
     "not_a_name",
     "not_an_organisation",
     "numbered_heading",
+    "wraps_a_line",
 ]
 
 Evidence = Literal["confirmed", "corroborated", "pattern", "model"]
@@ -241,11 +242,35 @@ _ACRONYM_MAX = 5
 """Single all-caps tokens up to this length are treated as field labels."""
 
 
-def drop_entity(span: str, spec: NerModelSpec) -> bool:
+_WRAPPED_LINE_WORDS = 8
+"""A line of at least this many words is a paragraph line, not a label or a table cell."""
+
+
+def wraps_a_line(text: str, start: int, end: int) -> bool:
+    """Whether the span is one name that a paragraph broke across two lines.
+
+    A paragraph ends its lines where the width runs out, in the middle of a name as readily as
+    anywhere else. The break is told from a label or a table cell run into the line after it by
+    the line it ends: a paragraph line has a sentence's worth of words before the break.
+    """
+    span = text[start:end]
+    if span.count("\n") != 1 or "\r" in span:
+        return False
+    head, _, tail = span.partition("\n")
+    if not head.strip() or not tail.strip():
+        return False
+    line = text[text.rfind("\n", 0, start) + 1 : start + len(head)]
+    return len(line.split()) >= _WRAPPED_LINE_WORDS
+
+
+def drop_entity(span: str, spec: NerModelSpec, *, wrapped: bool = False) -> bool:
     """Whether a model's entity is left out, by the filters its model spec turns on.
 
-    Shared by the spaCy and token-classifier detectors, which read the same spec.
+    Shared by the spaCy and token-classifier detectors, which read the same spec. `wrapped`
+    says the span is one name that a paragraph broke across two lines (`wraps_a_line`).
     """
+    if wrapped:
+        span = " ".join(span.split())
     # An entity straddling a line break is usually an artefact of reading a
     # laid-out page as flat text: the end of one line run into the next.
     if spec.drop_multiline and ("\n" in span or "\r" in span):
