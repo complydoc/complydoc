@@ -180,3 +180,18 @@ def test_a_file_can_be_read_without_changing_its_text():
     assert "[hidden text removed]" in cleaned.text
     assert "[hidden text removed]" not in raw.text
     assert raw.verdict == "stop"
+
+
+def test_filter_with_mask_false_skips_mask_text(monkeypatch):
+    from complydoc.extraction import strings
+
+    def fail(*_args, **_kwargs):
+        raise AssertionError("mask_text should not run when mask=False")
+
+    monkeypatch.setattr(strings, "mask_text", fail)
+    text = f"Pay to IBAN {IBAN}."
+    result = cd.Gateway(engine="none", mask=False).filter(text)
+    assert result.text == text
+    assert result.masked == 0
+    assert "IBAN" in result.identifiers
+    assert result.verdict == "stop"

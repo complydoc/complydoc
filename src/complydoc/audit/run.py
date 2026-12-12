@@ -124,6 +124,7 @@ class AuditOptions:
     """Configuration options for an audit run, bundled to avoid long parameter lists."""
 
     ocr: bool = False
+    ocr_pictures: bool = False
     reveal: bool = False
     monthly_volume: int | None = None
     resolution: str = "medium"
@@ -252,6 +253,7 @@ def plan_audit(
     components: Sequence[str] = COMPONENTS,
     *,
     ocr: bool = False,
+    ocr_pictures: bool = False,
     reveal: bool = False,
     select_models: Sequence[str] | None = None,
     recurse: bool = True,
@@ -289,6 +291,7 @@ def plan_audit(
     chosen_extractor = extractor or DEFAULT_EXTRACTOR
     options = IngestOptions(
         ocr=ocr,
+        ocr_pictures=ocr_pictures,
         render_dpi=render_dpi,
         extract_tables="readiness" in requested,
         extract_layout="readiness" in requested or chosen_extractor not in ("pdfium", "pypdf"),
@@ -363,6 +366,7 @@ def run_audit(
     *,
     options: AuditOptions | None = None,
     ocr: bool = False,
+    ocr_pictures: bool = False,
     reveal: bool = False,
     monthly_volume: int | None = None,
     resolution: str = "medium",
@@ -408,6 +412,7 @@ def run_audit(
     """
     opts = options or AuditOptions(
         ocr=ocr,
+        ocr_pictures=ocr_pictures,
         reveal=reveal,
         monthly_volume=monthly_volume,
         resolution=resolution,
@@ -448,6 +453,7 @@ def run_audit(
         prep.config,
         components,
         ocr=opts.ocr,
+        ocr_pictures=opts.ocr_pictures,
         reveal=opts.reveal,
         select_models=opts.select_models,
         recurse=opts.recurse,

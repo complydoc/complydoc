@@ -545,3 +545,21 @@ def test_a_model_without_an_onnx_build_is_refused(monkeypatch):
     monkeypatch.setitem(downloads.MODELS, "veil-mini", spec)
     with pytest.raises(ValueError, match="no ONNX build"):
         downloads.install("veil-mini", onnx=True)
+
+
+def test_download_model_onnx_prints_onnx_extra_hint(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from complydoc.cli import app
+    from complydoc.sensitive import downloads
+
+    monkeypatch.setattr(downloads, "install", lambda name, force=False, onnx=False: tmp_path / name)
+    runner = CliRunner()
+    onnx_out = runner.invoke(app, ["download-model", "veil-mini", "--onnx"])
+    assert onnx_out.exit_code == 0
+    assert "complydoc[onnx]" in onnx_out.output
+    assert "multilingual-names" not in onnx_out.output
+
+    pt_out = runner.invoke(app, ["download-model", "veil-mini"])
+    assert pt_out.exit_code == 0
+    assert "multilingual-names" in pt_out.output
