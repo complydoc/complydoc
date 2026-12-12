@@ -512,14 +512,29 @@ def scan_text(
     validators and the same masking as a page scan, so a finding in metadata is
     judged exactly as it would be in the body of the document.
     """
+    matches, silent, unavailable = scan_text_parts(text, config, reveal)
+    if masking:
+        matches = masking_matches(matches, silent)
+    return matches, unavailable
+
+
+def masking_matches(
+    matches: list[SensitiveMatch], silent: list[SensitiveMatch]
+) -> list[SensitiveMatch]:
+    """Include silent findings only when covering the text."""
+    return sorted([*matches, *silent], key=lambda m: (m.page, m.line, m.column))
+
+
+def scan_text_parts(
+    text: str, config: SensitiveConfig, reveal: bool = False
+) -> tuple[list[SensitiveMatch], list[SensitiveMatch], dict[str, str]]:
+    """Get reportable and mask-only matches from the same detector pass."""
     unavailable: dict[str, str] = {}
     if not text.strip():
-        return [], unavailable
+        return [], [], unavailable
     silent: list[SensitiveMatch] = []
     matches = _scan_page(1, text, config, reveal, unavailable, silent=silent)
-    if masking:
-        matches = sorted([*matches, *silent], key=lambda m: (m.page, m.line, m.column))
-    return matches, _reported(unavailable, config)
+    return matches, silent, _reported(unavailable, config)
 
 
 def _reported(unavailable: dict[str, str], config: SensitiveConfig) -> dict[str, str]:

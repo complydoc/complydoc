@@ -253,7 +253,7 @@ def download_model(
         errors.print(f"[bold red]Could not download {escape(name)}:[/] {escape(str(exc))}")
         raise typer.Exit(1) from exc
     console.print(f"[green]Ready:[/] {path}")
-    console.print(spec.after)
+    console.print(spec.onnx_after if onnx and spec.onnx_after else spec.after)
 
 
 @app.command(rich_help_panel="Information")

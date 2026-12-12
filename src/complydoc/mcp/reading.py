@@ -198,7 +198,9 @@ def read_document(
     # OCR on, as open_document reads the document: a scan's identifiers are found by the
     # same reading that masks them, so a check never says "ready" about text it never saw.
     with offline.guarded(True):
-        report = run_audit(path, config, ("sensitive", "readiness"), ocr=True)
+        report = run_audit(
+            path, config, ("sensitive", "readiness"), ocr=True, ocr_pictures=ocr_pictures
+        )
     found = Findings()
     if not report.documents:
         skipped = [record.reason for record in report.skipped]

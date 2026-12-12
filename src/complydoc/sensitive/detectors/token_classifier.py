@@ -54,6 +54,7 @@ from complydoc.sensitive.base import (
     DetectorContext,
     Finding,
     drop_entity,
+    wraps_a_line,
 )
 from complydoc.sensitive.detectors.model_server import Classify, Entity
 from complydoc.sensitive.registry import DetectorUnavailableError, detector, models_for_detector
@@ -275,16 +276,23 @@ def _viterbi_tables(
 ) -> tuple[
     tuple[int, ...],
     tuple[int, ...],
-    tuple[tuple[int, tuple[int, ...]], ...],
+    tuple[tuple[tuple[int, ...], tuple[int, ...]], ...],
     frozenset[int],
 ]:
     parsed = [_parse(tag) for tag in tags]
     closed = tuple(k for k, (p, _) in enumerate(parsed) if p in "OES")
     opening = tuple(k for k, (p, _) in enumerate(parsed) if p in "OBS")
+    # I and E of the same label share the same best predecessor.
+    targets: dict[str, list[int]] = {}
+    for k, (prefix, label) in enumerate(parsed):
+        if prefix in "IE":
+            targets.setdefault(label, []).append(k)
     inside = tuple(
-        (k, tuple(j for j, (q, other) in enumerate(parsed) if q in "BI" and other == label))
-        for k, (p, label) in enumerate(parsed)
-        if p in "IE"
+        (
+            tuple(indices),
+            tuple(j for j, (q, other) in enumerate(parsed) if q in "BI" and other == label),
+        )
+        for label, indices in targets.items()
     )
     return closed, opening, inside, frozenset(opening)
 
@@ -312,11 +320,12 @@ def _viterbi(logprobs: Sequence[Sequence[float]], tags: Sequence[str]) -> list[i
         new = [impossible] * n_tags
         for k in opening:
             new[k] = best_score + row[k]
-        for k, before in inside:
+        for indices, before in inside:
             if before:
                 came = max(before, key=score.__getitem__)
-                step[k] = came
-                new[k] = score[came] + row[k]
+                for k in indices:
+                    step[k] = came
+                    new[k] = score[came] + row[k]
         back.append(step)
         score = new
     last = max(closed, key=score.__getitem__)
@@ -588,7 +597,7 @@ class TokenClassifierDetector:
         for label, start, end, score in _page_entities(spec.name, text):
             if label.upper() not in wanted:
                 continue
-            if drop_entity(text[start:end], spec):
+            if drop_entity(text[start:end], spec, wrapped=wraps_a_line(text, start, end)):
                 continue
             findings.append(Finding(start=start, end=end, confidence=score))
         return findings

@@ -43,6 +43,8 @@ class ModelSpec:
     onnx_sha256: str = ""
     onnx_size_mb: int = 0
     onnx_folder: str = ""
+    onnx_after: str = ""
+    """What the ONNX build does from now on, said when `download-model --onnx` finishes."""
 
 
 _INSTRUCTIONS_NOTICE = """\
@@ -110,6 +112,10 @@ MODELS: dict[str, ModelSpec] = {
             "Names and organisations are now read with it. It needs the "
             '[bold]multilingual-names[/] extra: pip install "complydoc\\[multilingual-names]".'
         ),
+        onnx_after=(
+            "Names and organisations are now read with it on CPU without PyTorch. It needs the "
+            '[bold]onnx[/] extra: pip install "complydoc\\[onnx]".'
+        ),
     ),
     "veil-instructions-mini": ModelSpec(
         name="veil-instructions-mini",
@@ -134,6 +140,11 @@ MODELS: dict[str, ModelSpec] = {
             "Hidden passages and text written as instructions to a model are now also read "
             "with it, by cd.load and every other check. It needs the "
             '[bold]multilingual-names[/] extra: pip install "complydoc\\[multilingual-names]".'
+        ),
+        onnx_after=(
+            "Hidden passages and text written as instructions to a model are now also read "
+            "with it on CPU without PyTorch, by cd.load and every other check. It needs the "
+            '[bold]onnx[/] extra: pip install "complydoc\\[onnx]".'
         ),
     ),
 }

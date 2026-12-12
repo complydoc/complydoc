@@ -284,9 +284,11 @@ class Gateway:
     def filter(self, text: str) -> GatewayResult:
         """`text` with identifiers masked and hidden or instruction-like passages taken out."""
         from complydoc import offline
-        from complydoc.extraction.strings import find_hidden, mask_text, scan_text
+        from complydoc.extraction.extract import mask_matches
+        from complydoc.extraction.strings import find_hidden
         from complydoc.hidden.check import instruction_spans
         from complydoc.hidden.unicode import strip_invisible
+        from complydoc.sensitive.scanner import masking_matches, scan_text_parts
         from complydoc.unmask import number, stretches
 
         config = self.config
@@ -294,20 +296,24 @@ class Gateway:
             hidden = find_hidden(text, config=config)
             # Invisible characters out first, so `ig​nore previous instructions` is found.
             clean = strip_invisible(text)
+            invisible = len(text) - len(clean) if self.detect else 0
             spans = instruction_spans(clean, config, rest_of_line=True)
             if self.detect:
                 for start, end in reversed(spans):
                     clean = clean[:start] + REMOVED + clean[end:]
             else:
                 clean = text
-            matches = scan_text(clean, config=config).matches
+            matches, silent, unscanned = scan_text_parts(clean, config.sensitive)
             placed: list[Placed] = []
-            masked = mask_text(clean, config=config, _placed=placed)
-            if not self.mask:
-                masked = replace(masked, text=clean, masked=0)
-                placed = []
+            if self.mask:
+                masked_text, masked_count, _ = mask_matches(
+                    clean, masking_matches(matches, silent), placed
+                )
+            else:
+                masked_text = clean
+                masked_count = 0
         found = stretches(None, clean, sorted(placed, key=lambda p: p.start))
-        values = number([(None, masked.text)], found, config.sensitive.masking)
+        values = number([(None, masked_text)], found, config.sensitive.masking)
         identifiers = Counter(match.label for match in matches)
         sensitive = {match.label for match in matches if match.severity == "high"}
         instruction = any(finding.instruction != "none" for finding in hidden)
@@ -320,16 +326,16 @@ class Gateway:
         return self._passed(
             self._kept_values(
                 GatewayResult(
-                    text=values.marked(None, masked.text) if self.numbered else masked.text,
+                    text=values.marked(None, masked_text) if self.numbered else masked_text,
                     verdict=verdict,
-                    masked=masked.masked,
+                    masked=masked_count,
                     removed=len(spans) if self.detect else 0,
-                    invisible=len(text) - len(strip_invisible(text)) if self.detect else 0,
+                    invisible=invisible,
                     identifiers=dict(sorted(identifiers.items())),
                     sensitive=tuple(sorted(sensitive)),
                     hidden=len(hidden),
                     instruction=instruction,
-                    unscanned=tuple(sorted(masked.unscanned)),
+                    unscanned=tuple(sorted(unscanned)),
                 ),
                 values,
             ),

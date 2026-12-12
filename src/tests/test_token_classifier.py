@@ -545,3 +545,72 @@ def test_a_model_without_an_onnx_build_is_refused(monkeypatch):
     monkeypatch.setitem(downloads.MODELS, "veil-mini", spec)
     with pytest.raises(ValueError, match="no ONNX build"):
         downloads.install("veil-mini", onnx=True)
+
+
+def test_download_model_onnx_prints_onnx_extra_hint(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from complydoc.cli import app
+    from complydoc.sensitive import downloads
+
+    monkeypatch.setattr(downloads, "install", lambda name, force=False, onnx=False: tmp_path / name)
+    runner = CliRunner()
+    onnx_out = runner.invoke(app, ["download-model", "veil-mini", "--onnx"])
+    assert onnx_out.exit_code == 0
+    assert "complydoc[onnx]" in onnx_out.output
+    assert "multilingual-names" not in onnx_out.output
+
+    pt_out = runner.invoke(app, ["download-model", "veil-mini"])
+    assert pt_out.exit_code == 0
+    assert "multilingual-names" in pt_out.output
+
+
+def _serving(entity_text, page):
+    """A stand-in model that finds `entity_text` on `page`, and nothing else."""
+    start = page.index(entity_text)
+
+    def read(model_name, windows):
+        return [[("PERSON", start, start + len(entity_text), 0.99)] for _ in windows]
+
+    token_classifier._entities_by_page.clear()
+    use_server(read)
+
+
+@pytest.fixture
+def unserved():
+    yield
+    use_server(None)
+    token_classifier._entities_by_page.clear()
+
+
+def test_a_name_wrapped_across_two_lines_of_a_paragraph_is_found(config, unserved):
+    """A paragraph breaks its lines where the width ends, in the middle of a name as
+    readily as anywhere else, and the name is still a name."""
+    page = (
+        "Key management comprises the executive directors and the Group Executive Committee."
+        " Mr Henrik\nLindqvist, our Chief Executive Officer, received the compensation shown\n"
+        "below. There were no loans to directors outstanding at the year end.\n"
+    )
+    _serving("Henrik\nLindqvist", page)
+    found = TokenClassifierDetector().find(page, _context(config, "person_name"))
+    assert [page[f.start : f.end] for f in found] == ["Henrik\nLindqvist"]
+
+
+def test_an_entity_that_runs_a_short_line_into_the_next_is_still_dropped(config, unserved):
+    """A label or a table cell ending a line is not a wrapped paragraph: the model joining it
+    to the next line is the artefact `drop_multiline` is for."""
+    page = "Invoice to\nMaria Santos\nRua Augusta 12\n"
+    _serving("to\nMaria Santos", page)
+    found = TokenClassifierDetector().find(page, _context(config, "person_name"))
+    assert found == []
+
+
+def test_viterbi_uses_the_same_predecessors_for_inside_and_end():
+    tags = ["I-X", "E-Y", "O", "B-X", "S-X", "I-Y", "B-Y", "E-X"]
+    # The second X can continue or close with equal score. Only continuing
+    # permits the final E-X. The next entity must use Y's own predecessors.
+    rows = [
+        [0.0 if i in allowed else -20.0 for i in range(len(tags))]
+        for allowed in ((3,), (0, 7), (7,), (6,), (1,))
+    ]
+    assert token_classifier._viterbi(rows, tags) == [3, 0, 7, 6, 1]
