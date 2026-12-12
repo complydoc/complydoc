@@ -18,7 +18,6 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   runs on the pdfium fast path.
 - `Gateway.filter(mask=False)` no longer scans the text twice.
 - `complydoc download-model --onnx` says to install `complydoc[onnx]`, not the PyTorch extra.
-
 - A person's name that a paragraph breaks across two lines is masked. The `drop_multiline` filter
   discarded every entity spanning a line break, wrapped names included; it now keeps a span whose
   line is a paragraph line (eight words or more) and still drops a label run into the next line.
