@@ -87,10 +87,24 @@ class _Reading:
     """Letters a passage needs before it is worth reporting."""
     hidden_texts: list[str]
     """The file's hidden runs, compacted, so a passage is not reported twice."""
+    hidden_passages: list[str]
+    """The same runs as the file has them, to take out of a window before it is scored."""
     loader_text: bool
     given: str
     """What the loader handed over, when `loader_text`; used to say whether a
     hidden passage survived into it."""
+
+    def without_hidden(self, text: str) -> str:
+        """The text with every hidden run of the file taken out of it, wherever it sits.
+
+        A window that holds a hidden instruction is scored as that instruction, and the page
+        around it is then reported as the instruction too. The hidden run has its own finding.
+        """
+        for passage in self.hidden_passages:
+            words = passage.split()
+            if words:
+                text = re.sub(r"\s*".join(re.escape(word) for word in words), " ", text)
+        return text
 
     def seen_already(self, text: str) -> bool:
         """Whether this text was already reported as a hidden run of the file."""
@@ -131,6 +145,7 @@ def check_content(
         threshold=config.hidden.instructions.classifier_threshold,
         minimum=config.hidden.visibility.min_characters,
         hidden_texts=[_compact(run.text) for run in runs],
+        hidden_passages=[strip_invisible(run.text) for run in runs],
         loader_text=loader_text,
         given=_compact("\n".join(text for _, text in pages)) if loader_text else "",
     )
@@ -298,7 +313,7 @@ def _scored_by_classifier(
     for start, end in _paragraphs(stripped):
         if any(start < right and left < end for left, right in covered):
             continue
-        paragraph = stripped[start:end]
+        paragraph = reading.without_hidden(stripped[start:end])
         if alnum_count(paragraph) < reading.minimum or reading.seen_already(paragraph):
             continue
         paragraphs.append(paragraph)
