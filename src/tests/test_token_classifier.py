@@ -603,3 +603,14 @@ def test_an_entity_that_runs_a_short_line_into_the_next_is_still_dropped(config,
     _serving("to\nMaria Santos", page)
     found = TokenClassifierDetector().find(page, _context(config, "person_name"))
     assert found == []
+
+
+def test_viterbi_uses_the_same_predecessors_for_inside_and_end():
+    tags = ["I-X", "E-Y", "O", "B-X", "S-X", "I-Y", "B-Y", "E-X"]
+    # The second X can continue or close with equal score. Only continuing
+    # permits the final E-X. The next entity must use Y's own predecessors.
+    rows = [
+        [0.0 if i in allowed else -20.0 for i in range(len(tags))]
+        for allowed in ((3,), (0, 7), (7,), (6,), (1,))
+    ]
+    assert token_classifier._viterbi(rows, tags) == [3, 0, 7, 6, 1]
