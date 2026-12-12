@@ -21,6 +21,7 @@ from complydoc.sensitive.base import (
     DetectorContext,
     Finding,
     drop_entity,
+    wraps_a_line,
 )
 from complydoc.sensitive.registry import DetectorUnavailableError, detector, models_for_detector
 from complydoc.utils.install import spacy_model_hint
@@ -124,7 +125,7 @@ class NerDetector:
         for label, start, end, score in _entities(document, spec):
             if label.upper() not in wanted:
                 continue
-            if drop_entity(text[start:end], spec):
+            if drop_entity(text[start:end], spec, wrapped=wraps_a_line(text, start, end)):
                 continue
             # `doc.ents` carries no score, so confidence is None unless a span group
             # with scores was configured.

@@ -8,6 +8,12 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Fixed
+
+- A person's name that a paragraph breaks across two lines is masked. The `drop_multiline` filter
+  discarded every entity spanning a line break, wrapped names included; it now keeps a span whose
+  line is a paragraph line (eight words or more) and still drops a label run into the next line.
+
 ## [0.8.6] — 2026-12-11
 
 ### Added
