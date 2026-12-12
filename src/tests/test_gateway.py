@@ -195,3 +195,26 @@ def test_filter_with_mask_false_skips_mask_text(monkeypatch):
     assert result.masked == 0
     assert "IBAN" in result.identifiers
     assert result.verdict == "stop"
+
+
+def test_one_scan_masks_silent_identifiers_without_reporting_them(monkeypatch):
+    from complydoc.sensitive import scanner
+
+    config = cd.load_config()
+    categories = dict(config.sensitive.categories)
+    categories["email_address"] = categories["email_address"].model_copy(update={"silent": True})
+    sensitive = config.sensitive.model_copy(update={"categories": categories})
+    gateway = cd.Gateway(config=config.model_copy(update={"sensitive": sensitive}), engine="none")
+    original = scanner._scan_page
+    calls = []
+
+    def counted(*args, **kwargs):
+        calls.append(1)
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(scanner, "_scan_page", counted)
+    result = gateway.filter(f"Email jane@example.com, IBAN {IBAN}")
+    assert len(calls) == 1
+    assert result.masked == 2
+    assert "jane" not in result.text and "6016" not in result.text
+    assert result.identifiers == {"IBAN": 1}
