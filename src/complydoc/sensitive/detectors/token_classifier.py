@@ -54,6 +54,7 @@ from complydoc.sensitive.base import (
     DetectorContext,
     Finding,
     drop_entity,
+    wraps_a_line,
 )
 from complydoc.sensitive.detectors.model_server import Classify, Entity
 from complydoc.sensitive.registry import DetectorUnavailableError, detector, models_for_detector
@@ -588,7 +589,7 @@ class TokenClassifierDetector:
         for label, start, end, score in _page_entities(spec.name, text):
             if label.upper() not in wanted:
                 continue
-            if drop_entity(text[start:end], spec):
+            if drop_entity(text[start:end], spec, wrapped=wraps_a_line(text, start, end)):
                 continue
             findings.append(Finding(start=start, end=end, confidence=score))
         return findings
