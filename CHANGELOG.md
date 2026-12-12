@@ -8,7 +8,16 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.7] — 2026-12-12
+
 ### Fixed
+
+- `ocr_pictures=True` now reaches the audit: `cd.load` and `Gateway` count the identifiers and
+  hidden passages in OCR'd pictures in their result and verdict, and the warning about unread
+  pictures goes away. Picture crops are kept inside the page image, and the picture reading also
+  runs on the pdfium fast path.
+- `Gateway.filter(mask=False)` no longer scans the text twice.
+- `complydoc download-model --onnx` says to install `complydoc[onnx]`, not the PyTorch extra.
 
 - A person's name that a paragraph breaks across two lines is masked. The `drop_multiline` filter
   discarded every entity spanning a line break, wrapped names included; it now keeps a span whose
@@ -16,6 +25,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - A page with one hidden instruction keeps its visible text when a classifier is installed. The
   classifier used to score the window around the hidden passage, flag the whole window, and the
   reading then removed the page; hidden runs are now taken out of the window before it is scored.
+
+### Changed
+
+- `Gateway.filter` scans the text once for masking and reporting, and the name models' decoder
+  shares work between inside and end tags, so reading is a little faster.
 
 ## [0.8.6] — 2026-12-11
 
