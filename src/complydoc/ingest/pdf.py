@@ -418,7 +418,7 @@ def _open_pdfium(path: Path, password: str) -> Any:
 
 def _needs_plumber(options: IngestOptions) -> bool:
     """Whether any requested extractor or layout/table pass needs pdfplumber."""
-    if options.extract_layout or options.extract_tables:
+    if options.extract_layout or options.extract_tables or options.ocr_pictures:
         return True
     wanted = [options.extractor, *options.compare_extractors]
     return any(name not in ("pdfium", "pypdf") for name in wanted)
@@ -805,21 +805,22 @@ class PdfLoader:
                 continue
             if not _has_pictures(page, options):
                 continue
-            scale = page.raster.width / page.width_pt if page.width_pt else 0.0
-            if scale <= 0 or page.rotation:
+            scale_x = page.raster.width / page.width_pt if page.width_pt else 0.0
+            scale_y = page.raster.height / page.height_pt if page.height_pt else 0.0
+            if scale_x <= 0 or scale_y <= 0 or page.rotation:
                 continue
             found: list[str] = []
             for block in page.image_blocks:
                 if block.bbox.area < options.picture_share * 0.1 * page.area_pt:
                     continue
-                box = (
-                    int(block.bbox.x0 * scale),
-                    int(block.bbox.y0 * scale),
-                    int(block.bbox.x1 * scale),
-                    int(block.bbox.y1 * scale),
-                )
+                x0 = max(0, min(page.raster.width, int(block.bbox.x0 * scale_x)))
+                y0 = max(0, min(page.raster.height, int(block.bbox.y0 * scale_y)))
+                x1 = max(0, min(page.raster.width, int(block.bbox.x1 * scale_x)))
+                y1 = max(0, min(page.raster.height, int(block.bbox.y1 * scale_y)))
+                if x1 <= x0 or y1 <= y0:
+                    continue
                 try:
-                    read = ocr_module.run(page.raster.crop(box))
+                    read = ocr_module.run(page.raster.crop((x0, y0, x1, y1)))
                 except Exception as exc:
                     page.notes.append(f"picture OCR failed: {exc}")
                     continue

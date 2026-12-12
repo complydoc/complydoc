@@ -300,14 +300,20 @@ class Gateway:
                     clean = clean[:start] + REMOVED + clean[end:]
             else:
                 clean = text
-            matches = scan_text(clean, config=config).matches
+            scan = scan_text(clean, config=config)
+            matches = scan.matches
             placed: list[Placed] = []
-            masked = mask_text(clean, config=config, _placed=placed)
-            if not self.mask:
-                masked = replace(masked, text=clean, masked=0)
-                placed = []
+            if self.mask:
+                masked = mask_text(clean, config=config, _placed=placed)
+                masked_text = masked.text
+                masked_count = masked.masked
+                unscanned = masked.unscanned
+            else:
+                masked_text = clean
+                masked_count = 0
+                unscanned = scan.unscanned
         found = stretches(None, clean, sorted(placed, key=lambda p: p.start))
-        values = number([(None, masked.text)], found, config.sensitive.masking)
+        values = number([(None, masked_text)], found, config.sensitive.masking)
         identifiers = Counter(match.label for match in matches)
         sensitive = {match.label for match in matches if match.severity == "high"}
         instruction = any(finding.instruction != "none" for finding in hidden)
@@ -320,16 +326,16 @@ class Gateway:
         return self._passed(
             self._kept_values(
                 GatewayResult(
-                    text=values.marked(None, masked.text) if self.numbered else masked.text,
+                    text=values.marked(None, masked_text) if self.numbered else masked_text,
                     verdict=verdict,
-                    masked=masked.masked,
+                    masked=masked_count,
                     removed=len(spans) if self.detect else 0,
                     invisible=len(text) - len(strip_invisible(text)) if self.detect else 0,
                     identifiers=dict(sorted(identifiers.items())),
                     sensitive=tuple(sorted(sensitive)),
                     hidden=len(hidden),
                     instruction=instruction,
-                    unscanned=tuple(sorted(masked.unscanned)),
+                    unscanned=tuple(sorted(unscanned)),
                 ),
                 values,
             ),
