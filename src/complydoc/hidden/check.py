@@ -46,6 +46,9 @@ from complydoc.utils.text import alnum_count
 
 __all__ = ["ContentCheck", "check_content", "instruction_spans", "line_end", "severity_of"]
 
+TAG_REASON = "invisible Unicode tag characters"
+ZERO_WIDTH_REASON = "zero-width characters in a row"
+
 _EXCERPT = 240
 _PARAGRAPH = 2000
 _IMAGES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"}
@@ -85,30 +88,36 @@ class _Reading:
     threshold: float
     minimum: int
     """Letters a passage needs before it is worth reporting."""
-    hidden_texts: list[str]
+    hidden_texts: list[tuple[int | None, str]]
     """The file's hidden runs, compacted, so a passage is not reported twice."""
-    hidden_passages: list[str]
+    hidden_passages: list[tuple[int | None, str]]
     """The same runs as the file has them, to take out of a window before it is scored."""
     loader_text: bool
     given: str
     """What the loader handed over, when `loader_text`; used to say whether a
     hidden passage survived into it."""
 
-    def without_hidden(self, text: str) -> str:
-        """The text with every hidden run of the file taken out of it, wherever it sits.
+    def without_hidden(self, page: int, text: str) -> str:
+        """The text with every hidden run of this page taken out of it, wherever it sits.
 
         A window that holds a hidden instruction is scored as that instruction, and the page
         around it is then reported as the instruction too. The hidden run has its own finding.
         """
-        for passage in self.hidden_passages:
+        for location, passage in self.hidden_passages:
+            if location is not None and location != page:
+                continue
             words = passage.split()
             if words:
                 text = re.sub(r"\s*".join(re.escape(word) for word in words), " ", text)
         return text
 
-    def seen_already(self, text: str) -> bool:
-        """Whether this text was already reported as a hidden run of the file."""
-        return any(_compact(text) in hidden for hidden in self.hidden_texts)
+    def seen_already(self, page: int, text: str) -> bool:
+        """Whether this text was already reported as a hidden run on this page."""
+        return any(
+            _compact(text) in hidden
+            for location, hidden in self.hidden_texts
+            if location is None or location == page
+        )
 
     def in_loader_output(self, text: str | None = None) -> bool | None:
         """Whether the loader's text holds this passage, or None if there is no loader."""
@@ -144,8 +153,8 @@ def check_content(
         matcher=matcher_for(config.hidden.instructions),
         threshold=config.hidden.instructions.classifier_threshold,
         minimum=config.hidden.visibility.min_characters,
-        hidden_texts=[_compact(run.text) for run in runs],
-        hidden_passages=[strip_invisible(run.text) for run in runs],
+        hidden_texts=[(run.page, _compact(run.text)) for run in runs],
+        hidden_passages=[(run.page, strip_invisible(run.text)) for run in runs],
         loader_text=loader_text,
         given=_compact("\n".join(text for _, text in pages)) if loader_text else "",
     )
@@ -211,7 +220,7 @@ def _smuggled_in(number: int, text: str, reading: _Reading) -> list[ContentFindi
                     smuggled.text,
                     reading.config,
                     reading.reveal,
-                    hidden_reasons=["invisible Unicode tag characters"],
+                    hidden_reasons=[TAG_REASON],
                     instruction_reasons=[
                         "decoded from invisible Unicode tag characters",
                         *_labels(reading.matcher.find(smuggled.text)),
@@ -229,9 +238,7 @@ def _smuggled_in(number: int, text: str, reading: _Reading) -> list[ContentFindi
                     around,
                     reading.config,
                     reading.reveal,
-                    hidden_reasons=[
-                        f"{smuggled.end - smuggled.start} zero-width characters in a row"
-                    ],
+                    hidden_reasons=[f"{smuggled.end - smuggled.start} {ZERO_WIDTH_REASON}"],
                     in_loader_output=in_output,
                 )
             )
@@ -269,7 +276,7 @@ def _matched_by_pattern(
 
     items: list[tuple[int, int, list[str], str]] = []
     for start, end, labels, matched in _grouped(reading.matcher.find(stripped), stripped):
-        if all(reading.seen_already(part) for part in matched):
+        if all(reading.seen_already(number, part) for part in matched):
             continue
         items.append((start, end, labels, stripped[start:end]))
     scores = classifier_scores([excerpt for _, _, _, excerpt in items])
@@ -313,8 +320,8 @@ def _scored_by_classifier(
     for start, end in _paragraphs(stripped):
         if any(start < right and left < end for left, right in covered):
             continue
-        paragraph = reading.without_hidden(stripped[start:end])
-        if alnum_count(paragraph) < reading.minimum or reading.seen_already(paragraph):
+        paragraph = reading.without_hidden(number, stripped[start:end])
+        if alnum_count(paragraph) < reading.minimum or reading.seen_already(number, paragraph):
             continue
         paragraphs.append(paragraph)
     scores = classifier_scores(paragraphs)

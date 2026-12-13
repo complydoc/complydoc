@@ -15,7 +15,7 @@ it a vision model, below.
 | --- | --- |
 | Read | Each page is read with the cheapest reader that keeps its content: the text layer, or local OCR for a scan. [Routing](routing.md) says which pages need more. |
 | Mask | Names, organisations, IBANs and the other [categories](categories.md) are masked, with [Veil 1 Mini](veil-mini.md) once it is downloaded. |
-| Take out | Hidden passages, invisible characters and text addressed to a model are replaced by `[hidden text removed]`. A sentence written as an instruction takes the rest of its line with it. Phrasing patterns find the text; [Veil Instructions Mini](veil-instructions-mini.md) also reads what the patterns miss, once it is downloaded. |
+| Take out | Invisible characters are stripped. Hidden passages and text addressed to a model are replaced by `[hidden text removed]`. A sentence written as an instruction takes the rest of its line with it. Phrasing patterns find the text; [Veil Instructions Mini](veil-instructions-mini.md) also reads what the patterns miss, once it is downloaded. |
 | Say | `doc.verdict` is `ready`, `careful`, `stop` or `unread`; `doc.summary()` says what was done. |
 
 ## What it takes
@@ -30,6 +30,39 @@ it a vision model, below.
 `cd.load(path, block=True)` raises `GatewayBlockedError` for a document that held an
 instruction to a model, or that nothing could be read from. Other options (`engine`,
 `config`, `numbered`) are those of `cd.Gateway`, or pass `gateway=` to reuse one.
+
+## Finding a citation on the original page
+
+Use `original_span` to translate a nonempty slice of cleaned text into a slice of the
+original reading. Both use Python character indices, starting at zero and excluding the end.
+
+```python title="offsets.py"
+--8<-- "examples/offsets.py"
+```
+
+For a file, search each entry in `doc.pages` and pass its page number. The headings in
+`doc.text` are added when the pages are joined, so they have no source offsets.
+
+```python
+for page, text in doc.pages:
+    start = text.find(quote)
+    if start >= 0:
+        left, right = doc.original_span(start, start + len(quote), page=page)
+        print(page, left, right)
+```
+
+The original is the text the reader extracted from that page, including OCR or a vision
+transcription when used. These positions count characters, not PDF coordinates or file
+bytes. For strings and Docling Markdown, use `doc.text` and omit `page`.
+
+A slice that touches a replacement marker covers its entire source passage or numbered
+identifier. A slice spanning a deletion includes the deleted characters between its ends.
+The source slice may therefore contain sensitive or hidden content. Keep it out of prompts.
+
+`doc.removed_spans` lists each `cd.RemovedSpan` by `page`, `start`, `end` and `kind`
+(`passage` or `invisible`), without storing the removed text. An invisible run inside a
+passage has its own entry. Ordinary masks preserve length. Numbered masks shift later
+offsets but do not count as removals.
 
 ## Turning masking and detection off
 
