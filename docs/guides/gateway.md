@@ -22,6 +22,9 @@ the same.
 or a sensitive identifier) or `unread` (nothing could be read, so nothing was checked). The
 text returned is cleaned either way. `result.summary()` says what was done, for a person.
 
+Both `read` and `filter` return [the original positions of removed text](load.md#finding-a-citation-on-the-original-page)
+in `result.removed_spans`. Use `result.original_span` to locate a cleaned citation in the source.
+
 `cd.Gateway(block=True)` raises `GatewayBlockedError` instead of returning the text when it
 held an instruction to a model or could not be read at all.
 

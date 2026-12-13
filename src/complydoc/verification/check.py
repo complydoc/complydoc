@@ -417,14 +417,9 @@ def verify_document(
 
 def read_with_vision(
     document: Document, settings: Config, model: VisionModel, password: str = ""
-) -> None:
-    """Replace the text of every page routing sends to vision with what `model` read.
-
-    The audit looked for instructions in the text layer, not in what the model read, so they
-    are looked for again here and taken out.
-    """
-    from complydoc.hidden.check import instruction_spans
-
+) -> set[int]:
+    """Return the pages replaced by model text so the caller can clean that reading."""
+    replaced: set[int] = set()
     routed = plan_routes(document, settings.readiness.routing).pages
     wanted = {p.number for p in routed if p.route == "vision"}
     for page in document.pages:
@@ -444,6 +439,6 @@ def read_with_vision(
             answer = model(request)
         text = answer.text if isinstance(answer, VisionReading) else str(answer)
         if text.strip():
-            for start, end in reversed(instruction_spans(text, settings)):
-                text = text[:start] + "[hidden text removed]" + text[end:]
             page.text = text
+            replaced.add(page.number)
+    return replaced
