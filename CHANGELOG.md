@@ -8,6 +8,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.7] — 2026-12-13
+
 ### Added
 
 - `cd.load` and `cd.Gateway` now expose `removed_spans` and `original_span` on
@@ -18,10 +20,6 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 - File readings now strip invisible characters before matching hidden passages, preserve
   the visible context of invisible runs and keep page-specific removals on their own page.
-
-## [0.8.7] — 2026-12-12
-
-### Fixed
 
 - `ocr_pictures=True` now reaches the audit: `cd.load` and `Gateway` count the identifiers and
   hidden passages in OCR'd pictures in their result and verdict, and the warning about unread
