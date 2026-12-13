@@ -8,6 +8,17 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Added
+
+- `cd.load` and `cd.Gateway` now expose `removed_spans` and `original_span` on
+  `GatewayResult`. They locate removals and cleaned citations in the original page text,
+  including when masked identifiers are numbered.
+
+### Fixed
+
+- File readings now strip invisible characters before matching hidden passages, preserve
+  the visible context of invisible runs and keep page-specific removals on their own page.
+
 ## [0.8.7] — 2026-12-12
 
 ### Fixed

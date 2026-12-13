@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from complydoc import offline
 from complydoc.audit.run import run_audit
-from complydoc.hidden.check import line_end
+from complydoc.hidden.check import TAG_REASON, ZERO_WIDTH_REASON, instruction_spans, line_end
+from complydoc.offsets import REMOVED, Layer, record, replace_instructions, strip_characters
 from complydoc.unmask import Stretch, Values, moved, number, stretches
 
 if TYPE_CHECKING:
@@ -26,7 +28,6 @@ if TYPE_CHECKING:
 
 READY, CAREFUL, STOP = "Ready to send", "Send with care", "Do not send as it is"
 UNREAD = "Could not be read"
-REMOVED = "[hidden text removed]"
 MASK = "•"
 
 
@@ -55,6 +56,21 @@ class Findings:
     """The readiness band: ready, workable, needs work or not ready."""
     harder: list[str] = field(default_factory=list)
     """The weakest signals of a document that is not ready, worst weighted first."""
+
+    def passages(self, page: int) -> Iterator[tuple[str, int, bool]]:
+        """Only excerpts that stand for actual text on this page."""
+        for (location, excerpt, _, reasons), length, whole_line in zip(
+            self.hidden, self.lengths, self.to_line_end, strict=True
+        ):
+            if location is not None and location != page:
+                continue
+            # A carrier's excerpt is context or decoded text. Removing that
+            # would erase visible prose after the carriers themselves are gone.
+            if any(
+                reason == TAG_REASON or reason.endswith(ZERO_WIDTH_REASON) for reason in reasons
+            ):
+                continue
+            yield excerpt, length, whole_line
 
     @property
     def verdict(self) -> str:
@@ -125,15 +141,20 @@ class Reading:
     values: Values = field(default_factory=Values)
     """The masked values by number, kept in memory for a request a person allows."""
 
+    layers: tuple[Layer, ...] = field(default=(), repr=False)
+    invisible: int = 0
+
     def note(self, name: str) -> str:
         """What complydoc did to the document, to tell the person."""
         said = [f"complydoc read {name} for you."]
         if self.masked:
             said.append(f"{self.masked} personal or financial details are masked (shown as •••).")
+        if self.invisible:
+            said.append(f"Invisible characters taken out: {self.invisible}.")
         if self.removed:
             plural = "s" if self.removed != 1 else ""
             said.append(f"{self.removed} hidden passage{plural} taken out, marked {REMOVED}.")
-        elif self.findings.hidden:
+        elif self.findings.hidden and not self.invisible:
             said.append(
                 "Hidden text was found but could not be located in the text; "
                 "treat the document with care."
@@ -148,14 +169,18 @@ class Reading:
 
     def text(self, numbered: bool = False) -> str:
         """The pages joined; `numbered` shows each masked value as `[#n LABEL •••]`."""
-        return "\n\n".join(
-            f"--- page {page} ---\n{text}" for page, text in self.numbered_pages(numbered)
-        )
+        return self.join(self.numbered_pages(numbered))
 
-    def numbered_pages(self, numbered: bool = True) -> list[tuple[int, str]]:
+    @staticmethod
+    def join(pages: list[tuple[int, str]]) -> str:
+        return "\n\n".join(f"--- page {page} ---\n{text}" for page, text in pages)
+
+    def numbered_pages(
+        self, numbered: bool = True, layers: list[Layer] | None = None
+    ) -> list[tuple[int, str]]:
         if not numbered:
             return list(self.pages)
-        return [(page, self.values.marked(page, text)) for page, text in self.pages]
+        return [(page, self.values.marked(page, text, layers)) for page, text in self.pages]
 
 
 class Reader:
@@ -230,12 +255,24 @@ def read_document(
     if found.unread and not report.documents:
         return Reading(findings=found, pages=[], masked=0, removed=0)
     placed: dict[int, tuple[str, list[Placed]]] = {}
-    before = None
-    if vision is not None:
+    layers: list[Layer] = []
+
+    def before(document: Document) -> None:
         from complydoc.verification.check import read_with_vision
 
-        def before(document: Document) -> None:
-            read_with_vision(document, config, vision)
+        replaced = read_with_vision(document, config, vision) if vision is not None else set()
+        if not detect:
+            return
+        for page in document.pages:
+            text = strip_characters(page.text or page.ocr_text, page.number, layers)
+            if page.number in replaced:
+                # The audit only saw the original text layer.
+                spans = instruction_spans(text, config, rest_of_line=True)
+                text = replace_instructions(text, spans, page.number, layers)
+            page.text = text
+            if not text:
+                # Extraction falls back to ocr_text when the text layer is empty.
+                page.ocr_text = ""
 
     result = cd.extract_text(
         path,
@@ -245,30 +282,35 @@ def read_document(
         _placed=placed,
         _before_scan=before,
     )
-    removed = 0
     pages: list[tuple[int, str]] = []
     kept: list[Stretch] = []
     for chunk in result.chunks:
         text = chunk.text
         original, covered = placed.get(chunk.page, ("", []))
         here = stretches(chunk.page, original, covered)
-        for (_, excerpt, _, _), length, whole_line in zip(
-            found.hidden if detect else [],
-            found.lengths if detect else [],
-            found.to_line_end if detect else [],
-            strict=True,
-        ):
+        for excerpt, length, whole_line in found.passages(chunk.page) if detect else ():
             edits: list[tuple[int, int, int]] = []
-            text, n = remove_passage(text, excerpt, length, edits, to_line_end=whole_line)
+            text, _ = remove_passage(text, excerpt, length, edits, to_line_end=whole_line)
             here = moved(here, edits)
-            removed += n
+            record(layers, chunk.page, "passage", edits)
         pages.append((chunk.page, text))
         kept.extend(here)
     if not found.unread and not any(text.strip() for _, text in pages):
         found.unread = "no text could be read from it"
     values = number(pages, kept, config.sensitive.masking)
     return Reading(
-        findings=found, pages=pages, masked=result.masked_count, removed=removed, values=values
+        findings=found,
+        pages=pages,
+        masked=result.masked_count,
+        values=values,
+        layers=tuple(layers),
+        removed=sum(len(layer.edits) for layer in layers if layer.kind == "passage"),
+        invisible=sum(
+            edit.end - edit.start
+            for layer in layers
+            if layer.kind == "invisible"
+            for edit in layer.edits
+        ),
     )
 
 

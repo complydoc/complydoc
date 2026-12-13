@@ -42,6 +42,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, ParamSpec
 
 from complydoc.governance import AuditLog, ManagedPolicy, load_managed_policy
+from complydoc.offsets import (
+    Layer,
+    RemovedSpan,
+    original,
+    removals,
+    replace_instructions,
+    strip_characters,
+)
 from complydoc.unmask import (
     REVEAL_LOG,
     Approve,
@@ -63,6 +71,7 @@ __all__ = [
     "GatewayBlockedError",
     "GatewayResult",
     "MaskedSpan",
+    "RemovedSpan",
     "RevealRequest",
     "UnmaskError",
     "Verdict",
@@ -81,9 +90,6 @@ Verdict = Literal["ready", "careful", "stop", "unread"]
 - `unread`: nothing could be read, so nothing was checked.
 """
 
-REMOVED = "[hidden text removed]"
-"""What stands in the text where a hidden passage was taken out."""
-
 P = ParamSpec("P")
 
 
@@ -99,7 +105,7 @@ class GatewayResult:
     removed: int
     """Hidden passages taken out."""
     invisible: int = 0
-    """Invisible characters taken out of text given to `filter`, such as zero-width spaces
+    """Invisible characters taken out, such as zero-width spaces
     or Unicode tag characters smuggling an instruction."""
     identifiers: dict[str, int] = field(default_factory=dict)
     """Identifiers found, by label, such as {"IBAN": 2}."""
@@ -122,6 +128,31 @@ class GatewayResult:
     """With `numbered=True`, each masked value's number, kind and the text around it."""
     key: str = field(default="", repr=False)
     """Which reading this is, for `Gateway.reveal`."""
+
+    _layers: tuple[Layer, ...] = field(default=(), repr=False)
+
+    @property
+    def removed_spans(self) -> tuple[RemovedSpan, ...]:
+        """Passages and invisible runs removed, in original page order, without their text."""
+        return removals(self._layers)
+
+    def original_span(self, start: int, end: int, *, page: int | None = None) -> tuple[int, int]:
+        """Map a nonempty cleaned slice to the covering slice in the original text.
+
+        For files, give the page number and offsets into that entry of `pages`. For
+        strings use offsets into `text`. A marker maps to the whole range it replaced.
+        """
+        if self.source is not None or self.pages:
+            text = next((body for number, body in self.pages if number == page), None)
+            if text is None:
+                raise ValueError("give a page number from result.pages")
+        elif page is not None:
+            raise ValueError("plain text has no page number")
+        else:
+            text = self.text
+        if not 0 <= start < end <= len(text):
+            raise ValueError("expected 0 <= start < end <= length of cleaned text")
+        return original([layer for layer in self._layers if layer.page == page], start, end)
 
     @property
     def clean(self) -> bool:
@@ -287,7 +318,6 @@ class Gateway:
         from complydoc.extraction.extract import mask_matches
         from complydoc.extraction.strings import find_hidden
         from complydoc.hidden.check import instruction_spans
-        from complydoc.hidden.unicode import strip_invisible
         from complydoc.sensitive.scanner import masking_matches, scan_text_parts
         from complydoc.unmask import number, stretches
 
@@ -295,14 +325,11 @@ class Gateway:
         with offline.guarded():
             hidden = find_hidden(text, config=config)
             # Invisible characters out first, so `ig​nore previous instructions` is found.
-            clean = strip_invisible(text)
-            invisible = len(text) - len(clean) if self.detect else 0
-            spans = instruction_spans(clean, config, rest_of_line=True)
-            if self.detect:
-                for start, end in reversed(spans):
-                    clean = clean[:start] + REMOVED + clean[end:]
-            else:
-                clean = text
+            layers: list[Layer] = []
+            clean = strip_characters(text, None, layers) if self.detect else text
+            invisible = len(text) - len(clean)
+            spans = instruction_spans(clean, config, rest_of_line=True) if self.detect else []
+            clean = replace_instructions(clean, spans, None, layers)
             matches, silent, unscanned = scan_text_parts(clean, config.sensitive)
             placed: list[Placed] = []
             if self.mask:
@@ -326,10 +353,11 @@ class Gateway:
         return self._passed(
             self._kept_values(
                 GatewayResult(
-                    text=values.marked(None, masked_text) if self.numbered else masked_text,
+                    text=values.marked(None, masked_text, layers) if self.numbered else masked_text,
+                    _layers=tuple(layers),
                     verdict=verdict,
                     masked=masked_count,
-                    removed=len(spans) if self.detect else 0,
+                    removed=len(spans),
                     invisible=invisible,
                     identifiers=dict(sorted(identifiers.items())),
                     sensitive=tuple(sorted(sensitive)),
@@ -463,8 +491,12 @@ def _result(reading: Reading, source: str, numbered: bool) -> GatewayResult:
         identifiers[label] += count
     sensitive = {label for label, severity in found.identifiers if severity == "high"}
     unread = found.unread or ("; ".join(found.unread_parts) if found.unread_parts else None)
+    layers = list(reading.layers)
+    pages = reading.numbered_pages(numbered, layers)
     return GatewayResult(
-        text=reading.text(numbered),
+        text=reading.join(pages),
+        _layers=tuple(layers),
+        invisible=reading.invisible,
         verdict=_verdict(found),
         masked=reading.masked,
         removed=reading.removed,
@@ -473,7 +505,7 @@ def _result(reading: Reading, source: str, numbered: bool) -> GatewayResult:
         hidden=len(found.hidden),
         instruction=found.instructed,
         unread=unread,
-        pages=tuple(reading.numbered_pages(numbered)),
+        pages=tuple(pages),
         source=source,
     )
 

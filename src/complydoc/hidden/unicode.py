@@ -20,7 +20,7 @@ __all__ = ["Smuggled", "find_smuggled", "strip_invisible"]
 _TAG_FIRST = 0xE0000
 _ZERO_WIDTH = "​‌‍⁠﻿᠎"
 
-_INVISIBLE = re.compile(f"[\U000e0000-\U000e007f{_ZERO_WIDTH}‪-‮⁦-⁩]")
+_INVISIBLE = re.compile(f"[\U000e0000-\U000e007f{_ZERO_WIDTH}‪-‮⁦-⁩]+")
 _TAG_RUN = re.compile("[\U000e0000-\U000e007f]+")
 _ZERO_WIDTH_RUN = re.compile(f"[{_ZERO_WIDTH}]+")
 _OVERRIDE = re.compile("[‭‮]([^‬\n]*)")
@@ -55,10 +55,17 @@ def find_smuggled(text: str, zero_width_run: int = 8) -> list[Smuggled]:
     return sorted(found, key=lambda s: s.start)
 
 
-def strip_invisible(text: str) -> str:
+def strip_invisible(text: str, edits: list[tuple[int, int, int]] | None = None) -> str:
     """The text without invisible characters.
 
     Patterns run on this, so `ig​nore previous instructions` is still
     recognised.
     """
-    return _INVISIBLE.sub("", text)
+    if edits is None:
+        return _INVISIBLE.sub("", text)
+
+    def removed(match: re.Match[str]) -> str:
+        edits.append((match.start(), match.end(), 0))
+        return ""
+
+    return _INVISIBLE.sub(removed, text)

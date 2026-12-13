@@ -26,6 +26,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
+from complydoc.offsets import Layer, record
+
 if TYPE_CHECKING:
     from complydoc.config.schema import MaskingConfig
     from complydoc.extraction.extract import Placed
@@ -132,7 +134,7 @@ class Values:
         """The value itself, its line breaks made spaces. Only for a request allowed."""
         return " ".join(self._by_id[number].stretch.value.split())
 
-    def marked(self, page: int | None, text: str) -> str:
+    def marked(self, page: int | None, text: str, layers: list[Layer] | None = None) -> str:
         """A page's masked text with each value shown as `[#n LABEL •••]`."""
         here = sorted(
             (v for v in self._by_id.values() if v.stretch.page == page),
@@ -140,11 +142,16 @@ class Values:
         )
         out: list[str] = []
         position = 0
+        changes = []
         for value in here:
             stretch = value.stretch
             out.append(text[position : stretch.start])
-            out.append(_marker(value.span.id, value.span.label, text[stretch.start : stretch.end]))
+            marker = _marker(value.span.id, value.span.label, text[stretch.start : stretch.end])
+            out.append(marker)
+            changes.append((stretch.start, stretch.end, len(marker)))
             position = stretch.end
+        if layers is not None:
+            record(layers, page, "number", changes)
         out.append(text[position:])
         return "".join(out)
 
