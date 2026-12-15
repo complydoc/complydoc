@@ -4,6 +4,7 @@ import { App } from "@/App";
 import { BenchmarksPage } from "@/pages/BenchmarksPage";
 import { ContributorsPage } from "@/pages/ContributorsPage";
 import { CookiesPage } from "@/pages/CookiesPage";
+import { DocumentsPage } from "@/pages/DocumentsPage";
 import { GatewayPage } from "@/pages/GatewayPage";
 import { RouterPage } from "@/pages/RouterPage";
 import { SecurityPage } from "@/pages/SecurityPage";
@@ -19,6 +20,7 @@ const PAGES: Record<string, () => ReactNode> = {
   "security/index.html": () => <SecurityPage />,
   "benchmarks/index.html": () => <BenchmarksPage />,
   "gateway/index.html": () => <GatewayPage />,
+  "documents/index.html": () => <DocumentsPage />,
   "cookies/index.html": () => <CookiesPage />,
 };
 
