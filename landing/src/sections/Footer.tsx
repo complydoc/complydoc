@@ -16,6 +16,7 @@ const columns = (home: string) => [
       { label: "Router", href: `${home}router/` },
       { label: "Security", href: `${home}security/` },
       { label: "Gateway", href: `${home}gateway/` },
+      { label: "Documents", href: `${home}documents/` },
       { label: "Benchmarks", href: `${home}benchmarks/` },
       { label: "Integrations", href: `${home}#integrations` },
       { label: "Report viewer", href: links.viewer },
