@@ -1,29 +1,8 @@
 import { useState } from "react";
-import { Section } from "@/components/Section";
+import { Marked } from "@/components/Marked";
+import { Section, TextLink } from "@/components/Section";
 import { HARD_DOCS, type HardDoc } from "@/data/hardDocs";
 import { cn } from "@/lib/utils";
-
-/** Marks what complydoc changed in a page's text: masked values and removed passages. */
-function Marked({ text }: { text: string }) {
-  const parts = text.split(/(\[hidden text removed\]|[•][•\s-]*[•](?:[\s-]?\d+)*)/g);
-  return (
-    <>
-      {parts.map((part, i) =>
-        i % 2 === 0 ? (
-          part
-        ) : part.startsWith("[") ? (
-          <span key={i} className="text-muted-foreground">
-            {part}
-          </span>
-        ) : (
-          <span key={i} className="text-foreground">
-            {part}
-          </span>
-        ),
-      )}
-    </>
-  );
-}
 
 /** Whole real documents: every page as a person sees it, beside what the model gets. */
 export function HardDocs() {
@@ -93,7 +72,7 @@ export function HardDocs() {
       </div>
       <p className="mt-6 text-sm text-muted-foreground">
         Real cd.load output for two of the sample files, with the default install. Veil 1 Mini, a separate download,
-        also masks the names of people and companies.
+        also masks the names of people and companies. <TextLink href="documents/">Whole filings, every page</TextLink>
       </p>
     </Section>
   );

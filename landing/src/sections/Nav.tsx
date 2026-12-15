@@ -12,6 +12,7 @@ const PAGES = [
   { href: "router/", label: "Router" },
   { href: "security/", label: "Security" },
   { href: "gateway/", label: "Gateway" },
+  { href: "documents/", label: "Documents" },
   { href: "benchmarks/", label: "Benchmarks" },
   { href: "contributors/", label: "Contributors" },
 ];
