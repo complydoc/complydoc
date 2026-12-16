@@ -630,7 +630,7 @@ categories:
       A Thai street address ending in its five-digit postcode, in Latin or Thai script.
 
   website:
-    enabled: true
+    enabled: false
     label: Website address
     region: international
     detector: regex
@@ -638,11 +638,12 @@ categories:
     patterns:
       - '\b(?:https?://)?www\.[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?:/[^\s,;)]*)?'
     context_patterns:
-      - '(?<![@\w.:/-])(?:https?://)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com|net|org|io|co|eu|de|fr|pt|es|it|nl|uk|th|us|biz|info)(?:\.[a-z]{2})?\b(?:/[^\s,;)]*)?'
+      - '(?<![@\w.:/-])(?!(?:https?://)?www\.)(?:https?://)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com|net|org|io|co|eu|de|fr|pt|es|it|nl|uk|th|us|biz|info)(?:\.[a-z]{2})?\b(?:/[^\s,;)]*)?'
     context_terms: ["web", "website", "homepage", "เว็บไซต์"]
     gdpr_note: >
       A company's own address on the web is what ties an anonymous title block to its
-      owner. Bare domains are reported only beside a label such as "Web".
+      owner. Off unless switched on, since public documents are full of addresses that
+      identify nobody. Bare domains are reported only beside a label such as "Web".
 
   us_zip_code:
     enabled: true

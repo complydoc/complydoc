@@ -27,6 +27,17 @@ An audit reads `.complydoc-categories.yaml` at the top of the folder it audits, 
 file `--categories` names. A pipeline observed with `cd.observe` takes its categories
 from the `config` it is given.
 
+One category ships switched off: `website`, since public documents are full of web
+addresses that identify nobody. Switch it on where a company's own address would give it
+away, as in a drawing's title block:
+
+```yaml
+schema_version: 1
+categories:
+  website:
+    enabled: true
+```
+
 ## What the report says
 
 A category that is switched off shows nothing, which reads the same as a clean one. So

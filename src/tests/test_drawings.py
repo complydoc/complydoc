@@ -43,9 +43,9 @@ TITLE_BLOCKS = {
     ],
 }
 PERSONAL = {
-    "thai": ["Somchai", "Prasertkul", "Wongsakul", "02-123-4567", "Samut Prakan", "siamprecision"],
-    "us": ["Smith", "Johnson", "555-0142", "acme-machining"],
-    "eu": ["van der Berg", "Müller", "berg-engineering"],
+    "thai": ["Somchai", "Prasertkul", "Wongsakul", "02-123-4567", "Samut Prakan"],
+    "us": ["Smith", "Johnson", "555-0142"],
+    "eu": ["van der Berg", "Müller"],
 }
 
 
@@ -117,3 +117,16 @@ def test_a_title_block_is_masked(tmp_path, style):
         assert value not in masked, f"{value!r} was left in: {masked}"
     for note in DIMENSIONS:
         assert note in masked
+
+
+@pytest.mark.parametrize(
+    "line", ["WEB: www.siamprecision-eng.co.th", "WEB: acme-machining.com", "https://www.gao.gov/x"]
+)
+def test_a_website_is_looked_for_only_when_switched_on(line):
+    shipped = cd.load_config()
+    switched_on = shipped.override({("sensitive", "categories", "website", "enabled"): True})
+    found = [
+        [m.category for m in masking_matches(*scan_text_parts(line, c.sensitive)[:2])]
+        for c in (shipped, switched_on)
+    ]
+    assert found == [[], ["website"]]
