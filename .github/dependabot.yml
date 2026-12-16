@@ -34,6 +34,10 @@ updates:
       # typescript-eslint does not accept TypeScript 7 yet; move it with typescript-eslint.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # The new @tanstack/react-table major drops the get*RowModel exports DataTable uses;
+      # move it by hand together with the DataTable migration.
+      - dependency-name: "@tanstack/react-table"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /
