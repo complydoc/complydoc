@@ -13,8 +13,9 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - A limitation in the report for documents with text set at an angle, and its size in the
   `page_rotation` signal's detail, so a drawing whose dimensions another reader would reverse
   no longer comes back as plainly ready.
-- Categories `th_phone`, `th_address` and `website`. A website is found with `www.`, or
-  beside a label such as "Web".
+- Categories `th_phone` and `th_address`.
+- A `website` category, off by default. Switched on in the categories file, it finds an
+  address written with `www.`, or beside a label such as "Web".
 - A Documents page on the site, with whole public filings next to what `cd.load` returns.
 
 ### Fixed
