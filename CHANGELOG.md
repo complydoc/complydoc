@@ -6,7 +6,7 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
-## [Unreleased]
+## [0.8.8] — 2026-12-16
 
 ### Added
 
@@ -15,6 +15,7 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   no longer comes back as plainly ready.
 - Categories `th_phone`, `th_address` and `website`. A website is found with `www.`, or
   beside a label such as "Web".
+- A Documents page on the site, with whole public filings next to what `cd.load` returns.
 
 ### Fixed
 
@@ -24,6 +25,10 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - The drafter and checker in a title block (`DRAW:`, `DRAWN BY:`, `CHECKED BY:`, and the
   German, French, Portuguese and Spanish labels) and the names in a NAME / DATE column are
   masked.
+
+### Changed
+
+- Model prices refreshed, imported on 2026-12-15.
 
 ## [0.8.7] — 2026-12-13
 
