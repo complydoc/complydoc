@@ -302,6 +302,13 @@ categories:
     patterns:
       - '(?m)^[ \t]*(?P<label>(?:full |employee |customer |client |patient |contact |account holder |policyholder |insured |beneficiary )?name|nome(?: completo)?|nombre|nom)[ \t]*:[ \t]*(?P<value>(?-i:[A-ZÀ-Þ][a-zà-ÿ''’-]+(?:[ \t]+(?:[A-ZÀ-Þ]\.|d[aeo]s?|van|von|der|la|le|[A-ZÀ-Þ][a-zà-ÿ''’-]+)){1,4}))'
       - '\b(?P<label>approved|signed|prepared|reviewed|authori[sz]ed|witnessed) by[ \t]+(?P<value>(?-i:[A-ZÀ-Þ][a-zà-ÿ''’-]+(?:[ \t]+(?:[A-ZÀ-Þ]\.|d[aeo]s?|van|von|der|[A-ZÀ-Þ][a-zà-ÿ''’-]+)){1,3}))'
+      # Title blocks of drawings: the drafter and checker after their label, and the
+      # names in a NAME / DATE / SIGN column.
+      - '(?m)(?:^|[ \t|;])[ \t]*(?P<label>(?:drawn[ \t]+by|drafted[ \t]+by|designed[ \t]+by|checked[ \t]+by|approved[ \t]+by|prepared[ \t]+by|created[ \t]+by|reviewed[ \t]+by|draw|drawn|drafter|draftsman|design|designer|check|checked|chk[’''\.]?d|approved?|appr|eng|engineer|author|owner|gezeichnet(?:[ \t]+von)?|gez|gepr(?:ü|u|ue)ft(?:[ \t]+von)?|bearbeitet|konstrukteur|dessin[ée](?:[ \t]+par)?|v[ée]rifi[ée](?:[ \t]+par)?|desenhado(?:[ \t]+por)?|verificado(?:[ \t]+por)?|aprovado(?:[ \t]+por)?|desenhador|dibujado(?:[ \t]+por)?|revisado(?:[ \t]+por)?|aprobado(?:[ \t]+por)?))[ \t]*:[ \t]*(?P<value>(?-i:(?:(?:Mr|Ms|Mrs|Miss|Dr|Khun|Ing|Nai|Nang)\.?[ \t]+)?(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?(?:[ \t]+(?:der|d[aeo]s?|van|von|la|le|(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?)){0,3}))'
+      - '(?m)^[^\n]*\b(?P<label>NAME)\b[^\n]*\n[ \t]*(?P<value>(?-i:(?:(?:Mr|Ms|Mrs|Miss|Dr|Khun|Ing|Nai|Nang)\.?[ \t]+)?(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?(?:[ \t]+(?:der|d[aeo]s?|van|von|la|le|(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?)){0,3}))(?=[ \t]+\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}\b)'
+      - '(?m)^[^\n]*\b(?P<label>NAME)\b[^\n]*\n(?:[^\n]*\n){1}[ \t]*(?P<value>(?-i:(?:(?:Mr|Ms|Mrs|Miss|Dr|Khun|Ing|Nai|Nang)\.?[ \t]+)?(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?(?:[ \t]+(?:der|d[aeo]s?|van|von|la|le|(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?)){0,3}))(?=[ \t]+\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}\b)'
+      - '(?m)^[^\n]*\b(?P<label>NAME)\b[^\n]*\n(?:[^\n]*\n){2}[ \t]*(?P<value>(?-i:(?:(?:Mr|Ms|Mrs|Miss|Dr|Khun|Ing|Nai|Nang)\.?[ \t]+)?(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?(?:[ \t]+(?:der|d[aeo]s?|van|von|la|le|(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?)){0,3}))(?=[ \t]+\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}\b)'
+      - '(?m)^[^\n]*\b(?P<label>NAME)\b[^\n]*\n(?:[^\n]*\n){3}[ \t]*(?P<value>(?-i:(?:(?:Mr|Ms|Mrs|Miss|Dr|Khun|Ing|Nai|Nang)\.?[ \t]+)?(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?(?:[ \t]+(?:der|d[aeo]s?|van|von|la|le|(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?)){0,3}))(?=[ \t]+\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}\b)'
     gdpr_note: >
       Found by a local statistical model, and by its label where it has one. Expect
       misses and false positives; the count indicates scale.
@@ -593,6 +600,50 @@ categories:
     gdpr_note: >
       US and Canadian numbers without a country code. Ten digits are common in
       business documents, so a nearby label is required.
+
+  th_phone:
+    enabled: true
+    label: Thai phone number
+    region: TH
+    detector: regex
+    severity: medium
+    context_patterns:
+      # Bangkok 02-xxx-xxxx, other provinces 0xx-xxx-xxx, mobiles 0[689]x-xxx-xxxx, with +66 too.
+      - '(?<![\d.,/-])\(?(?:0|\+66[ -]?\(?0?\)?)(?:2[ -]?\d{3}[ -]?\d{4}|[3-57]\d[ -]?\d{3}[ -]?\d{3,4}|[689]\d[ -]?\d{3}[ -]?\d{4})(?![\d-])'
+    context_terms: ["tel", "phone", "fax", "mobile", "cell", "call", "contact", "โทร", "โทรศัพท์", "แฟกซ์"]
+    gdpr_note: >
+      Thai landlines and mobiles. Ten digits with dashes are also part and drawing
+      numbers, so a nearby label is required.
+
+  th_address:
+    enabled: true
+    label: Thai address
+    region: TH
+    detector: regex
+    severity: medium
+    patterns:
+      # 99/9 Moo 4, Bang Phli, Samut Prakan 10540, Thailand
+      - '\b\d{1,4}(?:/\d{1,4})*[ \t,]+(?=[^\n]{0,110}?\b(?:Moo|Mu|Soi|Road|Rd|Thanon|Tambon|Tumbon|Khwaeng|Khet|Amphoe|Amphur|Bangkok|Thailand|Changwat)\b)[^\n]{3,110}?\b[1-9]\d{4}\b(?:[ \t,]+Thailand)?'
+      # In Thai script.
+      - '\d{1,4}(?:/\d{1,4})*[ \t]*(?:หมู่|ถนน|ซอย|ตำบล|ต\.|อำเภอ|อ\.|เขต|แขวง|จังหวัด|จ\.)[^\n]{0,110}?[1-9]\d{4}'
+    gdpr_note: >
+      A Thai street address ending in its five-digit postcode, in Latin or Thai script.
+
+  website:
+    enabled: false
+    label: Website address
+    region: international
+    detector: regex
+    severity: low
+    patterns:
+      - '\b(?:https?://)?www\.[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?:/[^\s,;)]*)?'
+    context_patterns:
+      - '(?<![@\w.:/-])(?!(?:https?://)?www\.)(?:https?://)?[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.(?:com|net|org|io|co|eu|de|fr|pt|es|it|nl|uk|th|us|biz|info)(?:\.[a-z]{2})?\b(?:/[^\s,;)]*)?'
+    context_terms: ["web", "website", "homepage", "เว็บไซต์"]
+    gdpr_note: >
+      A company's own address on the web is what ties an anonymous title block to its
+      owner. Off unless switched on, since public documents are full of addresses that
+      identify nobody. Bare domains are reported only beside a label such as "Web".
 
   us_zip_code:
     enabled: true

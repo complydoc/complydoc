@@ -358,9 +358,19 @@ def _pattern_candidates(
     if rules is None:
         return []
     found_by_model = findings or []
+    # What the model's reading will keep: a find under the category's threshold is dropped
+    # later. A rule's find beside its own label ("DRAW: Somchai P.") is kept over one of
+    # those, and over a model's find it reaches past, so a name is masked whole.
+    kept_by_model = [
+        f for f in found_by_model if f.confidence is None or f.confidence >= category.min_confidence
+    ]
     result: list[Candidate] = []
     for finding in rules.find(text, DetectorContext(category_id, category)):
-        if any(finding.start < f.end and f.start < finding.end for f in found_by_model):
+        if finding.context_term is not None:
+            shadowed = any(f.start <= finding.start and finding.end <= f.end for f in kept_by_model)
+        else:
+            shadowed = any(finding.start < f.end and f.start < finding.end for f in found_by_model)
+        if shadowed:
             continue
         value = text[finding.start : finding.end]
         passed, names = validate(value, category.validators, config.checks)

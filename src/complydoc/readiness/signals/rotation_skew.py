@@ -151,13 +151,21 @@ class PageRotationSignal:
             return Measurement.na("the document could not be opened")
         rotations = [abs(p.rotation) % 360 for p in document.pages]
         worst = max(rotations)
+        detail: dict[str, object] = {
+            "per_page": rotations,
+            "rotated_pages": sum(1 for r in rotations if r),
+        }
+        turned = sum(p.turned_chars for p in document.pages)
+        if turned:
+            # Text set at an angle inside upright pages, as on an engineering drawing.
+            detail["turned_characters"] = turned
+            detail["turned_lines_stored_back_to_front"] = sum(
+                p.turned_backwards_lines for p in document.pages
+            )
         return Measurement(
             value=worst,
             display=f"{worst}\u00b0" if worst else "upright",
-            detail={
-                "per_page": rotations,
-                "rotated_pages": sum(1 for r in rotations if r),
-            },
+            detail=detail,
         )
 
 

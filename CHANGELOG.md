@@ -6,7 +6,30 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
-## [Unreleased]
+## [0.8.8] — 2026-12-16
+
+### Added
+
+- A limitation in the report for documents with text set at an angle, and its size in the
+  `page_rotation` signal's detail, so a drawing whose dimensions another reader would reverse
+  no longer comes back as plainly ready.
+- Categories `th_phone` and `th_address`.
+- A `website` category, off by default. Switched on in the categories file, it finds an
+  address written with `www.`, or beside a label such as "Web".
+- A Documents page on the site, with whole public filings next to what `cd.load` returns.
+
+### Fixed
+
+- Text turned a quarter turn, such as the dimensions on an engineering drawing, is read by
+  where its characters sit on the page, not in the order the file stores them: `51.60` was
+  read as `06.15`.
+- The drafter and checker in a title block (`DRAW:`, `DRAWN BY:`, `CHECKED BY:`, and the
+  German, French, Portuguese and Spanish labels) and the names in a NAME / DATE column are
+  masked.
+
+### Changed
+
+- Model prices refreshed, imported on 2026-12-15.
 
 ## [0.8.7] — 2026-12-13
 
