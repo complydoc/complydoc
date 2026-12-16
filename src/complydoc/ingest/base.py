@@ -202,6 +202,10 @@ class Page:
     means the text was typeset. None when it was not measured, which is whenever pdfium was
     not given the page.
     """
+    turned_chars: int = 0
+    """Characters set at an angle, as dimensions on a drawing are."""
+    turned_backwards_lines: int = 0
+    """Lines of those the file stores back to front, which a reader going by file order reverses."""
     raw_chars: str = ""
     """Page characters as stored, before any unicode normalisation.
 

@@ -357,10 +357,15 @@ def _pattern_candidates(
     rules = detector_by_id("regex")
     if rules is None:
         return []
-    found_by_model = findings or []
+    # What the model's reading will keep: a find under the category's threshold is dropped
+    # later, and must not shadow what a rule found in the same place. A rule's find that
+    # reaches past the model's is kept too, so a name is masked whole, not in part.
+    found_by_model = [
+        f for f in findings or [] if f.confidence is None or f.confidence >= category.min_confidence
+    ]
     result: list[Candidate] = []
     for finding in rules.find(text, DetectorContext(category_id, category)):
-        if any(finding.start < f.end and f.start < finding.end for f in found_by_model):
+        if any(f.start <= finding.start and finding.end <= f.end for f in found_by_model):
             continue
         value = text[finding.start : finding.end]
         passed, names = validate(value, category.validators, config.checks)

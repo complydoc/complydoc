@@ -41,6 +41,7 @@ from complydoc.ingest.base import (
 )
 from complydoc.ingest.extractors.base import Extraction, PageSource
 from complydoc.ingest.extractors.registry import extractor_by_id
+from complydoc.ingest.extractors.rotated import read_turned, turned_chars
 from complydoc.ingest.fidelity import compare_rows
 from complydoc.ingest.registry import register
 from complydoc.utils.geometry import coverage_fraction
@@ -693,6 +694,11 @@ class PdfLoader:
         page.text_source = "native" if page.text.strip() else "none"
         page.text_blocks.extend(kept.blocks)
         page.notes.extend(kept.notes)
+        if plumber_page is not None and not page.rotation:
+            turned = turned_chars(plumber_page)
+            if turned:
+                page.turned_chars = len(turned)
+                page.turned_backwards_lines = read_turned(turned)[1]
 
         # Word geometry from the extractor that was kept. The alignment table
         # pass reuses it.
