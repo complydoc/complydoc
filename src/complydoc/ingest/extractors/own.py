@@ -16,8 +16,9 @@ import re
 import unicodedata
 
 from complydoc.ingest.extractors.base import Extraction, PageSource
-from complydoc.ingest.extractors.plumber import PlumberExtractor
+from complydoc.ingest.extractors.plumber import READING, PlumberExtractor
 from complydoc.ingest.extractors.registry import register
+from complydoc.ingest.extractors.rotated import read_turned, turned_chars
 
 _SPLIT_WORD = re.compile("[\\ufffe\\u00ad]\\s*")
 """What pdfium writes where a word is broken across two lines, and the space after it."""
@@ -60,4 +61,35 @@ class OwnExtractor(PlumberExtractor):
             return found
         if text.strip():
             found.text = text
+        return self._with_turned_text_in_order(source, found)
+
+    def _with_turned_text_in_order(self, source: PageSource, found: Extraction) -> Extraction:
+        """Read characters set at an angle by where they sit, not in the order they are stored.
+
+        A drawing's dimensions run up the sheet, and a plot may store them back to front.
+        The page's other text is read as before.
+        """
+        page = source.plumber
+        if page is None or getattr(page, "rotation", False):
+            return found
+        turned = turned_chars(page)
+        if not turned:
+            return found
+        lines, _ = read_turned(turned)
+        if not lines:
+            return found
+        try:
+            upright = page.filter(
+                lambda o: (
+                    o.get("object_type") != "char" or not o.get("matrix") or o.get("upright", True)
+                )
+            )
+            horizontal = upright.extract_text(**READING) or ""
+        except Exception as exc:
+            found.notes.append(f"text set at an angle could not be put in order: {exc}")
+            return found
+        found.text = "\n".join(part for part in (horizontal.strip("\n"), *lines) if part)
+        found.notes.append(
+            f"{len(turned)} characters are set at an angle; read by their position on the page"
+        )
         return found
