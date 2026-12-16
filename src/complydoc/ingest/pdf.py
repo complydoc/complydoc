@@ -470,6 +470,16 @@ def _render_pages(
     return rendered
 
 
+def _note_turned_text(page: Page, plumber_page: Any) -> None:
+    """Record the text set at an angle on an upright page, as dimensions are on a drawing."""
+    if plumber_page is None or page.rotation:
+        return
+    turned = turned_chars(plumber_page)
+    if turned:
+        page.turned_chars = len(turned)
+        page.turned_backwards_lines = read_turned(turned)[1]
+
+
 class PdfLoader:
     extensions: tuple[str, ...] = (".pdf",)
     format: DocumentFormat = DocumentFormat.PDF
@@ -694,11 +704,7 @@ class PdfLoader:
         page.text_source = "native" if page.text.strip() else "none"
         page.text_blocks.extend(kept.blocks)
         page.notes.extend(kept.notes)
-        if plumber_page is not None and not page.rotation:
-            turned = turned_chars(plumber_page)
-            if turned:
-                page.turned_chars = len(turned)
-                page.turned_backwards_lines = read_turned(turned)[1]
+        _note_turned_text(page, plumber_page)
 
         # Word geometry from the extractor that was kept. The alignment table
         # pass reuses it.

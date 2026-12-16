@@ -10,9 +10,9 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
-- A readiness signal, `turned_text_share`, for text set at an angle, with how many lines
-  the file stores back to front. A drawing whose dimensions would be read reversed by a
-  reader that follows the file no longer comes back as plainly ready.
+- A limitation in the report for documents with text set at an angle, and its size in the
+  `page_rotation` signal's detail, so a drawing whose dimensions another reader would reverse
+  no longer comes back as plainly ready.
 - Categories `th_phone`, `th_address` and `website`. A website is found with `www.`, or
   beside a label such as "Web".
 

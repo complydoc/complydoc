@@ -80,22 +80,22 @@ def test_turned_text_is_read_in_order(tmp_path, angle, backwards):
         assert reversed_note not in text
 
 
-def test_a_drawing_stored_back_to_front_is_flagged(tmp_path):
+def test_a_drawing_with_turned_text_is_flagged(tmp_path):
     path = _drawing(tmp_path / "d.pdf", 90, backwards=True)
     report = cd.readiness_audit(path)
+    areas = [limitation.area for limitation in report.limitations]
+    assert "Text set at an angle" in areas
     signals = {s.id: s for s in report.documents[0].readiness.signals}
-    flagged = signals["turned_text_share"]
-    assert flagged.rating == "poor"
-    assert flagged.detail["lines_stored_back_to_front"] == len(DIMENSIONS)
+    detail = signals["page_rotation"].detail
+    assert detail["turned_lines_stored_back_to_front"] == len(DIMENSIONS)
 
 
-def test_an_ordinary_page_has_no_turned_text(tmp_path):
+def test_an_ordinary_page_is_not_flagged(tmp_path):
     sheet = canvas.Canvas(str(tmp_path / "plain.pdf"))
     sheet.drawString(72, 700, "A plain page of ordinary text, long enough to count as a page.")
     sheet.save()
     report = cd.readiness_audit(tmp_path / "plain.pdf")
-    signals = {s.id: s for s in report.documents[0].readiness.signals}
-    assert signals["turned_text_share"].value == 0
+    assert "Text set at an angle" not in [limitation.area for limitation in report.limitations]
 
 
 def test_a_sheet_with_a_turned_page_keeps_its_reading(tmp_path):

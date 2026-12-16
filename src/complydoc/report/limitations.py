@@ -185,6 +185,31 @@ def _extractor_disagreement(documents: list[DocumentReport]) -> list[Limitation]
     return limitations
 
 
+def _turned_text(documents: list[DocumentReport]) -> list[Limitation]:
+    """Documents with text set at an angle, which a reader may reverse."""
+    turned: list[str] = []
+    for document in documents:
+        readiness = getattr(document, "readiness", None)
+        for result in getattr(readiness, "signals", None) or []:
+            if result.id == "page_rotation" and result.detail.get("turned_characters"):
+                turned.append(document.relative_path)
+    if not turned:
+        return []
+    return [
+        Limitation(
+            area="Text set at an angle",
+            statement=(
+                f"{count(len(turned), 'document')} hold text that runs up or down the page, "
+                f"as dimensions do on a drawing. complydoc reads it by where it sits on the "
+                f"page, but a file may store it back to front, and another reader that follows "
+                f"the file reverses it: check the numbers and notes that read oddly."
+            ),
+            affected=sorted(turned),
+            severity="important",
+        )
+    ]
+
+
 def _hidden_content(run: RunMetadata, documents: list[DocumentReport]) -> list[Limitation]:
     """Hidden text, and text addressed to a model."""
     limitations: list[Limitation] = []
@@ -577,6 +602,7 @@ def build_limitations(
         *_worker_restarts(run),
         *_verification(run, documents),
         *_extractor_disagreement(documents),
+        *_turned_text(documents),
         *_hidden_content(run, documents),
         *_imported_prices(documents),
         *_files_not_examined(run, skipped),

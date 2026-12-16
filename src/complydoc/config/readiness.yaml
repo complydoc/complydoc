@@ -142,15 +142,6 @@ signals:
       fair: { lt: 60 }
       poor: { gte: 60 }
 
-  turned_text_share:
-    enabled: true
-    weight: 0.03
-    direction: lower_is_better
-    thresholds:
-      good: { lt: 0.5 }
-      fair: { lt: 15.0 }
-      poor: { gte: 15.0 }
-
   garbled_char_rate:
     enabled: true
     weight: 0.09
