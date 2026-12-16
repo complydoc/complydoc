@@ -251,9 +251,9 @@ def test_langchain_semantic_search_with_openai() -> None:
     trace = run.report.trace
 
     (call,) = inside(trace, one(trace, "store"))
-    assert "api.openai.com" in call.hosts
+    assert any(h == "api.openai.com" for h in call.hosts)
     assert call.usd_basis == "estimated" and (call.usd or 0) > 0
-    assert "api.openai.com" in run.report.run.content_sent_to
+    assert any(h == "api.openai.com" for h in run.report.run.content_sent_to)
 
 
 def test_create_llama_generate(llama_settings, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]

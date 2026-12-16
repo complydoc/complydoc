@@ -22,7 +22,9 @@ export function readConsent(): Consent | null {
 }
 
 function sharedDomain(): string {
-  return location.hostname.endsWith("complydoc.io") ? "; domain=.complydoc.io" : "";
+  const host = location.hostname;
+  const ours = host === "complydoc.io" || host.endsWith(".complydoc.io");
+  return ours ? "; domain=.complydoc.io" : "";
 }
 
 export function writeConsent(value: Consent) {

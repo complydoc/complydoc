@@ -35,10 +35,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
-  # Read this run's creation time, so a re-run keeps the same branch name.
-  actions: read
+  contents: read
 
 env:
   UV_FROZEN: "1"
@@ -47,6 +44,11 @@ jobs:
   refresh:
     name: refresh the price table
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      # Read this run's creation time, so a re-run keeps the same branch name.
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
