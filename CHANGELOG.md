@@ -36,9 +36,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - A phone number beside the word "telephone" is masked.
 - A street address whose number OCR joins to the street (`42Example Road`) and a UK postcode
   joined to its town (`LeedsLS1 4AP`) are masked.
-- "PAN:" followed by an Indian PAN no longer counts as a card word, and digits written
-  after an account label (`A/c`, `Account no.`) are not read as a card. An OCR'd invoice
-  with both on one line reported its bank account number as a confirmed card number.
+- "PAN:" followed by an Indian PAN no longer counts as a card word. An OCR'd invoice with
+  it on the same line as a bank account reported the account as a confirmed card number.
 
 ## [0.8.8] — 2026-12-16
 

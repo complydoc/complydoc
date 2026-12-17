@@ -82,6 +82,7 @@ def test_verhoeff_rejects_a_single_digit_change():
         (v.in_pan, "ABCPE1234F", True),
         (v.in_pan, "ABCXE1234F", False),
         (v.in_gstin, "27AAPFU0939F1ZV", True),
+        (v.in_gstin, "97AAPFU0939F1ZO", True),
         (v.in_gstin, "27AAPFU0939F1ZW", False),
         (v.in_gstin, "99AAPFU0939F1ZV", False),
         (v.in_gstin, "27AAXFU0939F1Z3", False),
@@ -239,11 +240,19 @@ def test_an_indian_invoice_reads_as_its_tax_and_bank_identifiers_not_a_card():
         "Remit to: HDFC Bank A/c 50100123456789 IFSC HDFC0001234"
     )
     found = {m.category for m in cd.scan_text(text).matches}
-    assert found == {"in_gstin", "in_pan", "in_bank_account", "in_ifsc"}, found
+    # A name model, where one is installed, also finds the bank's name.
+    assert found >= {"in_gstin", "in_pan", "in_bank_account", "in_ifsc"}, found
+    assert "card_number" not in found
 
 
 @pytest.mark.parametrize(
-    "text", ["Visa card 4111111111111111", "PAN 4111111111111111", "Card no 4111 1111 1111 1111"]
+    "text",
+    [
+        "Visa card 4111111111111111",
+        "PAN 4111111111111111",
+        "Card no 4111 1111 1111 1111",
+        "Visa card account number 4111111111111111",
+    ],
 )
 def test_a_card_beside_a_card_word_is_still_a_card(text):
     assert "card_number" in {m.category for m in cd.scan_text(text).matches}

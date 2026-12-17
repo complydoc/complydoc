@@ -205,10 +205,6 @@ _IN_PAN_LABEL = re.compile(
     r"(?i)\bpan\b(?:[ \t]*(?:no|number|#)\.?)?[ \t]*[:#-]?[ \t]*"
     r"(?-i:[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z])\b"
 )
-# The digits after an account label are that account, whatever checksum they pass.
-_ACCOUNT_LABEL = re.compile(
-    r"(?i)\b(?:a/c|acct|account)(?:[ \t]*(?:no|number|#)\.?)?[ \t]*[:#-]?[ \t]*$"
-)
 _PHONES = frozenset({"phone_number", "international_phone", "us_phone", "pt_phone"})
 
 
@@ -225,13 +221,14 @@ def _another_fields_value(text: str, start: int, end: int, category_id: str) -> 
     line_end = text.find("\n", end)
     line = text[line_start : len(text) if line_end < 0 else line_end]
     before = text[line_start:start]
-    if category_id == "card_number" and value.isdigit():
+    beside_a_card_word = bool(_CARD_WORDS.search(_IN_PAN_LABEL.sub(" ", line)))
+    if category_id == "card_number" and value.isdigit() and not beside_a_card_word:
         # Thirteen to nineteen digits in a row pass Luhn one time in ten: an IMEI, an
         # EAN-13 barcode, a serial number. Unbroken, it is a card only beside a card word.
-        if not _CARD_WORDS.search(_IN_PAN_LABEL.sub(" ", line)):
-            return True
-        if _ACCOUNT_LABEL.search(before):
-            return True
+        return True
+    if category_id == "in_bank_account" and beside_a_card_word and validate(value, ["luhn"])[0]:
+        # "Visa card account number 4111111111111111" is a card, not a bank account.
+        return True
     if (
         category_id == "phone_number"
         and re.fullmatch(r"0\d{9,10}", value)

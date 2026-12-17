@@ -688,7 +688,8 @@ def in_gstin(value: str) -> bool:
     The check character is a base-36 Luhn variant over the first fourteen characters.
     """
     code = "".join(value.split()).upper()
-    if len(code) != 15 or not code[:2].isdigit() or not 1 <= int(code[:2]) <= 38:
+    # 97 is "Other Territory", for places outside the numbered states.
+    if len(code) != 15 or not code[:2].isdigit() or int(code[:2]) not in (*range(1, 39), 97):
         return False
     if not in_pan(code[2:12]) or code[13] != "Z" or any(c not in _BASE36 for c in code):
         return False
