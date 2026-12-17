@@ -12,7 +12,7 @@ export default defineConfig({
     starlight({
       title: "complydoc",
       description:
-        "Compare loaders, trace every step and evaluate what reaches your model. Catch hidden text and personal data, and gate it in CI.",
+        "Get document loading right. Mask personal data, take out hidden instructions, read each page with the cheapest reader that keeps it, and trace every step.",
       logo: { light: "./public/mark.svg", dark: "./public/mark-dark.svg", alt: "complydoc" },
       favicon: "/favicon.svg",
       // Visits are counted without cookies and nothing is stored in the browser.
@@ -36,7 +36,6 @@ export default defineConfig({
         },
       ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/complydoc/complydoc" }],
-      editLink: { baseUrl: "https://github.com/complydoc/complydoc/edit/main/docs/" },
       customCss: [
         "@fontsource-variable/manrope",
         "@fontsource-variable/jetbrains-mono",

@@ -428,6 +428,25 @@ def test_a_scan_is_checked_by_the_same_reading_that_masks_it(tmp_path: Path) -> 
     assert "IBAN" in text(checked)
 
 
+def test_a_scan_left_unread_says_how_to_add_ocr(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from complydoc.ingest import ocr
+
+    docs = tmp_path / "scans"
+    docs.mkdir()
+    (docs / "scan.pdf").write_bytes((FIXTURES / "scanned_page.pdf").read_bytes())
+    monkeypatch.setattr(ocr, "available", lambda: False)
+    checked, opened = talk(
+        [docs],
+        call(1, "check_document", path="scan.pdf"),
+        call(2, "open_document", path="scan.pdf"),
+        store=tmp_path / "s.json",
+    )
+    assert "complydoc[ocr]" in text(checked), text(checked)
+    assert "complydoc[ocr]" in text(opened), text(opened)
+
+
 def test_a_document_nothing_was_read_from_is_never_ready(tmp_path: Path) -> None:
     docs = tmp_path / "docs"
     docs.mkdir()

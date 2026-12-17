@@ -193,7 +193,9 @@ _PHONE_WORDS = re.compile(
     r"(?i)\b(?:tel|phone|mobile|telefone|telem[óo]vel|tel[ée]fono|m[óo]vil|t[ée]l[ée]phone|"
     r"portable|telefon|mobil|telefoon|mobiel|cellulare|telefono|contacto?|fax|call)\b"
 )
-_CARD_WORDS = re.compile(r"(?i)\b(?:card|cart[ãa]o|tarjeta|carte|karte|visa|mastercard|amex|pan)\b")
+_CARD_WORDS = re.compile(
+    r"(?i)\b(?:card|cart[ãa]o|tarjeta|carte|karte|visa|mastercard|amex|pan)(?:\b|(?=\d|num|no\b|no\.?\d))"
+)
 _PHONES = frozenset({"phone_number", "international_phone", "us_phone", "pt_phone"})
 
 
