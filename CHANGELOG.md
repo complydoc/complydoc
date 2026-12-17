@@ -6,6 +6,16 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
+## [Unreleased]
+
+### Fixed
+
+- An account number written straight after the word "account" or "acct", as in
+  `account 12345678`, is masked. It used to need a label such as "account number".
+- An IBAN, VAT number, sort code or card number that OCR joins to its label, as in
+  `IBANGB82WEST12345698765432`, is masked.
+- A phone number beside the word "telephone" is masked.
+
 ## [0.8.8] — 2026-12-16
 
 ### Added
