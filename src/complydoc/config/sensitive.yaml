@@ -120,6 +120,10 @@ categories:
     region: UK
     detector: regex
     severity: high
+    # `account 12345678`, as payment lines are written in prose. "account" is too common a
+    # word to be a context term, so it counts only straight before the digits.
+    patterns:
+      - '\b(?P<label>account|acct)[ \t]*(?:\r?\n[ \t]*)?(?P<value>(?<!\w)\d{8})\b'
     context_patterns:
       - '\b\d{8}\b'
     context_terms:
