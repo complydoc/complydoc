@@ -915,8 +915,8 @@ categories:
 
   in_bank_account:
     enabled: true
-    label: Indian bank account number
-    region: IN
+    label: Bank account number
+    region: international
     detector: regex
     severity: high
     context_patterns:
@@ -925,9 +925,9 @@ categories:
       ["a/c", "a/c no", "account no", "account number", "acct no", "bank account",
        "savings account", "current account", "beneficiary account", "ifsc"]
     gdpr_note: >
-      Financial identifier. Indian account numbers run from nine to eighteen digits and
-      have no shared checksum, so only a number beside an account label or an IFSC code
-      is reported.
+      Financial identifier. Account numbers of nine to eighteen digits, as in India, have
+      no shared checksum, so only a number beside an account label or an IFSC code is
+      reported, whichever country it is from.
 
   ca_sin:
     enabled: true

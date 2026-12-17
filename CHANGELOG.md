@@ -12,7 +12,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 - Categories `in_gstin`, `in_ifsc` and `in_bank_account`, for Indian tax invoices. A
   GSTIN is checked by its state code, the PAN inside it and its base-36 check character;
-  an account number is reported only beside an account label or an IFSC code. All three
+  an account number of nine to eighteen digits, from any country, is reported as "Bank
+  account number", and only beside an account label or an IFSC code. All three
   are in the `finance` policy pack.
 
 ### Changed
