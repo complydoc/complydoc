@@ -6,6 +6,13 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
+## [Unreleased]
+
+### Fixed
+
+- A street address whose number OCR joins to the street (`42Example Road`) and a UK postcode
+  joined to its town (`LeedsLS1 4AP`) are masked.
+
 ## [0.8.8] — 2026-12-16
 
 ### Added

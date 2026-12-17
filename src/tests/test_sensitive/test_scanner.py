@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pytest
 
+from complydoc.extraction.strings import mask_text
 from complydoc.sensitive.scanner import scan
 from tests.helpers import requires_ner
 
@@ -165,3 +166,24 @@ def test_detection_is_not_tied_to_one_jurisdiction(config):
     assert "UK" in regions and "US" in regions
     for category in config.sensitive.categories.values():
         assert "UK GDPR" not in (category.gdpr_note or "")
+
+
+@pytest.mark.parametrize(
+    ("text", "values"),
+    [
+        ("Billto:Harbour Logistics Ltd,42Example Road,LeedsLS1 4AP", ["42Example Road", "LS1 4AP"]),
+        ("Billto:Harbour Logistics Ltd,42ExampleRoad,LeedsLS14AP", ["42ExampleRoad", "LS14AP"]),
+        ("12aHigh Street, MiltonKeynesMK9 3AB", ["12aHigh Street", "MK9 3AB"]),
+    ],
+)
+def test_an_address_ocr_joins_together_is_masked(config, text, values):
+    masked = mask_text(text, config=config).text
+    assert not [value for value in values if value in masked]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["The 2026Annual Report", "Seats 4Restaurant guests", "Part LeedsLS1 4AP-7", "ModelQQ1 4AP"],
+)
+def test_joined_words_that_are_no_address_are_left_alone(config, text):
+    assert mask_text(text, config=config).text == text

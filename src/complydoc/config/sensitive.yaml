@@ -169,6 +169,8 @@ categories:
     severity: medium
     patterns:
       - '\b(?-i:[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2})\b(?![-/]\w)'
+      # Joined to the town before it, as OCR reads a tight line: LeedsLS1 4AP.
+      - '(?-i:(?<![A-Za-z0-9])(?:[A-Z][a-z]+)+(?P<value>[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}))\b(?![-/]\w)'
     validators: [uk_postcode]
     context_terms: ["postcode", "post code", "address"]
     gdpr_note: >
@@ -184,6 +186,8 @@ categories:
     patterns:
       # English: 12 High Street
       - '\b\d+[A-Za-z]?[ ,]+(?-i:(?:[A-Z][A-Za-z''-]+[ ]){1,4}(?:Road|Rd|Street|St|Avenue|Ave|Lane|Ln|Close|Drive|Dr|Way|Court|Ct|Place|Pl|Crescent|Terrace|Gardens|Grove|Hill|Park|Square|Sq))\b'
+      # The same with the number joined to the street, as OCR reads a tight line: 42Example Road
+      - '\b\d{1,4}(?-i:[a-z]?(?:[A-Z][a-z''-]+[ ]?){1,4}(?:Road|Rd|Street|St|Avenue|Ave|Lane|Ln|Close|Drive|Dr|Way|Court|Ct|Place|Pl|Crescent|Terrace|Gardens|Grove|Hill|Park|Square|Sq))\b'
       # Portuguese, Spanish, Catalan, Italian: Rua Augusta, 12 / Calle Mayor 5
       - '\b(?-i:(?:Rua|Avenida|Travessa|Largo|Calle|Avda\.|Paseo|Plaza|Carrer|Via|Viale|Piazza|Corso)\s+(?:[A-ZÀ-Ý][\wÀ-ÿ''’.-]*\s?){1,5}),?\s*(?:n\.?\s?[ºo°]?\s*)?\d{1,4}[A-Za-z]?\b'
       # The same street words in lower case, as Italian and Portuguese addresses are often
