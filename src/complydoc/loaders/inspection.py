@@ -76,7 +76,7 @@ from complydoc.report.models import (
     RunMetadata,
 )
 from complydoc.sensitive.base import SensitiveMatch
-from complydoc.sensitive.scanner import scan_text
+from complydoc.sensitive.scanner import prepare, scan_text
 from complydoc.utils.text import count
 
 if TYPE_CHECKING:
@@ -657,6 +657,17 @@ def _scan_metadata(
     in file after file, and are read by every detector once, not once a file.
     """
     scanned = {} if scanned is None else scanned
+    to_prepare = list(
+        dict.fromkeys(
+            rendered
+            for _text, metadata in members
+            for value in metadata.values()
+            if (rendered := _as_text(value)) not in scanned
+            and sum(c.isalnum() for c in rendered) >= _MIN_SCANNABLE
+        )
+    )
+    if to_prepare:
+        prepare(to_prepare, settings.sensitive)
     seen: set[tuple[str, str]] = set()
     found: list[MetadataFinding] = []
     for _text, metadata in members:

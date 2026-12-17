@@ -90,8 +90,16 @@ class Measurer:
         return [
             part
             for text, metadata in items[: self.previews]
-            for part in (_head(text), *self._values(metadata).values())
+            for part in (self._preview_source(text), *self._values(metadata).values())
         ]
+
+    def _preview_source(self, text: str) -> str:
+        """Use the full text when it is already cached by the name model, else its head."""
+        from complydoc.sensitive.detectors.token_classifier import is_cached
+
+        if len(text) > _TEXT * 2 and is_cached(text, self.settings.sensitive):
+            return text
+        return _head(text)
 
     def _values(self, metadata: dict[str, Any]) -> dict[str, str]:
         return {
@@ -105,7 +113,7 @@ class Measurer:
             page=_page(metadata),
             characters=len(text),
             tokens=self.tokens([text]),
-            text=self._mask(_head(text))[:_TEXT],
+            text=self._mask(self._preview_source(text))[:_TEXT],
             metadata=values,
         )
 

@@ -578,3 +578,59 @@ def test_a_warm_up_fetches_nothing_and_skips_what_scan_off_does_not_use(
     with offline.guarded():
         warm._warm(load_config(), "off")
     assert loaded == []
+
+
+def test_reuse_from_parents_projects_clean_and_flattened_slices() -> None:
+    from complydoc.sensitive.detectors import token_classifier as tc
+
+    model = "test-model-reuse"
+    parent = (
+        "Header line for the contract between Northbank Facilities Ltd and the customer.\n\n"
+        "Contact person is Maria Santos in Porto for all notices under this agreement. "
+        "Payments follow schedule A."
+    )
+    maria_start = parent.index("Maria Santos")
+    maria_end = maria_start + len("Maria Santos")
+    tc._remember((model, parent), [("PERSON", maria_start, maria_end, 0.99)])
+
+    clean_slice = (
+        "Contact person is Maria Santos in Porto for all notices under this agreement. "
+        "Payments follow schedule A."
+    )
+    flat_slice = parent[:120].replace("\n", " ")
+    # Mid-word cut inside "Maria Santos" must not reuse.
+    straddling = parent[maria_start + 3 :]
+    tc._seed_from_parents(model, [clean_slice, flat_slice, straddling], [parent])
+
+    assert (model, clean_slice) in tc._entities_by_page
+    projected = tc._entities_by_page[(model, clean_slice)]
+    assert projected == [
+        ("PERSON", clean_slice.index("Maria Santos"), clean_slice.index("Maria Santos") + 12, 0.99)
+    ]
+    assert (model, flat_slice) in tc._entities_by_page
+    assert (model, straddling) not in tc._entities_by_page
+
+
+def test_read_hidden_reuses_newline_preserving_check_for_flattened_copy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from complydoc.config.loader import load_config
+    from complydoc.hidden.check import ContentCheck
+    from complydoc.observe import trace as trace_mod
+
+    seen: list[list[str]] = []
+
+    def fake_check(_path: Any, pages: list[tuple[int, str]], _config: Any) -> ContentCheck:
+        seen.append([text for _, text in pages])
+        return ContentCheck([], visibility_checked=False)
+
+    monkeypatch.setattr(trace_mod, "check_content", fake_check)
+    cfg = load_config()
+    scans = trace_mod._Scans()
+    original = "First paragraph.\n\nSecond paragraph."
+    flattened = original.replace("\n", " ")
+    scans.read_hidden([original, flattened], cfg)
+
+    assert seen == [[original]]
+    assert scans.hidden(original, cfg) == 0
+    assert scans.hidden(flattened, cfg) == 0

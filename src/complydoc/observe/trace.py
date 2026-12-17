@@ -14,6 +14,7 @@ import dataclasses
 import datetime as dt
 import os
 import re
+import threading
 import time
 from collections import Counter
 from collections.abc import Collection, Iterable
@@ -80,10 +81,29 @@ def build_report(
             return settings
         return settings if recording.index == last else patterns
 
+    # Load the instruction classifier in parallel with the name model and PDF inspection.
+    warmer: threading.Thread | None = None
+    if observation.scan != "off":
+        from complydoc.hidden import instructions as hidden_instructions
+        from complydoc.hidden.veil_instructions import warm_reader
+
+        if not hidden_instructions._chosen:
+            warmer = threading.Thread(
+                target=warm_reader, name="complydoc-warm-instructions", daemon=True
+            )
+            warmer.start()
+
     # The documents come first, so the time each took to read is counted as its own.
     report = _documents_report(observation, recordings, settings)
+    if warmer is not None:
+        warmer.join()
     scans = _Scans()
     if observation.scan != "off":
+        from complydoc.sensitive.detectors.token_classifier import reuse_from_parents
+
+        loaded_pages = [
+            text for r in _outermost(recordings, "load") for text, _ in _passed(r) if text.strip()
+        ]
         for whole in (settings, patterns):
             scans.read_hidden(
                 [
@@ -95,20 +115,21 @@ def build_report(
                 whole,
             )
         read_whole = [r for r in recordings if config_for(r) is settings]
-        _read_names([text for r in read_whole for text, _ in _passed(r)], settings)
+        whole_texts = [text for r in read_whole for text, _ in _passed(r)]
+        reuse_from_parents(whole_texts, loaded_pages, settings.sensitive)
+        _read_names(whole_texts, settings)
 
     root = Path(report.run.target) if Path(report.run.target).is_absolute() else None
     previews = observation.previews if observation.scan != "off" else 0
     measurer = Measurer(settings, reveal=observation.reveal, previews=previews, root=root)
     if observation.scan != "off":
         stored = [m for r in recordings if r.kind == "store" for _, m in _passed(r)]
-        _read_names(
-            [
-                *(part for r in recordings for part in measurer.to_mask(_passed(r))),
-                *map(_values, stored),
-            ],
-            settings,
-        )
+        preview_texts = [
+            *(part for r in recordings for part in measurer.to_mask(_passed(r))),
+            *map(_values, stored),
+        ]
+        reuse_from_parents(preview_texts, loaded_pages, settings.sensitive)
+        _read_names(preview_texts, settings)
 
     chunk_reports: list[ChunkReport] = []
     chunk_index: dict[int, int] = {}
@@ -595,11 +616,31 @@ class _Scans:
         unread = [t for t in dict.fromkeys(texts) if (t, id(config)) not in self._hidden]
         if not unread:
             return
-        with offline.guarded():
-            check = check_content(None, list(enumerate(unread)), config)
-        counts = Counter(f.page for f in check.findings if f.severity in ("medium", "high"))
-        for at, text in enumerate(unread):
-            self._hidden[(text, id(config))] = counts[at]
+        # Embedding wrappers such as LangChain's HuggingFaceEmbeddings replace newlines with
+        # spaces before calling the underlying encoder. Reuse the newline-preserving check
+        # instead of re-scoring the same passage flattened into one paragraph.
+        by_flat: dict[str, str] = {}
+        for known, cfg_id in self._hidden:
+            if cfg_id == id(config) and "\n" in known:
+                by_flat.setdefault(known.replace("\n", " "), known)
+        for text in unread:
+            if "\n" in text:
+                by_flat.setdefault(text.replace("\n", " "), text)
+        aliases: dict[str, str] = {}
+        to_check: list[str] = []
+        for text in unread:
+            if "\n" not in text and text in by_flat:
+                aliases[text] = by_flat[text]
+            else:
+                to_check.append(text)
+        if to_check:
+            with offline.guarded():
+                check = check_content(None, list(enumerate(to_check)), config)
+            counts = Counter(f.page for f in check.findings if f.severity in ("medium", "high"))
+            for at, text in enumerate(to_check):
+                self._hidden[(text, id(config))] = counts[at]
+        for flat, original in aliases.items():
+            self._hidden[(flat, id(config))] = self._hidden[(original, id(config))]
 
 
 def _report_matches(report: AuditReport) -> list[SensitiveMatch] | None:

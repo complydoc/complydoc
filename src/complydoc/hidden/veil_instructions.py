@@ -103,7 +103,22 @@ class ModelReader:
 
             self._backend = "torch"
             self._torch = torch
-            self._tokenizer = AutoTokenizer.from_pretrained(str(folder), local_files_only=True)
+            self._fast_tok = None
+            if (folder / "tokenizer.json").is_file():
+                try:
+                    self._fast_tok, self._pad_id, self._cls_id, self._sep_id = load_fast_tokenizer(
+                        folder
+                    )
+                    self._fast_tok.no_truncation()
+                except Exception:
+                    self._fast_tok = None
+            if self._fast_tok is None:
+                self._tokenizer = AutoTokenizer.from_pretrained(str(folder), local_files_only=True)
+                self._pad_id = (
+                    self._tokenizer.pad_token_id if self._tokenizer.pad_token_id is not None else 0
+                )
+                self._cls_id = self._tokenizer.cls_token_id
+                self._sep_id = self._tokenizer.sep_token_id
             self._model = (
                 AutoModelForSequenceClassification.from_pretrained(
                     str(folder), local_files_only=True
@@ -112,11 +127,6 @@ class ModelReader:
                 .to(_best_device(torch))
                 .eval()
             )
-            self._pad_id = (
-                self._tokenizer.pad_token_id if self._tokenizer.pad_token_id is not None else 0
-            )
-            self._cls_id = self._tokenizer.cls_token_id
-            self._sep_id = self._tokenizer.sep_token_id
 
         meta = folder / "train-meta.json"
         settings: dict[str, Any] = json.loads(meta.read_text("utf-8")) if meta.is_file() else {}
@@ -127,10 +137,9 @@ class ModelReader:
         if not texts:
             return []
         is_onnx = getattr(self, "_backend", "torch") == "onnx"
-        if is_onnx:
-            encoded = [
-                e.ids for e in self._fast_tok.encode_batch(list(texts), add_special_tokens=False)
-            ]
+        fast_tok = getattr(self, "_fast_tok", None)
+        if fast_tok is not None:
+            encoded = [e.ids for e in fast_tok.encode_batch(list(texts), add_special_tokens=False)]
             cls_id = self._cls_id
             sep_id = self._sep_id
             pad = self._pad_id
@@ -242,6 +251,19 @@ def _read_with(folder: Path) -> ModelReader:
         if _reader is None or _reader[0] != folder:
             _reader = (folder, ModelReader(folder))
         return _reader[1]
+
+
+def warm_reader() -> None:
+    """Load the local instruction model ahead of time, if installed, without raising."""
+    if _server is not None:
+        return
+    folder = downloads.installed_path(MODEL)
+    if folder is None:
+        return
+    try:
+        _read_with(folder)
+    except Exception:
+        _log.debug("background load of %s failed", MODEL, exc_info=True)
 
 
 def score_texts(texts: Sequence[str]) -> list[float]:
