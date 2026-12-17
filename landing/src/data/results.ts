@@ -115,12 +115,13 @@ export interface CostPoint {
 
 /**
  * ParseBench 2, score against price, from benchmarks/router/README.md and the routing tiers in the
- * changelog. The tiers send their vision pages to Datalab Balanced, at 0.40 cents a page.
+ * routing guide. The tiers send 40% (economy), 33% (balanced) and 45% (quality) of the pages to
+ * Datalab Balanced, at 0.40 cents a page.
  */
 export const PARSEBENCH_2_COST: CostPoint[] = [
   { label: "complydoc free tier", score: 44.8, cents: 0, complydoc: true },
-  { label: "complydoc balanced tier", score: 66.9, cents: 0.12, complydoc: true },
-  { label: "complydoc quality tier", score: 71.1, cents: 0.16, complydoc: true },
+  { label: "complydoc balanced tier", score: 66.9, cents: 0.13, complydoc: true },
+  { label: "complydoc quality tier", score: 71.1, cents: 0.18, complydoc: true },
   { label: "complydoc vision tier", score: 84.2, cents: 0.4, complydoc: true },
   { label: "complydoc router, nine readers", score: 86.8, cents: 0.51, complydoc: true },
   { label: "complydoc router, nine readers", score: 88.5, cents: 0.87, complydoc: true },

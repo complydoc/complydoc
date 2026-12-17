@@ -45,7 +45,10 @@ export function RouterResults({ title = "Router", quiet = false }: { title?: str
           <ColumnChart unit="" columns={OLMOCR_BENCH} heads={["Choice", "Score"]} />
         </FigureCard>
         <p className={FOOTNOTE}>
-          The steps to run it are in{" "}
+          The router learned from ParseBench 2 and is scored on files it did not see, from similar documents. The
+          benchmark weighs charts heavily, so a folder without charts gains less. The olmOCR-bench chart is the smaller
+          text-or-vision model, which did not train on those pages. The tiers send their vision pages to Datalab
+          Balanced. The steps to run it are in{" "}
           <TextLink href="https://github.com/complydoc/complydoc/tree/main/benchmarks/router">
             benchmarks/router
           </TextLink>
