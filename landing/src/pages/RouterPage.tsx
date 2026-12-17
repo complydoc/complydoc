@@ -24,7 +24,7 @@ const READERS: { name: string; cost: string; good: string }[] = [
     cost: "Free, instant",
     good: "Pages typed into the file, with text a model can read as it is.",
   },
-  { name: "Local OCR", cost: "Free, on your CPU", good: "Scans and photos with no text in the file." },
+  { name: "Local OCR", cost: "Free, on your CPU", good: "Scans and photos, when you choose to use no vision model." },
   {
     name: "Vision model",
     cost: "Cents a page",
