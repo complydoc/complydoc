@@ -192,3 +192,27 @@ def test_an_account_number_written_straight_after_account_is_masked(config, text
 )
 def test_eight_digits_further_from_account_are_left_alone(config, text):
     assert mask_text(text, config=config).text == text
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        ("Payto:sortcode 12-34-56,account12345678", "12345678"),
+        ("Payto:sortcode12-34-56,account 12345678", "12-34-56"),
+        ("IBANGB82WEST12345698765432", "GB82WEST12345698765432"),
+        ("IBANDE89370400440532013000", "DE89370400440532013000"),
+        ("VATregistrationGB123456782", "GB123456782"),
+        ("Cardnumber4111111111111111", "4111111111111111"),
+    ],
+)
+def test_a_value_ocr_joins_to_its_label_is_masked(config, text, value):
+    """OCR drops the spaces of a tight line, so no word boundary is left before the value."""
+    assert value not in mask_text(text, config=config).text
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["IBANGB83WEST12345698765432", "VATregistrationGB123456789", "Cardnumber4111111111111112"],
+)
+def test_a_joined_value_still_has_to_pass_its_checksum(config, text):
+    assert mask_text(text, config=config).text == text
