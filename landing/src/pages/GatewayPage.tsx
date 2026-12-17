@@ -26,7 +26,7 @@ const TOOLS: { key: string; value: string }[] = [
   { key: "search_documents", value: "Search the folder. Results come back masked too." },
   { key: "check_document", value: "Say whether a file is ready to send, and why not." },
   { key: "check_folder", value: "The same for every file in the folder, worst first." },
-  { key: "save_clean_copy", value: "Write the clean copy next to the file, for sharing elsewhere." },
+  { key: "save_clean_copy", value: "Write the clean copy to your Downloads folder, for sharing elsewhere." },
   { key: "request_unmask", value: "Ask you to show one masked value. You approve each one." },
 ];
 

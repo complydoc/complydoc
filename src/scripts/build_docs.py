@@ -31,6 +31,9 @@ OUT = ROOT / "docs-site" / "src" / "content" / "docs"
 BASE = "/docs"
 """Where the site is served from, which absolute links between pages start with."""
 
+EDIT = "https://github.com/complydoc/complydoc/edit/development/docs"
+"""Where a page's source is edited. Work lands on `development`."""
+
 SKIP = {"design", "examples", "assets", "schema"}
 """Folders of `docs/` that are not pages: design notes, the examples pages include, images,
 and the report's JSON Schemas, which are served as files."""
@@ -116,15 +119,16 @@ def _links(text: str, page: PurePosixPath) -> str:
 
 def _page(source: Path) -> None:
     relative = PurePosixPath(source.relative_to(DOCS).as_posix())
+    edit = f"editUrl: {EDIT}/{relative}"
     text = source.read_text(encoding="utf-8")
     if source.suffix == ".mdx":
         # Written for the site already, components and all; only its links are the site's.
-        body = _links(text, relative.with_suffix(".md"))
+        body = _links(text, relative.with_suffix(".md")).replace("---\n", f"---\n{edit}\n", 1)
         target = OUT / relative
     else:
         title, body = _title(text)
         body = _links(_asides(_snippets(body)), relative)
-        body = f"---\ntitle: {json.dumps(title)}\n---\n\n{body}"
+        body = f"---\ntitle: {json.dumps(title)}\n{edit}\n---\n\n{body}"
         target = OUT / relative
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(body, encoding="utf-8")
@@ -148,7 +152,8 @@ def _write(path: str, title: str, body: list[str]) -> None:
     target = OUT / path
     target.parent.mkdir(parents=True, exist_ok=True)
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(body)).rstrip() + "\n"
-    target.write_text(f"---\ntitle: {json.dumps(title)}\n---\n\n{text}", encoding="utf-8")
+    front = f"title: {json.dumps(title)}\neditUrl: false"
+    target.write_text(f"---\n{front}\n---\n\n{text}", encoding="utf-8")
 
 
 def _cell(text: str) -> str:

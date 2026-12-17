@@ -7,7 +7,7 @@ const DOCUMENTS = ["contract.pdf", "invoices-2026.pdf", "cv-candidate.pdf", "han
 
 /** What complydoc does to every document before an assistant sees it. */
 const STEPS = [
-  "Reads each file, with local OCR for scans",
+  "Reads each file on your computer",
   "Masks personal and financial details",
   "Removes hidden passages",
   "Says if the file is ready to send",

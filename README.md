@@ -4,7 +4,7 @@
     <img alt="complydoc" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/logo-light.svg" width="42%">
   </picture>
 
-  <h3>The open-source load step for AI.</h3>
+  <h3>Get document loading right.</h3>
   <p>Load documents safely, cheaply and observably: masked identifiers, hidden instructions removed, the cheapest reader per page.</p>
 
   <a href="https://pypi.org/project/complydoc/"><img src="https://img.shields.io/pypi/v/complydoc?color=56b4e0&label=pypi" alt="PyPI"></a>
@@ -51,8 +51,9 @@ what was hidden, every ingestion step with its time and cost.
 
 ## Measured
 
-Public benchmarks only, scored by their own scorers; the harness is in
-[`benchmarks/router`](benchmarks/router/README.md).
+Public benchmarks only. The router is scored by the benchmark's own scorer, with the harness in
+[`benchmarks/router`](benchmarks/router/README.md). The personal data detectors are run and
+scored by one script, per character, each with its default settings.
 
 | Page router, ParseBench 2 (4,296 pages) | Score | Cents per page |
 | --- | --- | --- |
@@ -63,10 +64,11 @@ Public benchmarks only, scored by their own scorers; the harness is in
 
 | Personal data, PIIMB | F1 | Text flagged wrongly |
 | --- | --- | --- |
-| **Veil 1 Mini** | **71.6** | **2.2%** |
-| OpenAI Privacy Filter | 68.0 | 2.7% |
-| GLiNER2-PII | 64.6 | 8.4% |
-| Presidio | 56.5 | 15.5% |
+| GLiNER2-PII | 73.1 | 3.0% |
+| **Veil 1 Mini** | **71.9** | **2.3%** |
+| OpenAI Privacy Filter | 68.6 | 2.7% |
+| GLiNER-PII | 62.5 | 3.0% |
+| Presidio | 56.9 | 15.2% |
 
 Limits: the router is trained and scored on ParseBench 2, on different files but similar
 documents. ParseBench 2 weights charts heavily, so a folder without charts gains less. Details are in the
@@ -135,8 +137,8 @@ ready policies. See [GitHub Action](https://complydoc.io/docs/guides/github-acti
 complydoc runs on your machine and sends nothing anywhere: every run blocks outbound
 connections. `complydoc mcp` reads only the folders you share, keeps the list of folders
 chosen in a conversation in `~/.complydoc/mcp-folders.json` and writes clean copies only
-where you ask. The one download is the optional name model, fetched once from Hugging Face
-when you ask for it. Questions go to the
+where you ask. The only downloads are the two optional Veil models, for names and for hidden
+instructions, each fetched once from GitHub when you ask for it. Questions go to the
 [issue tracker](https://github.com/complydoc/complydoc/issues).
 
 ## More

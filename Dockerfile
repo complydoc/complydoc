@@ -36,7 +36,7 @@ RUN python -m build --wheel --outdir /wheels
 
 FROM python:3.12-slim AS plain
 LABEL org.opencontainers.image.title="complydoc" \
-      org.opencontainers.image.description="Compare loaders, trace every step and evaluate what reaches your model. Catch hidden text and personal data, and gate it in CI." \
+      org.opencontainers.image.description="Get document loading right. Mask personal data, take out hidden instructions, read each page with the cheapest reader that keeps it, and trace every step." \
       org.opencontainers.image.source="https://github.com/complydoc/complydoc" \
       org.opencontainers.image.licenses="MIT" \
       io.modelcontextprotocol.server.name="io.github.complydoc/complydoc"

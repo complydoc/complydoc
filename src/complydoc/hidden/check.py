@@ -160,14 +160,28 @@ def check_content(
     )
 
     findings = _hidden_by_formatting(runs, reading)
+    by_page: list[list[ContentFinding]] = []
+    paragraphs: list[tuple[int, int, str]] = []
     for number, text in pages:
         if not text:
             continue
         measured = checked and number not in unchecked
-        findings += _smuggled_in(number, text, reading)
         pattern_findings, covered = _matched_by_pattern(number, text, measured, reading)
-        findings += pattern_findings
-        findings += _scored_by_classifier(number, text, measured, covered, reading)
+        paragraphs += [
+            (len(by_page), number, paragraph)
+            for paragraph in _uncovered_paragraphs(number, text, covered, reading)
+        ]
+        by_page.append(_smuggled_in(number, text, reading) + pattern_findings)
+
+    # Every page's paragraphs in one request: a model reads a batch far quicker than it
+    # reads the same paragraphs a page at a time.
+    scores = classifier_scores([paragraph for _, _, paragraph in paragraphs])
+    for (at, number, paragraph), score in zip(paragraphs, scores, strict=True):
+        if score is not None and score >= reading.threshold:
+            measured = checked and number not in unchecked
+            by_page[at].append(_scored_finding(number, paragraph, score, measured, reading))
+    for page_findings in by_page:
+        findings += page_findings
 
     return ContentCheck(findings, checked, "; ".join(notes) or None)
 
@@ -299,22 +313,17 @@ def _matched_by_pattern(
     return findings, covered
 
 
-def _scored_by_classifier(
-    number: int,
-    text: str,
-    measured: bool,
-    covered: list[tuple[int, int]],
-    reading: _Reading,
-) -> list[ContentFinding]:
-    """Paragraphs a registered classifier reads as instructions.
+def _uncovered_paragraphs(
+    number: int, text: str, covered: list[tuple[int, int]], reading: _Reading
+) -> list[str]:
+    """The page's paragraphs to ask a registered classifier about.
 
     This is what catches wording no pattern covers. Without a classifier
-    registered there is nothing to ask, and the pass does nothing.
+    registered there is nothing to ask.
     """
     if registered_classifier() is None:
         return []
 
-    findings: list[ContentFinding] = []
     paragraphs: list[str] = []
     stripped = strip_invisible(text)
     for start, end in _paragraphs(stripped):
@@ -324,24 +333,23 @@ def _scored_by_classifier(
         if alnum_count(paragraph) < reading.minimum or reading.seen_already(number, paragraph):
             continue
         paragraphs.append(paragraph)
-    scores = classifier_scores(paragraphs)
-    for paragraph, score in zip(paragraphs, scores, strict=True):
-        if score is None or score < reading.threshold:
-            continue
-        findings.append(
-            _finding(
-                number,
-                "visible" if measured else "not_measured",
-                "model",
-                paragraph,
-                reading.config,
-                reading.reveal,
-                instruction_reasons=[f"classifier score {score:.2f}"],
-                score=score,
-                in_loader_output=reading.in_loader_output(),
-            )
-        )
-    return findings
+    return paragraphs
+
+
+def _scored_finding(
+    number: int, paragraph: str, score: float, measured: bool, reading: _Reading
+) -> ContentFinding:
+    return _finding(
+        number,
+        "visible" if measured else "not_measured",
+        "model",
+        paragraph,
+        reading.config,
+        reading.reveal,
+        instruction_reasons=[f"classifier score {score:.2f}"],
+        score=score,
+        in_loader_output=reading.in_loader_output(),
+    )
 
 
 def instruction_spans(

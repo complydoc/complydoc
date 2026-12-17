@@ -72,11 +72,12 @@ __all__ = [
 _WINDOW_CHARS = 1200
 """Characters read at a time. Comfortably inside the usual 512-token ceiling."""
 
-_BATCH = 8
-"""Windows the model reads at once. Measured on a GPU: 22ms a window against 30ms one by one."""
+_BATCH = 16
+"""Windows the model reads at once. Measured on MPS: fewer kernel launches and syncs than 8."""
 
-_REMEMBERED_PAGES = 512
-"""Pages whose entities are kept, so a document's pages read ahead are still there when scanned."""
+_REMEMBERED_PAGES = 4096
+"""Pages whose entities are kept, so a document's pages read ahead are still there when scanned,
+as are a pipeline's pages and the chunks cut from them."""
 
 _entities_by_page: OrderedDict[tuple[str, str], list[Entity]] = OrderedDict()
 
@@ -162,6 +163,7 @@ def _load_once(model_name: str) -> Any:
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
     try:
+        import torch
         from transformers import AutoModelForTokenClassification, AutoTokenizer, pipeline
     except ImportError as exc:
         raise DetectorUnavailableError(
@@ -171,20 +173,25 @@ def _load_once(model_name: str) -> Any:
     from complydoc.offline import NetworkAccessError
 
     try:
-        tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
         model = AutoModelForTokenClassification.from_pretrained(model_name, local_files_only=True)
         tags = [str(model.config.id2label[i]) for i in range(len(model.config.id2label))]
         bioes = _is_bioes(tags)
-        reader = pipeline(
+        if bioes:
+            device = _best_torch_device(torch)
+            model = model.to(device).eval()
+            fast = _try_fast_tokenizer(folder)
+            if fast is not None:
+                return _BioesReader.from_fast(model, fast, device, tags, model.config)
+            tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
+            return _BioesReader.from_hf(model, tokenizer, device, tags)
+        tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
+        return pipeline(
             "token-classification",
             model=model,
             tokenizer=tokenizer,
-            # The pipeline still places the model on its device; a BIOES model
-            # is then read by _BioesReader, which needs every tag's probability.
-            aggregation_strategy="none" if bioes else "simple",
+            aggregation_strategy="simple",
             device=_device(),
         )
-        return _BioesReader(reader, tags) if bioes else reader
     except (OSError, ValueError, NetworkAccessError) as exc:
         # What a model that is not on this machine looks like. The guard is
         # armed for the whole of a scan, so weights that are absent locally end
@@ -456,16 +463,74 @@ class _OnnxBioesReader:
         return found
 
 
+def _best_torch_device(torch: Any) -> Any:
+    if _device() == "cpu":
+        return torch.device("cpu")
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    mps = getattr(torch.backends, "mps", None)
+    if mps is not None and mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+def _try_fast_tokenizer(folder: Path) -> tuple[Any, int] | None:
+    if not (folder / "tokenizer.json").is_file():
+        return None
+    try:
+        from complydoc.utils.onnx_runtime import load_fast_tokenizer
+
+        tok, pad_id, _, _ = load_fast_tokenizer(folder)
+        return tok, pad_id
+    except Exception:
+        return None
+
+
 class _BioesReader:
     """Reads windows with a BIOES model, called as the pipeline is called."""
 
-    def __init__(self, pipe: Any, tags: Sequence[str]) -> None:
+    def __init__(
+        self,
+        pipe: Any,
+        tags: Sequence[str],
+        *,
+        fast_tokenizer: Any = None,
+        pad_id: int = 0,
+        max_length: int | None = None,
+    ) -> None:
         self.model = pipe.model
         self.tokenizer = pipe.tokenizer
         self.device = pipe.device
         self.tags = list(tags)
-        limit = getattr(self.tokenizer, "model_max_length", 512)
-        self.max_length = limit if isinstance(limit, int) and limit <= 8192 else 512
+        self._fast_tok = fast_tokenizer
+        self._pad_id = pad_id
+        if max_length is not None:
+            self.max_length = max_length
+        else:
+            limit = getattr(self.tokenizer, "model_max_length", 512)
+            self.max_length = limit if isinstance(limit, int) and limit <= 8192 else 512
+        if self._fast_tok is not None:
+            self._fast_tok.enable_truncation(max_length=self.max_length)
+
+    @classmethod
+    def from_hf(cls, model: Any, tokenizer: Any, device: Any, tags: Sequence[str]) -> _BioesReader:
+        holder = type("_Holder", (), {"model": model, "tokenizer": tokenizer, "device": device})()
+        return cls(holder, tags)
+
+    @classmethod
+    def from_fast(
+        cls,
+        model: Any,
+        fast: tuple[Any, int],
+        device: Any,
+        tags: Sequence[str],
+        config: Any,
+    ) -> _BioesReader:
+        tok, pad_id = fast
+        limit = getattr(config, "max_position_embeddings", 512)
+        max_len = limit if isinstance(limit, int) and limit <= 8192 else 512
+        holder = type("_Holder", (), {"model": model, "tokenizer": None, "device": device})()
+        return cls(holder, tags, fast_tokenizer=tok, pad_id=pad_id, max_length=max_len)
 
     def __call__(
         self, windows: Sequence[str], batch_size: int = _BATCH
@@ -479,6 +544,32 @@ class _BioesReader:
         for first in range(0, len(order), batch_size):
             idxs = order[first : first + batch_size]
             batch = [windows[i] for i in idxs]
+            if self._fast_tok is not None:
+                encs = self._fast_tok.encode_batch(batch, add_special_tokens=True)
+                longest = max(len(e.ids) for e in encs)
+                input_ids = torch.tensor(
+                    [e.ids + [self._pad_id] * (longest - len(e.ids)) for e in encs],
+                    dtype=torch.long,
+                    device=self.device,
+                )
+                attn_mask = torch.tensor(
+                    [[1] * len(e.ids) + [0] * (longest - len(e.ids)) for e in encs],
+                    dtype=torch.long,
+                    device=self.device,
+                )
+                with torch.inference_mode():
+                    logits = self.model(input_ids=input_ids, attention_mask=attn_mask).logits
+                logprobs = torch.log_softmax(logits.float(), dim=-1).cpu().tolist()
+                for orig_i, text, rows, enc in zip(idxs, batch, logprobs, encs, strict=True):
+                    spans = enc.offsets
+                    real = [i for i, (s, e) in enumerate(spans) if s < e]
+                    found[orig_i] = _bioes_entities(
+                        text,
+                        [rows[i] for i in real],
+                        [(int(spans[i][0]), int(spans[i][1])) for i in real],
+                        self.tags,
+                    )
+                continue
             encoded = self.tokenizer(
                 batch,
                 return_offsets_mapping=True,
@@ -516,6 +607,58 @@ def _remember(key: tuple[str, str], entities: list[Entity]) -> None:
     _entities_by_page.move_to_end(key)
     while len(_entities_by_page) > _REMEMBERED_PAGES:
         _entities_by_page.popitem(last=False)
+
+
+def _seed_from_parents(model_name: str, texts: Sequence[str], parents: Sequence[str]) -> None:
+    """Seed cached entities for texts that are clean verbatim slices of already-read parents."""
+    known_parents = [
+        (p, p.replace("\n", " "), _entities_by_page[(model_name, p)])
+        for p in dict.fromkeys(parents)
+        if (model_name, p) in _entities_by_page
+    ]
+    if not known_parents:
+        return
+    for text in dict.fromkeys(texts):
+        if len(text) < 80 or (model_name, text) in _entities_by_page:
+            continue
+        for parent, flat_parent, entities in known_parents:
+            if len(parent) < len(text):
+                continue
+            pos = parent.find(text)
+            matched = parent
+            if pos < 0:
+                pos = flat_parent.find(text)
+                matched = flat_parent
+            if pos < 0:
+                continue
+            end = pos + len(text)
+            if pos > 0 and matched[pos - 1].isalnum() and text[0].isalnum():
+                continue
+            if end < len(matched) and matched[end].isalnum() and text[-1].isalnum():
+                continue
+            if any(s < pos < e or s < end < e for _label, s, e, _score in entities):
+                continue
+            projected = [
+                (label, s - pos, e - pos, score)
+                for label, s, e, score in entities
+                if pos <= s and e <= end
+            ]
+            _remember((model_name, text), projected)
+            break
+
+
+def is_cached(text: str, config: SensitiveConfig) -> bool:
+    """Whether every configured token-classifier model already has entities for `text`."""
+    models = configured_models(config)
+    return bool(models) and all((model_name, text) in _entities_by_page for model_name in models)
+
+
+def reuse_from_parents(
+    texts: Sequence[str], parents: Sequence[str], config: SensitiveConfig
+) -> None:
+    """Reuse already-read model entities for clean slices of `parents`."""
+    for model_name in configured_models(config):
+        _seed_from_parents(model_name, texts, parents)
 
 
 def _read_pages(model_name: str, texts: Sequence[str]) -> None:
