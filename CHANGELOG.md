@@ -8,6 +8,12 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Fixed
+
+- `complydoc[ocr]` installs on Python 3.13. rapidocr-onnxruntime has no release
+  for 3.13, and pip stopped with `ResolutionImpossible`. There the extra now
+  installs without it, and the RapidOCR engine says why and to use Tesseract.
+
 ## [0.8.9] — 2026-12-17
 
 ### Added

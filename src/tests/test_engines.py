@@ -90,3 +90,33 @@ def test_releasing_without_ever_building_is_harmless():
 
     rapidocr.release()
     rapidocr.release()
+
+
+def test_on_python_3_13_rapidocr_says_to_use_tesseract(monkeypatch):
+    """rapidocr-onnxruntime has no release for 3.13, so the extra installs without it
+    there. The reason has to say that, not tell the reader to install the extra again."""
+    from complydoc.ingest.engines import rapidocr
+
+    engine = rapidocr.RapidOcrEngine()
+    monkeypatch.setattr(rapidocr.sys, "version_info", (3, 13, 0))
+    monkeypatch.setattr(engine, "available", lambda: False)
+    monkeypatch.setattr(engine, "installed", lambda: False)
+    reason = engine.unavailable_reason()
+    assert reason is not None
+    assert "3.13" in reason and "--ocr-engine tesseract" in reason
+
+
+def test_the_ocr_extra_does_not_ask_for_rapidocr_on_python_3_13():
+    import tomllib
+    from pathlib import Path
+
+    from packaging.requirements import Requirement
+
+    pyproject = Path(__file__).resolve().parents[2] / "pyproject.toml"
+    extras = tomllib.loads(pyproject.read_text())["project"]["optional-dependencies"]
+    for spec in extras["ocr"]:
+        requirement = Requirement(spec)
+        if requirement.name == "rapidocr-onnxruntime":
+            assert requirement.marker is not None
+            assert not requirement.marker.evaluate({"python_version": "3.13"})
+            assert requirement.marker.evaluate({"python_version": "3.12"})
