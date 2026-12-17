@@ -8,6 +8,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.9] — 2026-12-17
+
 ### Added
 
 - Categories `in_gstin`, `in_ifsc` and `in_bank_account`, for Indian tax invoices. A
