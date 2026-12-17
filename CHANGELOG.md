@@ -6,6 +6,20 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
+## [Unreleased]
+
+### Changed
+
+- When a document has no text and OCR is not installed, the MCP server says so and names
+  the extra to install, `complydoc[ocr]`.
+- The PIIMB and SPY figures in the README and on the site are measured again, with the
+  published Veil 1 Mini and every detector run by one script. GLiNER2-PII now scores above
+  Veil 1 Mini on PIIMB, and Veil 1 Mini still flags the least text wrongly.
+
+### Fixed
+
+- The edit link on each docs page opens the file the page is written in.
+
 ## [0.8.8] — 2026-12-16
 
 ### Added

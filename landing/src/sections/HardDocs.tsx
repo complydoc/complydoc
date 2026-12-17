@@ -37,8 +37,8 @@ export function HardDocs() {
           </div>
           <dl className="grid grid-cols-3 border-t lg:border-t-0 lg:border-l">
             {doc.facts.map((f) => (
-              <div key={f.name} className="flex min-w-28 flex-col gap-1 p-6">
-                <dt className="font-mono text-sm text-muted-foreground">{f.name}</dt>
+              <div key={f.name} className="flex min-w-0 flex-col gap-1 px-3 py-5 first:pl-6 sm:min-w-28 sm:p-6">
+                <dt className="font-mono text-xs text-muted-foreground sm:text-sm">{f.name}</dt>
                 <dd className="font-mono text-2xl tabular-nums">{f.value}</dd>
               </div>
             ))}
