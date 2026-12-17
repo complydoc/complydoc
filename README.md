@@ -4,7 +4,7 @@
     <img alt="complydoc" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/logo-light.svg" width="42%">
   </picture>
 
-  <h3>The open-source load step for AI.</h3>
+  <h3>Get document loading right.</h3>
   <p>Load documents safely, cheaply and observably: masked identifiers, hidden instructions removed, the cheapest reader per page.</p>
 
   <a href="https://pypi.org/project/complydoc/"><img src="https://img.shields.io/pypi/v/complydoc?color=56b4e0&label=pypi" alt="PyPI"></a>
@@ -135,8 +135,8 @@ ready policies. See [GitHub Action](https://complydoc.io/docs/guides/github-acti
 complydoc runs on your machine and sends nothing anywhere: every run blocks outbound
 connections. `complydoc mcp` reads only the folders you share, keeps the list of folders
 chosen in a conversation in `~/.complydoc/mcp-folders.json` and writes clean copies only
-where you ask. The one download is the optional name model, fetched once from Hugging Face
-when you ask for it. Questions go to the
+where you ask. The only downloads are the two optional Veil models, for names and for hidden
+instructions, each fetched once from GitHub when you ask for it. Questions go to the
 [issue tracker](https://github.com/complydoc/complydoc/issues).
 
 ## More

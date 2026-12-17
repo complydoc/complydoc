@@ -11,16 +11,16 @@ const MAINTAINER = "duartecaldascardoso";
 /** What the maintainers are building now. */
 const NOW = [
   {
-    title: "One call to load a document",
-    more: "cd.load returns the text with identifiers masked and hidden instructions taken out, read with the cheapest reader for each page. In the next release.",
+    title: "Every MCP client",
+    more: "Testing the gateway in Claude, Cursor, VS Code, Codex, Windsurf and Gemini CLI, and fixing what breaks.",
   },
   {
-    title: "Routing tiers",
-    more: "One setting for how many pages go to your own vision model, from none to every page, with ParseBench 2 scores for each.",
+    title: "Detection on large collections",
+    more: "Measuring what the Veil models miss and flag wrongly on contracts, invoices, CVs and more languages.",
   },
   {
-    title: "The hidden-instruction model in the package",
-    more: "Veil Instructions Mini next to the checks complydoc already runs on how text is shown.",
+    title: "Speed at scale",
+    more: "Audits, traces and the viewer on thousands of documents.",
   },
   {
     title: "The Java port",
