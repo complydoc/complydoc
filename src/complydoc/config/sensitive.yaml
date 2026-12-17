@@ -522,6 +522,7 @@ categories:
       - "ligar"
       - "fax"
       - "phone"
+      - "telephone"
       - "mobile"
     gdpr_note: >
       Personal data when tied to an individual. Written without +351, nine digits
@@ -609,7 +610,7 @@ categories:
     context_patterns:
       - '\(?\b[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}\b'
     validators: [nanp_phone]
-    context_terms: ["phone", "tel", "mobile", "cell", "fax", "call"]
+    context_terms: ["phone", "telephone", "tel", "mobile", "cell", "fax", "call"]
     gdpr_note: >
       US and Canadian numbers without a country code. Ten digits are common in
       business documents, so a nearby label is required.
@@ -623,7 +624,7 @@ categories:
     context_patterns:
       # Bangkok 02-xxx-xxxx, other provinces 0xx-xxx-xxx, mobiles 0[689]x-xxx-xxxx, with +66 too.
       - '(?<![\d.,/-])\(?(?:0|\+66[ -]?\(?0?\)?)(?:2[ -]?\d{3}[ -]?\d{4}|[3-57]\d[ -]?\d{3}[ -]?\d{3,4}|[689]\d[ -]?\d{3}[ -]?\d{4})(?![\d-])'
-    context_terms: ["tel", "phone", "fax", "mobile", "cell", "call", "contact", "โทร", "โทรศัพท์", "แฟกซ์"]
+    context_terms: ["tel", "phone", "telephone", "fax", "mobile", "cell", "call", "contact", "โทร", "โทรศัพท์", "แฟกซ์"]
     gdpr_note: >
       Thai landlines and mobiles. Ten digits with dashes are also part and drawing
       numbers, so a nearby label is required.
