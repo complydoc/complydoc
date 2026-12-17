@@ -17,6 +17,7 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   Veil 1 Mini on PIIMB, and Veil 1 Mini still flags the least text wrongly.
 - `cd.observe` writes its trace sooner when the local models are on: each text is read once,
   in batches, and a chunk reuses what was found on its page.
+- The Claude Code plugin reads scanned pages. It installs complydoc with the `ocr` extra.
 
 ### Fixed
 
