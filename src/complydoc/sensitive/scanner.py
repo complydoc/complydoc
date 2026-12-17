@@ -30,7 +30,7 @@ from complydoc.sensitive.registry import DetectorUnavailableError, detector_by_i
 from complydoc.sensitive.validators import validate
 from complydoc.utils.text import line_starts
 
-__all__ = ["ScanResult", "UnscannedCategory", "scan", "scan_text"]
+__all__ = ["ScanResult", "UnscannedCategory", "prepare", "scan", "scan_text"]
 
 # Categories where one run of characters can only be one identifier. Within this
 # group overlapping matches are resolved longest-first, so a phone-number pattern
@@ -194,7 +194,9 @@ _PHONE_WORDS = re.compile(
     r"(?i)\b(?:tel|phone|mobile|telefone|telem[óo]vel|tel[ée]fono|m[óo]vil|t[ée]l[ée]phone|"
     r"portable|telefon|mobil|telefoon|mobiel|cellulare|telefono|contacto?|fax|call)\b"
 )
-_CARD_WORDS = re.compile(r"(?i)\b(?:card|cart[ãa]o|tarjeta|carte|karte|visa|mastercard|amex|pan)\b")
+_CARD_WORDS = re.compile(
+    r"(?i)\b(?:card|cart[ãa]o|tarjeta|carte|karte|visa|mastercard|amex|pan)(?:\b|(?=\d|num|no\b|no\.?\d))"
+)
 # On an Indian invoice "PAN" is the Permanent Account Number, a tax identifier, not a
 # card's primary account number: `PAN: AAPFU0939F` names no card. OCR runs a whole
 # invoice onto one line, so without this every account number that passes Luhn on it
@@ -574,7 +576,7 @@ def _reported(unavailable: dict[str, str], config: SensitiveConfig) -> dict[str,
     }
 
 
-def _prepare(texts: list[str], config: SensitiveConfig) -> None:
+def prepare(texts: list[str], config: SensitiveConfig) -> None:
     """Let each detector that can read a whole document ahead do so, as one batch.
 
     A model reads many windows at once far quicker than one at a time. Only the
@@ -586,13 +588,13 @@ def _prepare(texts: list[str], config: SensitiveConfig) -> None:
     for category_id, category in config.enabled_categories.items():
         detector_id, link = category.chain()[0]
         engine = detector_by_id(detector_id)
-        prepare = getattr(engine, "prepare", None)
+        read_ahead = getattr(engine, "prepare", None)
         key = (detector_id, link.model.name if link.model is not None else None)
-        if prepare is None or key in asked:
+        if read_ahead is None or key in asked:
             continue
         asked.add(key)
         try:
-            prepare(texts, DetectorContext(category_id, link))
+            read_ahead(texts, DetectorContext(category_id, link))
         except Exception as exc:
             logging.getLogger(__name__).debug(
                 "detector %s prepare failed (will retry per page): %s", detector_id, exc
@@ -603,7 +605,7 @@ def _prepare(texts: list[str], config: SensitiveConfig) -> None:
 def scan(document: Document, config: SensitiveConfig, reveal: bool = False) -> ScanResult:
     result = ScanResult(path=document.path, reveal_used=reveal)
     unavailable: dict[str, str] = {}
-    _prepare([page.text for page in document.pages if page.text.strip()], config)
+    prepare([page.text for page in document.pages if page.text.strip()], config)
 
     for page in document.pages:
         if not page.text.strip():

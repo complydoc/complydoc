@@ -26,6 +26,12 @@ listed in the official [MCP Registry](https://registry.modelcontextprotocol.io) 
 `io.github.complydoc/complydoc`, so clients and directories that read the registry find it
 there too.
 
+Scanned pages need OCR, which this does not install. To read them too, on your computer:
+
+```bash
+uvx --from "complydoc[ocr]" complydoc mcp --folder ~/Documents/Contracts
+```
+
 ### One click
 
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_complydoc-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=complydoc&config=%7B%22name%22%3A%22complydoc%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22complydoc%22%2C%22mcp%22%5D%7D)
@@ -107,7 +113,7 @@ startup_timeout_sec = 60
 The first start downloads complydoc, which can take longer than Codex's default 10
 seconds to wait for a server; the line above gives it a minute.
 
-Claude Code can also install it as a plugin, which pins the version:
+Claude Code can also install it as a plugin, which pins the version and reads scanned pages:
 
 ```text
 /plugin marketplace add complydoc/complydoc

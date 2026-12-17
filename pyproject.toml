@@ -1,7 +1,7 @@
 [project]
 name = "complydoc"
 dynamic = ["version"]
-description = "Compare loaders, trace every step and evaluate what reaches your model. Catch hidden text and personal data, and gate it in CI."
+description = "Get document loading right. Mask personal data, take out hidden instructions, read each page with the cheapest reader that keeps it, and trace every step."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = "MIT"

@@ -15,8 +15,27 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   an account number is reported only beside an account label or an IFSC code. All three
   are in the `finance` policy pack.
 
+### Changed
+
+- When a document has no text and OCR is not installed, the MCP server says so and names
+  the extra to install, `complydoc[ocr]`.
+- The PIIMB and SPY figures in the README and on the site are measured again, with the
+  published Veil 1 Mini and every detector run by one script. GLiNER2-PII now scores above
+  Veil 1 Mini on PIIMB, and Veil 1 Mini still flags the least text wrongly.
+- `cd.observe` writes its trace sooner when the local models are on: each text is read once,
+  in batches, and a chunk reuses what was found on its page.
+- The Claude Code plugin reads scanned pages. It installs complydoc with the `ocr` extra.
+
 ### Fixed
 
+- The edit link on each docs page opens the file the page is written in.
+- An account number written straight after the word "account" or "acct", as in
+  `account 12345678`, is masked. It used to need a label such as "account number".
+- An IBAN, VAT number, sort code or card number that OCR joins to its label, as in
+  `IBANGB82WEST12345698765432`, is masked.
+- A phone number beside the word "telephone" is masked.
+- A street address whose number OCR joins to the street (`42Example Road`) and a UK postcode
+  joined to its town (`LeedsLS1 4AP`) are masked.
 - "PAN:" followed by an Indian PAN no longer counts as a card word, and digits written
   after an account label (`A/c`, `Account no.`) are not read as a card. An OCR'd invoice
   with both on one line reported its bank account number as a confirmed card number.
