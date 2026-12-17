@@ -6,6 +6,21 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
+## [Unreleased]
+
+### Added
+
+- Categories `in_gstin`, `in_ifsc` and `in_bank_account`, for Indian tax invoices. A
+  GSTIN is checked by its state code, the PAN inside it and its base-36 check character;
+  an account number is reported only beside an account label or an IFSC code. All three
+  are in the `finance` policy pack.
+
+### Fixed
+
+- "PAN:" followed by an Indian PAN no longer counts as a card word, and digits written
+  after an account label (`A/c`, `Account no.`) are not read as a card. An OCR'd invoice
+  with both on one line reported its bank account number as a confirmed card number.
+
 ## [0.8.8] — 2026-12-16
 
 ### Added

@@ -21,6 +21,9 @@ rules:
       - de_steuer_id
       - pt_nif
       - in_pan
+      - in_gstin
+      - in_ifsc
+      - in_bank_account
       - au_tfn
       - br_cpf
       - br_cnpj

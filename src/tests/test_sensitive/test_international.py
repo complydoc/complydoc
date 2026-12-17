@@ -81,6 +81,12 @@ def test_verhoeff_rejects_a_single_digit_change():
         (v.fi_hetu, "131052-30T", False),
         (v.in_pan, "ABCPE1234F", True),
         (v.in_pan, "ABCXE1234F", False),
+        (v.in_gstin, "27AAPFU0939F1ZV", True),
+        (v.in_gstin, "27AAPFU0939F1ZW", False),
+        (v.in_gstin, "99AAPFU0939F1ZV", False),
+        (v.in_gstin, "27AAXFU0939F1Z3", False),
+        (v.in_ifsc, "HDFC0001234", True),
+        (v.in_ifsc, "HDFC1001234", False),
         (v.se_personnummer, "811268-9874", False),
         (v.br_cpf, "111.111.111-11", False),
     ],
@@ -111,6 +117,10 @@ def test_format_rules(checker, value, expected):
         ("br_cnpj", "CNPJ 11.222.333/0001-81"),
         ("in_aadhaar", "Aadhaar: 2341 2341 2346"),
         ("in_pan", "PAN number ABCPE1234F"),
+        ("in_gstin", "GSTIN: 27AAPFU0939F1ZV"),
+        ("in_ifsc", "IFSC: HDFC0001234"),
+        ("in_bank_account", "A/c No. 50100123456789"),
+        ("in_bank_account", "Pay to 9988776655443, IFSC ICIC0009999"),
         ("ca_sin", "Social insurance number 130 692 544"),
         ("au_tfn", "Tax file number: 123 456 782"),
         ("street_address", "Morada: Rua Augusta, 12"),
@@ -217,3 +227,28 @@ def test_a_wrapped_iban_is_masked_in_the_page_text_an_audit_keeps(tmp_path):
     assert "3704" not in kept.text
     assert "0532" not in kept.text
     assert kept.text.splitlines()[3].startswith("BIC: ")
+
+
+def test_an_indian_invoice_reads_as_its_tax_and_bank_identifiers_not_a_card():
+    # OCR runs an invoice onto one line. "PAN:" there is the tax number, and the account
+    # number beside "A/c" passes Luhn and a Maestro prefix by chance.
+    text = (
+        "TAX INVOICE GSTIN: 27AAPFU0939F1ZV PAN: AAPFU0939F TOTAL DUE INR 1,41,600.00 "
+        "Remit to: HDFC Bank A/c 50100123456789 IFSC HDFC0001234"
+    )
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert found == {"in_gstin", "in_pan", "in_bank_account", "in_ifsc"}, found
+
+
+@pytest.mark.parametrize(
+    "text", ["Visa card 4111111111111111", "PAN 4111111111111111", "Card no 4111 1111 1111 1111"]
+)
+def test_a_card_beside_a_card_word_is_still_a_card(text):
+    assert "card_number" in {m.category for m in cd.scan_text(text).matches}
+
+
+@pytest.mark.parametrize(
+    "text", ["Order 501001234567 shipped", "Total 1,41,600.00", "Invoice INV-2026-0417"]
+)
+def test_unlabelled_numbers_are_not_indian_bank_accounts(text):
+    assert "in_bank_account" not in {m.category for m in cd.scan_text(text).matches}
