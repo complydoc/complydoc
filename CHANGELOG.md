@@ -15,6 +15,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - The PIIMB and SPY figures in the README and on the site are measured again, with the
   published Veil 1 Mini and every detector run by one script. GLiNER2-PII now scores above
   Veil 1 Mini on PIIMB, and Veil 1 Mini still flags the least text wrongly.
+- `cd.observe` writes its trace sooner when the local models are on: each text is read once,
+  in batches, and a chunk reuses what was found on its page.
 
 ### Fixed
 

@@ -22,6 +22,7 @@ import json
 import logging
 import math
 import threading
+from collections import OrderedDict
 from collections.abc import Callable, Sequence
 from multiprocessing import parent_process
 from pathlib import Path
@@ -102,7 +103,22 @@ class ModelReader:
 
             self._backend = "torch"
             self._torch = torch
-            self._tokenizer = AutoTokenizer.from_pretrained(str(folder), local_files_only=True)
+            self._fast_tok = None
+            if (folder / "tokenizer.json").is_file():
+                try:
+                    self._fast_tok, self._pad_id, self._cls_id, self._sep_id = load_fast_tokenizer(
+                        folder
+                    )
+                    self._fast_tok.no_truncation()
+                except Exception:
+                    self._fast_tok = None
+            if self._fast_tok is None:
+                self._tokenizer = AutoTokenizer.from_pretrained(str(folder), local_files_only=True)
+                self._pad_id = (
+                    self._tokenizer.pad_token_id if self._tokenizer.pad_token_id is not None else 0
+                )
+                self._cls_id = self._tokenizer.cls_token_id
+                self._sep_id = self._tokenizer.sep_token_id
             self._model = (
                 AutoModelForSequenceClassification.from_pretrained(
                     str(folder), local_files_only=True
@@ -111,11 +127,6 @@ class ModelReader:
                 .to(_best_device(torch))
                 .eval()
             )
-            self._pad_id = (
-                self._tokenizer.pad_token_id if self._tokenizer.pad_token_id is not None else 0
-            )
-            self._cls_id = self._tokenizer.cls_token_id
-            self._sep_id = self._tokenizer.sep_token_id
 
         meta = folder / "train-meta.json"
         settings: dict[str, Any] = json.loads(meta.read_text("utf-8")) if meta.is_file() else {}
@@ -126,10 +137,9 @@ class ModelReader:
         if not texts:
             return []
         is_onnx = getattr(self, "_backend", "torch") == "onnx"
-        if is_onnx:
-            encoded = [
-                e.ids for e in self._fast_tok.encode_batch(list(texts), add_special_tokens=False)
-            ]
+        fast_tok = getattr(self, "_fast_tok", None)
+        if fast_tok is not None:
+            encoded = [e.ids for e in fast_tok.encode_batch(list(texts), add_special_tokens=False)]
             cls_id = self._cls_id
             sep_id = self._sep_id
             pad = self._pad_id
@@ -243,6 +253,19 @@ def _read_with(folder: Path) -> ModelReader:
         return _reader[1]
 
 
+def warm_reader() -> None:
+    """Load the local instruction model ahead of time, if installed, without raising."""
+    if _server is not None:
+        return
+    folder = downloads.installed_path(MODEL)
+    if folder is None:
+        return
+    try:
+        _read_with(folder)
+    except Exception:
+        _log.debug("background load of %s failed", MODEL, exc_info=True)
+
+
 def score_texts(texts: Sequence[str]) -> list[float]:
     """Score passages with the local model in this process (used by ModelServer)."""
     folder = downloads.installed_path(MODEL)
@@ -262,22 +285,38 @@ class _RemoteReader:
         return self._score_many([text])[0]
 
 
+_REMEMBERED_PASSAGES = 4096
+"""Passages whose score is kept: a page's paragraphs come back in the chunks cut from it."""
+
+
 class _CombinedClassifier:
     """Combines pattern matches and ModelReader scores, supporting single and batched calls."""
 
     def __init__(self, matches: Callable[[str], bool], reader: ModelReader | _RemoteReader) -> None:
         self._matches = matches
         self._reader = reader
+        self._remembered: OrderedDict[str, float] = OrderedDict()
+        self._lock = threading.Lock()
 
     def __call__(self, text: str) -> float:
-        return combine(self._matches(text), self._reader(text))
+        return self.score_many([text])[0]
 
     def score_many(self, texts: Sequence[str]) -> list[float]:
-        batch_fn = getattr(self._reader, "score_many", None)
-        if callable(batch_fn):
-            raw = batch_fn(texts)
-            return [combine(self._matches(t), float(s)) for t, s in zip(texts, raw, strict=True)]
-        return [self(t) for t in texts]
+        with self._lock:
+            known = {t: self._remembered[t] for t in texts if t in self._remembered}
+        unread = [t for t in dict.fromkeys(texts) if t not in known]
+        if unread:
+            batch_fn = getattr(self._reader, "score_many", None)
+            scores = batch_fn(unread) if callable(batch_fn) else [self._reader(t) for t in unread]
+            read = {
+                t: combine(self._matches(t), float(s)) for t, s in zip(unread, scores, strict=True)
+            }
+            known.update(read)
+            with self._lock:
+                self._remembered.update(read)
+                while len(self._remembered) > _REMEMBERED_PASSAGES:
+                    self._remembered.popitem(last=False)
+        return [known[t] for t in texts]
 
 
 def default_classifier() -> Callable[[str], float] | None:
