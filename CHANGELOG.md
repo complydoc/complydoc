@@ -6,6 +6,13 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
+## [Unreleased]
+
+### Changed
+
+- `cd.observe` writes its trace sooner when the local models are on: each text is read once,
+  in batches, and a chunk reuses what was found on its page.
+
 ## [0.8.8] — 2026-12-16
 
 ### Added
