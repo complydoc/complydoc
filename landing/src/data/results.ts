@@ -31,38 +31,20 @@ export const OLMOCR_BENCH: Result[] = [
 
 /** PIIMB, six tasks, 1,200 sentences each. F1 per character, and the share of text flagged wrongly. */
 export const PIIMB: Result[] = [
-  { label: "Veil 1 Mini", value: 71.6, fill: "brand", note: "2.2%" },
-  { label: "OpenAI Privacy Filter", value: 68.0, fill: "white", note: "2.7%" },
-  { label: "GLiNER2-PII", value: 64.6, fill: "grey", note: "8.4%" },
-  { label: "GLiNER-PII", value: 63.6, fill: "grey", note: "7.7%" },
-  { label: "Presidio", value: 56.5, fill: "dim", note: "15.5%" },
+  { label: "GLiNER2-PII", value: 73.1, fill: "grey", note: "3.0%" },
+  { label: "Veil 1 Mini", value: 71.9, fill: "brand", note: "2.3%" },
+  { label: "OpenAI Privacy Filter", value: 68.6, fill: "white", note: "2.7%" },
+  { label: "GLiNER-PII", value: 62.5, fill: "grey", note: "3.0%" },
+  { label: "Presidio", value: 56.9, fill: "dim", note: "15.2%" },
 ];
 
 /** SPY, 300 legal and 300 medical texts in English. F1 per span, and the share of flags that were wrong. */
 export const SPY: Result[] = [
-  { label: "Veil 1 Mini", value: 54.3, fill: "brand", note: "59.8%" },
-  { label: "OpenAI Privacy Filter", value: 47.2, fill: "white", note: "59.6%" },
-  { label: "GLiNER-PII", value: 45.5, fill: "grey", note: "61.1%" },
-  { label: "GLiNER2-PII", value: 42.1, fill: "grey", note: "59.9%" },
-  { label: "Presidio", value: 30.7, fill: "dim", note: "61.7%" },
-];
-
-/** TAB official test set, rulings of the European Court of Human Rights. F1 per span. */
-export const TAB: Result[] = [
-  { label: "Veil 1 Mini", value: 95.4, fill: "brand" },
-  { label: "Presidio", value: 83.9, fill: "dim" },
-  { label: "GLiNER2-PII", value: 68.8, fill: "grey" },
-  { label: "GLiNER-PII", value: 63.0, fill: "grey" },
-  { label: "OpenAI Privacy Filter", value: 49.6, fill: "white" },
-];
-
-/** MEDDOCAN official test set, clinical notes in Spanish. F1 per span. */
-export const MEDDOCAN: Result[] = [
-  { label: "Veil 1 Mini", value: 83.9, fill: "brand" },
-  { label: "OpenAI Privacy Filter", value: 73.0, fill: "white" },
-  { label: "GLiNER2-PII", value: 72.5, fill: "grey" },
-  { label: "GLiNER-PII", value: 58.9, fill: "grey" },
-  { label: "Presidio", value: 54.5, fill: "dim" },
+  { label: "OpenAI Privacy Filter", value: 55.5, fill: "white", note: "59.0%" },
+  { label: "Veil 1 Mini", value: 55.4, fill: "brand", note: "58.4%" },
+  { label: "GLiNER-PII", value: 48.5, fill: "grey", note: "64.0%" },
+  { label: "GLiNER2-PII", value: 48.4, fill: "grey", note: "64.9%" },
+  { label: "Presidio", value: 39.8, fill: "dim", note: "72.5%" },
 ];
 
 const classifiers = (veil: number, protectai: number, deepset: number): Result[] => [
@@ -115,12 +97,13 @@ export interface CostPoint {
 
 /**
  * ParseBench 2, score against price, from benchmarks/router/README.md and the routing tiers in the
- * changelog. The tiers send their vision pages to Datalab Balanced, at 0.40 cents a page.
+ * routing guide. The tiers send 40% (economy), 33% (balanced) and 45% (quality) of the pages to
+ * Datalab Balanced, at 0.40 cents a page.
  */
 export const PARSEBENCH_2_COST: CostPoint[] = [
   { label: "complydoc free tier", score: 44.8, cents: 0, complydoc: true },
-  { label: "complydoc balanced tier", score: 66.9, cents: 0.12, complydoc: true },
-  { label: "complydoc quality tier", score: 71.1, cents: 0.16, complydoc: true },
+  { label: "complydoc balanced tier", score: 66.9, cents: 0.13, complydoc: true },
+  { label: "complydoc quality tier", score: 71.1, cents: 0.18, complydoc: true },
   { label: "complydoc vision tier", score: 84.2, cents: 0.4, complydoc: true },
   { label: "complydoc router, nine readers", score: 86.8, cents: 0.51, complydoc: true },
   { label: "complydoc router, nine readers", score: 88.5, cents: 0.87, complydoc: true },
