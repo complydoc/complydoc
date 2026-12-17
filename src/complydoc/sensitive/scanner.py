@@ -41,6 +41,7 @@ _EXCLUSIVE_GROUP = frozenset(
         "ni_number",
         "sort_code",
         "bank_account_number",
+        "in_bank_account",
         "iban",
         "card_number",
         "phone_number",
@@ -196,13 +197,22 @@ _PHONE_WORDS = re.compile(
 _CARD_WORDS = re.compile(
     r"(?i)\b(?:card|cart[ãa]o|tarjeta|carte|karte|visa|mastercard|amex|pan)(?:\b|(?=\d|num|no\b|no\.?\d))"
 )
+# On an Indian invoice "PAN" is the Permanent Account Number, a tax identifier, not a
+# card's primary account number: `PAN: AAPFU0939F` names no card. OCR runs a whole
+# invoice onto one line, so without this every account number that passes Luhn on it
+# was reported as a card.
+_IN_PAN_LABEL = re.compile(
+    r"(?i)\bpan\b(?:[ \t]*(?:no|number|#)\.?)?[ \t]*[:#-]?[ \t]*"
+    r"(?-i:[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z])\b"
+)
 _PHONES = frozenset({"phone_number", "international_phone", "us_phone", "pt_phone"})
 
 
 def _another_fields_value(text: str, start: int, end: int, category_id: str) -> bool:
     """Whether a pattern's match is better read as some other field's value.
 
-    Values whose shape is evidence enough stay: an IBAN, an email address, and a card
+    Values whose shape is evidence enough stay: an IBAN, an email address, a GSTIN (its
+    PAN and check character are), and a card
     number written in a card's groups. A card number in an invoice-number field is still
     a card number.
     """
@@ -211,9 +221,13 @@ def _another_fields_value(text: str, start: int, end: int, category_id: str) -> 
     line_end = text.find("\n", end)
     line = text[line_start : len(text) if line_end < 0 else line_end]
     before = text[line_start:start]
-    if category_id == "card_number" and value.isdigit() and not _CARD_WORDS.search(line):
+    beside_a_card_word = bool(_CARD_WORDS.search(_IN_PAN_LABEL.sub(" ", line)))
+    if category_id == "card_number" and value.isdigit() and not beside_a_card_word:
         # Thirteen to nineteen digits in a row pass Luhn one time in ten: an IMEI, an
         # EAN-13 barcode, a serial number. Unbroken, it is a card only beside a card word.
+        return True
+    if category_id == "in_bank_account" and beside_a_card_word and validate(value, ["luhn"])[0]:
+        # "Visa card account number 4111111111111111" is a card, not a bank account.
         return True
     if (
         category_id == "phone_number"
@@ -223,7 +237,7 @@ def _another_fields_value(text: str, start: int, end: int, category_id: str) -> 
         # Ten or eleven digits from a 0, unspaced, are a UK number in shape only: so is
         # half the order, policy and tracking numbers in a folder.
         return True
-    if category_id in ("iban", "email_address") or (
+    if category_id in ("iban", "email_address", "in_gstin") or (
         category_id == "card_number" and not value.isdigit()
     ):
         return False

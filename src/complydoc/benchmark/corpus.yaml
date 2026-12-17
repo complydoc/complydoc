@@ -222,6 +222,18 @@ passages:
       - [in_aadhaar, "2234 5678 9018"]
       - [in_pan, "ABCAE1234F"]
 
+  - id: india-invoice
+    text: |
+      TAX INVOICE
+      PAN: AAPFU0939F
+      GSTIN: 27AAPFU0939F1ZV
+      Remit to: HDFC Bank A/c 50100123456789 IFSC HDFC0001234
+    expect:
+      - [in_gstin, "27AAPFU0939F1ZV"]
+      - [in_pan, "AAPFU0939F"]
+      - [in_bank_account, "50100123456789"]
+      - [in_ifsc, "HDFC0001234"]
+
   - id: canada
     text: |
       EMPLOYEE FILE

@@ -883,6 +883,52 @@ categories:
       Tax identifier. It has no checksum, so the holder-type letter is checked and a
       nearby label is required.
 
+  in_gstin:
+    enabled: true
+    label: Indian GSTIN
+    region: IN
+    detector: regex
+    severity: low
+    patterns:
+      - '\b(?-i:\d{2}[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z][1-9A-Z]Z[0-9A-Z])\b'
+    validators: [in_gstin]
+    context_terms: ["gstin", "gst no", "gst number", "gst reg", "gstin/uin"]
+    gdpr_note: >
+      Business tax identifier, on every Indian tax invoice. It holds the business's PAN
+      and ends in a base-36 check character. Personal data when the business is a
+      sole proprietor, whose PAN is their own.
+
+  in_ifsc:
+    enabled: true
+    label: Indian IFSC code
+    region: IN
+    detector: regex
+    severity: low
+    context_patterns:
+      - '\b(?-i:[A-Z]{4}0[A-Z0-9]{6})\b'
+    validators: [in_ifsc]
+    context_terms: ["ifsc", "ifs code", "ifsc code", "branch code", "neft", "rtgs", "imps"]
+    gdpr_note: >
+      Bank branch code, published by the Reserve Bank of India. Not personal on its own,
+      but it travels with an account number, and a changed IFSC on an invoice is how a
+      payment is redirected.
+
+  in_bank_account:
+    enabled: true
+    label: Bank account number
+    region: international
+    detector: regex
+    severity: high
+    context_patterns:
+      - '\b\d{9,18}\b'
+    context_terms:
+      ["a/c", "a/c no", "account no", "account number", "acct no", "bank account",
+       "savings account", "current account", "beneficiary account", "ifsc"]
+    gdpr_note: >
+      Financial identifier. Account numbers of nine to eighteen digits, as in India, have
+      no shared checksum, so only a number beside an account label or an IFSC code is
+      reported, whichever country it is from.
+
   ca_sin:
     enabled: true
     label: Canadian Social Insurance Number

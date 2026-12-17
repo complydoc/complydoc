@@ -8,6 +8,14 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Added
+
+- Categories `in_gstin`, `in_ifsc` and `in_bank_account`, for Indian tax invoices. A
+  GSTIN is checked by its state code, the PAN inside it and its base-36 check character;
+  an account number of nine to eighteen digits, from any country, is reported as "Bank
+  account number", and only beside an account label or an IFSC code. All three
+  are in the `finance` policy pack.
+
 ### Changed
 
 - When a document has no text and OCR is not installed, the MCP server says so and names
@@ -29,6 +37,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - A phone number beside the word "telephone" is masked.
 - A street address whose number OCR joins to the street (`42Example Road`) and a UK postcode
   joined to its town (`LeedsLS1 4AP`) are masked.
+- "PAN:" followed by an Indian PAN no longer counts as a card word. An OCR'd invoice with
+  it on the same line as a bank account reported the account as a confirmed card number.
 
 ## [0.8.8] — 2026-12-16
 
