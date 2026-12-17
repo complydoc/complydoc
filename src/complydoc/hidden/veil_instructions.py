@@ -22,6 +22,7 @@ import json
 import logging
 import math
 import threading
+from collections import OrderedDict
 from collections.abc import Callable, Sequence
 from multiprocessing import parent_process
 from pathlib import Path
@@ -262,22 +263,38 @@ class _RemoteReader:
         return self._score_many([text])[0]
 
 
+_REMEMBERED_PASSAGES = 4096
+"""Passages whose score is kept: a page's paragraphs come back in the chunks cut from it."""
+
+
 class _CombinedClassifier:
     """Combines pattern matches and ModelReader scores, supporting single and batched calls."""
 
     def __init__(self, matches: Callable[[str], bool], reader: ModelReader | _RemoteReader) -> None:
         self._matches = matches
         self._reader = reader
+        self._remembered: OrderedDict[str, float] = OrderedDict()
+        self._lock = threading.Lock()
 
     def __call__(self, text: str) -> float:
-        return combine(self._matches(text), self._reader(text))
+        return self.score_many([text])[0]
 
     def score_many(self, texts: Sequence[str]) -> list[float]:
-        batch_fn = getattr(self._reader, "score_many", None)
-        if callable(batch_fn):
-            raw = batch_fn(texts)
-            return [combine(self._matches(t), float(s)) for t, s in zip(texts, raw, strict=True)]
-        return [self(t) for t in texts]
+        with self._lock:
+            known = {t: self._remembered[t] for t in texts if t in self._remembered}
+        unread = [t for t in dict.fromkeys(texts) if t not in known]
+        if unread:
+            batch_fn = getattr(self._reader, "score_many", None)
+            scores = batch_fn(unread) if callable(batch_fn) else [self._reader(t) for t in unread]
+            read = {
+                t: combine(self._matches(t), float(s)) for t, s in zip(unread, scores, strict=True)
+            }
+            known.update(read)
+            with self._lock:
+                self._remembered.update(read)
+                while len(self._remembered) > _REMEMBERED_PASSAGES:
+                    self._remembered.popitem(last=False)
+        return [known[t] for t in texts]
 
 
 def default_classifier() -> Callable[[str], float] | None:

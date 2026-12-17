@@ -75,8 +75,9 @@ _WINDOW_CHARS = 1200
 _BATCH = 8
 """Windows the model reads at once. Measured on a GPU: 22ms a window against 30ms one by one."""
 
-_REMEMBERED_PAGES = 512
-"""Pages whose entities are kept, so a document's pages read ahead are still there when scanned."""
+_REMEMBERED_PAGES = 4096
+"""Pages whose entities are kept, so a document's pages read ahead are still there when scanned,
+as are a pipeline's pages and the chunks cut from them."""
 
 _entities_by_page: OrderedDict[tuple[str, str], list[Entity]] = OrderedDict()
 
