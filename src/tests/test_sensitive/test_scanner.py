@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pytest
 
+from complydoc.extraction.strings import mask_text
 from complydoc.sensitive.scanner import scan
 from tests.helpers import requires_ner
 
@@ -165,3 +166,74 @@ def test_detection_is_not_tied_to_one_jurisdiction(config):
     assert "UK" in regions and "US" in regions
     for category in config.sensitive.categories.values():
         assert "UK GDPR" not in (category.gdpr_note or "")
+
+
+@pytest.mark.parametrize(
+    ("text", "values"),
+    [
+        ("Billto:Harbour Logistics Ltd,42Example Road,LeedsLS1 4AP", ["42Example Road", "LS1 4AP"]),
+        ("Billto:Harbour Logistics Ltd,42ExampleRoad,LeedsLS14AP", ["42ExampleRoad", "LS14AP"]),
+        ("12aHigh Street, MiltonKeynesMK9 3AB", ["12aHigh Street", "MK9 3AB"]),
+    ],
+)
+def test_an_address_ocr_joins_together_is_masked(config, text, values):
+    masked = mask_text(text, config=config).text
+    assert not [value for value in values if value in masked]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["The 2026Annual Report", "Seats 4Restaurant guests", "Part LeedsLS1 4AP-7", "ModelQQ1 4AP"],
+)
+def test_joined_words_that_are_no_address_are_left_alone(config, text):
+    assert mask_text(text, config=config).text == text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Pay to: sort code 12-34-56, account 12345678",
+        "Pay to: sort code 12-34-56, account\n12345678",
+        "Sort code 12-34-56\nAccount 12345678",
+        "Sort code 12-34-56 Acct 12345678",
+    ],
+)
+def test_an_account_number_written_straight_after_account_is_masked(config, text):
+    assert "12345678" not in mask_text(text, config=config).text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Your account was opened on 20240115",
+        "On account of invoice 12345678",
+        "Account ref 20240115",
+        "Account 123456789",
+    ],
+)
+def test_eight_digits_further_from_account_are_left_alone(config, text):
+    assert mask_text(text, config=config).text == text
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [
+        ("Payto:sortcode 12-34-56,account12345678", "12345678"),
+        ("Payto:sortcode12-34-56,account 12345678", "12-34-56"),
+        ("IBANGB82WEST12345698765432", "GB82WEST12345698765432"),
+        ("IBANDE89370400440532013000", "DE89370400440532013000"),
+        ("VATregistrationGB123456782", "GB123456782"),
+        ("Cardnumber4111111111111111", "4111111111111111"),
+    ],
+)
+def test_a_value_ocr_joins_to_its_label_is_masked(config, text, value):
+    """OCR drops the spaces of a tight line, so no word boundary is left before the value."""
+    assert value not in mask_text(text, config=config).text
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["IBANGB83WEST12345698765432", "VATregistrationGB123456789", "Cardnumber4111111111111112"],
+)
+def test_a_joined_value_still_has_to_pass_its_checksum(config, text):
+    assert mask_text(text, config=config).text == text

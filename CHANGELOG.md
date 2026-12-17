@@ -19,6 +19,13 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 ### Fixed
 
 - The edit link on each docs page opens the file the page is written in.
+- An account number written straight after the word "account" or "acct", as in
+  `account 12345678`, is masked. It used to need a label such as "account number".
+- An IBAN, VAT number, sort code or card number that OCR joins to its label, as in
+  `IBANGB82WEST12345698765432`, is masked.
+- A phone number beside the word "telephone" is masked.
+- A street address whose number OCR joins to the street (`42Example Road`) and a UK postcode
+  joined to its town (`LeedsLS1 4AP`) are masked.
 
 ## [0.8.8] — 2026-12-16
 
