@@ -29,6 +29,9 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Fixed
 
+- `complydoc[ocr]` installs on Python 3.13. rapidocr-onnxruntime has no release
+  for 3.13, and pip stopped with `ResolutionImpossible`. There the extra now
+  installs without it, and the RapidOCR engine says why and to use Tesseract.
 - The edit link on each docs page opens the file the page is written in.
 - An account number written straight after the word "account" or "acct", as in
   `account 12345678`, is masked. It used to need a label such as "account number".
