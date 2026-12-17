@@ -1,7 +1,7 @@
 import { ColumnChart, FigureCard } from "@/components/Figures";
 import { ScoreCost } from "@/components/ScoreCost";
 import { Section, TextLink } from "@/components/Section";
-import { INSTRUCTION_CHARTS, MEDDOCAN, OLMOCR_BENCH, PARSEBENCH_2_COST, PIIMB, SPY, TAB } from "@/data/results";
+import { INSTRUCTION_CHARTS, OLMOCR_BENCH, PARSEBENCH_2_COST, PIIMB, SPY } from "@/data/results";
 import { VEIL } from "@/links";
 
 /** complydoc's own figures for one area, before the charts that compare it. */
@@ -83,14 +83,6 @@ export function PiiResults({ quiet = false }: { quiet?: boolean } = {}) {
             line="300 legal and 300 medical texts in English. F1 per span, and the share of flags that were wrong."
           >
             <ColumnChart unit="" columns={SPY} heads={["Detector", "F1", "Wrong flags"]} />
-          </FigureCard>
-        </div>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <FigureCard title="TAB" line="127 rulings of the European Court of Human Rights. F1 per span.">
-            <ColumnChart unit="" columns={TAB} heads={["Detector", "F1"]} />
-          </FigureCard>
-          <FigureCard title="MEDDOCAN" line="250 clinical notes in Spanish. F1 per span.">
-            <ColumnChart unit="" columns={MEDDOCAN} heads={["Detector", "F1"]} />
           </FigureCard>
         </div>
         <p className={FOOTNOTE}>

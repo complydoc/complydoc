@@ -47,24 +47,6 @@ export const SPY: Result[] = [
   { label: "Presidio", value: 30.7, fill: "dim", note: "61.7%" },
 ];
 
-/** TAB official test set, rulings of the European Court of Human Rights. F1 per span. */
-export const TAB: Result[] = [
-  { label: "Veil 1 Mini", value: 95.4, fill: "brand" },
-  { label: "Presidio", value: 83.9, fill: "dim" },
-  { label: "GLiNER2-PII", value: 68.8, fill: "grey" },
-  { label: "GLiNER-PII", value: 63.0, fill: "grey" },
-  { label: "OpenAI Privacy Filter", value: 49.6, fill: "white" },
-];
-
-/** MEDDOCAN official test set, clinical notes in Spanish. F1 per span. */
-export const MEDDOCAN: Result[] = [
-  { label: "Veil 1 Mini", value: 83.9, fill: "brand" },
-  { label: "OpenAI Privacy Filter", value: 73.0, fill: "white" },
-  { label: "GLiNER2-PII", value: 72.5, fill: "grey" },
-  { label: "GLiNER-PII", value: 58.9, fill: "grey" },
-  { label: "Presidio", value: 54.5, fill: "dim" },
-];
-
 const classifiers = (veil: number, protectai: number, deepset: number): Result[] => [
   { label: "Veil Instructions Mini", value: veil, fill: "brand" },
   { label: "ProtectAI v2", value: protectai, fill: "white" },
