@@ -37,6 +37,7 @@ FORMAT_ONLY: frozenset[str] = frozenset(
         "uk_phone",
         "plausible_dob",
         "in_pan",
+        "in_ifsc",
         "card_issuer",
         "card_grouping",
         "dk_cpr",
@@ -678,6 +679,33 @@ def in_pan(value: str) -> bool:
     )
 
 
+_BASE36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+
+def in_gstin(value: str) -> bool:
+    """Indian GSTIN: a state code, the holder's PAN, an entity digit, Z, a check character.
+
+    The check character is a base-36 Luhn variant over the first fourteen characters.
+    """
+    code = "".join(value.split()).upper()
+    # 97 is "Other Territory", for places outside the numbered states.
+    if len(code) != 15 or not code[:2].isdigit() or int(code[:2]) not in (*range(1, 39), 97):
+        return False
+    if not in_pan(code[2:12]) or code[13] != "Z" or any(c not in _BASE36 for c in code):
+        return False
+    total = 0
+    for position, char in enumerate(code[:14]):
+        product = _BASE36.index(char) * (2 if position % 2 else 1)
+        total += product // 36 + product % 36
+    return _BASE36[(36 - total % 36) % 36] == code[14]
+
+
+def in_ifsc(value: str) -> bool:
+    """Indian IFSC: four letters for the bank, a zero, six characters for the branch."""
+    code = "".join(value.split()).upper()
+    return len(code) == 11 and code[:4].isalpha() and code[4] == "0" and code[5:].isalnum()
+
+
 def ca_sin(value: str) -> bool:
     """Canadian Social Insurance Number: nine digits, Luhn, not starting 0 or 8."""
     digits = _digits(value)
@@ -767,6 +795,8 @@ VALIDATORS: dict[str, Callable[[str], bool]] = {
     "br_cnpj": br_cnpj,
     "in_aadhaar": in_aadhaar,
     "in_pan": in_pan,
+    "in_gstin": in_gstin,
+    "in_ifsc": in_ifsc,
     "ca_sin": ca_sin,
     "au_tfn": au_tfn,
     "jwt_header": jwt_header,

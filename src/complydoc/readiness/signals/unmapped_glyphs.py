@@ -9,7 +9,7 @@ from complydoc.readiness.base import ALL_FORMATS, Measurement
 from complydoc.readiness.registry import signal
 
 _CID = re.compile(r"\(cid:\d+\)")
-_PRIVATE_USE = re.compile("[-]")
+_PRIVATE_USE = re.compile("[\ue000-\uf8ff]")
 _CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f]")
 _MIN_CHARS = 200
 

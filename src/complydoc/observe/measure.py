@@ -83,18 +83,37 @@ class Measurer:
         """The first items, their text and metadata masked unless the run revealed them."""
         return [self._one(text, metadata) for text, metadata in items[: self.previews]]
 
-    def _one(self, text: str, metadata: dict[str, Any]) -> StagePreview:
-        values = {
-            str(key): self._mask(self._path(_as_text(value)))[:_VALUE]
-            for key, value in list(metadata.items())[:_KEYS]
+    def to_mask(self, items: list[tuple[str, dict[str, Any]]]) -> list[str]:
+        """What `preview` will mask of these items, for the name model to read in one batch."""
+        if self.reveal:
+            return []
+        return [
+            part
+            for text, metadata in items[: self.previews]
+            for part in (self._preview_source(text), *self._values(metadata).values())
+        ]
+
+    def _preview_source(self, text: str) -> str:
+        """Use the full text when it is already cached by the name model, else its head."""
+        from complydoc.sensitive.detectors.token_classifier import is_cached
+
+        if len(text) > _TEXT * 2 and is_cached(text, self.settings.sensitive):
+            return text
+        return _head(text)
+
+    def _values(self, metadata: dict[str, Any]) -> dict[str, str]:
+        return {
+            str(key): self._path(_as_text(value)) for key, value in list(metadata.items())[:_KEYS]
         }
+
+    def _one(self, text: str, metadata: dict[str, Any]) -> StagePreview:
+        values = {key: self._mask(value)[:_VALUE] for key, value in self._values(metadata).items()}
         return StagePreview(
             source=self._source(metadata),
             page=_page(metadata),
             characters=len(text),
             tokens=self.tokens([text]),
-            # Masked over more than is kept, so a value cut at the edge is still covered.
-            text=self._mask(text[: _TEXT * 2])[:_TEXT],
+            text=self._mask(self._preview_source(text))[:_TEXT],
             metadata=values,
         )
 
@@ -139,6 +158,11 @@ class Measurer:
             except ValueError:
                 return str(path)
         return str(path)
+
+
+def _head(text: str) -> str:
+    """More than a preview keeps, so a value cut at the edge is still covered."""
+    return text[: _TEXT * 2]
 
 
 def _page(metadata: dict[str, Any]) -> int | None:

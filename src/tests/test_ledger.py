@@ -214,7 +214,7 @@ def test_the_command_prints_the_trail_and_never_the_value(reports: Path):
     assert result.exit_code == 0, result.output
     output = " ".join(result.output.split())
     assert "contracts-ingest" in output and "msa.pdf" in output
-    assert "api.openai.com" in output
+    assert any(w == "api.openai.com" for w in output.split())
     assert "Mask not there" in output
     assert "NWBK" not in output and "6016" not in output
 

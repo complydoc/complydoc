@@ -2,7 +2,7 @@
 
 Person and organisation names are found by a named entity recognition model. A
 category names the detectors to try, in order: the shipped configuration prefers
-[Veil 1 Mini](veil-mini/) once it is downloaded, then spaCy's `en_core_web_sm`, so a plain
+[Veil 1 Mini](veil-mini.md) once it is downloaded, then spaCy's `en_core_web_sm`, so a plain
 install still finds names and an install with the `multilingual-names` extra finds more
 of them. Each link names its own
 model in `sensitive.categories.<id>.model`, and any setting can be changed with
@@ -93,7 +93,7 @@ organisations; a multilingual model finds all of them, at better precision.
 On whole documents the gap is wider still. The numbers are in
 [Detection accuracy](../explanation/accuracy.md).
 
-The shipped configuration prefers [Veil 1 Mini](veil-mini/), so this is what to
+The shipped configuration prefers [Veil 1 Mini](veil-mini.md), so this is what to
 install to get it. Without it the fallback runs instead and nothing breaks.
 
 ```bash

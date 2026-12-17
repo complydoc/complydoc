@@ -80,7 +80,7 @@ export function PiiCard({ base = "" }: { base?: string }) {
         title="PII masking"
         line="PIIMB, six tasks. F1 per character. Veil 1 Mini runs on a laptop, offline."
       >
-        <Rows rows={pick(PIIMB, ["Veil 1 Mini", "OpenAI Privacy Filter", "GLiNER2-PII", "Presidio"])} />
+        <Rows rows={pick(PIIMB, ["GLiNER2-PII", "Veil 1 Mini", "OpenAI Privacy Filter", "Presidio"])} />
       </FigureCard>
     </CardLink>
   );

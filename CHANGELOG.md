@@ -6,6 +6,42 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
+## [Unreleased]
+
+## [0.8.9] — 2026-12-17
+
+### Added
+
+- Categories `in_gstin`, `in_ifsc` and `in_bank_account`, for Indian tax invoices. A
+  GSTIN is checked by its state code, the PAN inside it and its base-36 check character;
+  an account number of nine to eighteen digits, from any country, is reported as "Bank
+  account number", and only beside an account label or an IFSC code. All three
+  are in the `finance` policy pack.
+
+### Changed
+
+- When a document has no text and OCR is not installed, the MCP server says so and names
+  the extra to install, `complydoc[ocr]`.
+- The PIIMB and SPY figures in the README and on the site are measured again, with the
+  published Veil 1 Mini and every detector run by one script. GLiNER2-PII now scores above
+  Veil 1 Mini on PIIMB, and Veil 1 Mini still flags the least text wrongly.
+- `cd.observe` writes its trace sooner when the local models are on: each text is read once,
+  in batches, and a chunk reuses what was found on its page.
+- The Claude Code plugin reads scanned pages. It installs complydoc with the `ocr` extra.
+
+### Fixed
+
+- The edit link on each docs page opens the file the page is written in.
+- An account number written straight after the word "account" or "acct", as in
+  `account 12345678`, is masked. It used to need a label such as "account number".
+- An IBAN, VAT number, sort code or card number that OCR joins to its label, as in
+  `IBANGB82WEST12345698765432`, is masked.
+- A phone number beside the word "telephone" is masked.
+- A street address whose number OCR joins to the street (`42Example Road`) and a UK postcode
+  joined to its town (`LeedsLS1 4AP`) are masked.
+- "PAN:" followed by an Indian PAN no longer counts as a card word. An OCR'd invoice with
+  it on the same line as a bank account reported the account as a confirmed card number.
+
 ## [0.8.8] — 2026-12-16
 
 ### Added

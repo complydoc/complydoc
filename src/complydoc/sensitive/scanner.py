@@ -30,7 +30,7 @@ from complydoc.sensitive.registry import DetectorUnavailableError, detector_by_i
 from complydoc.sensitive.validators import validate
 from complydoc.utils.text import line_starts
 
-__all__ = ["ScanResult", "UnscannedCategory", "scan", "scan_text"]
+__all__ = ["ScanResult", "UnscannedCategory", "prepare", "scan", "scan_text"]
 
 # Categories where one run of characters can only be one identifier. Within this
 # group overlapping matches are resolved longest-first, so a phone-number pattern
@@ -41,6 +41,7 @@ _EXCLUSIVE_GROUP = frozenset(
         "ni_number",
         "sort_code",
         "bank_account_number",
+        "in_bank_account",
         "iban",
         "card_number",
         "phone_number",
@@ -193,14 +194,25 @@ _PHONE_WORDS = re.compile(
     r"(?i)\b(?:tel|phone|mobile|telefone|telem[óo]vel|tel[ée]fono|m[óo]vil|t[ée]l[ée]phone|"
     r"portable|telefon|mobil|telefoon|mobiel|cellulare|telefono|contacto?|fax|call)\b"
 )
-_CARD_WORDS = re.compile(r"(?i)\b(?:card|cart[ãa]o|tarjeta|carte|karte|visa|mastercard|amex|pan)\b")
+_CARD_WORDS = re.compile(
+    r"(?i)\b(?:card|cart[ãa]o|tarjeta|carte|karte|visa|mastercard|amex|pan)(?:\b|(?=\d|num|no\b|no\.?\d))"
+)
+# On an Indian invoice "PAN" is the Permanent Account Number, a tax identifier, not a
+# card's primary account number: `PAN: AAPFU0939F` names no card. OCR runs a whole
+# invoice onto one line, so without this every account number that passes Luhn on it
+# was reported as a card.
+_IN_PAN_LABEL = re.compile(
+    r"(?i)\bpan\b(?:[ \t]*(?:no|number|#)\.?)?[ \t]*[:#-]?[ \t]*"
+    r"(?-i:[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z])\b"
+)
 _PHONES = frozenset({"phone_number", "international_phone", "us_phone", "pt_phone"})
 
 
 def _another_fields_value(text: str, start: int, end: int, category_id: str) -> bool:
     """Whether a pattern's match is better read as some other field's value.
 
-    Values whose shape is evidence enough stay: an IBAN, an email address, and a card
+    Values whose shape is evidence enough stay: an IBAN, an email address, a GSTIN (its
+    PAN and check character are), and a card
     number written in a card's groups. A card number in an invoice-number field is still
     a card number.
     """
@@ -209,9 +221,13 @@ def _another_fields_value(text: str, start: int, end: int, category_id: str) -> 
     line_end = text.find("\n", end)
     line = text[line_start : len(text) if line_end < 0 else line_end]
     before = text[line_start:start]
-    if category_id == "card_number" and value.isdigit() and not _CARD_WORDS.search(line):
+    beside_a_card_word = bool(_CARD_WORDS.search(_IN_PAN_LABEL.sub(" ", line)))
+    if category_id == "card_number" and value.isdigit() and not beside_a_card_word:
         # Thirteen to nineteen digits in a row pass Luhn one time in ten: an IMEI, an
         # EAN-13 barcode, a serial number. Unbroken, it is a card only beside a card word.
+        return True
+    if category_id == "in_bank_account" and beside_a_card_word and validate(value, ["luhn"])[0]:
+        # "Visa card account number 4111111111111111" is a card, not a bank account.
         return True
     if (
         category_id == "phone_number"
@@ -221,7 +237,7 @@ def _another_fields_value(text: str, start: int, end: int, category_id: str) -> 
         # Ten or eleven digits from a 0, unspaced, are a UK number in shape only: so is
         # half the order, policy and tracking numbers in a folder.
         return True
-    if category_id in ("iban", "email_address") or (
+    if category_id in ("iban", "email_address", "in_gstin") or (
         category_id == "card_number" and not value.isdigit()
     ):
         return False
@@ -557,7 +573,7 @@ def _reported(unavailable: dict[str, str], config: SensitiveConfig) -> dict[str,
     }
 
 
-def _prepare(texts: list[str], config: SensitiveConfig) -> None:
+def prepare(texts: list[str], config: SensitiveConfig) -> None:
     """Let each detector that can read a whole document ahead do so, as one batch.
 
     A model reads many windows at once far quicker than one at a time. Only the
@@ -569,13 +585,13 @@ def _prepare(texts: list[str], config: SensitiveConfig) -> None:
     for category_id, category in config.enabled_categories.items():
         detector_id, link = category.chain()[0]
         engine = detector_by_id(detector_id)
-        prepare = getattr(engine, "prepare", None)
+        read_ahead = getattr(engine, "prepare", None)
         key = (detector_id, link.model.name if link.model is not None else None)
-        if prepare is None or key in asked:
+        if read_ahead is None or key in asked:
             continue
         asked.add(key)
         try:
-            prepare(texts, DetectorContext(category_id, link))
+            read_ahead(texts, DetectorContext(category_id, link))
         except Exception as exc:
             logging.getLogger(__name__).debug(
                 "detector %s prepare failed (will retry per page): %s", detector_id, exc
@@ -586,7 +602,7 @@ def _prepare(texts: list[str], config: SensitiveConfig) -> None:
 def scan(document: Document, config: SensitiveConfig, reveal: bool = False) -> ScanResult:
     result = ScanResult(path=document.path, reveal_used=reveal)
     unavailable: dict[str, str] = {}
-    _prepare([page.text for page in document.pages if page.text.strip()], config)
+    prepare([page.text for page in document.pages if page.text.strip()], config)
 
     for page in document.pages:
         if not page.text.strip():

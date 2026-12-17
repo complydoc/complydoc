@@ -14,7 +14,9 @@ import dataclasses
 import datetime as dt
 import os
 import re
+import threading
 import time
+from collections import Counter
 from collections.abc import Collection, Iterable
 from pathlib import Path, PurePath
 from typing import TYPE_CHECKING, Any
@@ -23,9 +25,9 @@ from complydoc import offline
 from complydoc.audit.chunk_run import chunk_run_report
 from complydoc.audit.run import COMPONENTS
 from complydoc.config.loader import load_config
-from complydoc.config.schema import Config
+from complydoc.config.schema import Config, SensitiveConfig
 from complydoc.extraction.chunks import ChunkReport, inspect_chunks
-from complydoc.extraction.strings import find_hidden
+from complydoc.hidden.check import check_content
 from complydoc.loaders.inspection import (
     ABSOLUTE_PATH,
     SOURCE_KEYS,
@@ -45,7 +47,7 @@ from complydoc.report.models import (
     TraceStage,
 )
 from complydoc.sensitive.base import SensitiveMatch
-from complydoc.sensitive.scanner import scan_text
+from complydoc.sensitive.scanner import prepare, scan_text
 from complydoc.utils.text import count
 
 if TYPE_CHECKING:
@@ -79,10 +81,55 @@ def build_report(
             return settings
         return settings if recording.index == last else patterns
 
+    # Load the instruction classifier in parallel with the name model and PDF inspection.
+    warmer: threading.Thread | None = None
+    if observation.scan != "off":
+        from complydoc.hidden import instructions as hidden_instructions
+        from complydoc.hidden.veil_instructions import warm_reader
+
+        if not hidden_instructions._chosen:
+            warmer = threading.Thread(
+                target=warm_reader, name="complydoc-warm-instructions", daemon=True
+            )
+            warmer.start()
+
+    # The documents come first, so the time each took to read is counted as its own.
     report = _documents_report(observation, recordings, settings)
+    if warmer is not None:
+        warmer.join()
+    scans = _Scans()
+    if observation.scan != "off":
+        from complydoc.sensitive.detectors.token_classifier import reuse_from_parents
+
+        loaded_pages = [
+            text for r in _outermost(recordings, "load") for text, _ in _passed(r) if text.strip()
+        ]
+        for whole in (settings, patterns):
+            scans.read_hidden(
+                [
+                    text
+                    for recording in recordings
+                    if config_for(recording) is whole
+                    for text, _ in _passed(recording)
+                ],
+                whole,
+            )
+        read_whole = [r for r in recordings if config_for(r) is settings]
+        whole_texts = [text for r in read_whole for text, _ in _passed(r)]
+        reuse_from_parents(whole_texts, loaded_pages, settings.sensitive)
+        _read_names(whole_texts, settings)
+
     root = Path(report.run.target) if Path(report.run.target).is_absolute() else None
     previews = observation.previews if observation.scan != "off" else 0
     measurer = Measurer(settings, reveal=observation.reveal, previews=previews, root=root)
+    if observation.scan != "off":
+        stored = [m for r in recordings if r.kind == "store" for _, m in _passed(r)]
+        preview_texts = [
+            *(part for r in recordings for part in measurer.to_mask(_passed(r))),
+            *map(_values, stored),
+        ]
+        reuse_from_parents(preview_texts, loaded_pages, settings.sensitive)
+        _read_names(preview_texts, settings)
 
     chunk_reports: list[ChunkReport] = []
     chunk_index: dict[int, int] = {}
@@ -104,7 +151,6 @@ def build_report(
         if not any(r.kind == "load" for r in recordings)
         else None
     )
-    scans = _Scans()
     origin: dict[str, str] = {}
     stages = []
     for recording in recordings:
@@ -159,6 +205,19 @@ def build_report(
     overhead = observation.overhead + time.perf_counter() - started
     report.trace = dataclasses.replace(trace, overhead_seconds=round(overhead, 3))
     return report
+
+
+def _passed(recording: Recording) -> list[tuple[str, dict[str, Any]]]:
+    """What a stage passed on. An embedding call or a vector store passes nothing on: what
+    it was given is what left."""
+    sends = recording.kind in ("embed", "store")
+    return _contents(recording.inputs if sends else recording.outputs)
+
+
+def _read_names(texts: list[str], settings: Config) -> None:
+    """Have the name model read every text in one batch, for the scans to find read."""
+    with offline.guarded():
+        prepare([text for text in dict.fromkeys(texts) if text.strip()], settings.sensitive)
 
 
 def _outermost(recordings: list[Recording], kind: str) -> list[Recording]:
@@ -258,10 +317,9 @@ def _stage(
     report: AuditReport | None,
     measurer: Measurer,
 ) -> TraceStage:
-    # An embedding call or a vector store passes nothing on: what it was given is what left.
     sends = recording.kind in ("embed", "store")
     given = _contents(recording.inputs)
-    passed = _contents(recording.inputs if sends else recording.outputs)
+    passed = _passed(recording)
     texts = [text for text, _ in passed]
     tokens_in = measurer.tokens([t for t, _ in given]) if recording.inputs is not None else None
     tokens_out = None if sends or recording.outputs is None else measurer.tokens(texts)
@@ -363,8 +421,7 @@ def _followed(
 ) -> TraceStage:
     """`stage` with what it did to each document, what was wrong with what it passed on,
     and where it raised."""
-    sends = recording.kind in ("embed", "store")
-    passed = _contents(recording.inputs if sends else recording.outputs)
+    passed = _passed(recording)
     items = []
     for text, metadata in passed:
         source = _source(metadata, context.root) or _origin(text, context.origin)
@@ -550,15 +607,40 @@ class _Scans:
 
     def hidden(self, text: str, config: Config) -> int:
         """How many passages of `text` are hidden or instruction-like at medium or high."""
-        key = (text, id(config))
-        if key not in self._hidden:
+        self.read_hidden([text], config)
+        return self._hidden[(text, id(config))]
+
+    def read_hidden(self, texts: list[str], config: Config) -> None:
+        """Check each text not checked yet, in one go: an instruction model reads a batch far
+        quicker than it reads the same texts one by one."""
+        unread = [t for t in dict.fromkeys(texts) if (t, id(config)) not in self._hidden]
+        if not unread:
+            return
+        # Embedding wrappers such as LangChain's HuggingFaceEmbeddings replace newlines with
+        # spaces before calling the underlying encoder. Reuse the newline-preserving check
+        # instead of re-scoring the same passage flattened into one paragraph.
+        by_flat: dict[str, str] = {}
+        for known, cfg_id in self._hidden:
+            if cfg_id == id(config) and "\n" in known:
+                by_flat.setdefault(known.replace("\n", " "), known)
+        for text in unread:
+            if "\n" in text:
+                by_flat.setdefault(text.replace("\n", " "), text)
+        aliases: dict[str, str] = {}
+        to_check: list[str] = []
+        for text in unread:
+            if "\n" not in text and text in by_flat:
+                aliases[text] = by_flat[text]
+            else:
+                to_check.append(text)
+        if to_check:
             with offline.guarded():
-                self._hidden[key] = sum(
-                    1
-                    for finding in find_hidden(text, config=config)
-                    if finding.severity in ("medium", "high")
-                )
-        return self._hidden[key]
+                check = check_content(None, list(enumerate(to_check)), config)
+            counts = Counter(f.page for f in check.findings if f.severity in ("medium", "high"))
+            for at, text in enumerate(to_check):
+                self._hidden[(text, id(config))] = counts[at]
+        for flat, original in aliases.items():
+            self._hidden[(flat, id(config))] = self._hidden[(original, id(config))]
 
 
 def _report_matches(report: AuditReport) -> list[SensitiveMatch] | None:
@@ -600,9 +682,8 @@ def _with_ids(
         for part in (text, _values(metadata)):
             for match in scans.matches(part, config, reveal):
                 holding.setdefault(_key(match), []).append(position)
-    kept = [
-        "" if ABSOLUTE_PATH.match(i) or _holds_value(i, config, reveal, scans) else i for i in ids
-    ]
+    by_pattern = _patterns_only(config).sensitive
+    kept = ["" if ABSOLUTE_PATH.match(i) or _holds_value(i, by_pattern) else i for i in ids]
     with_items = [
         dataclasses.replace(i, items=sorted(set(holding.get(i.fingerprint, []))))
         for i in identifiers
@@ -610,10 +691,12 @@ def _with_ids(
     return with_items, kept
 
 
-def _holds_value(item_id: str, config: Config, reveal: bool, scans: _Scans) -> bool:
-    """Whether a pattern finds an identifier in an ID. The name model's guesses are left
-    out: read alone, a short ID such as `doc-2` can look like a name to it."""
-    return any(m.evidence != "model" for m in scans.matches(item_id, config, reveal))
+def _holds_value(item_id: str, by_pattern: SensitiveConfig) -> bool:
+    """Whether a pattern finds an identifier in an ID. The name model is not asked: read
+    alone, a short ID such as `doc-2` can look like a name to it."""
+    with offline.guarded():
+        matches, _ = scan_text(item_id, by_pattern)
+    return any(m.evidence != "model" for m in matches)
 
 
 def _values(metadata: dict[str, Any]) -> str:
