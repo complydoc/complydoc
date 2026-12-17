@@ -41,11 +41,21 @@ export function ScoreCost({ points }: { points: CostPoint[] }) {
   const ticks = [0.1, 0.3, 1, 3];
   return (
     <div className="flex flex-col gap-8">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Score against cents per page">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="w-full overflow-visible"
+        role="img"
+        aria-label="Score against cents per page"
+      >
         {[40, 50, 60, 70, 80, 90].map((s) => (
           <g key={s}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(s)} y2={y(s)} className="stroke-white/10" />
-            <text x={PAD.left - 12} y={y(s) + 5} textAnchor="end" className="fill-muted-foreground text-[15px]">
+            <text
+              x={PAD.left - 12}
+              y={y(s) + 5}
+              textAnchor="end"
+              className={`fill-muted-foreground text-[36px] sm:text-[15px] ${s === 40 ? "hidden sm:block" : ""}`}
+            >
               {s}
             </text>
           </g>
@@ -58,7 +68,12 @@ export function ScoreCost({ points }: { points: CostPoint[] }) {
           strokeDasharray="4 4"
           className="stroke-white/25"
         />
-        <text x={FREE_X} y={H - PAD.bottom + 28} textAnchor="middle" className="fill-muted-foreground text-[15px]">
+        <text
+          x={FREE_X}
+          y={H - PAD.bottom + 28}
+          textAnchor="middle"
+          className="fill-muted-foreground text-[36px] sm:text-[15px]"
+        >
           free
         </text>
         {ticks.map((t) => (
@@ -67,7 +82,7 @@ export function ScoreCost({ points }: { points: CostPoint[] }) {
             x={x(t)}
             y={H - PAD.bottom + 28}
             textAnchor="middle"
-            className="fill-muted-foreground text-[15px]"
+            className={`fill-muted-foreground text-[36px] sm:text-[15px] ${t === 0.1 ? "hidden sm:block" : ""}`}
           >
             {t}¢
           </text>
