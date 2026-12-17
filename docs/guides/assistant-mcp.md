@@ -107,7 +107,7 @@ startup_timeout_sec = 60
 The first start downloads complydoc, which can take longer than Codex's default 10
 seconds to wait for a server; the line above gives it a minute.
 
-Claude Code can also install it as a plugin, which pins the version:
+Claude Code can also install it as a plugin, which pins the version and reads scanned pages:
 
 ```text
 /plugin marketplace add complydoc/complydoc

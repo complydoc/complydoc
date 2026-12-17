@@ -66,7 +66,7 @@ TARGETS: tuple[VersionTarget, ...] = (
     ),
     VersionTarget(
         "plugin/.mcp.json",
-        r'(complydoc@)(\d+\.\d+\.\d+)(")',
+        r'(complydoc\[ocr\]==)(\d+\.\d+\.\d+)(")',
         1,
     ),
     VersionTarget(

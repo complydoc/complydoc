@@ -6,6 +6,12 @@ a config key, which the release then says. `schema_version` in the JSON is versi
 separately. What counts as breaking, and how long a deprecated
 feature keeps working, is in [Versions and deprecations](https://complydoc.io/docs/explanation/versioning/).
 
+## [Unreleased]
+
+### Changed
+
+- The Claude Code plugin reads scanned pages. It installs complydoc with the `ocr` extra.
+
 ## [0.8.8] — 2026-12-16
 
 ### Added
