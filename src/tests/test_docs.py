@@ -106,6 +106,15 @@ def test_the_site_content_builds_with_every_reference_page(tmp_path: Path):
                 continue
             assert slug in pages, f"{page.relative_to(out)} links to {target}"
 
+        # "Edit page" opens the file in docs/; a generated page has none, so no link.
+        edit = re.search(r"^editUrl: (.+)$", text, re.M)
+        assert edit, page
+        relative = page.relative_to(out)
+        if (DOCS / relative).is_file():
+            assert edit.group(1).endswith(f"/edit/development/docs/{relative.as_posix()}"), page
+        else:
+            assert edit.group(1) == "false", page
+
 
 def test_the_documented_schema_version_is_the_real_one():
     """It said 10 while the schema was at 12, because nothing checked it."""
