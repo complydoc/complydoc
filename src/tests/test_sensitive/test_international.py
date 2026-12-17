@@ -94,6 +94,8 @@ def test_format_rules(checker, value, expected):
     [
         ("international_phone", "Contacto: +351 21 123 4567."),
         ("us_phone", "Phone: (415) 555-0172"),
+        ("us_phone", "Telephone: (415) 555-0172"),
+        ("pt_phone", "Telephone: 912 345 678"),
         ("us_zip_code", "Springfield, IL, ZIP code 62704"),
         ("ca_postal_code", "Ottawa ON K1A 0B1"),
         ("eu_postal_code", "Código postal 1100-148 Lisboa"),

@@ -102,6 +102,8 @@ categories:
     severity: high
     patterns:
       - '\b\d{2}-\d{2}-\d{2}\b'
+      # Joined to its label, as OCR reads a tight line.
+      - '\b(?P<label>sort[ ]?code)(?P<value>\d{2}-\d{2}-\d{2})\b'
     context_patterns:
       - '\b\d{6}\b'
       # OCR renders a sort code spaced rather than hyphenated. It goes here
@@ -120,6 +122,11 @@ categories:
     region: UK
     detector: regex
     severity: high
+    # `account 12345678`, as payment lines are written in prose. "account" is too common a
+    # word to be a context term, so it counts only straight before the digits,
+    # with or without a space, which OCR may drop.
+    patterns:
+      - '\b(?P<label>account|acct)[ \t]*(?:\r?\n[ \t]*)?(?P<value>\d{8})\b'
     context_patterns:
       - '\b\d{8}\b'
     context_terms:
@@ -140,6 +147,8 @@ categories:
       # breaks it. The checksum runs before overlaps are settled, so a longer match
       # that fails it never displaces the one above.
       - '\b[A-Z]{2}\d{2}(?:(?:[ ]?\r?\n[ ]?|[ ])?[A-Z0-9]{4}){2,7}(?:(?:[ ]?\r?\n[ ]?|[ ])?[A-Z0-9]{1,4})?\b'
+      # Joined to its label, as OCR reads a tight line. The checksum still decides.
+      - '(?P<label>iban)(?P<value>[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?)\b'
     validators: [iban_mod97]
     context_terms: ["iban", "international bank account"]
     gdpr_note: >
@@ -154,6 +163,8 @@ categories:
     severity: high
     patterns:
       - '\b(?:\d[ -]?){12,18}\d\b'
+      # Joined to its label, as OCR reads a tight line. The checksum still decides.
+      - '\b(?P<label>card(?:[ ]?(?:number|no\.?))?)(?P<value>(?:\d[ -]?){12,18}\d)\b'
     validators: [luhn, card_issuer, card_grouping]
     context_terms: ["card", "visa", "mastercard", "amex", "pan", "card number"]
     gdpr_note: >
@@ -253,6 +264,8 @@ categories:
     severity: low
     patterns:
       - '\bGB[ ]?\d{3}[ ]?\d{4}[ ]?\d{2}(?:[ ]?\d{3})?\b'
+      # Joined to its label, as OCR reads a tight line. The checksum still decides.
+      - '\b(?P<label>vat[ ]?(?:registration|reg\.?|number|no\.?)?)(?P<value>GB[ ]?\d{3}[ ]?\d{4}[ ]?\d{2}(?:[ ]?\d{3})?)\b'
     validators: [vat_mod97]
     context_terms: ["vat", "vat no", "vat number", "vat reg"]
     gdpr_note: >
@@ -513,6 +526,7 @@ categories:
       - "ligar"
       - "fax"
       - "phone"
+      - "telephone"
       - "mobile"
     gdpr_note: >
       Personal data when tied to an individual. Written without +351, nine digits
@@ -600,7 +614,7 @@ categories:
     context_patterns:
       - '\(?\b[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}\b'
     validators: [nanp_phone]
-    context_terms: ["phone", "tel", "mobile", "cell", "fax", "call"]
+    context_terms: ["phone", "telephone", "tel", "mobile", "cell", "fax", "call"]
     gdpr_note: >
       US and Canadian numbers without a country code. Ten digits are common in
       business documents, so a nearby label is required.
@@ -614,7 +628,7 @@ categories:
     context_patterns:
       # Bangkok 02-xxx-xxxx, other provinces 0xx-xxx-xxx, mobiles 0[689]x-xxx-xxxx, with +66 too.
       - '(?<![\d.,/-])\(?(?:0|\+66[ -]?\(?0?\)?)(?:2[ -]?\d{3}[ -]?\d{4}|[3-57]\d[ -]?\d{3}[ -]?\d{3,4}|[689]\d[ -]?\d{3}[ -]?\d{4})(?![\d-])'
-    context_terms: ["tel", "phone", "fax", "mobile", "cell", "call", "contact", "โทร", "โทรศัพท์", "แฟกซ์"]
+    context_terms: ["tel", "phone", "telephone", "fax", "mobile", "cell", "call", "contact", "โทร", "โทรศัพท์", "แฟกซ์"]
     gdpr_note: >
       Thai landlines and mobiles. Ten digits with dashes are also part and drawing
       numbers, so a nearby label is required.
