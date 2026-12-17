@@ -66,9 +66,9 @@ export function PiiResults({ quiet = false }: { quiet?: boolean } = {}) {
       <div className="flex flex-col gap-4">
         <Highlights
           items={[
-            ["71.6", "F1 on PIIMB, first of the five detectors"],
-            ["2.2%", "of text flagged wrongly, the least of the five"],
-            ["54.3", "F1 on SPY legal and medical texts, also first"],
+            ["2.3%", "of PIIMB text flagged wrongly, the least of the five detectors"],
+            ["71.9", "F1 on PIIMB, second to GLiNER2-PII at 73.1"],
+            ["55.4", "F1 on SPY legal and medical texts, level with the best at 55.5"],
           ]}
         />
         <div className="grid gap-4 lg:grid-cols-2">

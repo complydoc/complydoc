@@ -51,8 +51,9 @@ what was hidden, every ingestion step with its time and cost.
 
 ## Measured
 
-Public benchmarks only, scored by their own scorers; the harness is in
-[`benchmarks/router`](benchmarks/router/README.md).
+Public benchmarks only. The router is scored by the benchmark's own scorer, with the harness in
+[`benchmarks/router`](benchmarks/router/README.md). The personal data detectors are run and
+scored by one script, per character, each with its default settings.
 
 | Page router, ParseBench 2 (4,296 pages) | Score | Cents per page |
 | --- | --- | --- |
@@ -63,10 +64,11 @@ Public benchmarks only, scored by their own scorers; the harness is in
 
 | Personal data, PIIMB | F1 | Text flagged wrongly |
 | --- | --- | --- |
-| **Veil 1 Mini** | **71.6** | **2.2%** |
-| OpenAI Privacy Filter | 68.0 | 2.7% |
-| GLiNER2-PII | 64.6 | 8.4% |
-| Presidio | 56.5 | 15.5% |
+| GLiNER2-PII | 73.1 | 3.0% |
+| **Veil 1 Mini** | **71.9** | **2.3%** |
+| OpenAI Privacy Filter | 68.6 | 2.7% |
+| GLiNER-PII | 62.5 | 3.0% |
+| Presidio | 56.9 | 15.2% |
 
 Limits: the router is trained and scored on ParseBench 2, on different files but similar
 documents. ParseBench 2 weights charts heavily, so a folder without charts gains less. Details are in the

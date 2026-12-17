@@ -31,20 +31,20 @@ export const OLMOCR_BENCH: Result[] = [
 
 /** PIIMB, six tasks, 1,200 sentences each. F1 per character, and the share of text flagged wrongly. */
 export const PIIMB: Result[] = [
-  { label: "Veil 1 Mini", value: 71.6, fill: "brand", note: "2.2%" },
-  { label: "OpenAI Privacy Filter", value: 68.0, fill: "white", note: "2.7%" },
-  { label: "GLiNER2-PII", value: 64.6, fill: "grey", note: "8.4%" },
-  { label: "GLiNER-PII", value: 63.6, fill: "grey", note: "7.7%" },
-  { label: "Presidio", value: 56.5, fill: "dim", note: "15.5%" },
+  { label: "GLiNER2-PII", value: 73.1, fill: "grey", note: "3.0%" },
+  { label: "Veil 1 Mini", value: 71.9, fill: "brand", note: "2.3%" },
+  { label: "OpenAI Privacy Filter", value: 68.6, fill: "white", note: "2.7%" },
+  { label: "GLiNER-PII", value: 62.5, fill: "grey", note: "3.0%" },
+  { label: "Presidio", value: 56.9, fill: "dim", note: "15.2%" },
 ];
 
 /** SPY, 300 legal and 300 medical texts in English. F1 per span, and the share of flags that were wrong. */
 export const SPY: Result[] = [
-  { label: "Veil 1 Mini", value: 54.3, fill: "brand", note: "59.8%" },
-  { label: "OpenAI Privacy Filter", value: 47.2, fill: "white", note: "59.6%" },
-  { label: "GLiNER-PII", value: 45.5, fill: "grey", note: "61.1%" },
-  { label: "GLiNER2-PII", value: 42.1, fill: "grey", note: "59.9%" },
-  { label: "Presidio", value: 30.7, fill: "dim", note: "61.7%" },
+  { label: "OpenAI Privacy Filter", value: 55.5, fill: "white", note: "59.0%" },
+  { label: "Veil 1 Mini", value: 55.4, fill: "brand", note: "58.4%" },
+  { label: "GLiNER-PII", value: 48.5, fill: "grey", note: "64.0%" },
+  { label: "GLiNER2-PII", value: 48.4, fill: "grey", note: "64.9%" },
+  { label: "Presidio", value: 39.8, fill: "dim", note: "72.5%" },
 ];
 
 const classifiers = (veil: number, protectai: number, deepset: number): Result[] => [
