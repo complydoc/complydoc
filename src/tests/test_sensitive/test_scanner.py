@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pytest
 
+from complydoc.extraction.strings import mask_text
 from complydoc.sensitive.scanner import scan
 from tests.helpers import requires_ner
 
@@ -165,3 +166,29 @@ def test_detection_is_not_tied_to_one_jurisdiction(config):
     assert "UK" in regions and "US" in regions
     for category in config.sensitive.categories.values():
         assert "UK GDPR" not in (category.gdpr_note or "")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Pay to: sort code 12-34-56, account 12345678",
+        "Pay to: sort code 12-34-56, account\n12345678",
+        "Sort code 12-34-56\nAccount 12345678",
+        "Sort code 12-34-56 Acct 12345678",
+    ],
+)
+def test_an_account_number_written_straight_after_account_is_masked(config, text):
+    assert "12345678" not in mask_text(text, config=config).text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Your account was opened on 20240115",
+        "On account of invoice 12345678",
+        "Account ref 20240115",
+        "Account 123456789",
+    ],
+)
+def test_eight_digits_further_from_account_are_left_alone(config, text):
+    assert mask_text(text, config=config).text == text
