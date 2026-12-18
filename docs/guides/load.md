@@ -31,6 +31,27 @@ it a vision model, below.
 instruction to a model, or that nothing could be read from. Other options (`engine`,
 `config`, `numbered`) are those of `cd.Gateway`, or pass `gateway=` to reuse one.
 
+## Before indexing documents for RAG
+
+Check `doc.verdict` before adding cleaned text to an index. A document that held a
+hidden instruction can still have a `stop` verdict after the instruction has been removed.
+This example uses a conservative policy: only documents with a `ready` verdict enter the
+index. It uses a Python list in place of a vector store and needs no API key or model service.
+
+```python title="before_indexing.py"
+--8<-- "examples/before_indexing.py"
+```
+
+Run `python docs/examples/before_indexing.py` from the repository root. Expected output:
+
+```text
+invoice: ready (indexed)
+contract: stop (skipped)
+```
+
+The example asserts that only the invoice and its cleaned text reach the list. Put your
+real indexing call inside the `ready` branch to apply the same policy.
+
 ## Finding a citation on the original page
 
 Use `original_span` to translate a nonempty slice of cleaned text into a slice of the
