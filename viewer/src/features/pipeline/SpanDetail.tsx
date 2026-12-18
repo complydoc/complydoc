@@ -59,13 +59,10 @@ function Warnings({ stage }: { stage: TraceStage }) {
   const warnings = stage.warnings ?? [];
   if (warnings.length === 0) return null;
   return (
-    <ul
-      aria-label="Warnings"
-      className="flex flex-col gap-1.5 rounded-lg border border-warning/30 bg-warning/5 px-3 py-2"
-    >
+    <ul aria-label="Warnings" className="flex flex-col gap-1.5 rounded-lg border bg-muted/50 px-3 py-2">
       {warnings.map((w, i) => (
         <li key={`${w.code}-${i}`} className="flex items-start gap-2 text-sm">
-          <WarningIcon className="mt-0.5 size-3.5 shrink-0 text-warning" />
+          <WarningIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
           <span className="min-w-0">
             {w.message}
             {w.sources.length > 0 && (

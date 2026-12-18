@@ -177,7 +177,10 @@ export function WaterfallRow({
         )}
         <span className={cn("min-w-0 truncate", span.depth === 0 && "font-medium")}>{name}</span>
         {(stage.warnings?.length ?? 0) > 0 && (
-          <WarningIcon className="size-3.5 shrink-0 text-warning" aria-label={`${stage.warnings?.length} warnings`} />
+          <WarningIcon
+            className="size-3.5 shrink-0 text-muted-foreground"
+            aria-label={`${stage.warnings?.length} warnings`}
+          />
         )}
         {aside && (
           // Only where the column has room for it, rather than cut to a stub; the row's tooltip

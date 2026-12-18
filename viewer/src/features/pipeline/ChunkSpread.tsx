@@ -64,7 +64,10 @@ export function ChunkSpread({ run }: { run: ChunkRun }) {
           {bins.map((n, i) => (
             <span
               key={i}
-              className={cn("min-h-px flex-1 rounded-t-[2px]", i * width < TINY ? "bg-warning/80" : "bg-amber-500/60")}
+              className={cn(
+                "min-h-px flex-1 rounded-t-[2px]",
+                i * width < TINY ? "bg-muted-foreground/45" : "bg-amber-500/60",
+              )}
               style={{ height: n ? `${Math.max(6, (n / most) * 100)}%` : "1px" }}
               title={`${i * width}–${(i + 1) * width - 1} tokens: ${plural(n, "chunk")}`}
             />
@@ -91,7 +94,7 @@ export function ChunkSpread({ run }: { run: ChunkRun }) {
           {smallest.map((chunk) => (
             <li key={chunk.index} className="flex items-baseline gap-3 px-3 py-1.5">
               <span
-                className={cn("w-12 shrink-0 font-mono text-xs tabular-nums", chunk.tokens < TINY && "text-warning")}
+                className={cn("w-12 shrink-0 font-mono text-xs tabular-nums", chunk.tokens < TINY && "font-semibold")}
               >
                 {chunk.tokens} tok
               </span>

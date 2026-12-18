@@ -38,7 +38,7 @@ function DocumentRow({ journey, selected, onSelect }: { journey: Journey; select
           {folder && <span className="truncate text-xs text-muted-foreground">{folder}</span>}
         </span>
         {journey.warnings.length > 0 && (
-          <span className="flex items-center gap-0.5 text-xs text-warning" title="Warnings">
+          <span className="flex items-center gap-0.5 text-xs text-muted-foreground" title="Warnings">
             <WarningIcon className="size-3.5" />
             {journey.warnings.length}
           </span>
@@ -98,8 +98,8 @@ function Way({
       {journey.warnings.length > 0 && (
         <ul aria-label="Warnings" className="flex flex-col gap-1.5">
           {journey.warnings.map((w, i) => (
-            <li key={`${w.code}-${i}`} className="flex items-center gap-2 text-sm text-warning">
-              <WarningIcon className="size-4 shrink-0" />
+            <li key={`${w.code}-${i}`} className="flex items-center gap-2 text-sm">
+              <WarningIcon className="size-4 shrink-0 text-muted-foreground" />
               {w.message}
             </li>
           ))}
@@ -133,7 +133,7 @@ function Way({
                     <span className="truncate">{step.stage.component}</span>
                     {step.warnings.length > 0 && (
                       <WarningIcon
-                        className="size-3.5 shrink-0 text-warning"
+                        className="size-3.5 shrink-0 text-muted-foreground"
                         aria-label={step.warnings.map((w) => w.message).join("; ")}
                       />
                     )}
@@ -142,7 +142,7 @@ function Way({
                 <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
                   {plural(step.entry.items, noun)}
                   {step.entry.empty > 0 && (
-                    <span className="ml-1 text-xs text-warning">({formatCount(step.entry.empty)} empty)</span>
+                    <span className="ml-1 text-xs text-muted-foreground">({formatCount(step.entry.empty)} empty)</span>
                   )}
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">{formatCount(step.entry.characters)}</td>
