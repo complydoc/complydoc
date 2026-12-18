@@ -88,6 +88,10 @@ def test_verhoeff_rejects_a_single_digit_change():
         (v.in_gstin, "27AAXFU0939F1Z3", False),
         (v.in_ifsc, "HDFC0001234", True),
         (v.in_ifsc, "HDFC1001234", False),
+        (v.pk_cnic, "35202-1234567-1", True),
+        (v.pk_cnic, "85202-1234567-1", False),
+        (v.pk_cnic, "3520-21234567-1", True),
+        (v.pk_cnic, "35202-123456-1", False),
         (v.se_personnummer, "811268-9874", False),
         (v.br_cpf, "111.111.111-11", False),
     ],
@@ -124,6 +128,11 @@ def test_format_rules(checker, value, expected):
         ("in_ifsc", "IFSC: HDFC0001234"),
         ("in_bank_account", "A/c No. 50100123456789"),
         ("in_bank_account", "Pay to 9988776655443, IFSC ICIC0009999"),
+        ("pk_cnic", "Holder 35202-1234567-1"),
+        ("pk_cnic", "CNIC No. 3520212345671"),
+        ("pk_ntn", "NTN: 1234567-8"),
+        ("passport_number", "Passport No: AB1234567"),
+        ("street_address", "House No. 12, Street 5, Gulberg III, Lahore 54660, Pakistan"),
         ("ca_sin", "Social insurance number 130 692 544"),
         ("au_tfn", "Tax file number: 123 456 782"),
         ("street_address", "Morada: Rua Augusta, 12"),
@@ -263,3 +272,29 @@ def test_a_card_beside_a_card_word_is_still_a_card(text):
 )
 def test_unlabelled_numbers_are_not_indian_bank_accounts(text):
     assert "in_bank_account" not in {m.category for m in cd.scan_text(text).matches}
+
+
+def test_a_pakistani_contract_masks_its_identity_tax_and_travel_numbers():
+    text = (
+        "SERVICE AGREEMENT\n"
+        "CNIC: 35202-1234567-1\n"
+        "Passport No: AB1234567\n"
+        "NTN: 1234567-8\n"
+        "Address: House No. 12, Street 5, Block C, Gulberg III, Lahore 54660, Pakistan\n"
+    )
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert found >= {"pk_cnic", "passport_number", "pk_ntn", "street_address"}, found
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Order 35202-1234567-1 shipped",
+        "Invoice 3520212345671 total",
+        "Part no 1234567-8",
+        "Model AB1234567 spare",
+        "House No. 4, total 12500 units",
+    ],
+)
+def test_numbers_shaped_like_pakistani_identifiers_are_left_alone(text):
+    assert not {m.category for m in cd.scan_text(text).matches}

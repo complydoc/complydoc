@@ -38,6 +38,7 @@ FORMAT_ONLY: frozenset[str] = frozenset(
         "plausible_dob",
         "in_pan",
         "in_ifsc",
+        "pk_cnic",
         "card_issuer",
         "card_grouping",
         "dk_cpr",
@@ -706,6 +707,12 @@ def in_ifsc(value: str) -> bool:
     return len(code) == 11 and code[:4].isalpha() and code[4] == "0" and code[5:].isalnum()
 
 
+def pk_cnic(value: str) -> bool:
+    """Pakistani CNIC: thirteen digits, the first naming the province, 1 to 7."""
+    digits = _digits(value)
+    return len(digits) == 13 and digits[0] in "1234567"
+
+
 def ca_sin(value: str) -> bool:
     """Canadian Social Insurance Number: nine digits, Luhn, not starting 0 or 8."""
     digits = _digits(value)
@@ -797,6 +804,7 @@ VALIDATORS: dict[str, Callable[[str], bool]] = {
     "in_pan": in_pan,
     "in_gstin": in_gstin,
     "in_ifsc": in_ifsc,
+    "pk_cnic": pk_cnic,
     "ca_sin": ca_sin,
     "au_tfn": au_tfn,
     "jwt_header": jwt_header,
