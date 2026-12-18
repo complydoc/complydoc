@@ -234,6 +234,17 @@ passages:
       - [in_bank_account, "50100123456789"]
       - [in_ifsc, "HDFC0001234"]
 
+  - id: pakistan-contract
+    text: |
+      SERVICE AGREEMENT
+      CNIC: 35202-1234567-1
+      Passport No: AB1234567
+      NTN: 1234567-8
+    expect:
+      - [pk_cnic, "35202-1234567-1"]
+      - [passport_number, "AB1234567"]
+      - [pk_ntn, "1234567-8"]
+
   - id: canada
     text: |
       EMPLOYEE FILE
