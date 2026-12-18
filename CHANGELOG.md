@@ -8,6 +8,15 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Added
+
+- Categories `pk_cnic`, `pk_ntn` and `passport_number`, for Pakistani contracts and forms.
+  A CNIC in its printed 35202-1234567-1 form is masked on its own, and thirteen digits in a
+  row beside a CNIC label. An NTN and a passport number are masked beside their label. The
+  CNIC and passport number are in the `hr` and `legal` policy packs, the NTN in `finance`.
+- A Pakistani or Indian street address, from its house number to its postal code
+  (`House No. 12, Street 5, Gulberg III, Lahore 54660`), is masked.
+
 ### Fixed
 
 - `complydoc[ocr]` installs on Python 3.13. rapidocr-onnxruntime has no release
