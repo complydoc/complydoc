@@ -7,6 +7,7 @@ access at any point — which is why it is the one complydoc ships with.
 from __future__ import annotations
 
 import atexit
+import sys
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
@@ -78,6 +79,12 @@ class RapidOcrEngine:
     def unavailable_reason(self) -> str | None:
         if self.available():
             return None
+        if sys.version_info >= (3, 13) and not self.installed():
+            return (
+                "RapidOCR has no release for Python 3.13 yet, so the OCR extra installs "
+                "without it. Use Tesseract instead: install the tesseract binary, then "
+                "uv pip install pytesseract, and pass --ocr-engine tesseract"
+            )
         return (
             "the optional OCR extra is not installed "
             f"({extra_hint('ocr')})"
