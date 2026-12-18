@@ -208,10 +208,15 @@ categories:
       - '\b\d{1,4}(?:\s?(?:bis|ter))?,?\s+(?:rue|avenue|boulevard|place|chemin|allée|impasse|quai)\s+(?:[\wÀ-ÿ''’-]+\s?){1,5}'
       # German, Dutch: Hauptstraße 5 / Kerkstraat 12
       - '\b[\wÀ-ÿ-]+(?:straße|strasse|weg|gasse|allee|platz|straat|laan|plein|gracht)\s+\d{1,4}[a-zA-Z]?\b'
+      # Pakistani and Indian: House No. 12, Street 5, Gulberg III, Lahore 54660
+      # The postal code ends the address: a figure after "House No. 4," with words after it
+      # is a quantity.
+      - '\b(?:house|plot|flat|apartment|apt|bungalow|h)\.?[ \t]*(?:no\.?|#)[ \t]*[\w/-]{1,8},[^\n]{3,110}?\b\d{5,6}\b(?=[ \t]*(?:[,.]|\r?\n|$))'
     context_terms: ["address", "registered office", "correspondence", "morada", "dirección", "adresse", "anschrift", "adres", "indirizzo"]
     gdpr_note: >
       Detected by house-number-and-street-word heuristics for English, Portuguese,
-      Spanish, Italian, French, German and Dutch. It will miss flats, named houses
+      Spanish, Italian, French, German and Dutch, and by the house number and postal
+      code of a Pakistani or Indian address. It will miss flats, named houses
       and addresses split across lines.
 
   email_address:
@@ -928,6 +933,54 @@ categories:
       Financial identifier. Account numbers of nine to eighteen digits, as in India, have
       no shared checksum, so only a number beside an account label or an IFSC code is
       reported, whichever country it is from.
+
+  pk_cnic:
+    enabled: true
+    label: Pakistani CNIC
+    region: PK
+    detector: regex
+    severity: high
+    patterns:
+      # 35202-1234567-1, as NADRA prints it.
+      - '\b[1-7]\d{4}-\d{7}-\d\b'
+    context_patterns:
+      - '\b[1-7]\d{12}\b'
+      - '\b[1-7]\d{4}[ ]\d{7}[ ]\d\b'
+    validators: [pk_cnic]
+    context_terms:
+      ["cnic", "nic no", "nicop", "national identity card", "identity card no", "id card no", "b-form"]
+    gdpr_note: >
+      National identity number, on contracts, bank forms and tax returns. It has no
+      public checksum: the dashed 5-7-1 form is reported on its own, thirteen digits
+      in a row only beside a label. An individual's NTN is the same number.
+
+  pk_ntn:
+    enabled: true
+    label: Pakistani NTN
+    region: PK
+    detector: regex
+    severity: high
+    context_patterns:
+      - '\b\d{7}-?\d\b'
+    context_terms: ["ntn", "national tax number"]
+    gdpr_note: >
+      Tax identifier, seven digits and a check digit whose method is not published, so a
+      nearby label is required. Personal data when the holder is a person.
+
+  passport_number:
+    enabled: true
+    label: Passport number
+    region: international
+    detector: regex
+    severity: high
+    context_patterns:
+      # One or two letters and the serial, as Pakistan, India and most of Europe print it.
+      - '\b(?-i:[A-Z]{1,2}\d{6,8})\b'
+    context_terms:
+      ["passport", "passport no", "passport number", "passeport", "passaporte", "pasaporte", "reisepass"]
+    gdpr_note: >
+      Travel document number. Formats differ by country and carry no shared checksum, so
+      only a number beside the word passport is reported.
 
   ca_sin:
     enabled: true

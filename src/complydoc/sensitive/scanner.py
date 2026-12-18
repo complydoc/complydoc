@@ -70,6 +70,8 @@ _EXCLUSIVE_GROUP = frozenset(
         "br_cpf",
         "br_cnpj",
         "in_aadhaar",
+        "pk_cnic",
+        "pk_ntn",
         "ca_sin",
         "au_tfn",
         "api_key",
