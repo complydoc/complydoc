@@ -16,6 +16,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   CNIC and passport number are in the `hr` and `legal` policy packs, the NTN in `finance`.
 - A Pakistani or Indian street address, from its house number to its postal code
   (`House No. 12, Street 5, Gulberg III, Lahore 54660`), is masked.
+- `examples/observe-overhead` measures what `cd.observe` adds to a LangChain pipeline at each
+  `scan` setting, with results for 250 and 1,000 documents.
 
 ### Fixed
 
