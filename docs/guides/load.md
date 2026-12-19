@@ -52,6 +52,37 @@ contract: stop (skipped)
 The example asserts that only the invoice and its cleaned text reach the list. Put your
 real indexing call inside the `ready` branch to apply the same policy.
 
+## Testing your own invoice parser
+
+A test that only checks that the IBAN is gone also passes when the parser returns nothing.
+This one checks that the IBAN is masked and that the amount is still there. It uses
+synthetic text and needs no model or API key.
+
+```python title="check_invoice.py"
+--8<-- "examples/check_invoice.py"
+```
+
+Run `python docs/examples/check_invoice.py` from the repository root. It prints the case
+labels and never the text, and exits with status 1 if a case fails:
+
+```text
+spaced IBAN: pass
+compact IBAN: pass
+unchanged spaced input is rejected: pass
+unchanged compact input is rejected: pass
+empty output is rejected: pass
+```
+
+To test your parser, copy `IBAN`, `AMOUNT` and `check` into your test file. Set the two
+constants to the values in a synthetic invoice of your own, with the amount written as your
+parser returns it, and check the cleaned text:
+
+```python
+def test_invoice():
+    text = my_parser("synthetic-invoice.pdf")   # your parser, returning a string
+    check(cd.load(text).text)
+```
+
 ## Finding a citation on the original page
 
 Use `original_span` to translate a nonempty slice of cleaned text into a slice of the
