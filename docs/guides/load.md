@@ -123,3 +123,12 @@ metadata.
 
 Instructions are found by patterns, and by a classifier when you register one with
 `cd.register_instruction_classifier`. `load` uses whichever is registered.
+
+## A review queue for a spreadsheet
+
+Write the documents that need a second look as CSV, without their text or paths. Ready
+documents are left out, and a file that cannot be read is marked `read_error`.
+
+```python title="review_queue.py"
+--8<-- "examples/review_queue.py"
+```
