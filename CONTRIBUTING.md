@@ -26,6 +26,13 @@ Assert on behaviour: CLI help text and Rich tables wrap differently in CI. Calib
 thresholds on real pages. Identifiers in fixtures are test values (a published test card
 number, the ISO 13616 example IBAN, an Ofcom drama-range phone number, invented names).
 
+## Performance at scale
+
+`make -s bench-scale N=1000` generates 1,000 mixed documents, runs `complydoc audit` on them
+and prints the time, documents per second, peak memory and report size as JSON. Run it on
+`development` and on your branch when a change could make an audit slower.
+[The benchmark's README](examples/scale-benchmark/README.md) explains how to compare the two.
+
 ## Branches and releases
 
 Work lands on `development`, on a branch named `<type>/<issue>-<slug>`; `main` receives
