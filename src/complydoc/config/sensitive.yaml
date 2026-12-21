@@ -85,6 +85,9 @@ categories:
     region: UK
     detector: regex
     severity: high
+    patterns:
+      # Joined to its label, as OCR reads a tight line: NHSnumber9434765919.
+      - '\b(?P<label>nhs[ ]?(?:number|no\.?))(?P<value>\d{3}[ -]?\d{3}[ -]?\d{4})(?!\d)'
     context_patterns:
       - '\b\d{3}[ -]?\d{3}[ -]?\d{4}\b'
     validators: [uk_nhs_number]
@@ -102,8 +105,8 @@ categories:
     severity: high
     patterns:
       - '\b\d{2}-\d{2}-\d{2}\b'
-      # Joined to its label, as OCR reads a tight line.
-      - '\b(?P<label>sort[ ]?code)(?P<value>\d{2}-\d{2}-\d{2})\b'
+      # Joined to its label, as OCR reads a tight line, which may read the o as a 0.
+      - '\b(?P<label>s[o0]rt[ ]?c[o0]de)(?P<value>\d{2}-\d{2}-\d{2})\b'
     context_patterns:
       - '\b\d{6}\b'
       # OCR renders a sort code spaced rather than hyphenated. It goes here
@@ -163,8 +166,10 @@ categories:
     severity: high
     patterns:
       - '\b(?:\d[ -]?){12,18}\d\b'
-      # Joined to its label, as OCR reads a tight line. The checksum still decides.
-      - '\b(?P<label>card(?:[ ]?(?:number|no\.?))?)(?P<value>(?:\d[ -]?){12,18}\d)\b'
+      # Joined to its label, as OCR reads a tight line, which may also run the word before
+      # into the label and the word after into the number: tocard4111111111111111on.
+      # The checksum still decides.
+      - '(?P<label>card(?:[ ]?(?:number|no\.?))?)(?P<value>(?:\d[ -]?){12,18}\d)(?!\d)'
     validators: [luhn, card_issuer, card_grouping]
     context_terms: ["card", "visa", "mastercard", "amex", "pan", "card number"]
     gdpr_note: >
@@ -179,9 +184,14 @@ categories:
     detector: regex
     severity: medium
     patterns:
-      - '\b(?-i:[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2})\b(?![-/]\w)'
+      - '\b(?-i:[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2})\b(?![-/]\w)'
       # Joined to the town before it, as OCR reads a tight line: LeedsLS1 4AP.
       - '(?-i:(?<![A-Za-z0-9])(?:[A-Z][a-z]+)+(?P<value>[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}))\b(?![-/]\w)'
+    # Written without its space, a postcode is six letters and digits like any code in a
+    # table: `B690YZ` in a US patient list, among member and claim numbers. Then it needs
+    # a label nearby.
+    context_patterns:
+      - '\b(?-i:[A-Z]{1,2}\d[A-Z\d]?\d[A-Z]{2})\b(?![-/]\w)'
     validators: [uk_postcode]
     context_terms: ["postcode", "post code", "address"]
     gdpr_note: >
@@ -195,10 +205,11 @@ categories:
     detector: regex
     severity: medium
     patterns:
-      # English: 12 High Street
-      - '\b\d+[A-Za-z]?[ ,]+(?-i:(?:[A-Z][A-Za-z''-]+[ ]){1,4}(?:Road|Rd|Street|St|Avenue|Ave|Lane|Ln|Close|Drive|Dr|Way|Court|Ct|Place|Pl|Crescent|Terrace|Gardens|Grove|Hill|Park|Square|Sq))\b'
+      # English: 12 High Street. Not a law reporter or journal cited the same way:
+      # "25 Ohio St. L. J. 449", "52 Fla. St. U. L. Rev. 21", "12 Ohio St. 3d 45".
+      - '\b\d+[A-Za-z]?[ ,]+(?-i:(?:[A-Z][A-Za-z''-]+[ ]){1,4}(?:Road|Rd|Street|St|Avenue|Ave|Lane|Ln|Close|Drive|Dr|Way|Court|Ct|Place|Pl|Crescent|Terrace|Gardens|Grove|Hill|Park|Square|Sq))\b(?!\.?[ ]?(?:(?:U\.[ ]?)?L\.|\d+(?:d|th)\b))'
       # The same with the number joined to the street, as OCR reads a tight line: 42Example Road
-      - '\b\d{1,4}(?-i:[a-z]?(?:[A-Z][a-z''-]+[ ]?){1,4}(?:Road|Rd|Street|St|Avenue|Ave|Lane|Ln|Close|Drive|Dr|Way|Court|Ct|Place|Pl|Crescent|Terrace|Gardens|Grove|Hill|Park|Square|Sq))\b'
+      - '\b\d{1,4}(?-i:[a-z]?(?:[A-Z][a-z''-]+[ ]?){1,4}(?:Road|Rd|Street|St|Avenue|Ave|Lane|Ln|Close|Drive|Dr|Way|Court|Ct|Place|Pl|Crescent|Terrace|Gardens|Grove|Hill|Park|Square|Sq))\b(?!\.?[ ]?(?:(?:U\.[ ]?)?L\.|\d+(?:d|th)\b))'
       # Portuguese, Spanish, Catalan, Italian: Rua Augusta, 12 / Calle Mayor 5
       - '\b(?-i:(?:Rua|Avenida|Travessa|Largo|Calle|Avda\.|Paseo|Plaza|Carrer|Via|Viale|Piazza|Corso)\s+(?:[A-ZÀ-Ý][\wÀ-ÿ''’.-]*\s?){1,5}),?\s*(?:n\.?\s?[ºo°]?\s*)?\d{1,4}[A-Za-z]?\b'
       # The same street words in lower case, as Italian and Portuguese addresses are often
@@ -239,6 +250,9 @@ categories:
     severity: medium
     patterns:
       - '(?:\+44[ ]?|\b0)(?:\d[ -]?){9,10}\b'
+      # After its label and run into the next word, as OCR reads a tight line:
+      # Phone:07700900123Landline. Without the label, digits inside a word are a reference.
+      - '\b(?P<label>(?:tel|phone|mobile)(?:[.:]|[ ]?no\.?)?)[ ]?(?P<value>(?:\+44[ ]?|0)(?:\d[ -]?){8,9}\d)(?!\d)'
     validators: [uk_phone]
     context_terms: ["tel", "phone", "mobile", "contact"]
     gdpr_note: >
@@ -251,6 +265,10 @@ categories:
     region: international
     detector: regex
     severity: high
+    patterns:
+      # Joined to its label, as OCR reads a tight line: dateofbirth02/09/2014,
+      # date of birth14March1981.
+      - '\b(?P<label>date[ ]?of[ ]?birth|d\.?o\.?b\.?|birth[ ]?date|born(?:[ ]?on)?)(?P<value>\d{1,2}[/.-]\d{1,2}[/.-](?:19|20)\d{2}|\d{1,2}[ ]?(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[ ]?(?:19|20)\d{2})(?!\d)'
     context_patterns:
       - '\b\d{1,2}[/.-]\d{1,2}[/.-](?:19|20)\d{2}\b'
       - '\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(?:19|20)\d{2}\b'
@@ -380,6 +398,10 @@ categories:
     region: US
     detector: regex
     severity: high
+    patterns:
+      # Masked to its last four digits beside its label, as a patient record prints it:
+      # SSN xxx-xx-1660. The four digits are still part of the number.
+      - '\b(?P<label>ssn|social[ ]security(?:[ ](?:number|no\.?))?)[ \t]*[:#]?[ \t]*(?P<value>[xX*•#]{3}-[xX*•#]{2}-\d{4})\b'
     context_patterns:
       - '\b\d{3}-\d{2}-\d{4}\b'
       - '\b\d{9}\b'
@@ -388,6 +410,54 @@ categories:
     gdpr_note: >
       Direct identifier. Validated against the Social Security Administration's
       published exclusions, so runs like 000-xx-xxxx are discarded.
+
+  medical_record_number:
+    enabled: true
+    label: Medical record number
+    region: international
+    detector: regex
+    severity: high
+    # Hospitals number records in their own formats, so the label is what says it is one:
+    # MRN 79914378, MRN: A4977576, Medical record no. 849-86-0630.
+    patterns:
+      - '\b(?P<label>MRN|medical[ ]record(?:[ ](?:number|no\.?|\#))?)[ \t]*[:#]?[ \t]*(?P<value>(?-i:[A-Z]{0,3})\d[\d-]{4,13}\d)(?![\w-])'
+    gdpr_note: >
+      HIPAA Safe Harbor identifier: a medical record number links every entry of a
+      patient's chart, and is health data under the GDPR.
+
+  ip_address:
+    enabled: true
+    label: IP address
+    region: international
+    detector: regex
+    severity: medium
+    # A real address has eight digits or more, 192.168.29.53, and a section or version number
+    # (1.2.3.4) seldom does. A short one, 10.0.0.1, needs a label.
+    patterns:
+      - '(?<![\w.])(?=[\d.]{11,15}(?![\w.]|\.\d))\d{1,3}(?:\.\d{1,3}){3}(?![\w.]|\.\d)'
+    context_patterns:
+      - '(?<![\w.])(?=[\d.]{7,10}(?![\w.]|\.\d))\d{1,3}(?:\.\d{1,3}){3}(?![\w.]|\.\d)'
+    validators: [ipv4]
+    context_terms: ["ip", "ip address", "host", "server", "client", "from"]
+    gdpr_note: >
+      An IP address is personal data when it can be tied to a person (CJEU, Breyer), and
+      a HIPAA Safe Harbor identifier.
+
+  account_number:
+    enabled: true
+    label: Account number
+    region: international
+    detector: regex
+    severity: high
+    # A patient or customer account beside its label: Acct 37086272910. Eight digits are a
+    # UK bank account, found by its own rule; this takes the longer numbers. "Account" on
+    # its own starts too many sentences, so it counts only with "no." or "number".
+    patterns:
+      # Not after a card word: "card account number 4111..." is a card (complydoc4j
+      # follows these patterns, and resolves overlaps on its own).
+      - '(?<!card[ ])\b(?P<label>acct(?:[ ]?(?:no\.?|number|\#))?|account[ ]?(?:no\.?|number|\#))[ \t]*[:#]?[ \t]*(?P<value>\d{9,17})\b'
+    gdpr_note: >
+      A HIPAA Safe Harbor identifier, and a financial one when it is a bank account.
 
   us_ein:
     enabled: true
@@ -645,8 +715,9 @@ categories:
     detector: regex
     severity: medium
     patterns:
-      # 99/9 Moo 4, Bang Phli, Samut Prakan 10540, Thailand
-      - '\b\d{1,4}(?:/\d{1,4})*[ \t,]+(?=[^\n]{0,110}?\b(?:Moo|Mu|Soi|Road|Rd|Thanon|Tambon|Tumbon|Khwaeng|Khet|Amphoe|Amphur|Bangkok|Thailand|Changwat)\b)[^\n]{3,110}?\b[1-9]\d{4}\b(?:[ \t,]+Thailand)?'
+      # 99/9 Moo 4, Bang Phli, Samut Prakan 10540, Thailand. "Road" alone is any English
+      # address: a US phone number, an insurer and a ZIP code read as one Thai address.
+      - '\b\d{1,4}(?:/\d{1,4})*[ \t,]+(?=[^\n]{0,110}?\b(?:Moo|Mu|Soi|Thanon|Tambon|Tumbon|Khwaeng|Khet|Amphoe|Amphur|Bangkok|Thailand|Changwat)\b)[^\n]{3,110}?\b[1-9]\d{4}\b(?:[ \t,]+Thailand)?'
       # In Thai script.
       - '\d{1,4}(?:/\d{1,4})*[ \t]*(?:หมู่|ถนน|ซอย|ตำบล|ต\.|อำเภอ|อ\.|เขต|แขวง|จังหวัด|จ\.)[^\n]{0,110}?[1-9]\d{4}'
     gdpr_note: >
