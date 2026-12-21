@@ -19,6 +19,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - `make bench-scale N=1000` audits a generated folder of mixed documents and prints the time,
   documents per second, peak memory and report size as JSON. The scripts are in
   `examples/scale-benchmark`.
+- `examples/observe-overhead` measures what `cd.observe` adds to a LangChain pipeline at each
+  `scan` setting, with results for 250 and 1,000 documents.
 
 ### Fixed
 
