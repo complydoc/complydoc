@@ -199,6 +199,11 @@ _PHONE_WORDS = re.compile(
 _CARD_WORDS = re.compile(
     r"(?i)\b(?:card|cart[ãa]o|tarjeta|carte|karte|visa|mastercard|amex|pan)(?:\b|(?=\d|num|no\b|no\.?\d))"
 )
+# OCR runs the word before into the label and the label into the number, `tocard4111...`:
+# a card word right against the digits still names them.
+_GLUED_CARD_WORD = re.compile(
+    r"(?i)(?:card|cart[ãa]o|tarjeta|carte|karte)(?:[ ]?(?:number|no\.?))?[ \t]*[:#]?[ \t]*$"
+)
 # On an Indian invoice "PAN" is the Permanent Account Number, a tax identifier, not a
 # card's primary account number: `PAN: AAPFU0939F` names no card. OCR runs a whole
 # invoice onto one line, so without this every account number that passes Luhn on it
@@ -223,7 +228,9 @@ def _another_fields_value(text: str, start: int, end: int, category_id: str) -> 
     line_end = text.find("\n", end)
     line = text[line_start : len(text) if line_end < 0 else line_end]
     before = text[line_start:start]
-    beside_a_card_word = bool(_CARD_WORDS.search(_IN_PAN_LABEL.sub(" ", line)))
+    beside_a_card_word = bool(
+        _CARD_WORDS.search(_IN_PAN_LABEL.sub(" ", line)) or _GLUED_CARD_WORD.search(before)
+    )
     if category_id == "card_number" and value.isdigit() and not beside_a_card_word:
         # Thirteen to nineteen digits in a row pass Luhn one time in ten: an IMEI, an
         # EAN-13 barcode, a serial number. Unbroken, it is a card only beside a card word.
