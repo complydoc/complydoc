@@ -38,6 +38,7 @@ FORMAT_ONLY: frozenset[str] = frozenset(
         "plausible_dob",
         "in_pan",
         "in_ifsc",
+        "pk_cnic",
         "card_issuer",
         "card_grouping",
         "dk_cpr",
@@ -47,6 +48,7 @@ FORMAT_ONLY: frozenset[str] = frozenset(
         "ni_prefix",
         "us_ein",
         "us_ssn",
+        "ipv4",
         "real_secret",
     }
 )
@@ -173,10 +175,27 @@ _IBAN_LENGTHS = {
 }  # fmt: skip
 
 
+# The SWIFT IBAN registry, and the countries of Africa that use IBANs outside it.
+_IBAN_COUNTRIES = frozenset({
+    "AD", "AE", "AL", "AT", "AZ", "BA", "BE", "BG", "BH", "BI", "BR", "BY", "CH", "CR", "CY",
+    "CZ", "DE", "DJ", "DK", "DO", "EE", "EG", "ES", "FI", "FK", "FO", "FR", "GB", "GE", "GI",
+    "GL", "GR", "GT", "HN", "HR", "HU", "IE", "IL", "IQ", "IS", "IT", "JO", "KW", "KZ", "LB",
+    "LC", "LI", "LT", "LU", "LV", "LY", "MC", "MD", "ME", "MK", "MN", "MR", "MT", "MU", "NI",
+    "NL", "NO", "OM", "PK", "PL", "PS", "PT", "QA", "RO", "RS", "RU", "SA", "SC", "SD", "SE",
+    "SI", "SK", "SM", "SO", "ST", "SV", "TL", "TN", "TR", "UA", "VA", "VG", "XK", "YE", "AO",
+    "BF", "BJ", "CF", "CG", "CI", "CM", "CV", "DZ", "GA", "GQ", "GW", "IR", "KM", "MA", "MG",
+    "ML", "MZ", "NE", "SN", "TD", "TG",
+})  # fmt: skip
+
+
 def iban_mod97(value: str) -> bool:
     """ISO 13616: move the first four characters to the end, then mod 97 must be 1."""
     cleaned = "".join(value.split()).upper()
     if not 15 <= len(cleaned) <= 34 or not cleaned[:2].isalpha() or not cleaned[2:4].isdigit():
+        return False
+    # Only the countries that issue IBANs: `RB354XW76J3RW5052`, a code in a US patient list,
+    # passed mod-97 with a country that does not exist.
+    if cleaned[:2] not in _IBAN_COUNTRIES:
         return False
     # Each country's IBAN has one length. Without it, a Portuguese CPE code and the word
     # after it pass mod-97 about once in 97 tries.
@@ -251,6 +270,8 @@ def plausible_dob(value: str) -> bool:
         "%Y-%m-%d",
     )
     text = " ".join(value.split())
+    # OCR drops the spaces of a written date: 14March1981.
+    text = re.sub(r"(?<=\d)(?=[^\W\d_])|(?<=[^\W\d_])(?=\d)", " ", text)
     for fmt in candidates:
         try:
             parsed = dt.datetime.strptime(text, fmt).date()
@@ -269,7 +290,14 @@ def _weighted_mod(digits: str, weights: tuple[int, ...], modulus: int) -> int:
 
 
 def us_ssn(value: str) -> bool:
-    """US Social Security number, by the SSA's published exclusions."""
+    """US Social Security number, by the SSA's published exclusions.
+
+    A record that shows only the last four digits, `xxx-xx-1660`, still carries them, and
+    HIPAA counts any part of the number as an identifier.
+    """
+    masked = re.fullmatch(r"[xX*•#]{3}-[xX*•#]{2}-(\d{4})", value.strip())
+    if masked:
+        return masked.group(1) != "0000"
     digits = _digits(value)
     if len(digits) != 9:
         return False
@@ -277,6 +305,15 @@ def us_ssn(value: str) -> bool:
     if area in {"000", "666"} or area.startswith("9"):
         return False
     return group != "00" and serial != "0000"
+
+
+def ipv4(value: str) -> bool:
+    """Four numbers from 0 to 255, none written with a leading zero."""
+    parts = value.split(".")
+    return len(parts) == 4 and all(
+        part.isdigit() and int(part) <= 255 and (part == "0" or not part.startswith("0"))
+        for part in parts
+    )
 
 
 def us_ein(value: str) -> bool:
@@ -342,8 +379,20 @@ def ie_pps(value: str) -> bool:
     return "WABCDEFGHIJKLMNOPQRSTUV"[total % 23] == cleaned[7]
 
 
+_NIR_GROUPS = frozenset({(15,), (13, 2), (1, 2, 2, 2, 3, 3, 2), (1, 2, 2, 5, 3, 2)})
+"""How a NIR is written: unbroken, with its key apart, or in the groups of the carte Vitale."""
+
+
 def fr_nir(value: str) -> bool:
-    """French social security number, mod-97 check on the first thirteen digits."""
+    """French social security number, mod-97 check on the first thirteen digits.
+
+    The key passes one number in 97, so two numbers side by side in a table, an eleven-digit
+    member ID and a ZIP code (`10496103777 86797`), now and then pass it. A NIR is not
+    broken up that way.
+    """
+    groups = tuple(len(part) for part in value.split())
+    if groups not in _NIR_GROUPS:
+        return False
     cleaned = "".join(value.split()).upper()
     body = cleaned[:13].replace("2A", "19").replace("2B", "18")
     check = cleaned[13:15]
@@ -706,6 +755,12 @@ def in_ifsc(value: str) -> bool:
     return len(code) == 11 and code[:4].isalpha() and code[4] == "0" and code[5:].isalnum()
 
 
+def pk_cnic(value: str) -> bool:
+    """Pakistani CNIC: thirteen digits, the first naming the province, 1 to 7."""
+    digits = _digits(value)
+    return len(digits) == 13 and digits[0] in "1234567"
+
+
 def ca_sin(value: str) -> bool:
     """Canadian Social Insurance Number: nine digits, Luhn, not starting 0 or 8."""
     digits = _digits(value)
@@ -772,6 +827,7 @@ VALIDATORS: dict[str, Callable[[str], bool]] = {
     "plausible_dob": plausible_dob,
     "us_ssn": us_ssn,
     "us_ein": us_ein,
+    "ipv4": ipv4,
     "aba_routing": aba_routing,
     "nl_bsn": nl_bsn,
     "pt_nif": pt_nif,
@@ -797,6 +853,7 @@ VALIDATORS: dict[str, Callable[[str], bool]] = {
     "in_pan": in_pan,
     "in_gstin": in_gstin,
     "in_ifsc": in_ifsc,
+    "pk_cnic": pk_cnic,
     "ca_sin": ca_sin,
     "au_tfn": au_tfn,
     "jwt_header": jwt_header,

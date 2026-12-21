@@ -31,6 +31,85 @@ it a vision model, below.
 instruction to a model, or that nothing could be read from. Other options (`engine`,
 `config`, `numbered`) are those of `cd.Gateway`, or pass `gateway=` to reuse one.
 
+## Before indexing documents for RAG
+
+Check `doc.verdict` before adding cleaned text to an index. A document that held a
+hidden instruction can still have a `stop` verdict after the instruction has been removed.
+This example uses a conservative policy: only documents with a `ready` verdict enter the
+index. It uses a Python list in place of a vector store and needs no API key or model service.
+
+```python title="before_indexing.py"
+--8<-- "examples/before_indexing.py"
+```
+
+Run `python docs/examples/before_indexing.py` from the repository root. Expected output:
+
+```text
+invoice: ready (indexed)
+contract: stop (skipped)
+```
+
+The example asserts that only the invoice and its cleaned text reach the list. Put your
+real indexing call inside the `ready` branch to apply the same policy.
+
+## Testing your own invoice parser
+
+A test that only checks that the IBAN is gone also passes when the parser returns nothing.
+This one checks that the IBAN is masked and that the amount is still there. It uses
+synthetic text and needs no model or API key.
+
+```python title="check_invoice.py"
+--8<-- "examples/check_invoice.py"
+```
+
+Run `python docs/examples/check_invoice.py` from the repository root. It prints the case
+labels and never the text, and exits with status 1 if a case fails:
+
+```text
+spaced IBAN: pass
+compact IBAN: pass
+unchanged spaced input is rejected: pass
+unchanged compact input is rejected: pass
+empty output is rejected: pass
+```
+
+To test your parser, copy `IBAN`, `AMOUNT` and `check` into your test file. Set the two
+constants to the values in a synthetic invoice of your own, with the amount written as your
+parser returns it, and check the cleaned text:
+
+```python
+def test_invoice():
+    text = my_parser("synthetic-invoice.pdf")   # your parser, returning a string
+    check(cd.load(text).text)
+```
+
+## A review queue for a batch
+
+To tell someone which documents need a second look without sharing them, keep only each
+document's decision. The example loads a fixed list, leaves out ready documents, and writes
+`document_id,decision` as CSV. A missing file is recorded as `read_error`.
+
+```python title="review_queue.py"
+--8<-- "examples/review_queue.py"
+```
+
+## Before returning text from an agent tool
+
+A document-reading tool should clean a document before returning its text to an agent. Use
+`block=True` when a hidden instruction should stop the tool call instead of reaching the
+agent. The example below uses a synthetic string to show masking, then the repository's
+hidden-clause PDF to show the blocking path. It calls the tool function directly, so it runs
+offline without an agent SDK, model, or API key.
+
+```python title="agent_tool_guard.py"
+--8<-- "examples/agent_tool_guard.py"
+```
+
+Run `python docs/examples/agent_tool_guard.py` from the repository root. The
+`read_document_for_agent` function is the tool boundary: register it as a tool with
+PydanticAI or the OpenAI Agents SDK, and keep the `cd.load(..., block=True)` check inside
+the function so every invocation is guarded.
+
 ## Finding a citation on the original page
 
 Use `original_span` to translate a nonempty slice of cleaned text into a slice of the

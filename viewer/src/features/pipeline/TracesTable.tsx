@@ -129,8 +129,8 @@ function columnsFor(rows: Row[]): Columns<Row> {
             header: "Warnings",
             cell: (c) =>
               c.getValue() > 0 ? (
-                <span className="inline-flex items-center gap-1 text-warning">
-                  <WarningIcon className="size-3.5" />
+                <span className="inline-flex items-center gap-1">
+                  <WarningIcon className="size-3.5 text-muted-foreground" />
                   {formatCount(c.getValue())}
                 </span>
               ) : (
