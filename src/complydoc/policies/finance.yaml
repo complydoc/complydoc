@@ -24,6 +24,7 @@ rules:
       - in_gstin
       - in_ifsc
       - in_bank_account
+      - pk_ntn
       - au_tfn
       - br_cpf
       - br_cnpj

@@ -8,6 +8,26 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Added
+
+- Categories `pk_cnic`, `pk_ntn` and `passport_number`, for Pakistani contracts and forms.
+  A CNIC in its printed 35202-1234567-1 form is masked on its own, and thirteen digits in a
+  row beside a CNIC label. An NTN and a passport number are masked beside their label. The
+  CNIC and passport number are in the `hr` and `legal` policy packs, the NTN in `finance`.
+- A Pakistani or Indian street address, from its house number to its postal code
+  (`House No. 12, Street 5, Gulberg III, Lahore 54660`), is masked.
+- `make bench-scale N=1000` audits a generated folder of mixed documents and prints the time,
+  documents per second, peak memory and report size as JSON. The scripts are in
+  `examples/scale-benchmark`.
+- `examples/observe-overhead` measures what `cd.observe` adds to a LangChain pipeline at each
+  `scan` setting, with results for 250 and 1,000 documents.
+
+### Fixed
+
+- `complydoc[ocr]` installs on Python 3.13. rapidocr-onnxruntime has no release
+  for 3.13, and pip stopped with `ResolutionImpossible`. There the extra now
+  installs without it, and the RapidOCR engine says why and to use Tesseract.
+
 ## [0.8.9] — 2026-12-17
 
 ### Added
