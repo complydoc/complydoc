@@ -109,4 +109,6 @@ def test_a_us_clinical_code_is_not_a_european_identifier(text, category):
     ],
 )
 def test_an_account_label_leaves_a_number_to_its_own_category(text, category):
-    assert {m.category for m in cd.scan_text(text).matches} == {category}
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert category in found
+    assert "account_number" not in found

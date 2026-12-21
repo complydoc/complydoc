@@ -453,7 +453,9 @@ categories:
     # UK bank account, found by its own rule; this takes the longer numbers. "Account" on
     # its own starts too many sentences, so it counts only with "no." or "number".
     patterns:
-      - '\b(?P<label>acct(?:[ ]?(?:no\.?|number|\#))?|account[ ]?(?:no\.?|number|\#))[ \t]*[:#]?[ \t]*(?P<value>\d{9,17})\b'
+      # Not after a card word: "card account number 4111..." is a card (complydoc4j
+      # follows these patterns, and resolves overlaps on its own).
+      - '(?<!card[ ])\b(?P<label>acct(?:[ ]?(?:no\.?|number|\#))?|account[ ]?(?:no\.?|number|\#))[ \t]*[:#]?[ \t]*(?P<value>\d{9,17})\b'
     gdpr_note: >
       A HIPAA Safe Harbor identifier, and a financial one when it is a bank account.
 
