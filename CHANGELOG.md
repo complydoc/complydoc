@@ -29,6 +29,14 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Fixed
 
+- Full-page scanned PDFs already read by OCR no longer trigger the unread-pictures warning
+  meant for embedded images on text-layer pages (#320).
+- Hidden-text removal no longer matches mask-character runs inside masked names or splits
+  masked tokens when placing `[hidden text removed]` markers (#321).
+- Invoice bank account detection now handles OCR-joined labels (`AccountNumber`, `BankAccount`),
+  nine-to-eighteen-digit accounts directly after `Account`, and hyphenated account numbers such
+  as `ACCT 4522-020841` (#322).
+
 - A law review citation such as `25 Ohio St. L. J. 449` is no longer masked as a street address.
 - On a scanned page (a picture with an invisible OCR text layer) the instruction model no longer
   removes whole pages of OCR debris or court prose: its finding is narrowed to the sentences

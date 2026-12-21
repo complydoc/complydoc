@@ -72,6 +72,24 @@ def test_a_page_whose_pictures_were_read_is_not_warned_about(tmp_path: Path, fak
     assert not any("hold pictures" in w for w in document.load_warnings)
 
 
+def test_a_scanned_page_read_by_full_page_ocr_is_not_warned_about_pictures(
+    tmp_path: Path, fake_ocr
+) -> None:
+    picture = Image.new("RGB", (400, 560), "white")
+    ImageDraw.Draw(picture).rectangle((20, 20, 380, 540), outline="black", width=4)
+    buffer = io.BytesIO()
+    picture.save(buffer, "PNG")
+    buffer.seek(0)
+    path = tmp_path / "scan.pdf"
+    c = canvas.Canvas(str(path), pagesize=A4)
+    c.drawImage(ImageReader(buffer), 20, 40, width=555, height=760)
+    c.save()
+
+    document = _read(path, ocr=True, ocr_pictures=False)
+    assert document.pages[0].text_source == "ocr"
+    assert not any("hold pictures" in w for w in document.load_warnings)
+
+
 def test_pdfium_fast_path_still_reads_pictures_when_ocr_pictures_is_on(
     tmp_path: Path, fake_ocr
 ) -> None:

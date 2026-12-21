@@ -130,10 +130,12 @@ categories:
     # with or without a space, which OCR may drop.
     patterns:
       - '\b(?P<label>account|acct)[ \t]*(?:\r?\n[ \t]*)?(?P<value>\d{8})\b'
+      - '\b(?P<label>account[ ]?(?:number|no\.?)|bank[ ]?account|acct[ ]?(?:number|no\.?))[ \t]*[:#]?[ \t]*(?:\r?\n[ \t]*)?(?P<value>\d{8})\b'
     context_patterns:
       - '\b\d{8}\b'
     context_terms:
-      ["account number", "account no", "acct no", "a/c", "bank account", "account:"]
+      ["account number", "accountnumber", "account no", "accountno", "acct no", "acctno",
+       "a/c", "bank account", "bankaccount", "account:"]
     gdpr_note: >
       Financial identifier. Eight bare digits are far too common to report without
       a nearby label, so an unlabelled account number will not be found.
@@ -455,7 +457,7 @@ categories:
     patterns:
       # Not after a card word: "card account number 4111..." is a card (complydoc4j
       # follows these patterns, and resolves overlaps on its own).
-      - '(?<!card[ ])\b(?P<label>acct(?:[ ]?(?:no\.?|number|\#))?|account[ ]?(?:no\.?|number|\#))[ \t]*[:#]?[ \t]*(?P<value>\d{9,17})\b'
+      - '(?<!card[ ])\b(?P<label>acct(?:[ ]?(?:no\.?|number|\#))?|account[ ]?(?:no\.?|number|\#))[ \t]*[:#]?[ \t]*(?P<value>\d{9,17}|\d{3,6}-\d{5,12})\b'
     gdpr_note: >
       A HIPAA Safe Harbor identifier, and a financial one when it is a bank account.
 
@@ -995,10 +997,15 @@ categories:
     region: international
     detector: regex
     severity: high
+    patterns:
+      - '(?:\b(?:bank|branch|swift|bic|iban|sort[ ]?code|routing|aba|wire|ifsc)\b[^\n]*\r?\n(?:[^\n]*\r?\n)?[ \t]*)(?P<label>account)[ \t]*(?P<value>\d{9,18})\b'
+      - '\b(?P<label>account)[ \t]*(?P<value>\d{9,18})\b(?=[ \t]*\r?\n[^\n]*\b(?:swift|bic|iban|branch|bank|routing|sort[ ]?code|aba|ifsc)\b)'
     context_patterns:
       - '\b\d{9,18}\b'
+      - '\b\d{3,6}-\d{5,12}\b'
     context_terms:
-      ["a/c", "a/c no", "account no", "account number", "acct no", "bank account",
+      ["a/c", "a/c no", "account no", "accountno", "account number", "accountnumber",
+       "acct no", "acctno", "bank account", "bankaccount", "account:",
        "savings account", "current account", "beneficiary account", "ifsc"]
     gdpr_note: >
       Financial identifier. Account numbers of nine to eighteen digits, as in India, have
