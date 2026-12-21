@@ -136,6 +136,8 @@ dev = [
     # A stand-in for a bucket, so the storage tests need no account and no network.
     "boto3>=1.28",
     "moto[s3,server]>=5.0",
+    # Reads the memory of an audit and its workers, for examples/scale-benchmark.
+    "psutil>=6.0",
 ]
 # The small English model the NER tests load. A pinned wheel, so `uv sync`
 # installs it from the lockfile and the uv cache keeps it. `spacy download`
