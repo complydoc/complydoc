@@ -111,6 +111,11 @@ doctor: ## Report what is installed and what is missing
 models: ## List the models available to price against
 	$(PYTHON) complydoc models
 
+.PHONY: bench-scale
+bench-scale: ## Time an audit of N generated documents (default 1000) and print JSON
+	@$(PYTHON) python examples/scale-benchmark/run.py --documents $(or $(N),1000) \
+		$(if $(JOBS),--jobs $(JOBS),) $(if $(SEED),--seed $(SEED),)
+
 # ---------------------------------------------------------------- assets ---
 
 .PHONY: fixtures
