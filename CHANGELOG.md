@@ -8,6 +8,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.10] - 2026-12-21
+
 ### Added
 
 - `cd.parsers.pymupdf4llm()`, a parser preset that reads PDFs page by page with PyMuPDF4LLM.
