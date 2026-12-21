@@ -24,6 +24,7 @@ rules:
       - pt_niss
       - pt_civil_id
       - es_dni
+      - es_nie
       - fr_nir
       - it_codice_fiscale
       - be_national_number

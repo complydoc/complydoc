@@ -20,6 +20,7 @@ rules:
       - us_ssn
       - de_steuer_id
       - pt_nif
+      - es_cif
       - in_pan
       - in_gstin
       - in_ifsc
