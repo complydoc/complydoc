@@ -263,12 +263,23 @@ def _locate(starts: list[int], offset: int) -> tuple[int, int]:
     return line_index + 1, offset - starts[line_index]
 
 
+# Labelled catch-alls, taken only where no identifier of the exclusive group was found:
+# "card account number 4111 1111 1111 1111" is a card, and an Indian or UK account
+# number beside its label is already reported in its own category.
+_FALLBACK_GROUP = frozenset({"account_number"})
+
+
 def _resolve_overlaps(
     candidates: list[Candidate],
 ) -> list[Candidate]:
     """Drop overlapping hits within the mutually exclusive identifier group."""
     exclusive = [c for c in candidates if c.category_id in _EXCLUSIVE_GROUP]
-    independent = [c for c in candidates if c.category_id not in _EXCLUSIVE_GROUP]
+    fallback = [c for c in candidates if c.category_id in _FALLBACK_GROUP]
+    independent = [
+        c
+        for c in candidates
+        if c.category_id not in _EXCLUSIVE_GROUP and c.category_id not in _FALLBACK_GROUP
+    ]
 
     # Longest first, so a full card number beats a phone-shaped slice of it. At equal
     # length, a match reported beside its own label wins: "CPR-nummer: 010190-1234"
@@ -289,6 +300,10 @@ def _resolve_overlaps(
             continue
         taken.append(span)
         accepted.append(candidate)
+    for candidate in fallback:
+        span = (candidate.finding.start, candidate.finding.end)
+        if not any(span[0] < end and start < span[1] for start, end in taken):
+            accepted.append(candidate)
 
     return accepted + independent
 

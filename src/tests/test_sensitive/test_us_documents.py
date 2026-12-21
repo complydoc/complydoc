@@ -99,3 +99,14 @@ def test_a_labelled_identifier_is_found(text, category, value):
 )
 def test_a_us_clinical_code_is_not_a_european_identifier(text, category):
     assert category not in _found(text)
+
+
+@pytest.mark.parametrize(
+    ("text", "category"),
+    [
+        ("Visa card account number 4111111111111111", "card_number"),
+        ("Account no. 50100123456789", "in_bank_account"),
+    ],
+)
+def test_an_account_label_leaves_a_number_to_its_own_category(text, category):
+    assert {m.category for m in cd.scan_text(text).matches} == {category}
