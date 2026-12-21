@@ -10,6 +10,7 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- `cd.parsers.pymupdf4llm()`, a parser preset that reads PDFs page by page with PyMuPDF4LLM.
 - Categories `pk_cnic`, `pk_ntn` and `passport_number`, for Pakistani contracts and forms.
   A CNIC in its printed 35202-1234567-1 form is masked on its own, and thirteen digits in a
   row beside a CNIC label. An NTN and a passport number are masked beside their label. The
