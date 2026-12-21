@@ -66,6 +66,8 @@ _EXCLUSIVE_GROUP = frozenset(
         "no_fnr",
         "fi_hetu",
         "fr_nir",
+        "fr_siren",
+        "fr_siret",
         "ch_ahv",
         "br_cpf",
         "br_cnpj",
