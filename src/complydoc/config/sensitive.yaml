@@ -1008,6 +1008,35 @@ categories:
     gdpr_note: >
       Tax identifier, validated with its weighted mod-11 check.
 
+  au_abn:
+    enabled: true
+    label: Australian Business Number
+    region: AU
+    detector: regex
+    severity: low
+    context_patterns:
+      - '\b\d{2}[ ]?\d{3}[ ]?\d{3}[ ]?\d{3}\b'
+    validators: [au_abn]
+    context_terms: ["abn", "australian business number"]
+    gdpr_note: >
+      Business identifier, on every Australian tax invoice, validated with its mod-89
+      check. Personal data when the business is a sole trader.
+
+  au_medicare:
+    enabled: true
+    label: Australian Medicare number
+    region: AU
+    detector: regex
+    severity: high
+    context_patterns:
+      - '\b[2-6]\d{3}[ ]?\d{5}[ ]?\d(?:[ /-]?[1-9])?\b'
+    validators: [au_medicare]
+    context_terms: ["medicare"]
+    gdpr_note: >
+      A patient identifier, validated with its weighted check digit, with an optional
+      individual reference number. Health data where it is attached to care, so it is
+      personal data and usually special-category data. Treat a breach as high risk.
+
   # ---------------------------------------------------------------------
   # Credentials. Not personal data, and worse to leak: a key pasted into a
   # spec, an email or a slide works for whoever reads it, a model included.

@@ -10,6 +10,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- Categories `au_abn` and `au_medicare`, for Australian invoices and health records. An
+  ABN is checked by its mod-89 rule and a Medicare number by its check digit, with or without
+  the individual reference number after it (`2123 45670 1/1`). Both are masked beside their
+  label: `ABN`, `Australian Business Number` or `Medicare`. The ABN is in the `finance`
+  policy pack.
 - Categories `pk_cnic`, `pk_ntn` and `passport_number`, for Pakistani contracts and forms.
   A CNIC in its printed 35202-1234567-1 form is masked on its own, and thirteen digits in a
   row beside a CNIC label. An NTN and a passport number are masked beside their label. The
