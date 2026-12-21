@@ -10,6 +10,7 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- `cd.parsers.pymupdf4llm()`, a parser preset that reads PDFs page by page with PyMuPDF4LLM.
 - Categories `medical_record_number`, `ip_address` and `account_number`. An MRN and an
   account number are masked beside their label (`MRN 79914378`, `Acct 37086272910`), an IPv4
   address on its own or, when short, beside a word such as `ip` or `host`. A US SSN shown with

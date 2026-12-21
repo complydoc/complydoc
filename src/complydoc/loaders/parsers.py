@@ -42,6 +42,7 @@ __all__ = [
     "llamaparse",
     "markitdown",
     "opendataloader_pdf",
+    "pymupdf4llm",
     "unstructured",
 ]
 
@@ -155,14 +156,18 @@ def opendataloader_pdf(**options: Any) -> LoaderSpec:
 
 
 def _numbered_from_one(documents: list[Any]) -> list[Any]:
-    """OpenDataLoader's pages, under the key complydoc reads as counting from 1.
+    """Pages numbered from 1 in `page`, under the key complydoc reads as counting from 1.
 
     It numbers a PDF's pages from 1 in `page`, where LangChain's loaders count from 0, and it
     leaves empty pages out. Told apart from the file alone, a PDF whose last page is empty looked
     counted from 0, and every page was placed one late. The preset knows how this loader counts.
     """
     for document in documents:
-        metadata = getattr(document, "metadata", None)
+        metadata = (
+            document.get("metadata")
+            if isinstance(document, dict)
+            else getattr(document, "metadata", None)
+        )
         if (
             isinstance(metadata, dict)
             and isinstance(metadata.get("page"), int)
@@ -194,6 +199,37 @@ def markitdown(**options: Any) -> LoaderSpec:
         factory=factory,
         tags=("MarkItDown",),
         formats=extensions(("pdf", "docx", "pptx", "xlsx", "html")),
+    )
+
+
+def pymupdf4llm(*, page_chunks: bool = True, **options: Any) -> LoaderSpec:
+    """PyMuPDF4LLM through the `pymupdf4llm` package, run locally on PDFs.
+
+    Returns one Markdown document per page, numbered from 1 as `page_number`, or one
+    document per file with `page_chunks=False`. `options` are passed to `to_markdown`.
+    """
+
+    def factory(path: str) -> _WithSource:
+        module = _require("pymupdf4llm", "pymupdf4llm")
+
+        def load() -> list[dict[str, Any]]:
+            result = module.to_markdown(path, page_chunks=page_chunks, **options)
+            if not page_chunks:
+                return [{"page_content": result, "metadata": {"source": path}}]
+            return _numbered_from_one(
+                [
+                    {"page_content": page["text"], "metadata": {**page["metadata"], "source": path}}
+                    for page in result
+                ]
+            )
+
+        return _WithSource(load, path)
+
+    return LoaderSpec(
+        name="pymupdf4llm",
+        factory=factory,
+        tags=("PyMuPDF4LLM",),
+        formats=extensions(("pdf",)),
     )
 
 
