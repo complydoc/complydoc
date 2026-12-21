@@ -57,3 +57,34 @@ def test_an_identifier_run_into_its_label_by_ocr_is_found(category, text, value)
 def test_numbers_run_into_other_words_are_left_alone(text):
     found = _found(text)
     assert not set(found) & {"phone_number", "card_number", "date_of_birth"}, found
+
+
+@pytest.mark.parametrize(
+    ("category", "text", "value"),
+    [
+        ("bank_account_number", "AccountNumber: 21823016", "21823016"),
+        ("bank_account_number", "AccountNumber21823016", "21823016"),
+        ("bank_account_number", "BankAccount: 21823016", "21823016"),
+        ("in_bank_account", "Redwater Bank\nAccount 897530172\nSWIFT: SYEWTNPV", "897530172"),
+        ("account_number", "WIRE TRANSFERS TO: WELLS FARGO BANK\nACCT 4522-020841", "4522-020841"),
+        ("in_bank_account", "Account number: 4522-020841", "4522-020841"),
+    ],
+)
+def test_invoice_bank_account_formats_and_joined_labels_are_found(category, text, value):
+    found = _found(text)
+    assert value in found.get(category, []), found
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "INVOICE NUMBER 44273107",
+        "YOUR P.O. NUMBER 1000021496",
+        "INVOICE DATE 18-Jun-2018",
+        "Dallas TX 75320-3448",
+        "Order 14724557",
+    ],
+)
+def test_invoice_references_and_dates_are_not_bank_accounts(text):
+    found = _found(text)
+    assert not set(found) & {"bank_account_number", "in_bank_account", "account_number"}, found
