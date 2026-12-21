@@ -31,6 +31,24 @@ it a vision model, below.
 instruction to a model, or that nothing could be read from. Other options (`engine`,
 `config`, `numbered`) are those of `cd.Gateway`, or pass `gateway=` to reuse one.
 
+## Before returning text from an agent tool
+
+A document-reading tool should clean a document before returning its text to an agent. Use
+`block=True` when a hidden instruction should stop the tool call instead of reaching the
+agent. The example below uses a synthetic string to show masking, then the repository's
+hidden-clause PDF to show the blocking path. It calls the tool function directly, so it runs
+offline without an agent SDK, model, or API key.
+
+```python title="agent_tool_guard.py"
+--8<-- "examples/agent_tool_guard.py"
+```
+
+Run `python docs/examples/agent_tool_guard.py` from the repository root. The
+`read_document_for_agent` function is the tool boundary: register it as a tool with
+PydanticAI or the OpenAI Agents SDK, and keep the `cd.load(..., block=True)` check inside
+the function so every invocation is guarded.
+
+
 ## Finding a citation on the original page
 
 Use `original_span` to translate a nonempty slice of cleaned text into a slice of the
