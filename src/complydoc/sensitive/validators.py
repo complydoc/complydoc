@@ -48,6 +48,7 @@ FORMAT_ONLY: frozenset[str] = frozenset(
         "ni_prefix",
         "us_ein",
         "us_ssn",
+        "ipv4",
         "real_secret",
     }
 )
