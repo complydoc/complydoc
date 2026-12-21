@@ -16,6 +16,9 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   CNIC and passport number are in the `hr` and `legal` policy packs, the NTN in `finance`.
 - A Pakistani or Indian street address, from its house number to its postal code
   (`House No. 12, Street 5, Gulberg III, Lahore 54660`), is masked.
+- `make bench-scale N=1000` audits a generated folder of mixed documents and prints the time,
+  documents per second, peak memory and report size as JSON. The scripts are in
+  `examples/scale-benchmark`.
 
 ### Fixed
 
