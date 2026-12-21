@@ -83,6 +83,16 @@ def test_invoice():
     check(cd.load(text).text)
 ```
 
+## A review queue for a batch
+
+To tell someone which documents need a second look without sharing them, keep only each
+document's decision. The example loads a fixed list, leaves out ready documents, and writes
+`document_id,decision` as CSV. A missing file is recorded as `read_error`.
+
+```python title="review_queue.py"
+--8<-- "examples/review_queue.py"
+```
+
 ## Finding a citation on the original page
 
 Use `original_span` to translate a nonempty slice of cleaned text into a slice of the
