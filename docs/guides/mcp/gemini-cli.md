@@ -1,9 +1,9 @@
 # complydoc in Gemini CLI
 
-Add complydoc from the command line, with a folder:
+To make the server available across projects, register it in your user settings:
 
 ```bash
-gemini mcp add complydoc uvx complydoc mcp --folder ~/Documents/Contracts
+gemini mcp add --scope user complydoc uvx -- complydoc mcp --folder "$HOME/Documents/Contracts"
 ```
 
 Or put this in `~/.gemini/settings.json`:
