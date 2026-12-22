@@ -775,6 +775,23 @@ def au_tfn(value: str) -> bool:
     return _weighted_mod(digits, (1, 4, 3, 7, 5, 8, 6, 9, 10), 11) == 0
 
 
+def au_abn(value: str) -> bool:
+    digits = _digits(value)
+    if len(digits) != 11 or digits[0] == "0":
+        return False
+    adjusted = str(int(digits[0]) - 1) + digits[1:]
+    return _weighted_mod(adjusted, (10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19), 89) == 0
+
+
+def au_medicare(value: str) -> bool:
+    digits = _digits(value)
+    if len(digits) not in (10, 11) or digits[0] not in "23456":
+        return False
+    if "0" in digits[9:]:
+        return False
+    return _weighted_mod(digits[:8], (1, 3, 7, 9, 1, 3, 7, 9), 10) == int(digits[8])
+
+
 def jwt_header(value: str) -> bool:
     """A JSON Web Token: its first part decodes to a JSON object that names an `alg`.
 
@@ -856,6 +873,8 @@ VALIDATORS: dict[str, Callable[[str], bool]] = {
     "pk_cnic": pk_cnic,
     "ca_sin": ca_sin,
     "au_tfn": au_tfn,
+    "au_abn": au_abn,
+    "au_medicare": au_medicare,
     "jwt_header": jwt_header,
     "real_secret": real_secret,
 }

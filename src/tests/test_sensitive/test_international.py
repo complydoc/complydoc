@@ -30,6 +30,7 @@ VALID = [
     (v.br_cnpj, "11.222.333/0001-81"),
     (v.ca_sin, "130 692 544"),
     (v.au_tfn, "123 456 782"),
+    (v.au_abn, "51 824 753 556"),
 ]
 
 
@@ -135,6 +136,10 @@ def test_format_rules(checker, value, expected):
         ("street_address", "House No. 12, Street 5, Gulberg III, Lahore 54660, Pakistan"),
         ("ca_sin", "Social insurance number 130 692 544"),
         ("au_tfn", "Tax file number: 123 456 782"),
+        ("au_abn", "ABN 51 824 753 556"),
+        ("au_abn", "Australian Business Number: 51824753556"),
+        ("au_medicare", "Medicare number: 2123 45670 1"),
+        ("au_medicare", "Medicare card 2123456701/1"),
         ("street_address", "Morada: Rua Augusta, 12"),
         ("street_address", "Adresse : 12 rue de la Paix"),
         ("street_address", "Anschrift: Hauptstraße 5"),
@@ -154,6 +159,8 @@ def test_each_identifier_is_found_in_text(category, text):
         "Invoice total 12345 units.",
         "Reference 046 454 286 for the delivery.",
         "Room 2341 2341 2346 is booked.",
+        "Order 51 824 753 556 shipped.",
+        "Room 2123 45670 1 is booked.",
     ],
 )
 def test_bare_numbers_without_a_label_are_not_reported(text):
@@ -163,6 +170,8 @@ def test_bare_numbers_without_a_label_are_not_reported(text):
         "eu_postal_code",
         "ca_sin",
         "au_tfn",
+        "au_abn",
+        "au_medicare",
         "in_aadhaar",
         "us_zip_code",
     }
@@ -298,3 +307,67 @@ def test_a_pakistani_contract_masks_its_identity_tax_and_travel_numbers():
 )
 def test_numbers_shaped_like_pakistani_identifiers_are_left_alone(text):
     assert not {m.category for m in cd.scan_text(text).matches}
+
+
+def test_an_abn_with_a_first_digit_of_zero_is_not_an_abn():
+    assert v.au_abn("01 824 753 556") is False
+    assert v.au_abn("51 824 753 55") is False
+
+
+@pytest.mark.parametrize("value", ["2123 45670 1", "2123456701", "2123 45670 1 1", "21234567011"])
+def test_a_medicare_number_passes_with_or_without_its_individual_reference(value):
+    assert v.au_medicare(value) is True
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "2123 45671 1",
+        "1123 45670 1",
+        "7123 45670 1",
+        "2123 45670 0",
+        "2123 45670 0 1",
+        "2123 45670 1 0",
+        "2123 4567 1",
+        "2123 45670 1 12",
+    ],
+)
+def test_a_medicare_number_with_a_wrong_digit_or_length_fails(value):
+    assert v.au_medicare(value) is False
+
+
+def test_an_australian_record_masks_its_business_tax_and_medicare_numbers():
+    text = (
+        "TAX INVOICE\n"
+        "Supplier ABN: 51 824 753 556\n"
+        "Employee tax file number: 123 456 782\n"
+        "Medicare number: 2123 45670 1\n"
+    )
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert found >= {"au_abn", "au_tfn", "au_medicare"}, found
+
+
+@pytest.mark.parametrize(
+    ("category", "text"),
+    [("au_abn", "ABN 51 824 753 556"), ("au_medicare", "Medicare number: 2123 45670 1")],
+)
+def test_an_australian_number_beside_its_label_is_confirmed_by_its_check_digit(category, text):
+    found = [m for m in cd.scan_text(text).matches if m.category == category]
+    assert len(found) == 1
+    assert found[0].evidence == "confirmed"
+    assert found[0].validators_passed == [category]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "ABN 51 824 753 557",
+        "Medicare number: 2123 45671 1",
+        "Medicare number: 2123 45670 0",
+        "Abnormal reading 51 824 753 556",
+        "Invoice 51 824 753 556, ABN pending",
+    ],
+)
+def test_numbers_shaped_like_australian_identifiers_are_left_alone(text):
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert not found & {"au_abn", "au_medicare"}, found

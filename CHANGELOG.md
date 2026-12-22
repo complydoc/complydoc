@@ -8,6 +8,14 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Added
+
+- Categories `au_abn` and `au_medicare`, for Australian invoices and health records. An
+  ABN is checked by its mod-89 rule and a Medicare number by its check digit, with or without
+  the individual reference number after it (`2123 45670 1/1`). Both are masked beside their
+  label: `ABN`, `Australian Business Number` or `Medicare`. The ABN is in the `finance`
+  policy pack.
+
 ## [0.8.10] - 2026-12-21
 
 ### Added
