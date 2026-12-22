@@ -360,3 +360,37 @@ def test_spanish_nie_and_cif_are_found_in_text(category, text):
 
     found = {m.category for m in cd.scan_text(text).matches}
     assert category in found, found
+    if category == "es_nie":
+        assert "es_dni" not in found, found
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "DNI: 12345678Z",
+        "12345678Z",
+    ],
+)
+def test_spanish_dni_is_still_found_without_es_nie(text):
+    import complydoc as cd
+
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert "es_dni" in found, found
+    assert "es_nie" not in found, found
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "B12345674",
+        "A-5881850-1",
+        "P 2800000 H",
+        "Q2801701J",
+        "Reference code B12345674 on the box.",
+    ],
+)
+def test_unlabelled_es_cif_is_ignored(text):
+    import complydoc as cd
+
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert "es_cif" not in found, found

@@ -10,6 +10,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- Categories `es_nie` and `es_cif`, for Spanish foreign-resident IDs and company tax
+  numbers. An NIE is checked with the X/Y/Z-to-0/1/2 mod-23 letter and is separate from
+  `es_dni` (narrowed to 8-digit DNIs). A CIF is checked by its entity prefix and control
+  digit or letter, and is reported only beside a label such as "CIF" or "NIF". `es_nie` is
+  in the `hr` policy pack and `es_cif` in `finance`.
 - Categories `pk_cnic`, `pk_ntn` and `passport_number`, for Pakistani contracts and forms.
   A CNIC in its printed 35202-1234567-1 form is masked on its own, and thirteen digits in a
   row beside a CNIC label. An NTN and a passport number are masked beside their label. The

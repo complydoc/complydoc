@@ -540,14 +540,14 @@ categories:
 
   es_dni:
     enabled: true
-    label: Spanish DNI or NIE
+    label: Spanish DNI
     region: ES
     detector: regex
     severity: high
     patterns:
-      - '\b(?-i:[XYZ]?\d{7,8}[-]?[A-HJ-NP-TV-Z])\b'
+      - '\b(?-i:\d{8}[-]?[A-HJ-NP-TV-Z])\b'
     validators: [es_dni]
-    context_terms: ["dni", "nie", "documento nacional"]
+    context_terms: ["dni", "documento nacional"]
     gdpr_note: >
       Direct identifier, validated by the letter derived from the number mod 23.
 
@@ -575,7 +575,7 @@ categories:
     region: ES
     detector: regex
     severity: low
-    patterns:
+    context_patterns:
       - '\b(?-i:[ABCDEFGHJNPQRSUVW][- ]?\d{7}[- ]?[0-9A-J])\b'
     validators: [es_cif]
     context_terms: ["cif", "nif", "código de identificación fiscal", "codigo de identificacion fiscal"]
