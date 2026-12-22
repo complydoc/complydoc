@@ -105,6 +105,7 @@ def test_parser_cost_comes_from_pricing(folder):
         (lambda: parsers.llamaparse(), "llama_parse", "llama-parse"),
         (lambda: parsers.markitdown(), "markitdown", "pip install markitdown"),
         (lambda: parsers.kreuzberg(), "kreuzberg", "kreuzberg"),
+        (lambda: parsers.pymupdf4llm(), "pymupdf4llm", "pip install pymupdf4llm"),
     ],
 )
 def test_a_missing_library_says_what_to_install(monkeypatch, preset, module, package):
@@ -333,3 +334,39 @@ def test_azure_names_its_sdk_when_it_is_missing(monkeypatch):
 def test_azure_refuses_an_unknown_mode():
     with pytest.raises(ValueError, match="mode"):
         parsers.azure_document_intelligence(endpoint="https://x", api_key="k", mode="html")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("key", ["page_number", "page"])
+def test_pymupdf4llm_returns_one_document_per_page(monkeypatch, folder, key):
+    requests: list[dict[str, object]] = []
+
+    def to_markdown(path: str, **options: object) -> list[dict[str, object]]:
+        requests.append({"path": path, **options})
+        return [
+            {"text": "First page.", "metadata": {key: 1}},
+            {"text": "", "metadata": {key: 2}},
+        ]
+
+    monkeypatch.setitem(sys.modules, "pymupdf4llm", types.SimpleNamespace(to_markdown=to_markdown))
+    pdf = str(folder / "a.pdf")
+    preset = parsers.pymupdf4llm(write_images=False)
+
+    assert preset.factory(pdf).load() == [
+        {"page_content": "First page.", "metadata": {"page_number": 1, "source": pdf}},
+        {"page_content": "", "metadata": {"page_number": 2, "source": pdf}},
+    ]
+    assert requests == [{"path": pdf, "page_chunks": True, "write_images": False}]
+    assert (preset.network, preset.price_key, preset.formats) == (False, None, (".pdf",))
+
+
+def test_pymupdf4llm_can_return_one_document_per_file(monkeypatch, folder):
+    def to_markdown(path: str, *, page_chunks: bool) -> str:
+        assert not page_chunks
+        return "# Terms"
+
+    monkeypatch.setitem(sys.modules, "pymupdf4llm", types.SimpleNamespace(to_markdown=to_markdown))
+    pdf = str(folder / "a.pdf")
+
+    assert parsers.pymupdf4llm(page_chunks=False).factory(pdf).load() == [
+        {"page_content": "# Terms", "metadata": {"source": pdf}}
+    ]
