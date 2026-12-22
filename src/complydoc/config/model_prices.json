@@ -208,7 +208,7 @@
   }
  },
  "embeddings_source_url": "https://github.com/BerriAI/litellm",
- "imported": "2026-12-15",
+ "imported": "2026-12-21",
  "models": {
   "claude-fable-5": {
    "accepts_image": true,
@@ -528,9 +528,9 @@
    "batch_input_per_mtok_usd": 0.625,
    "display_name": "Gemini 2.5 Pro",
    "family": "gemini-2.5-pro",
-   "input_per_mtok_usd": 0.75,
+   "input_per_mtok_usd": 1.5,
    "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 3.75,
+   "output_per_mtok_usd": 7.5,
    "provider": "gemini",
    "release_date": "2025-06-17"
   },
@@ -660,9 +660,9 @@
    "batch_input_per_mtok_usd": 0.375,
    "display_name": "Gemini 3.6 Flash",
    "family": "gemini-3.6-flash",
-   "input_per_mtok_usd": 0.75,
+   "input_per_mtok_usd": 1.5,
    "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 3.75,
+   "output_per_mtok_usd": 7.5,
    "provider": "gemini",
    "release_date": "2026-07-21"
   },
@@ -672,9 +672,9 @@
    "batch_input_per_mtok_usd": 0.375,
    "display_name": "Gemini 3.7 Flash",
    "family": "gemini-3.7-flash",
-   "input_per_mtok_usd": 0.75,
+   "input_per_mtok_usd": 1.5,
    "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 3.75,
+   "output_per_mtok_usd": 7.5,
    "provider": "gemini",
    "release_date": "2026-08-13"
   },
@@ -684,9 +684,9 @@
    "batch_input_per_mtok_usd": 0.375,
    "display_name": "Gemini 3.8 Flash",
    "family": "gemini-3.8-flash",
-   "input_per_mtok_usd": 0.75,
+   "input_per_mtok_usd": 1.5,
    "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 3.75,
+   "output_per_mtok_usd": 7.5,
    "provider": "gemini",
    "release_date": "2026-09-02"
   },
@@ -744,9 +744,9 @@
    "batch_input_per_mtok_usd": 0.375,
    "display_name": "Gemini Flash Latest",
    "family": "gemini-flash",
-   "input_per_mtok_usd": 0.75,
+   "input_per_mtok_usd": 1.5,
    "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 3.75,
+   "output_per_mtok_usd": 7.5,
    "provider": "gemini",
    "release_date": "2026-09-02"
   },
@@ -761,6 +761,18 @@
    "output_per_mtok_usd": 2.5,
    "provider": "gemini",
    "release_date": "2026-07-21"
+  },
+  "gemini-helium": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": 0.75,
+   "display_name": "Gemini Helium",
+   "family": "gemini-helium",
+   "input_per_mtok_usd": 1.5,
+   "max_input_tokens": 1048576,
+   "output_per_mtok_usd": 7.5,
+   "provider": "gemini",
+   "release_date": "2026-12-18"
   },
   "gemini-pro-latest": {
    "accepts_image": true,
@@ -1673,6 +1685,30 @@
    "output_per_mtok_usd": 0.15,
    "provider": "mistral",
    "release_date": "2025-12-02"
+  },
+  "mistral-5-flash": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "Mistral 5 Flash",
+   "family": "mistral-5-flash",
+   "input_per_mtok_usd": 0.21,
+   "max_input_tokens": 1048576,
+   "output_per_mtok_usd": 0.6,
+   "provider": "mistral",
+   "release_date": "2026-12-17"
+  },
+  "mistral-5-nano": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "Mistral 5 Nano",
+   "family": "mistral-5-nano",
+   "input_per_mtok_usd": 0.105,
+   "max_input_tokens": 1048576,
+   "output_per_mtok_usd": 0.3,
+   "provider": "mistral",
+   "release_date": "2026-12-17"
   },
   "mistral-embed": {
    "accepts_image": false,
