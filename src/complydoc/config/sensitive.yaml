@@ -169,15 +169,12 @@ categories:
       - "swift"
       - "swift/bic"
       - "bic/swift"
-      - "iban"
-      - "bank"
-      - "sort code"
-      - "routing"
-      - "wire transfer"
+      - "swift code"
+      - "bic code"
     gdpr_note: >
       Financial institution identifier (ISO 9362), often paired with an IBAN on
       invoices and bank statements. Because eight- or eleven-character uppercase
-      strings are common outside banking, a nearby banking label is required and
+      strings are common outside banking, a nearby BIC/SWIFT label is required and
       the country code is checked against ISO 3166-1 alpha-2.
 
   card_number:

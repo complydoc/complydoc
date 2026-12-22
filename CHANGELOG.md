@@ -10,6 +10,9 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- Category `bic_swift`, for ISO 9362 BIC / SWIFT codes (eight or eleven uppercase
+  characters, checked against ISO 3166-1 alpha-2 country codes) beside a BIC/SWIFT label.
+  Added to the `finance` policy pack.
 - Categories `pk_cnic`, `pk_ntn` and `passport_number`, for Pakistani contracts and forms.
   A CNIC in its printed 35202-1234567-1 form is masked on its own, and thirteen digits in a
   row beside a CNIC label. An NTN and a passport number are masked beside their label. The
