@@ -739,7 +739,7 @@ def au_medicare(value: str) -> bool:
     digits = _digits(value)
     if len(digits) not in (10, 11) or digits[0] not in "23456":
         return False
-    if len(digits) == 11 and digits[10] == "0":
+    if "0" in digits[9:]:
         return False
     return _weighted_mod(digits[:8], (1, 3, 7, 9, 1, 3, 7, 9), 10) == int(digits[8])
 

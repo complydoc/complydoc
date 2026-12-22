@@ -325,12 +325,14 @@ def test_a_medicare_number_passes_with_or_without_its_individual_reference(value
         "2123 45671 1",
         "1123 45670 1",
         "7123 45670 1",
+        "2123 45670 0",
+        "2123 45670 0 1",
         "2123 45670 1 0",
         "2123 4567 1",
         "2123 45670 1 12",
     ],
 )
-def test_a_medicare_number_with_a_wrong_check_digit_first_digit_reference_or_length_fails(value):
+def test_a_medicare_number_with_a_wrong_digit_or_length_fails(value):
     assert v.au_medicare(value) is False
 
 
@@ -361,6 +363,7 @@ def test_an_australian_number_beside_its_label_is_confirmed_by_its_check_digit(c
     [
         "ABN 51 824 753 557",
         "Medicare number: 2123 45671 1",
+        "Medicare number: 2123 45670 0",
         "Abnormal reading 51 824 753 556",
         "Invoice 51 824 753 556, ABN pending",
     ],
