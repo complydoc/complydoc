@@ -10,6 +10,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- Categories `fr_siren` and `fr_siret`, for French business and establishment numbers.
+  A 9-digit SIREN is checked by Luhn beside a `SIREN` or `RCS` label; a 14-digit SIRET is
+  checked by its SIREN prefix and Luhn (or digit sum mod 5 for La Poste secondary
+  establishments) beside a `SIRET` or `RCS` label, and suppresses a duplicate SIREN match on
+  its prefix. Both are in the `finance` policy pack.
 - Categories `pk_cnic`, `pk_ntn` and `passport_number`, for Pakistani contracts and forms.
   A CNIC in its printed 35202-1234567-1 form is masked on its own, and thirteen digits in a
   row beside a CNIC label. An NTN and a passport number are masked beside their label. The
