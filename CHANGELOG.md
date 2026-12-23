@@ -8,6 +8,17 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Added
+
+- Category `bic_swift`, for ISO 9362 BIC / SWIFT codes (eight or eleven uppercase
+  characters, checked against ISO 3166-1 alpha-2 country codes) beside a BIC/SWIFT label.
+  Added to the `finance` policy pack.
+- Categories `au_abn` and `au_medicare`, for Australian invoices and health records. An
+  ABN is checked by its mod-89 rule and a Medicare number by its check digit, with or without
+  the individual reference number after it (`2123 45670 1/1`). Both are masked beside their
+  label: `ABN`, `Australian Business Number` or `Medicare`. The ABN is in the `finance`
+  policy pack.
+
 ## [0.8.10] - 2026-12-21
 
 ### Added
@@ -54,6 +65,9 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - `complydoc[ocr]` installs on Python 3.13. rapidocr-onnxruntime has no release
   for 3.13, and pip stopped with `ResolutionImpossible`. There the extra now
   installs without it, and the RapidOCR engine says why and to use Tesseract.
+
+Thanks to Vedant Rajpurohit (@VedantR3907) for reporting missing text,
+a citation mistaken for a street address, and unmasked identifiers in scanned PDFs.
 
 ## [0.8.9] — 2026-12-17
 
