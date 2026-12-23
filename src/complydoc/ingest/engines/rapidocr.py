@@ -7,6 +7,7 @@ access at any point — which is why it is the one complydoc ships with.
 from __future__ import annotations
 
 import atexit
+import sys
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
@@ -78,6 +79,12 @@ class RapidOcrEngine:
     def unavailable_reason(self) -> str | None:
         if self.available():
             return None
+        if sys.version_info >= (3, 13) and not self.installed():
+            return (
+                "RapidOCR has no release for Python 3.13 yet, so the OCR extra installs "
+                "without it. Use Tesseract instead: install the tesseract binary, then "
+                "uv pip install pytesseract, and pass --ocr-engine tesseract"
+            )
         return (
             "the optional OCR extra is not installed "
             f"({extra_hint('ocr')})"
@@ -97,19 +104,40 @@ class RapidOcrEngine:
         import numpy as np
 
         array = np.asarray(image.convert("RGB"))
-        try:
-            result, _ = pipeline(array)
-        except Exception:  # pragma: no cover - a bad page should not kill the run
-            return Recognised("", None, 0)
-        if not result:
-            return Recognised("", None, 0)
+        # The angle classifier turns each line it thinks is upside down. On a clean
+        # upright scan it turns some of them anyway, recognition then reads nothing and
+        # the line is dropped without a trace: two whole lines of a complaint's first
+        # page. Pages are read upright first; the classifier gets its say only when that
+        # reading is poor, as on a page scanned upside down, and the better one is kept.
+        upright = _reading(pipeline, array, use_cls=False)
+        if upright.text and (upright.confidence or 0.0) >= _UPRIGHT_ENOUGH:
+            return upright
+        turned = _reading(pipeline, array, use_cls=True)
+        return max((upright, turned), key=_weight)
 
-        lines = [str(item[1]) for item in result if len(item) > 1]
-        scores = [
-            float(item[2]) for item in result if len(item) > 2 and isinstance(item[2], int | float)
-        ]
-        return Recognised(
-            text="\n".join(lines),
-            confidence=round(sum(scores) / len(scores), 3) if scores else None,
-            boxes=len(lines),
-        )
+
+_UPRIGHT_ENOUGH = 0.8
+"""Mean line confidence above which an upright reading is not read again with the classifier."""
+
+
+def _weight(reading: Recognised) -> float:
+    return len(reading.text) * (reading.confidence or 0.0)
+
+
+def _reading(pipeline: Any, array: Any, *, use_cls: bool) -> Recognised:
+    try:
+        result, _ = pipeline(array, use_cls=use_cls)
+    except Exception:  # pragma: no cover - a bad page should not kill the run
+        return Recognised("", None, 0)
+    if not result:
+        return Recognised("", None, 0)
+
+    lines = [str(item[1]) for item in result if len(item) > 1]
+    scores = [
+        float(item[2]) for item in result if len(item) > 2 and isinstance(item[2], int | float)
+    ]
+    return Recognised(
+        text="\n".join(lines),
+        confidence=round(sum(scores) / len(scores), 3) if scores else None,
+        boxes=len(lines),
+    )

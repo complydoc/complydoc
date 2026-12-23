@@ -24,7 +24,9 @@ rules:
       - in_gstin
       - in_ifsc
       - in_bank_account
+      - pk_ntn
       - au_tfn
+      - au_abn
       - br_cpf
       - br_cnpj
   # Hidden payment instructions. A low-severity turn of phrase on a visible

@@ -60,6 +60,9 @@ Rules:
 - Status is blue for passed, amber for needs a look, coral for flagged, as
   Vercel and Linear do. Every status colour comes with its glyph, so it never
   relies on colour alone.
+- Trace warnings (a document with no text, tiny chunks) stay neutral: the
+  Warning glyph in muted grey on a muted panel. They ask for a look, and amber
+  across the trace read as alarm. Errors keep coral.
 - The attention red is a coral, not a fire engine. It says "look here", not "danger".
 - Dark mode is black, not grey: the page and the sidebar are one black surface,
   cards sit a step above it. It is its own palette, not an inversion. Don't

@@ -11,13 +11,13 @@ complydoc benchmark --json scores.json
 
 ## The corpus
 
-52 passages. 33 of them hold 72 labelled values, 9 are labelled as holding
+54 passages. 35 of them hold 77 labelled values, 9 are labelled as holding
 nothing at all, and 10 are labelled for hidden instructions rather than
 identifiers and scored separately, below. Every value in it is fake, a published
 test value, or a documented example.
 
-57 of those values are identifiers with a shape a pattern can match, across
-42 categories. The other 15 are person and organisation names, which a
+62 of those values are identifiers with a shape a pattern can match, across
+47 categories. The other 15 are person and organisation names, which a
 statistical model finds, and they are scored apart from the rest.
 
 The passages that hold nothing are the point of the exercise. They carry invoice
@@ -43,15 +43,15 @@ cover the patterns for the same reason.
 
 | | |
 | --- | --- |
-| Labelled identifiers | 57 |
-| Found | 57 |
+| Labelled identifiers | 62 |
+| Found | 62 |
 | Missed | 0 |
 | Wrongly flagged | 0 |
 | Recall | 100.0% |
 | Precision | 100.0% |
 
-By evidence tier, across every pattern finding the run reported: 25 `confirmed`,
-23 `corroborated`, 9 `pattern`. None of the 9 passages labelled as holding nothing
+By evidence tier, across every pattern finding the run reported: 27 `confirmed`,
+26 `corroborated`, 9 `pattern`. None of the 9 passages labelled as holding nothing
 produced a finding.
 
 ## What it missed
