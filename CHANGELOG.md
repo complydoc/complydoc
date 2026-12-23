@@ -63,6 +63,9 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   for 3.13, and pip stopped with `ResolutionImpossible`. There the extra now
   installs without it, and the RapidOCR engine says why and to use Tesseract.
 
+Thanks to Vedant Rajpurohit (@VedantR3907) for reporting missing text,
+a citation mistaken for a street address, and unmasked identifiers in scanned PDFs.
+
 ## [0.8.9] — 2026-12-17
 
 ### Added
