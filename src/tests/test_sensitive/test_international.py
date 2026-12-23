@@ -35,6 +35,7 @@ VALID = [
     (v.fr_siret, "732 829 320 00074"),
     (v.fr_siret, "73282932000074"),
     (v.fr_siret, "356 000 000 00048"),
+    (v.au_abn, "51 824 753 556"),
 ]
 
 
@@ -93,6 +94,18 @@ def test_verhoeff_rejects_a_single_digit_change():
         (v.in_gstin, "27AAXFU0939F1Z3", False),
         (v.in_ifsc, "HDFC0001234", True),
         (v.in_ifsc, "HDFC1001234", False),
+        (v.bic_swift, "DEUTDEFF", True),
+        (v.bic_swift, "COBADEFFXXX", True),
+        (v.bic_swift, "BARCGB22", True),
+        (v.bic_swift, "CHASUS33XXX", True),
+        (v.bic_swift, "DEUTZZFF", False),
+        (v.bic_swift, "BARCXX22", False),
+        (v.bic_swift, "COBA99FFXXX", False),
+        (v.bic_swift, "DEUTDEF", False),
+        (v.bic_swift, "DEUTDEFFXX", False),
+        (v.bic_swift, "DEUTDEFFXXXX", False),
+        (v.bic_swift, "deutdeff", False),
+        (v.bic_swift, "1234DEFF", False),
         (v.pk_cnic, "35202-1234567-1", True),
         (v.pk_cnic, "85202-1234567-1", False),
         (v.pk_cnic, "3520-21234567-1", True),
@@ -138,6 +151,11 @@ def test_format_rules(checker, value, expected):
         ("in_pan", "PAN number ABCPE1234F"),
         ("in_gstin", "GSTIN: 27AAPFU0939F1ZV"),
         ("in_ifsc", "IFSC: HDFC0001234"),
+        ("bic_swift", "BIC: COBADEFFXXX"),
+        ("bic_swift", "SWIFT code DEUTDEFF"),
+        ("bic_swift", "SWIFT/BIC: BARCGB22"),
+        ("bic_swift", "BIC/SWIFT: CHASUS33XXX"),
+        ("bic_swift", "BIC code HSBCGB2L"),
         ("in_bank_account", "A/c No. 50100123456789"),
         ("in_bank_account", "Pay to 9988776655443, IFSC ICIC0009999"),
         ("pk_cnic", "Holder 35202-1234567-1"),
@@ -154,6 +172,10 @@ def test_format_rules(checker, value, expected):
         ("fr_siret", "SIRET 73282932000074"),
         ("fr_siret", "SIRET: 356 000 000 00010"),
         ("fr_siret", "RCS Paris 732 829 320 00074"),
+        ("au_abn", "ABN 51 824 753 556"),
+        ("au_abn", "Australian Business Number: 51824753556"),
+        ("au_medicare", "Medicare number: 2123 45670 1"),
+        ("au_medicare", "Medicare card 2123456701/1"),
         ("street_address", "Morada: Rua Augusta, 12"),
         ("street_address", "Adresse : 12 rue de la Paix"),
         ("street_address", "Anschrift: Hauptstraße 5"),
@@ -175,6 +197,8 @@ def test_each_identifier_is_found_in_text(category, text):
         "Room 2341 2341 2346 is booked.",
         "Order 732 829 320 processed.",
         "Batch 73282932000074 completed.",
+        "Order 51 824 753 556 shipped.",
+        "Room 2123 45670 1 is booked.",
     ],
 )
 def test_bare_numbers_without_a_label_are_not_reported(text):
@@ -184,6 +208,8 @@ def test_bare_numbers_without_a_label_are_not_reported(text):
         "eu_postal_code",
         "ca_sin",
         "au_tfn",
+        "au_abn",
+        "au_medicare",
         "in_aadhaar",
         "us_zip_code",
         "fr_siren",
@@ -329,3 +355,89 @@ def test_french_siret_does_not_also_emit_siren_and_rejects_bad_checksum():
     assert "fr_siren" not in siret_found
     assert "fr_siren" not in {m.category for m in cd.scan_text("SIREN: 732 829 321").matches}
     assert "fr_siret" not in {m.category for m in cd.scan_text("SIRET: 732 829 320 00075").matches}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "PRODUCTS delivered on schedule",
+        "CUSTOMER ORDER123 shipped",
+        "DEUTDEFF without any label",
+        "COBADEFFXXX reference code",
+        "BIC: DEUTZZFF invalid country",
+        "SWIFT: BARCXX22XXX invalid country",
+        "BANK DEPOSITS",
+        "BANK CHECKING",
+        "BANK BALANCES AND INTEREST",
+        "MORTGAGE HOLDINGS BRANCHES",
+        "BUSINESS DOCUMENT CUSTOMER",
+        "Sort code 12-34-56 / DEPOSITS",
+        "Routing 021000021 CHECKING",
+    ],
+)
+def test_non_banking_strings_and_invalid_bic_codes_are_left_alone(text):
+    assert "bic_swift" not in {m.category for m in cd.scan_text(text).matches}
+
+
+def test_an_abn_with_a_first_digit_of_zero_is_not_an_abn():
+    assert v.au_abn("01 824 753 556") is False
+    assert v.au_abn("51 824 753 55") is False
+
+
+@pytest.mark.parametrize("value", ["2123 45670 1", "2123456701", "2123 45670 1 1", "21234567011"])
+def test_a_medicare_number_passes_with_or_without_its_individual_reference(value):
+    assert v.au_medicare(value) is True
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "2123 45671 1",
+        "1123 45670 1",
+        "7123 45670 1",
+        "2123 45670 0",
+        "2123 45670 0 1",
+        "2123 45670 1 0",
+        "2123 4567 1",
+        "2123 45670 1 12",
+    ],
+)
+def test_a_medicare_number_with_a_wrong_digit_or_length_fails(value):
+    assert v.au_medicare(value) is False
+
+
+def test_an_australian_record_masks_its_business_tax_and_medicare_numbers():
+    text = (
+        "TAX INVOICE\n"
+        "Supplier ABN: 51 824 753 556\n"
+        "Employee tax file number: 123 456 782\n"
+        "Medicare number: 2123 45670 1\n"
+    )
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert found >= {"au_abn", "au_tfn", "au_medicare"}, found
+
+
+@pytest.mark.parametrize(
+    ("category", "text"),
+    [("au_abn", "ABN 51 824 753 556"), ("au_medicare", "Medicare number: 2123 45670 1")],
+)
+def test_an_australian_number_beside_its_label_is_confirmed_by_its_check_digit(category, text):
+    found = [m for m in cd.scan_text(text).matches if m.category == category]
+    assert len(found) == 1
+    assert found[0].evidence == "confirmed"
+    assert found[0].validators_passed == [category]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "ABN 51 824 753 557",
+        "Medicare number: 2123 45671 1",
+        "Medicare number: 2123 45670 0",
+        "Abnormal reading 51 824 753 556",
+        "Invoice 51 824 753 556, ABN pending",
+    ],
+)
+def test_numbers_shaped_like_australian_identifiers_are_left_alone(text):
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert not found & {"au_abn", "au_medicare"}, found

@@ -15,6 +15,24 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   checked by its SIREN prefix and Luhn (or digit sum mod 5 for La Poste secondary
   establishments) beside a `SIRET` or `RCS` label, and suppresses a duplicate SIREN match on
   its prefix. Both are in the `finance` policy pack.
+- Category `bic_swift`, for ISO 9362 BIC / SWIFT codes (eight or eleven uppercase
+  characters, checked against ISO 3166-1 alpha-2 country codes) beside a BIC/SWIFT label.
+  Added to the `finance` policy pack.
+- Categories `au_abn` and `au_medicare`, for Australian invoices and health records. An
+  ABN is checked by its mod-89 rule and a Medicare number by its check digit, with or without
+  the individual reference number after it (`2123 45670 1/1`). Both are masked beside their
+  label: `ABN`, `Australian Business Number` or `Medicare`. The ABN is in the `finance`
+  policy pack.
+
+## [0.8.10] - 2026-12-21
+
+### Added
+
+- `cd.parsers.pymupdf4llm()`, a parser preset that reads PDFs page by page with PyMuPDF4LLM.
+- Categories `medical_record_number`, `ip_address` and `account_number`. An MRN and an
+  account number are masked beside their label (`MRN 79914378`, `Acct 37086272910`), an IPv4
+  address on its own or, when short, beside a word such as `ip` or `host`. A US SSN shown with
+  only its last four digits (`SSN xxx-xx-1660`) is masked beside its label.
 - Categories `pk_cnic`, `pk_ntn` and `passport_number`, for Pakistani contracts and forms.
   A CNIC in its printed 35202-1234567-1 form is masked on its own, and thirteen digits in a
   row beside a CNIC label. An NTN and a passport number are masked beside their label. The
@@ -29,9 +47,32 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Fixed
 
+- Full-page scanned PDFs already read by OCR no longer trigger the unread-pictures warning
+  meant for embedded images on text-layer pages (#320).
+- Hidden-text removal no longer matches mask-character runs inside masked names or splits
+  masked tokens when placing `[hidden text removed]` markers (#321).
+- Invoice bank account detection now handles OCR-joined labels (`AccountNumber`, `BankAccount`),
+  nine-to-eighteen-digit accounts directly after `Account`, and hyphenated account numbers such
+  as `ACCT 4522-020841` (#322).
+
+- A law review citation such as `25 Ohio St. L. J. 449` is no longer masked as a street address.
+- On a scanned page (a picture with an invisible OCR text layer) the instruction model no longer
+  removes whole pages of OCR debris or court prose: its finding is narrowed to the sentences
+  that address a reader. Pages with a text layer of their own are judged as before. A long
+  page is cut into windows of equal size at sentence ends, so a short tail is not scored alone.
+- RapidOCR reads each line upright first and turns it only when that reading is empty or weak.
+  The angle classifier flipped upright lines, which then came back empty and were dropped.
+- OCR text that glues a label to its value (`dateofbirth14March1981`, `NHSnumber485…`,
+  `sortcode20-00-00`, `card4111…`, `mobile07…`) is masked.
+- `uk_postcode` needs the space unless a postcode word is near, `fr_nir` accepts only real NIR
+  groupings, `iban` checks the country code, and `th_address` no longer fires on `Road`. A US
+  census used to show UK postcodes, French NIRs and an IBAN among its clinical codes.
 - `complydoc[ocr]` installs on Python 3.13. rapidocr-onnxruntime has no release
   for 3.13, and pip stopped with `ResolutionImpossible`. There the extra now
   installs without it, and the RapidOCR engine says why and to use Tesseract.
+
+Thanks to Vedant Rajpurohit (@VedantR3907) for reporting missing text,
+a citation mistaken for a street address, and unmasked identifiers in scanned PDFs.
 
 ## [0.8.9] — 2026-12-17
 

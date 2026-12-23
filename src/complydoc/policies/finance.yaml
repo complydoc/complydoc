@@ -9,6 +9,7 @@ rules:
     severity: low
     categories:
       - iban
+      - bic_swift
       - card_number
       - sort_code
       - bank_account_number
@@ -26,6 +27,7 @@ rules:
       - in_bank_account
       - pk_ntn
       - au_tfn
+      - au_abn
       - br_cpf
       - br_cnpj
       - fr_siren

@@ -120,3 +120,54 @@ def test_the_ocr_extra_does_not_ask_for_rapidocr_on_python_3_13():
             assert requirement.marker is not None
             assert not requirement.marker.evaluate({"python_version": "3.13"})
             assert requirement.marker.evaluate({"python_version": "3.12"})
+
+
+class _FakePipeline:
+    """Answers like RapidOCR: what it reads depends on whether lines are turned."""
+
+    def __init__(self, upright, turned):
+        self.readings = {False: upright, True: turned}
+        self.calls = []
+
+    def __call__(self, array, use_cls=True):
+        self.calls.append(use_cls)
+        return self.readings[use_cls], None
+
+
+def _read_with(monkeypatch, pipeline):
+    from PIL import Image
+
+    from complydoc.ingest.engines import rapidocr
+
+    monkeypatch.setattr(rapidocr, "_pipeline", lambda: pipeline)
+    return rapidocr.RapidOcrEngine().read(Image.new("RGB", (8, 8), "white"))
+
+
+def test_an_upright_page_is_read_without_turning_its_lines(monkeypatch):
+    """The angle classifier turned two upright lines of a scanned complaint, which then
+    read as nothing and were dropped. A good upright reading is kept as it is."""
+    box = [[0, 0], [1, 0], [1, 1], [0, 1]]
+    upright = [
+        [box, "Act and regulation 17(2) of the Regulations.", 0.97],
+        [box, "2. Mrs Holloway says Mr Okafor called her.", 0.95],
+    ]
+    turned = [[box, "2. Mrs Holloway says Mr Okafor called her.", 0.95]]
+    pipeline = _FakePipeline(upright, turned)
+
+    read = _read_with(monkeypatch, pipeline)
+
+    assert "Act and regulation 17(2)" in read.text
+    assert read.boxes == 2
+    assert pipeline.calls == [False]
+
+
+def test_a_page_scanned_upside_down_is_still_read(monkeypatch):
+    box = [[0, 0], [1, 0], [1, 1], [0, 1]]
+    upright = [[box, "pa", 0.41]]
+    turned = [[box, "The tenancy began on 1 May.", 0.96], [box, "Rent was due monthly.", 0.94]]
+    pipeline = _FakePipeline(upright, turned)
+
+    read = _read_with(monkeypatch, pipeline)
+
+    assert read.text == "The tenancy began on 1 May.\nRent was due monthly."
+    assert pipeline.calls == [False, True]

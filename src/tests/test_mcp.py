@@ -481,6 +481,24 @@ def test_a_hidden_passage_is_taken_out_whole_and_through_masks() -> None:
     assert (cleaned, taken) == (f"A {REMOVED} B", 1)
 
 
+def test_remove_passage_does_not_split_masked_names() -> None:
+    from complydoc.mcp.reading import REMOVED, remove_passage
+
+    masked_page = (
+        "•••••• •••••••, •••. INVOICE\n"
+        "NOT OFD\n"
+        "•••••••• •••••• •••••••• Services\n"
+        "••• •••\n"
+        "Regular Invoice\n"
+    )
+    cleaned, taken = remove_passage(masked_page, "NOT OFD")
+    assert taken == 1
+    assert "•••••• •••••••, •••. INVOICE" in cleaned
+    assert "•••••••• •••••• •••••••• Services" in cleaned
+    assert "••• •••" in cleaned
+    assert f"\n{REMOVED}\n" in cleaned
+
+
 def test_a_malformed_request_is_answered_and_the_session_goes_on(
     folder: Path, tmp_path: Path
 ) -> None:

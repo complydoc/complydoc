@@ -919,7 +919,8 @@ def _warn_of_pictures(document: Document, options: IngestOptions) -> None:
     pages = [
         page.number
         for page in document.pages
-        if len(page.text.strip()) >= options.ocr_min_chars
+        if page.text_source == "native"
+        and len(page.text.strip()) >= options.ocr_min_chars
         and not page.picture_text
         and page.area_pt > 0
         and coverage_fraction([b.bbox for b in page.image_blocks], page.width_pt, page.height_pt)
