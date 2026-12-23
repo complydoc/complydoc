@@ -10,6 +10,9 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- Category `bic_swift`, for ISO 9362 BIC / SWIFT codes (eight or eleven uppercase
+  characters, checked against ISO 3166-1 alpha-2 country codes) beside a BIC/SWIFT label.
+  Added to the `finance` policy pack.
 - Categories `au_abn` and `au_medicare`, for Australian invoices and health records. An
   ABN is checked by its mod-89 rule and a Medicare number by its check digit, with or without
   the individual reference number after it (`2123 45670 1/1`). Both are masked beside their

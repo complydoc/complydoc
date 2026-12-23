@@ -9,6 +9,7 @@ rules:
     severity: low
     categories:
       - iban
+      - bic_swift
       - card_number
       - sort_code
       - bank_account_number

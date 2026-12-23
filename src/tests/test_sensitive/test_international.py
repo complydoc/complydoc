@@ -89,6 +89,18 @@ def test_verhoeff_rejects_a_single_digit_change():
         (v.in_gstin, "27AAXFU0939F1Z3", False),
         (v.in_ifsc, "HDFC0001234", True),
         (v.in_ifsc, "HDFC1001234", False),
+        (v.bic_swift, "DEUTDEFF", True),
+        (v.bic_swift, "COBADEFFXXX", True),
+        (v.bic_swift, "BARCGB22", True),
+        (v.bic_swift, "CHASUS33XXX", True),
+        (v.bic_swift, "DEUTZZFF", False),
+        (v.bic_swift, "BARCXX22", False),
+        (v.bic_swift, "COBA99FFXXX", False),
+        (v.bic_swift, "DEUTDEF", False),
+        (v.bic_swift, "DEUTDEFFXX", False),
+        (v.bic_swift, "DEUTDEFFXXXX", False),
+        (v.bic_swift, "deutdeff", False),
+        (v.bic_swift, "1234DEFF", False),
         (v.pk_cnic, "35202-1234567-1", True),
         (v.pk_cnic, "85202-1234567-1", False),
         (v.pk_cnic, "3520-21234567-1", True),
@@ -127,6 +139,11 @@ def test_format_rules(checker, value, expected):
         ("in_pan", "PAN number ABCPE1234F"),
         ("in_gstin", "GSTIN: 27AAPFU0939F1ZV"),
         ("in_ifsc", "IFSC: HDFC0001234"),
+        ("bic_swift", "BIC: COBADEFFXXX"),
+        ("bic_swift", "SWIFT code DEUTDEFF"),
+        ("bic_swift", "SWIFT/BIC: BARCGB22"),
+        ("bic_swift", "BIC/SWIFT: CHASUS33XXX"),
+        ("bic_swift", "BIC code HSBCGB2L"),
         ("in_bank_account", "A/c No. 50100123456789"),
         ("in_bank_account", "Pay to 9988776655443, IFSC ICIC0009999"),
         ("pk_cnic", "Holder 35202-1234567-1"),
@@ -307,6 +324,28 @@ def test_a_pakistani_contract_masks_its_identity_tax_and_travel_numbers():
 )
 def test_numbers_shaped_like_pakistani_identifiers_are_left_alone(text):
     assert not {m.category for m in cd.scan_text(text).matches}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "PRODUCTS delivered on schedule",
+        "CUSTOMER ORDER123 shipped",
+        "DEUTDEFF without any label",
+        "COBADEFFXXX reference code",
+        "BIC: DEUTZZFF invalid country",
+        "SWIFT: BARCXX22XXX invalid country",
+        "BANK DEPOSITS",
+        "BANK CHECKING",
+        "BANK BALANCES AND INTEREST",
+        "MORTGAGE HOLDINGS BRANCHES",
+        "BUSINESS DOCUMENT CUSTOMER",
+        "Sort code 12-34-56 / DEPOSITS",
+        "Routing 021000021 CHECKING",
+    ],
+)
+def test_non_banking_strings_and_invalid_bic_codes_are_left_alone(text):
+    assert "bic_swift" not in {m.category for m in cd.scan_text(text).matches}
 
 
 def test_an_abn_with_a_first_digit_of_zero_is_not_an_abn():
