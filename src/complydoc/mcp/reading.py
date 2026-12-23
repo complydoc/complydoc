@@ -417,11 +417,21 @@ def remove_passage(
         holder.append(end)
         return REMOVED
 
+    has_alnum = any(ch.isalnum() for ch in excerpt)
     holder: list[int] = []
     out: list[str] = []
     position = count = 0
     for match in re.finditer(pattern, text):
         if match.start() < position:
+            continue
+        if (match.start() > 0 and text[match.start() - 1] == MASK) or (
+            match.end() < len(text) and text[match.end()] == MASK
+        ):
+            continue
+        matched = match.group()
+        if has_alnum and not any(ch.isalnum() for ch in matched):
+            continue
+        if not has_alnum and not any(not ch.isspace() and ch != MASK for ch in matched):
             continue
         out.append(text[position : match.start()])
         out.append(taken(match))

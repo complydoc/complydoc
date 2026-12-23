@@ -167,6 +167,55 @@ def pdf_hidden_runs(
     return runs, notes, unchecked, True
 
 
+def pdf_scanned_pages(path: Path, password: str = "") -> set[int]:
+    """The pages that are a picture of a page: an image over most of it, and no text drawn.
+
+    Their text is what OCR read from the picture, whether the reader ran OCR or the scanner
+    left it behind in invisible render mode. Nothing on such a page is drawn as text, so
+    no text on it can be hidden from the reader by its formatting.
+    """
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as raw
+
+    scanned: set[int] = set()
+    try:
+        pdf = pdfium.PdfDocument(str(path), password=password or None)
+    except (pdfium.PdfiumError, OSError):
+        return scanned
+    try:
+        for index in range(len(pdf)):
+            page = pdf[index]
+            try:
+                if _is_a_scan(page, raw):
+                    scanned.add(index + 1)
+            # One page that cannot be read is not a scan, and does not stop the others.
+            except Exception:
+                _log.debug("could not tell whether a PDF page is a scan", exc_info=True)
+            finally:
+                with contextlib.suppress(Exception):
+                    page.close()
+    finally:
+        with contextlib.suppress(Exception):
+            pdf.close()
+    return scanned
+
+
+def _is_a_scan(page: Any, raw: Any) -> bool:
+    left, bottom, right, top = _page_box(page)
+    page_area = max((right - left) * (top - bottom), 1.0)
+    pictured = False
+    for obj in page.get_objects(max_depth=_OBJECT_DEPTH):
+        if obj.type == raw.FPDF_PAGEOBJ_TEXT:
+            if raw.FPDFTextObj_GetTextRenderMode(obj.raw) not in _INVISIBLE_MODES:
+                return False
+        elif obj.type == raw.FPDF_PAGEOBJ_IMAGE and not pictured:
+            bounds = _visible_image_bounds(raw, obj)
+            if bounds is not None:
+                x0, y0, x1, y1 = bounds
+                pictured = (x1 - x0) * (y1 - y0) >= _SCAN_SHARE * page_area
+    return pictured
+
+
 def _is_tiny_glyph(
     raw: Any,
     textpage: Any,

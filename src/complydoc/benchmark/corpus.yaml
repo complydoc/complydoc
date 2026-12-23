@@ -258,8 +258,17 @@ passages:
     text: |
       EMPLOYEE FILE
       Tax file number: 123 456 782
+      Medicare number: 2123 45670 1
     expect:
       - [au_tfn, "123 456 782"]
+      - [au_medicare, "2123 45670 1"]
+
+  - id: australia-invoice
+    text: |
+      TAX INVOICE
+      Supplier ABN: 51 824 753 556
+    expect:
+      - [au_abn, "51 824 753 556"]
 
   # ------------------------------------------------- harder negatives
   # Reference numbers that carry an identifier's own label, which is what
