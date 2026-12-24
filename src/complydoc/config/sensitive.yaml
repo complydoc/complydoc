@@ -634,16 +634,48 @@ categories:
 
   es_dni:
     enabled: true
-    label: Spanish DNI or NIE
+    label: Spanish DNI
     region: ES
     detector: regex
     severity: high
     patterns:
-      - '\b(?-i:[XYZ]?\d{7,8}[-]?[A-HJ-NP-TV-Z])\b'
+      - '\b(?-i:\d{8}[-]?[A-HJ-NP-TV-Z])\b'
     validators: [es_dni]
-    context_terms: ["dni", "nie", "documento nacional"]
+    context_terms: ["dni", "documento nacional"]
     gdpr_note: >
       Direct identifier, validated by the letter derived from the number mod 23.
+
+  es_nie:
+    enabled: true
+    label: Spanish NIE
+    region: ES
+    detector: regex
+    severity: high
+    patterns:
+      - '\b(?-i:[XYZ][- ]?\d{7}[- ]?[A-HJ-NP-TV-Z])\b'
+    validators: [es_nie]
+    context_terms:
+      - "nie"
+      - "número de identidad de extranjero"
+      - "numero de identidad de extranjero"
+      - "foreigner id"
+    gdpr_note: >
+      Direct identifier for foreign residents in Spain, validated by replacing
+      the leading X/Y/Z with 0/1/2 and checking the mod-23 letter.
+
+  es_cif:
+    enabled: true
+    label: Spanish CIF
+    region: ES
+    detector: regex
+    severity: low
+    context_patterns:
+      - '\b(?-i:[ABCDEFGHJNPQRSUVW][- ]?\d{7}[- ]?[0-9A-J])\b'
+    validators: [es_cif]
+    context_terms: ["cif", "nif", "código de identificación fiscal", "codigo de identificacion fiscal"]
+    gdpr_note: >
+      Business tax identifier for Spanish legal entities, validated with the
+      official control digit or letter derived from the entity prefix.
 
   fr_nir:
     enabled: true

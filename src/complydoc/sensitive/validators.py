@@ -355,18 +355,58 @@ def pt_nif(value: str) -> bool:
     return int(digits[8]) == (0 if check >= 10 else check)
 
 
+_ES_DNI_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE"
+_ES_NIE_PREFIX = {"X": "0", "Y": "1", "Z": "2"}
+_ES_CIF_CONTROL_LETTERS = "JABCDEFGHI"
+_ES_CIF_DIGIT_PREFIXES = frozenset("ABEH")
+_ES_CIF_LETTER_PREFIXES = frozenset("NPQRSW")
+_ES_CIF_EITHER_PREFIXES = frozenset("CDFGJUV")
+
+
 def es_dni(value: str) -> bool:
     """Spanish DNI or NIE, letter derived from the number mod 23."""
     cleaned = "".join(value.split()).upper().replace("-", "")
     if len(cleaned) != 9:
         return False
     body, letter = cleaned[:8], cleaned[8]
-    prefix = {"X": "0", "Y": "1", "Z": "2"}
-    if body[0] in prefix:
-        body = prefix[body[0]] + body[1:]
+    if body[0] in _ES_NIE_PREFIX:
+        body = _ES_NIE_PREFIX[body[0]] + body[1:]
     if not body.isdigit() or not letter.isalpha():
         return False
-    return "TRWAGMYFPDXBNJZSQVHLCKE"[int(body) % 23] == letter
+    return _ES_DNI_LETTERS[int(body) % 23] == letter
+
+
+def es_nie(value: str) -> bool:
+    """Spanish NIE: leading X/Y/Z mapped to 0/1/2, seven digits, mod-23 check letter."""
+    cleaned = "".join(value.split()).upper().replace("-", "")
+    if len(cleaned) != 9 or cleaned[0] not in _ES_NIE_PREFIX:
+        return False
+    body, letter = _ES_NIE_PREFIX[cleaned[0]] + cleaned[1:8], cleaned[8]
+    if not body.isdigit() or not letter.isalpha():
+        return False
+    return _ES_DNI_LETTERS[int(body) % 23] == letter
+
+
+def es_cif(value: str) -> bool:
+    """Spanish CIF: entity prefix letter, seven digits, and control digit or letter."""
+    cleaned = "".join(value.split()).upper().replace("-", "")
+    if len(cleaned) != 9:
+        return False
+    prefix, digits, control = cleaned[0], cleaned[1:8], cleaned[8]
+    if not digits.isdigit():
+        return False
+    even_sum = sum(int(digits[i]) for i in (1, 3, 5))
+    odd_sum = sum((p := int(digits[i]) * 2) // 10 + p % 10 for i in (0, 2, 4, 6))
+    check = (10 - (even_sum + odd_sum) % 10) % 10
+    expected_digit = str(check)
+    expected_letter = _ES_CIF_CONTROL_LETTERS[check]
+    if prefix in _ES_CIF_LETTER_PREFIXES:
+        return control == expected_letter
+    if prefix in _ES_CIF_DIGIT_PREFIXES:
+        return control == expected_digit
+    if prefix in _ES_CIF_EITHER_PREFIXES:
+        return control in (expected_digit, expected_letter)
+    return False
 
 
 def ie_pps(value: str) -> bool:
@@ -916,6 +956,8 @@ VALIDATORS: dict[str, Callable[[str], bool]] = {
     "nl_bsn": nl_bsn,
     "pt_nif": pt_nif,
     "es_dni": es_dni,
+    "es_nie": es_nie,
+    "es_cif": es_cif,
     "ie_pps": ie_pps,
     "fr_nir": fr_nir,
     "fr_siren": fr_siren,

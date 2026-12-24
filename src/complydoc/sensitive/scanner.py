@@ -58,6 +58,8 @@ _EXCLUSIVE_GROUP = frozenset(
         "pt_niss",
         "pt_civil_id",
         "pt_phone",
+        "es_nie",
+        "es_cif",
         "de_steuer_id",
         "be_national_number",
         "pl_pesel",
