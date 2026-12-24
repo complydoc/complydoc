@@ -14,7 +14,7 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   numbers. An NIE is checked with the X/Y/Z-to-0/1/2 mod-23 letter and is separate from
   `es_dni` (narrowed to 8-digit DNIs). A CIF is checked by its entity prefix and control
   digit or letter, and is reported only beside a label such as "CIF" or "NIF". `es_nie` is
-  in the `hr` policy pack and `es_cif` in `finance`.
+  in the `hr` and `legal` policy packs and `es_cif` in `finance`.
 - Categories `fr_siren` and `fr_siret`, for French business and establishment numbers.
   A 9-digit SIREN is checked by Luhn beside a `SIREN` or `RCS` label; a 14-digit SIRET is
   checked by its SIREN prefix and Luhn (or digit sum mod 5 for La Poste secondary
