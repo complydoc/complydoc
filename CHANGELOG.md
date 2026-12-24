@@ -10,6 +10,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- Categories `fr_siren` and `fr_siret`, for French business and establishment numbers.
+  A 9-digit SIREN is checked by Luhn beside a `SIREN` or `RCS` label; a 14-digit SIRET is
+  checked by its SIREN prefix and Luhn (or digit sum mod 5 for La Poste secondary
+  establishments) beside a `SIRET` or `RCS` label, and suppresses a duplicate SIREN match on
+  its prefix. Both are in the `finance` policy pack.
 - Category `bic_swift`, for ISO 9362 BIC / SWIFT codes (eight or eleven uppercase
   characters, checked against ISO 3166-1 alpha-2 country codes) beside a BIC/SWIFT label.
   Added to the `finance` policy pack.

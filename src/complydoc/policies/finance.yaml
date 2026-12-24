@@ -30,6 +30,8 @@ rules:
       - au_abn
       - br_cpf
       - br_cnpj
+      - fr_siren
+      - fr_siret
   # Hidden payment instructions. A low-severity turn of phrase on a visible
   # letter is left alone; hidden text starts at medium.
   no_hidden:

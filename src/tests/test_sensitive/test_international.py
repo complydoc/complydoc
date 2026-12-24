@@ -30,6 +30,11 @@ VALID = [
     (v.br_cnpj, "11.222.333/0001-81"),
     (v.ca_sin, "130 692 544"),
     (v.au_tfn, "123 456 782"),
+    (v.fr_siren, "732 829 320"),
+    (v.fr_siren, "732829320"),
+    (v.fr_siret, "732 829 320 00074"),
+    (v.fr_siret, "73282932000074"),
+    (v.fr_siret, "356 000 000 00048"),
     (v.au_abn, "51 824 753 556"),
 ]
 
@@ -107,6 +112,13 @@ def test_verhoeff_rejects_a_single_digit_change():
         (v.pk_cnic, "35202-123456-1", False),
         (v.se_personnummer, "811268-9874", False),
         (v.br_cpf, "111.111.111-11", False),
+        (v.fr_siren, "000000000", False),
+        (v.fr_siren, "732829321", False),
+        (v.fr_siret, "73282932000075", False),
+        (v.fr_siret, "35600000000010", True),  # La Poste secondary: digit sum 15 % 5 == 0
+        (v.fr_siret, "35600000000011", False),  # La Poste secondary: digit sum 16 % 5 != 0
+        (v.fr_siret, "35600000000049", False),  # La Poste head office invalid Luhn
+        (v.fr_siret, "73282932100074", False),  # Invalid SIREN prefix
     ],
 )
 def test_format_rules(checker, value, expected):
@@ -153,6 +165,13 @@ def test_format_rules(checker, value, expected):
         ("street_address", "House No. 12, Street 5, Gulberg III, Lahore 54660, Pakistan"),
         ("ca_sin", "Social insurance number 130 692 544"),
         ("au_tfn", "Tax file number: 123 456 782"),
+        ("fr_siren", "SIREN: 732 829 320"),
+        ("fr_siren", "SIREN 732829320"),
+        ("fr_siren", "RCS Paris B 732 829 320"),
+        ("fr_siret", "SIRET: 732 829 320 00074"),
+        ("fr_siret", "SIRET 73282932000074"),
+        ("fr_siret", "SIRET: 356 000 000 00010"),
+        ("fr_siret", "RCS Paris 732 829 320 00074"),
         ("au_abn", "ABN 51 824 753 556"),
         ("au_abn", "Australian Business Number: 51824753556"),
         ("au_medicare", "Medicare number: 2123 45670 1"),
@@ -176,6 +195,8 @@ def test_each_identifier_is_found_in_text(category, text):
         "Invoice total 12345 units.",
         "Reference 046 454 286 for the delivery.",
         "Room 2341 2341 2346 is booked.",
+        "Order 732 829 320 processed.",
+        "Batch 73282932000074 completed.",
         "Order 51 824 753 556 shipped.",
         "Room 2123 45670 1 is booked.",
     ],
@@ -191,6 +212,8 @@ def test_bare_numbers_without_a_label_are_not_reported(text):
         "au_medicare",
         "in_aadhaar",
         "us_zip_code",
+        "fr_siren",
+        "fr_siret",
     }
 
 
@@ -324,6 +347,14 @@ def test_a_pakistani_contract_masks_its_identity_tax_and_travel_numbers():
 )
 def test_numbers_shaped_like_pakistani_identifiers_are_left_alone(text):
     assert not {m.category for m in cd.scan_text(text).matches}
+
+
+def test_french_siret_does_not_also_emit_siren_and_rejects_bad_checksum():
+    siret_found = {m.category for m in cd.scan_text("SIRET: 732 829 320 00074").matches}
+    assert "fr_siret" in siret_found
+    assert "fr_siren" not in siret_found
+    assert "fr_siren" not in {m.category for m in cd.scan_text("SIREN: 732 829 321").matches}
+    assert "fr_siret" not in {m.category for m in cd.scan_text("SIRET: 732 829 320 00075").matches}
 
 
 @pytest.mark.parametrize(

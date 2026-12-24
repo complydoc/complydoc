@@ -659,6 +659,35 @@ categories:
       Direct identifier encoding sex, birth date and birthplace, validated with
       its mod-97 key. Treated as especially sensitive in France.
 
+  fr_siren:
+    enabled: true
+    label: French SIREN number
+    region: FR
+    detector: regex
+    severity: low
+    context_patterns:
+      - '\b\d{3}[ ]?\d{3}[ ]?\d{3}\b'
+    validators: [fr_siren]
+    context_terms: ["siren", "rcs"]
+    gdpr_note: >
+      French business identifier (9 digits), validated with the Luhn checksum.
+      Personal data when the business is a sole trader.
+
+  fr_siret:
+    enabled: true
+    label: French SIRET number
+    region: FR
+    detector: regex
+    severity: low
+    context_patterns:
+      - '\b\d{3}[ ]?\d{3}[ ]?\d{3}[ ]?\d{5}\b'
+    validators: [fr_siret]
+    context_terms: ["siret", "rcs"]
+    gdpr_note: >
+      French establishment identifier (14 digits: SIREN and NIC), validated with
+      the Luhn checksum (and the mod-5 rule for La Poste secondary establishments).
+      Personal data when the business is a sole trader.
+
   de_steuer_id:
     enabled: true
     label: German tax identification number

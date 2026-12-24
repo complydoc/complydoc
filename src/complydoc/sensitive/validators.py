@@ -402,6 +402,27 @@ def fr_nir(value: str) -> bool:
     return int(check) == 97 - (int(body) % 97)
 
 
+def fr_siren(value: str) -> bool:
+    """French SIREN company number: nine digits with a Luhn check digit."""
+    digits = _digits(value)
+    return len(digits) == 9 and digits != "0" * 9 and _luhn_valid(digits)
+
+
+def fr_siret(value: str) -> bool:
+    """French SIRET establishment number: 9-digit SIREN and 5-digit NIC.
+
+    Standard SIRET numbers pass Luhn across all 14 digits. Secondary
+    establishments of La Poste (SIREN 356000000, except head office
+    35600000000048) instead require the digit sum to be divisible by 5.
+    """
+    digits = _digits(value)
+    if len(digits) != 14 or not fr_siren(digits[:9]):
+        return False
+    if digits.startswith("356000000") and digits != "35600000000048":
+        return sum(int(d) for d in digits) % 5 == 0
+    return _luhn_valid(digits)
+
+
 def de_steuer_id(value: str) -> bool:
     """German tax identification number: eleven digits, ISO 7064 check digit."""
     digits = _digits(value)
@@ -897,6 +918,8 @@ VALIDATORS: dict[str, Callable[[str], bool]] = {
     "es_dni": es_dni,
     "ie_pps": ie_pps,
     "fr_nir": fr_nir,
+    "fr_siren": fr_siren,
+    "fr_siret": fr_siret,
     "de_steuer_id": de_steuer_id,
     "eu_vat": eu_vat,
     "card_grouping": card_grouping,
