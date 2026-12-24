@@ -2,7 +2,7 @@
   "mcpServers": {
     "complydoc": {
       "command": "uvx",
-      "args": ["--from", "complydoc[ocr]==0.8.9", "complydoc", "mcp"]
+      "args": ["--from", "complydoc[ocr]==0.8.10", "complydoc", "mcp"]
     }
   }
 }
