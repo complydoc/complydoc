@@ -43,6 +43,7 @@ __all__ = [
     "markitdown",
     "opendataloader_pdf",
     "pymupdf4llm",
+    "readanydoc",
     "unstructured",
 ]
 
@@ -254,6 +255,35 @@ def kreuzberg(**options: Any) -> LoaderSpec:
         factory=factory,
         tags=("Kreuzberg",),
         formats=extensions(("pdf", "docx", "xlsx", "pptx", "html", "image")),
+    )
+
+
+def readanydoc(
+    *, split: Literal["page", "block", "document"] = "page", **options: Any
+) -> LoaderSpec:
+    """ReadAnyDoc through `langchain-readanydoc`.
+
+    ReadAnyDoc runs on this machine, but a vision model reads each page: Claude on your own
+    `ANTHROPIC_API_KEY` by default, so pages leave the machine and it needs
+    `allow_network=True`. `split="page"` returns one Markdown document per page, numbered
+    from 1 as `page_number`, `"block"` one per block and `"document"` one per file.
+    `options` are passed to `readanydoc.parse`.
+
+    ReadAnyDoc 0.4.13 requires Python 3.12 or 3.13. The provider can receive
+    unmasked pages. Check the first document's `warnings` metadata for fallbacks.
+    """
+
+    def factory(path: str) -> _WithSource:
+        module = _require("langchain_readanydoc", "langchain-readanydoc")
+        loader = module.ReadAnyDocLoader(path, split=split, **options)
+        return _WithSource(lambda: _numbered_from_one(loader.load()), path)
+
+    return LoaderSpec(
+        name="readanydoc",
+        factory=factory,
+        tags=("LangChain", "ReadAnyDoc"),
+        network=True,
+        formats=extensions(("pdf", "docx", "xlsx", "pptx", "image")),
     )
 
 

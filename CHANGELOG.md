@@ -10,6 +10,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Added
 
+- `cd.parsers.readanydoc()`, a parser preset for ReadAnyDoc. A vision model reads each page,
+  so it needs `allow_network=True`.
 - Categories `es_nie` and `es_cif`, for Spanish foreign-resident IDs and company tax
   numbers. An NIE is checked with the X/Y/Z-to-0/1/2 mod-23 letter and is separate from
   `es_dni` (narrowed to 8-digit DNIs). A CIF is checked by its entity prefix and control
