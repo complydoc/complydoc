@@ -8,6 +8,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.11] - 2026-12-26
+
 ### Added
 
 - `cd.parsers.readanydoc()`, a parser preset for ReadAnyDoc. A vision model reads each page,
