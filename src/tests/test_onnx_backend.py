@@ -123,14 +123,17 @@ def test_token_classifier_onnx_bioes_reader(
 ) -> None:
     monkeypatch.delenv("COMPLYDOC_MODEL_BACKEND", raising=False)
     folder = _make_onnx_folder(tmp_path)
+    # The PyTorch reader does not apply this, so the ONNX reader must not either: with it, the
+    # score below would fall under the 0.9 that names and organisations are kept at.
+    (folder / "veil_card.json").write_text(json.dumps({"temperature": 1.65}), encoding="utf-8")
 
     class _FakeSession:
         def run(self, _out: object, feeds: dict[str, np.ndarray]) -> list[np.ndarray]:
             b, t = feeds["input_ids"].shape
             logits = np.full((b, t, 5), -5.0, dtype=np.float32)
             logits[:, :, 0] = 0.0
-            logits[:, 1, 1] = 5.0
-            logits[:, 2, 3] = 5.0
+            logits[:, 1, 1] = 3.0
+            logits[:, 2, 3] = 3.0
             return [logits]
 
     monkeypatch.setattr(

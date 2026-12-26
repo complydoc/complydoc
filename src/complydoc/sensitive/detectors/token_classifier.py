@@ -420,12 +420,6 @@ class _OnnxBioesReader:
         limit = cfg.get("max_position_embeddings", 512)
         self.max_length = limit if isinstance(limit, int) and limit <= 8192 else 512
         self._tokenizer.enable_truncation(max_length=self.max_length)
-        card = folder / "veil_card.json"
-        self._temperature = (
-            float(json.loads(card.read_text(encoding="utf-8")).get("temperature", 1.0))
-            if card.is_file()
-            else 1.0
-        )
 
     def __call__(
         self, windows: Sequence[str], batch_size: int = _BATCH
@@ -450,7 +444,10 @@ class _OnnxBioesReader:
                 ids[row_i, :n] = enc.ids
                 mask[row_i, :n] = 1
             logits = run_onnx(self._sess, self._input_names, ids, mask)
-            logprobs = log_softmax_np(logits / self._temperature).tolist()
+            # Not divided by the calibration temperature in veil_card.json: the PyTorch reader
+            # does not, and each category's `min_confidence` is set against its scores. Doing it
+            # here alone dropped names from the ONNX build that the PyTorch one masked.
+            logprobs = log_softmax_np(logits).tolist()
             for orig_i, text, rows, enc in zip(idxs, batch, logprobs, encs, strict=True):
                 spans = enc.offsets
                 real = [i for i, (s, e) in enumerate(spans) if s < e]
