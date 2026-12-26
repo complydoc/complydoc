@@ -106,6 +106,7 @@ def test_parser_cost_comes_from_pricing(folder):
         (lambda: parsers.markitdown(), "markitdown", "pip install markitdown"),
         (lambda: parsers.kreuzberg(), "kreuzberg", "kreuzberg"),
         (lambda: parsers.pymupdf4llm(), "pymupdf4llm", "pip install pymupdf4llm"),
+        (lambda: parsers.readanydoc(), "langchain_readanydoc", "langchain-readanydoc"),
     ],
 )
 def test_a_missing_library_says_what_to_install(monkeypatch, preset, module, package):
@@ -148,6 +149,8 @@ def test_presets_declare_network_and_price():
             ".bmp",
         ),
     )
+    readanydoc = parsers.readanydoc()
+    assert (readanydoc.network, readanydoc.price_key) == (True, None)
     assert parsers.unstructured().price_key is None
     assert parsers.unstructured(api=True).network
     assert parsers.llamaparse(tier="agentic").price_key == "llamaparse_agentic"
@@ -370,3 +373,28 @@ def test_pymupdf4llm_can_return_one_document_per_file(monkeypatch, folder):
     assert parsers.pymupdf4llm(page_chunks=False).factory(pdf).load() == [
         {"page_content": "# Terms", "metadata": {"source": pdf}}
     ]
+
+
+def test_readanydoc_pages_count_from_one_and_options_reach_the_loader(monkeypatch, folder):
+    from complydoc.loaders.inspection import _counted_from_zero, _page_of, document_content
+
+    created: list[dict[str, object]] = []
+
+    class FakeLoader:
+        """A three-page PDF whose last page is empty: ReadAnyDoc returns pages 1 and 2."""
+
+        def __init__(self, file_path: str, **options: object) -> None:
+            created.append({"file_path": file_path, **options})
+
+        def load(self) -> list[Document]:
+            return [Document("First page.", {"page": 1}), Document("Second page.", {"page": 2})]
+
+    monkeypatch.setitem(
+        sys.modules, "langchain_readanydoc", types.SimpleNamespace(ReadAnyDocLoader=FakeLoader)
+    )
+    pdf = folder / "a.pdf"
+    documents = parsers.readanydoc(mode="model-only").factory(str(pdf)).load()
+    placed = [_page_of(document_content(d)[1]) for d in _counted_from_zero(documents, pdf)]
+    assert placed == [1, 2]
+    assert [d.metadata["source"] for d in documents] == [str(pdf)] * 2
+    assert created == [{"file_path": str(pdf), "split": "page", "mode": "model-only"}]
