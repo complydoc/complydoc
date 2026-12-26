@@ -398,3 +398,12 @@ def test_readanydoc_pages_count_from_one_and_options_reach_the_loader(monkeypatc
     assert placed == [1, 2]
     assert [d.metadata["source"] for d in documents] == [str(pdf)] * 2
     assert created == [{"file_path": str(pdf), "split": "page", "mode": "model-only"}]
+
+
+def test_readanydoc_requires_consent_before_import(monkeypatch, folder):
+    def forbidden(*args):
+        pytest.fail("ReadAnyDoc was imported without network consent")
+
+    monkeypatch.setattr(parsers, "_require", forbidden)
+    with pytest.raises(ValueError, match="allow_network=True"):
+        cd.compare_loaders({"local": faithful, "remote": parsers.readanydoc()}, paths=folder)

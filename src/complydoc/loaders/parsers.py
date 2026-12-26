@@ -269,8 +269,8 @@ def readanydoc(
     from 1 as `page_number`, `"block"` one per block and `"document"` one per file.
     `options` are passed to `readanydoc.parse`.
 
-    Without a key it returns a PDF's own text layer and says so in the first document's
-    `warnings` metadata.
+    ReadAnyDoc 0.4.13 requires Python 3.12 or 3.13. The provider can receive
+    unmasked pages. Check the first document's `warnings` metadata for fallbacks.
     """
 
     def factory(path: str) -> _WithSource:

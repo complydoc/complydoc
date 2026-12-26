@@ -157,7 +157,7 @@ Results are in `report.loader_comparison.facts`, each loader's count in
 | `parsers.markitdown()` | `markitdown` | no | none |
 | `parsers.opendataloader_pdf()` | `langchain-opendataloader-pdf` (Java 11+ on PATH) | no | none |
 | `parsers.pymupdf4llm(page_chunks=True)` | `pymupdf4llm` | no | none |
-| `parsers.readanydoc(split="page")` | `langchain-readanydoc` | pages go to the model you set, Claude by default | none |
+| `parsers.readanydoc(split="page")` | `langchain-readanydoc` (Python 3.12 or 3.13) | requires `allow_network=True`. Original pages can reach the model provider (Claude by default) before masking | none |
 | `parsers.unstructured(api=False)` | `langchain-unstructured` | when `api=True` | `unstructured_api` |
 | `parsers.llamaparse(tier="cost_effective")` | `llama-parse` | yes | `llamaparse_<tier>` |
 | `parsers.azure_document_intelligence(endpoint=..., api_key=...)` | `azure-ai-documentintelligence` | yes | `azure_read`, `azure_layout` |
