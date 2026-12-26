@@ -61,6 +61,48 @@ def test_windows_are_cut_at_line_boundaries():
         assert text.endswith("\n")
 
 
+def test_a_paragraph_without_line_breaks_is_read_twice_around_the_cut():
+    """A name on the cut was half in each window, and part of it stayed on the page."""
+    lead = "word " * 238
+    page = lead + "Maria Santos" + " word" * 600
+    assert lead.index("word") == 0 and len(lead) < 1200 < len(lead) + len("Maria Santos")
+
+    pieces = _windows(page)
+
+    assert any("Maria Santos" in text for _, text in pieces), "whole in one window"
+    covered = 0
+    for offset, text in pieces:
+        assert page[offset : offset + len(text)] == text, "an offset that slipped"
+        assert offset <= covered, "text that no window reads"
+        assert offset == 0 or page[offset - 1] == " ", "a window starting inside a word"
+        covered = offset + len(text)
+    assert covered == len(page)
+
+
+def test_a_paragraph_without_spaces_is_still_read_to_its_end():
+    page = "x" * 3000
+    pieces = _windows(page)
+    assert pieces[-1][0] + len(pieces[-1][1]) == len(page)
+    assert all(len(text) <= 1200 for _, text in pieces)
+
+
+def test_what_two_windows_both_saw_is_one_entity(served):
+    """The window that saw only the start of a name, and the one that saw it whole."""
+    page = "word " * 238 + "Maria Santos" + " word" * 600
+    at = page.index("Maria Santos")
+
+    def read(model_name, windows):
+        found = []
+        for window in windows:
+            seen = window.find("Maria")
+            found.append([] if seen < 0 else [("PERSON", seen, min(seen + 12, len(window)), 0.95)])
+        return found
+
+    token_classifier.use_server(read)
+
+    assert token_classifier.page_entities("any", page) == [("PERSON", at, at + 12, 0.95)]
+
+
 def test_this_detector_is_what_the_shipped_configuration_prefers(config):
     """Veil Mini, then spaCy, so a plain install still finds names."""
     assert configured_models(config.sensitive) == ["veil-mini"]

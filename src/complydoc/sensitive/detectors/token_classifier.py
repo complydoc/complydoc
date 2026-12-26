@@ -70,7 +70,10 @@ __all__ = [
 ]
 
 _WINDOW_CHARS = 1200
-"""Characters read at a time. Comfortably inside the usual 512-token ceiling."""
+"""Characters read at a time. Usually inside the 512-token ceiling; see `_read_whole`."""
+
+_OVERLAP_CHARS = 200
+"""Characters read twice where a window has no line break to end on. Longer than a name."""
 
 _BATCH = 16
 """Windows the model reads at once. Measured on MPS: fewer kernel launches and syncs than 8."""
@@ -704,16 +707,38 @@ def _read_pages(model_name: str, texts: Sequence[str]) -> None:
     """Read every window of these pages in one request, and remember each page's entities."""
     pages = [t for t in dict.fromkeys(texts) if (model_name, t) not in _entities_by_page]
     windows: list[tuple[int, int, str]] = []
+    overlapped: set[int] = set()
     for index, text in enumerate(pages):
-        windows.extend((index, offset, piece) for offset, piece in _windows(text) if piece.strip())
+        read_to = 0
+        for offset, piece in _windows(text):
+            if offset < read_to:
+                overlapped.add(index)
+            read_to = offset + len(piece)
+            if piece.strip():
+                windows.append((index, offset, piece))
     read = _read(model_name, [piece for _index, _offset, piece in windows])
     found: list[list[Entity]] = [[] for _ in pages]
     for (index, offset, _piece), entities in zip(windows, read, strict=True):
         found[index].extend(
             (label, offset + start, offset + end, score) for label, start, end, score in entities
         )
-    for text, entities in zip(pages, found, strict=True):
-        _remember((model_name, text), entities)
+    for index, (text, entities) in enumerate(zip(pages, found, strict=True)):
+        _remember((model_name, text), _joined(entities) if index in overlapped else entities)
+
+
+def _joined(entities: Sequence[Entity]) -> list[Entity]:
+    """Keep once what two windows both saw: overlapping entities of one label, as one."""
+    joined: list[Entity] = []
+    last: dict[str, int] = {}
+    for label, start, end, score in sorted(entities, key=lambda e: (e[1], -e[2])):
+        at = last.get(label)
+        if at is not None and start < joined[at][2]:
+            _, first, stop, best = joined[at]
+            joined[at] = (label, first, max(stop, end), max(best, score))
+        else:
+            last[label] = len(joined)
+            joined.append((label, start, end, score))
+    return joined
 
 
 def page_entities(model_name: str, text: str) -> list[Entity]:
@@ -741,7 +766,9 @@ def _windows(text: str) -> list[tuple[int, str]]:
     """The page in pieces small enough to read, as (offset, piece).
 
     Cut at line boundaries: an entity split across two windows would be lost,
-    and one split across a line break is dropped anyway.
+    and one split across a line break is dropped anyway. A paragraph longer than
+    a window has no line break to cut at, so it is cut between words and the next
+    window starts before the cut: a name on the cut is whole in one of the two.
     """
     if len(text) <= _WINDOW_CHARS:
         return [(0, text)]
@@ -749,12 +776,21 @@ def _windows(text: str) -> list[tuple[int, str]]:
     start = 0
     while start < len(text):
         end = min(start + _WINDOW_CHARS, len(text))
+        following = end
         if end < len(text):
             cut = text.rfind("\n", start, end)
             if cut > start:
-                end = cut + 1
+                end = following = cut + 1
+            else:
+                space = text.rfind(" ", end - _OVERLAP_CHARS, end)
+                if space >= 0:
+                    end = space + 1
+                following = end - _OVERLAP_CHARS
+                space = text.find(" ", following, end - 1)
+                if space >= 0:
+                    following = space + 1
         pieces.append((start, text[start:end]))
-        start = end
+        start = following
     return pieces
 
 

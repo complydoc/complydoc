@@ -35,6 +35,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Fixed
 
+- Veil Mini masks a whole name in a long paragraph. A paragraph over 1,200 characters was
+  cut mid-sentence, and a name on the cut stayed partly or fully visible.
 - Veil Mini reads a whole page of figures. A stretch that came to more than 512 tokens, as
   tables and invoices do, was cut there, and names after the cut were not masked.
 - Parallel audits respect a disabled instruction model and fall back to patterns when
