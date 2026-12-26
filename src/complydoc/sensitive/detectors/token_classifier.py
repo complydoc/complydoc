@@ -41,7 +41,7 @@ import json
 import math
 import os
 import threading
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from collections.abc import Sequence
 from functools import lru_cache
 from multiprocessing import parent_process
@@ -419,7 +419,7 @@ class _OnnxBioesReader:
         cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
         limit = cfg.get("max_position_embeddings", 512)
         self.max_length = limit if isinstance(limit, int) and limit <= 8192 else 512
-        self._tokenizer.enable_truncation(max_length=self.max_length)
+        _read_whole(self._tokenizer, self.max_length)
 
     def __call__(
         self, windows: Sequence[str], batch_size: int = _BATCH
@@ -436,6 +436,8 @@ class _OnnxBioesReader:
             idxs = order[first : first + batch_size]
             batch = [windows[i] for i in idxs]
             encs = self._tokenizer.encode_batch(batch, add_special_tokens=True)
+            pieces = _pieces(idxs, batch, encs)
+            encs = [enc for _, _, enc in pieces]
             longest = max(len(e.ids) for e in encs)
             ids = np.full((len(encs), longest), self._pad_id, dtype=np.int64)
             mask = np.zeros((len(encs), longest), dtype=np.int64)
@@ -448,15 +450,16 @@ class _OnnxBioesReader:
             # does not, and each category's `min_confidence` is set against its scores. Doing it
             # here alone dropped names from the ONNX build that the PyTorch one masked.
             logprobs = log_softmax_np(logits).tolist()
-            for orig_i, text, rows, enc in zip(idxs, batch, logprobs, encs, strict=True):
+            for (orig_i, text, enc), rows in zip(pieces, logprobs, strict=True):
                 spans = enc.offsets
                 real = [i for i, (s, e) in enumerate(spans) if s < e]
-                found[orig_i] = _bioes_entities(
+                found[orig_i] += _bioes_entities(
                     text,
                     [rows[i] for i in real],
                     [(int(spans[i][0]), int(spans[i][1])) for i in real],
                     self.tags,
                 )
+            _merge_split(found, pieces)
         return found
 
 
@@ -483,6 +486,42 @@ def _try_fast_tokenizer(folder: Path) -> tuple[Any, int] | None:
         return None
 
 
+def _read_whole(tokenizer: Any, max_length: int) -> None:
+    """Have the tokenizer cut a long window into overlapping pieces instead of dropping its end.
+
+    A window is measured in characters and a model's limit in tokens: a page of figures
+    goes past 512 tokens well before 1,200 characters.
+    """
+    tokenizer.enable_truncation(max_length=max_length, stride=min(64, max_length // 4))
+
+
+def _pieces(
+    indexes: Sequence[int], windows: Sequence[str], encodings: Sequence[Any]
+) -> list[tuple[int, str, Any]]:
+    """(window number, window, encoding) for every piece of every window, overflow included."""
+    return [
+        (index, window, piece)
+        for index, window, encoding in zip(indexes, windows, encodings, strict=True)
+        for piece in (encoding, *encoding.overflowing)
+    ]
+
+
+def _merge_split(found: list[list[dict[str, Any]]], pieces: Sequence[tuple[int, str, Any]]) -> None:
+    """Keep once what two pieces of a split window both saw."""
+    for index, count in Counter(index for index, _, _ in pieces).items():
+        if count == 1:
+            continue
+        merged: list[dict[str, Any]] = []
+        for entity in sorted(found[index], key=lambda e: (e["start"], -e["end"])):
+            same = [m for m in merged if m["entity_group"] == entity["entity_group"]]
+            if same and entity["start"] < same[-1]["end"]:
+                same[-1]["end"] = max(same[-1]["end"], entity["end"])
+                same[-1]["score"] = max(same[-1]["score"], entity["score"])
+            else:
+                merged.append(dict(entity))
+        found[index] = merged
+
+
 class _BioesReader:
     """Reads windows with a BIOES model, called as the pipeline is called."""
 
@@ -507,7 +546,7 @@ class _BioesReader:
             limit = getattr(self.tokenizer, "model_max_length", 512)
             self.max_length = limit if isinstance(limit, int) and limit <= 8192 else 512
         if self._fast_tok is not None:
-            self._fast_tok.enable_truncation(max_length=self.max_length)
+            _read_whole(self._fast_tok, self.max_length)
 
     @classmethod
     def from_hf(cls, model: Any, tokenizer: Any, device: Any, tags: Sequence[str]) -> _BioesReader:
@@ -543,6 +582,8 @@ class _BioesReader:
             batch = [windows[i] for i in idxs]
             if self._fast_tok is not None:
                 encs = self._fast_tok.encode_batch(batch, add_special_tokens=True)
+                pieces = _pieces(idxs, batch, encs)
+                encs = [enc for _, _, enc in pieces]
                 longest = max(len(e.ids) for e in encs)
                 input_ids = torch.tensor(
                     [e.ids + [self._pad_id] * (longest - len(e.ids)) for e in encs],
@@ -557,15 +598,16 @@ class _BioesReader:
                 with torch.inference_mode():
                     logits = self.model(input_ids=input_ids, attention_mask=attn_mask).logits
                 logprobs = torch.log_softmax(logits.float(), dim=-1).cpu().tolist()
-                for orig_i, text, rows, enc in zip(idxs, batch, logprobs, encs, strict=True):
+                for (orig_i, text, enc), rows in zip(pieces, logprobs, strict=True):
                     spans = enc.offsets
                     real = [i for i, (s, e) in enumerate(spans) if s < e]
-                    found[orig_i] = _bioes_entities(
+                    found[orig_i] += _bioes_entities(
                         text,
                         [rows[i] for i in real],
                         [(int(spans[i][0]), int(spans[i][1])) for i in real],
                         self.tags,
                     )
+                _merge_split(found, pieces)
                 continue
             encoded = self.tokenizer(
                 batch,

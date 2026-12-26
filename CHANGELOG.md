@@ -35,6 +35,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Fixed
 
+- Veil Mini reads a whole page of figures. A stretch that came to more than 512 tokens, as
+  tables and invoices do, was cut there, and names after the cut were not masked.
 - Parallel audits respect a disabled instruction model and fall back to patterns when
   its runtime is unavailable. Progress stays visible in terminals without cursor control,
   and long installation paths no longer truncate model names at the default width.
