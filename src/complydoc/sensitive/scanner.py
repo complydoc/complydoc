@@ -50,6 +50,7 @@ _EXCLUSIVE_GROUP = frozenset(
         "utr",
         "international_phone",
         "us_phone",
+        "in_mobile",
         "us_ssn",
         "us_ein",
         "us_routing_number",
@@ -218,7 +219,7 @@ _IN_PAN_LABEL = re.compile(
     r"(?i)\bpan\b(?:[ \t]*(?:no|number|#)\.?)?[ \t]*[:#-]?[ \t]*"
     r"(?-i:[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z])\b"
 )
-_PHONES = frozenset({"phone_number", "international_phone", "us_phone", "pt_phone"})
+_PHONES = frozenset({"phone_number", "international_phone", "us_phone", "in_mobile", "pt_phone"})
 
 
 def _another_fields_value(text: str, start: int, end: int, category_id: str) -> bool:
