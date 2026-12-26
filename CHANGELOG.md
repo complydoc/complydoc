@@ -29,6 +29,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   label: `ABN`, `Australian Business Number` or `Medicare`. The ABN is in the `finance`
   policy pack.
 
+### Fixed
+
+- A fresh install of `complydoc[onnx]` now selects `tokenizers` below 1.0. Veil Mini
+  and Veil Instructions need the older padding, truncation and batch encoding API.
+
 ## [0.8.10] - 2026-12-21
 
 ### Added
