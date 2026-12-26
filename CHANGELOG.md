@@ -35,6 +35,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Fixed
 
+- Parallel audits respect a disabled instruction model and fall back to patterns when
+  its runtime is unavailable. Progress stays visible in terminals without cursor control,
+  and long installation paths no longer truncate model names at the default width.
+- Overlapping findings respect `never_reveal` in reports and numbered requests. A mask
+  must be one Unicode code point so later values stay aligned with the original text.
 - A fresh install of `complydoc[onnx]` now selects `tokenizers` below 1.0. Veil Mini
   and Veil Instructions need the older padding, truncation and batch encoding API.
 

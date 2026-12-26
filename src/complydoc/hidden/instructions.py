@@ -29,6 +29,7 @@ __all__ = [
     "register_instruction_classifier",
     "registered_classifier",
     "resolve_classifier",
+    "uses_default_classifier",
 ]
 
 Classifier = Callable[[str], float]
@@ -81,6 +82,11 @@ def register_instruction_classifier(classifier: Classifier | None) -> None:
     global _classifier, _chosen
     _classifier = classifier
     _chosen = True
+
+
+def uses_default_classifier() -> bool:
+    """Whether a downloaded model may be used, without trying to load it."""
+    return not _chosen
 
 
 def registered_classifier() -> Classifier | None:

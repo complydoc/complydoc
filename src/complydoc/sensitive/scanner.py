@@ -522,10 +522,19 @@ def _matches(
     reveal: bool,
 ) -> list[SensitiveMatch]:
     matches: list[SensitiveMatch] = []
+    # A second detector may label part of a protected value as an ordinary email.
+    protected = (
+        [c.finding for c in candidates if c.category_id in config.masking.never_reveal]
+        if reveal
+        else []
+    )
     for candidate in candidates:
         finding = candidate.finding
         value = text[finding.start : finding.end]
-        masked, revealed = render(value, candidate.category_id, config.masking, reveal)
+        show = reveal and not any(
+            finding.start < other.end and other.start < finding.end for other in protected
+        )
+        masked, revealed = render(value, candidate.category_id, config.masking, show)
         line, column = _locate(starts, finding.start)
         matches.append(
             SensitiveMatch(
