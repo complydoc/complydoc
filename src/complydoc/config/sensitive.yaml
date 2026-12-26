@@ -1017,6 +1017,19 @@ categories:
       Company registration number, validated with its two check digits. Business
       identifier.
 
+  in_mobile:
+    enabled: true
+    label: Indian mobile number
+    region: IN
+    detector: regex
+    severity: medium
+    patterns:
+      - '\b(?P<label>(?:mobile|mob|phone|cell)(?:[ ]*(?:number|no))?\.?)[ ]*[:.-]?[ ]*(?P<value>[6-9][0-9]{4}[ -]?[0-9]{5})\b'
+    context_terms: ["mobile", "mob", "phone", "cell"]
+    gdpr_note: >
+      Domestic ten-digit mobile numbers need a phone label to distinguish them from
+      order references. Numbers with +91 are covered by international_phone.
+
   in_aadhaar:
     enabled: true
     label: Indian Aadhaar number

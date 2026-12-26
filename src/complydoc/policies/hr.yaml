@@ -16,6 +16,7 @@ rules:
       - phone_number
       - international_phone
       - us_phone
+      - in_mobile
       - pt_phone
       - ni_number
       - us_ssn
