@@ -220,7 +220,8 @@ def download_model(
 
     if name is None:
         table = Table(box=None, pad_edge=False)
-        for column in ("Name", "What it reads", "Size", "Licence", "Here"):
+        table.add_column("Name", min_width=max(map(len, downloads.MODELS)))
+        for column in ("What it reads", "Size", "Licence", "Here"):
             table.add_column(column)
         for spec in downloads.MODELS.values():
             here = downloads.installed_path(spec.name)

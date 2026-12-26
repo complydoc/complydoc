@@ -690,6 +690,14 @@ class SensitiveConfig(_Base):
     returns the ones to report (complydoc.sensitive.review). None reports what the
     detectors found."""
 
+    @field_validator("masking")
+    @classmethod
+    def _single_mask_character(cls, masking: MaskingConfig) -> MaskingConfig:
+        # Reports also embed MaskingConfig. Keep older reports readable.
+        if len(masking.mask_char) != 1:
+            raise ValueError("mask_char must be a single Unicode character")
+        return masking
+
     @model_validator(mode="after")
     def _checks_do_not_shadow_code(self) -> SensitiveConfig:
         from complydoc.sensitive.validators import VALIDATORS

@@ -269,7 +269,7 @@ def watching(quiet: bool) -> Iterator[Callable[[int, int, Path], None] | None]:
         yield None
         return
 
-    if not console.is_terminal:
+    if not console.is_terminal or console.is_dumb_terminal:
 
         def plain(index: int, total: int, path: Path) -> None:
             console.print(f"[dim]({index}/{total})[/] {path.name}")

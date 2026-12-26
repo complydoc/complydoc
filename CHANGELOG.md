@@ -35,6 +35,18 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Fixed
 
+- Veil Mini masks a whole name in a long paragraph. A paragraph over 1,200 characters was
+  cut mid-sentence, and a name on the cut stayed partly or fully visible.
+- Veil Mini reads a whole page of figures. A stretch that came to more than 512 tokens, as
+  tables and invoices do, was cut there, and names after the cut were not masked.
+- Parallel audits respect a disabled instruction model and fall back to patterns when
+  its runtime is unavailable. Progress stays visible in terminals without cursor control,
+  and long installation paths no longer truncate model names at the default width.
+- Overlapping findings respect `never_reveal` in reports and numbered requests. A mask
+  must be one Unicode code point so later values stay aligned with the original text.
+- Veil Mini keeps the same names whichever way it runs. The ONNX build lowered the model's
+  scores with a calibration value the PyTorch reader does not use, so some names and
+  organisations fell under the confidence they are kept at and were not masked.
 - A fresh install of `complydoc[onnx]` now selects `tokenizers` below 1.0. Veil Mini
   and Veil Instructions need the older padding, truncation and batch encoding API.
 
