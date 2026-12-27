@@ -691,9 +691,20 @@ def _with_ids(
     return with_items, kept
 
 
+# The version and variant digits are required, so an ID padded out to the same shape
+# from a real number is still read.
+_GENERATED_UUID = re.compile(
+    r"[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", re.IGNORECASE
+)
+
+
 def _holds_value(item_id: str, by_pattern: SensitiveConfig) -> bool:
     """Whether a pattern finds an identifier in an ID. The name model is not asked: read
-    alone, a short ID such as `doc-2` can look like a name to it."""
+    alone, a short ID such as `doc-2` can look like a name to it. Nor is a generated UUID
+    read: its random digits now and then have the shape of an identifier, and the item
+    would be left out of the call that removes it."""
+    if _GENERATED_UUID.fullmatch(item_id):
+        return False
     with offline.guarded():
         matches, _ = scan_text(item_id, by_pattern)
     return any(m.evidence != "model" for m in matches)
