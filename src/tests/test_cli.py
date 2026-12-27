@@ -25,27 +25,26 @@ runner = CliRunner()
 )
 def test_each_component_runs_on_its_own(tmp_path, command, expected_components):
     result = runner.invoke(
-        app, [command, str(FIXTURES), "--out", str(tmp_path), "--name", "r", "--quiet"]
+        app,
+        [
+            command,
+            str(FIXTURES / "sensitive_sample.pdf"),
+            "--out",
+            str(tmp_path),
+            "--name",
+            "r",
+            "--quiet",
+        ],
     )
     assert result.exit_code == 0, result.output
     data = json.loads((tmp_path / "r.json").read_text())
     assert data["run"]["components_run"] == expected_components
-
-
-def test_sensitive_only_run_computes_no_cost(tmp_path):
-    runner.invoke(
-        app, ["sensitive", str(FIXTURES), "--out", str(tmp_path), "--name", "s", "--quiet"]
-    )
-    data = json.loads((tmp_path / "s.json").read_text())
-    assert data["cost"] is None
-    assert all(d["cost"] is None for d in data["documents"])
-    assert data["documents"][0]["sensitive"] is not None
-
-
-def test_the_report_is_written_for_the_viewer(tmp_path):
-    runner.invoke(app, ["audit", str(FIXTURES), "--out", str(tmp_path), "--name", "r", "--quiet"])
-    assert (tmp_path / "r.json").is_file()
-    assert not (tmp_path / "r.html").exists(), "the viewer reads the JSON; there is no HTML"
+    assert not (tmp_path / "r.html").exists()
+    if command == "sensitive":
+        assert data["run"]["reveal_used"] is False
+        assert data["cost"] is None
+        assert all(d["cost"] is None for d in data["documents"])
+        assert data["documents"][0]["sensitive"] is not None
 
 
 def test_monthly_volume_reaches_the_report(tmp_path):
@@ -53,7 +52,7 @@ def test_monthly_volume_reaches_the_report(tmp_path):
         app,
         [
             "cost",
-            str(FIXTURES),
+            str(FIXTURES / "sensitive_sample.pdf"),
             "--out",
             str(tmp_path),
             "--name",
@@ -66,14 +65,6 @@ def test_monthly_volume_reaches_the_report(tmp_path):
     data = json.loads((tmp_path / "v.json").read_text())
     assert data["run"]["monthly_volume"] == 5000
     assert data["aggregate"]["annual_text_usd"] is not None
-
-
-def test_reveal_defaults_to_off(tmp_path):
-    runner.invoke(
-        app, ["sensitive", str(FIXTURES), "--out", str(tmp_path), "--name", "d", "--quiet"]
-    )
-    data = json.loads((tmp_path / "d.json").read_text())
-    assert data["run"]["reveal_used"] is False
 
 
 def test_reveal_warns_on_stderr(tmp_path):
@@ -125,7 +116,16 @@ def test_a_broken_config_exits_cleanly(tmp_path):
     bad.mkdir()
     (bad / "pricing.yaml").write_text("not: a: valid: mapping:")
     result = runner.invoke(
-        app, ["cost", str(FIXTURES), "--config-dir", str(bad), "--out", str(tmp_path), "--quiet"]
+        app,
+        [
+            "cost",
+            str(FIXTURES / "sensitive_sample.pdf"),
+            "--config-dir",
+            str(bad),
+            "--out",
+            str(tmp_path),
+            "--quiet",
+        ],
     )
     assert result.exit_code == 2
     assert "Configuration error" in result.output
@@ -173,7 +173,7 @@ def test_model_selection_narrows_the_report(tmp_path):
         app,
         [
             "cost",
-            str(FIXTURES),
+            str(FIXTURES / "sensitive_sample.pdf"),
             "--model",
             "claude-haiku-4-5",
             "--out",
@@ -216,7 +216,16 @@ def test_repeating_the_flag_compares_several(tmp_path):
 
 def test_unknown_model_exits_cleanly(tmp_path):
     result = runner.invoke(
-        app, ["cost", str(FIXTURES), "--model", "nope", "--out", str(tmp_path), "--quiet"]
+        app,
+        [
+            "cost",
+            str(FIXTURES / "sensitive_sample.pdf"),
+            "--model",
+            "nope",
+            "--out",
+            str(tmp_path),
+            "--quiet",
+        ],
     )
     assert result.exit_code == 2
     assert "Unknown model" in result.output

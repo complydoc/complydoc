@@ -34,30 +34,43 @@ def report(config):
 # --- the guarantee ---------------------------------------------------------
 
 
+@pytest.fixture(scope="module")
+def revealed(config):
+    return run_audit(FIXTURES, config, ("sensitive",), reveal=True)
+
+
+@pytest.fixture(scope="module")
+def with_images(config):
+    return run_audit(FIXTURES, config, COMPONENTS, page_images=True)
+
+
+@pytest.fixture(scope="module")
+def with_text(config):
+    return run_audit(FIXTURES, config, COMPONENTS, extracted_text=True)
+
+
 def test_no_sensitive_value_reaches_the_json_by_default(report):
     serialised = json.dumps(to_dict(report))
     for secret in SECRETS:
         assert secret not in serialised, f"{secret!r} leaked into the JSON report"
 
 
-def test_no_sensitive_value_reaches_the_page_pictures(config):
+def test_no_sensitive_value_reaches_the_page_pictures(with_images):
     """With every field written and the pages pictured, the boxes still carry masked values only."""
-    pictured = run_audit(FIXTURES, config, COMPONENTS, page_images=True)
-    data = json.dumps(to_dict(pictured, detail="full"))
+    data = json.dumps(to_dict(with_images, detail="full"))
     for secret in SECRETS:
         assert secret not in data, f"{secret!r} leaked into the page previews"
 
 
-def test_reveal_is_recorded_and_stamped(config):
-    revealed = run_audit(FIXTURES, config, ("sensitive",), reveal=True)
+def test_reveal_is_recorded_and_stamped(revealed):
     assert revealed.run.reveal_used is True
     assert any(x.area == "Masking" for x in revealed.limitations)
 
 
-def test_never_reveal_categories_stay_masked_even_then(config):
-    revealed = json.dumps(to_dict(run_audit(FIXTURES, config, ("sensitive",), reveal=True)))
-    assert "4111111111111111" not in revealed
-    assert "AB123456C" not in revealed
+def test_never_reveal_categories_stay_masked_even_then(revealed):
+    serialised = json.dumps(to_dict(revealed))
+    assert "4111111111111111" not in serialised
+    assert "AB123456C" not in serialised
 
 
 # --- content ---------------------------------------------------------------
@@ -138,9 +151,8 @@ def test_default_report_embeds_no_page_images(report):
     assert "data:image/jpeg" not in json.dumps(to_dict(report))
 
 
-def test_page_images_are_recorded_in_the_run_options(config):
+def test_page_images_are_recorded_in_the_run_options(with_images):
     """--page-images is recorded in the run options, and the pictures are in the report."""
-    with_images = run_audit(FIXTURES, config, COMPONENTS, page_images=True)
     assert with_images.run.page_images_used is True
     assert "data:image/jpeg" in json.dumps(to_dict(with_images))
 
@@ -153,26 +165,23 @@ def test_extracted_text_is_absent_by_default(report):
     assert all(not d.extracted_text for d in report.documents)
 
 
-def test_extracted_text_is_included_and_stamped_when_asked_for(config):
-    with_text = run_audit(FIXTURES, config, COMPONENTS, extracted_text=True)
+def test_extracted_text_is_included_and_stamped_when_asked_for(with_text):
     assert with_text.run.extracted_text_used is True
     document = next(d for d in with_text.documents if d.relative_path == "sensitive_sample.pdf")
     assert document.extracted_text
     assert "EMPLOYEE RECORD" in document.extracted_text[0].text
 
 
-def test_extracted_text_records_how_each_page_was_read(config):
-    with_text = run_audit(FIXTURES, config, COMPONENTS, extracted_text=True)
+def test_extracted_text_records_how_each_page_was_read(with_text):
     scanned = next(d for d in with_text.documents if d.relative_path == "scanned_page.pdf")
     assert scanned.extracted_text[0].source == "none"
     assert scanned.extracted_text[0].characters == 0
 
 
-def test_very_long_pages_are_truncated_not_dropped(config):
+def test_very_long_pages_are_truncated_not_dropped(with_text):
     """One enormous document must not make the report unopenable."""
     from complydoc.audit.entry import _MAX_TEXT_CHARS
 
-    with_text = run_audit(FIXTURES, config, COMPONENTS, extracted_text=True)
     for document in with_text.documents:
         for page in document.extracted_text:
             assert len(page.text) <= _MAX_TEXT_CHARS

@@ -54,6 +54,11 @@ def parallel(config):
     return run_audit(FIXTURES, config, ocr=False, jobs=3)
 
 
+@pytest.fixture(scope="module")
+def sampled(config):
+    return run_audit(FIXTURES, config, ocr=False, sample=4)
+
+
 def test_workers_produce_the_same_findings_as_one_process(serial, parallel):
     assert findings(parallel) == findings(serial)
 
@@ -106,33 +111,32 @@ def test_a_large_folder_uses_half_the_machine(monkeypatch):
 
 def test_asking_for_workers_overrides_the_judgement():
     """An explicit worker count is used as given."""
-    assert resolve_jobs(4, 15) == 4
+    assert resolve_jobs(7, 15) == 7
 
 
-def test_a_sample_audits_fewer_documents(config, serial):
-    report = run_audit(FIXTURES, config, ocr=False, sample=4)
-    assert report.run.sample_size == 4
-    assert len(report.documents) < len(serial.documents)
-    assert len(report.documents) <= 4
+def test_a_sample_audits_fewer_documents(sampled, serial):
+    assert sampled.run.sample_size == 4
+    assert len(sampled.documents) < len(serial.documents)
+    assert len(sampled.documents) <= 4
 
 
-def test_the_sample_size_counts_only_documents_it_chose(config, serial):
+def test_the_sample_size_counts_only_documents_it_chose(sampled, serial):
     """An earlier revision added the files discovery had already rejected.
 
     It reported a sample of four as a sample of eighteen, because every
     unsupported file in the folder was counted into it.
     """
-    report = run_audit(FIXTURES, config, ocr=False, sample=4)
     unsupported = [s for s in serial.skipped if s.reason == "unsupported file type"]
     assert unsupported, "the fixture folder should contain a file complydoc cannot read"
-    assert report.run.sampled_from == len(serial.documents) + len(serial.skipped) - len(unsupported)
-    entry = next(x for x in report.limitations if x.area == "Sampling")
-    assert f"to {report.run.sample_size} of the {report.run.sampled_from} " in entry.statement
+    assert sampled.run.sampled_from == len(serial.documents) + len(serial.skipped) - len(
+        unsupported
+    )
+    entry = next(x for x in sampled.limitations if x.area == "Sampling")
+    assert f"to {sampled.run.sample_size} of the {sampled.run.sampled_from} " in entry.statement
 
 
-def test_a_sample_says_it_is_a_sample(config):
-    report = run_audit(FIXTURES, config, ocr=False, sample=4)
-    entry = next(x for x in report.limitations if x.area == "Sampling")
+def test_a_sample_says_it_is_a_sample(sampled):
+    entry = next(x for x in sampled.limitations if x.area == "Sampling")
     assert entry.severity == "important"
     assert "--sample" in entry.statement
 

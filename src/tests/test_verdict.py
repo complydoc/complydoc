@@ -8,8 +8,6 @@ pick the quicker of two readings.
 
 from __future__ import annotations
 
-import pytest
-
 from complydoc.loaders.verdict import recommend
 from complydoc.report.models import FactCheck, LoaderComparison, LoaderSummary
 
@@ -107,8 +105,7 @@ def test_loaders_that_agree_and_tie_on_time_leave_the_choice_open():
     assert "take either" in verdict.reason
 
 
-@pytest.mark.parametrize("count", [0, 1])
-def test_nothing_to_compare_is_said_plainly(count):
-    verdict = recommend(comparison(*[loader(f"l{i}") for i in range(count)] or [loader("one")]), [])
+def test_nothing_to_compare_is_said_plainly():
+    verdict = recommend(comparison(loader("one")), [])
     assert verdict.recommended is None
     assert "nothing to compare" in verdict.reason

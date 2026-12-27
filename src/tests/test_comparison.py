@@ -37,14 +37,23 @@ def test_vision_costs_more_than_text(comparisons):
     assert compared, "no model in the comparison could do both"
 
 
-def test_a_text_only_model_has_no_vision_cost_rather_than_zero(comparisons):
+def test_a_text_only_model_has_no_vision_cost_rather_than_zero(config):
     """It is a real choice for the cheapest path, and free is not what it is."""
-    text_only = [c for c in comparisons if c.by_key("vision").folder_usd is None]
-    for comparison in text_only:
-        vision = comparison.by_key("vision")
-        assert vision.folder_usd is None
-        assert vision.per_1000_usd is None
-        assert comparison.by_key("text_ocr").folder_usd is not None
+    model = config.pricing.usable_models[0].model_copy(
+        update={"supports_vision": False, "vision_formula": None}
+    )
+    pricing = config.pricing.model_copy(update={"models": [model]})
+    report = run_audit(
+        FIXTURES / "native_text.pdf",
+        config.model_copy(update={"pricing": pricing}),
+        ("cost",),
+        ocr=False,
+    )
+    (comparison,) = build_comparison(report)
+    vision = comparison.by_key("vision")
+    assert vision.folder_usd is None
+    assert vision.per_1000_usd is None
+    assert comparison.by_key("text_ocr").folder_usd is not None
 
 
 @requires_ocr
@@ -77,6 +86,3 @@ def test_cost_scales_with_price(comparisons, config):
 def test_annual_needs_a_volume(config):
     without = build_comparison(run_audit(FIXTURES, config, ocr=True))
     assert all(a.annual_usd is None for c in without for a in c.architectures)
-
-
-# --- the drawing -----------------------------------------------------------
