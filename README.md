@@ -49,6 +49,10 @@ cleaned. See [Load a document safely](https://complydoc.io/docs/guides/load/).
 `complydoc ui ./documents` opens the viewer on a folder: each loader's reading side by side,
 what was hidden, every ingestion step with its time and cost.
 
+## Architecture
+
+![Complydoc  /  From input to decision. Three ways to use the Python package. Paths in the first two columns start at src/complydoc/.](.github/images/complydoc-architecture.svg)
+
 ## Measured
 
 Public benchmarks only. The router is scored by the benchmark's own scorer, with the harness in

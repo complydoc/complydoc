@@ -127,10 +127,6 @@ prices: ## Refresh the vendored model price table from models.dev and litellm
 	$(PYTHON) python src/scripts/build_price_table.py
 	@echo "Review the diff. A wrong price is corrected in pricing.yaml."
 
-.PHONY: diagrams
-diagrams: ## Re-export the README architecture diagrams to SVG
-	$(PYTHON) python src/scripts/build_diagram.py
-
 # ----------------------------------------------------------------- misc ----
 
 .PHONY: mcpb

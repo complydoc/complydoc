@@ -213,8 +213,6 @@ ignore = ["S101", "S105", "S603", "S607"]
 max-complexity = 15
 
 [tool.ruff.lint.per-file-ignores]
-# The diagram generator emits SVG markup; long lines are inherent to it.
-"src/scripts/build_diagram.py" = ["E501", "S318"]
 "src/scripts/build_price_table.py" = ["S310"]
 "src/scripts/java_conformance.py" = ["S311"]
 # Tests use asserts, temp paths, mock credentials, and subprocesses freely.
