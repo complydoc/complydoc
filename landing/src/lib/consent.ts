@@ -105,9 +105,5 @@ function stopAnalytics() {
  * hydrating, so nothing about the choice is guessed before the browser can tell.
  */
 export function useConsent(): Consent | null | "unknown" {
-  return useSyncExternalStore(
-    (listener) => onConsentChange(listener),
-    readConsent,
-    () => "unknown" as const,
-  );
+  return useSyncExternalStore(onConsentChange, readConsent, () => "unknown" as const);
 }
