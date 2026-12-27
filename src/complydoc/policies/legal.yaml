@@ -15,6 +15,7 @@ rules:
       - ie_pps
       - nl_bsn
       - es_dni
+      - es_nie
       - fr_nir
       - it_codice_fiscale
       - be_national_number

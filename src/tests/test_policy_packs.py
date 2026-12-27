@@ -18,9 +18,17 @@ RUNNER = CliRunner()
 # The categories the pack is for. The file may list more; these are the ones a
 # rename or a deletion would quietly drop.
 MUST_INCLUDE = {
-    "finance": {"iban", "card_number", "sort_code", "bank_account_number", "vat_number", "utr"},
-    "legal": {"ni_number", "us_ssn", "es_dni", "fr_nir", "it_codice_fiscale"},
-    "hr": {"person_name", "date_of_birth", "ni_number", "email_address"},
+    "finance": {
+        "iban",
+        "card_number",
+        "sort_code",
+        "bank_account_number",
+        "vat_number",
+        "utr",
+        "es_cif",
+    },
+    "legal": {"ni_number", "us_ssn", "es_dni", "es_nie", "fr_nir", "it_codice_fiscale"},
+    "hr": {"person_name", "date_of_birth", "ni_number", "email_address", "es_nie"},
 }
 
 

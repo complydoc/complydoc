@@ -273,3 +273,124 @@ def test_a_format_check_is_not_a_checksum():
 
     [match] = cd.scan_text("Reach us on +351 21 001 2834.").matches
     assert match.evidence == "pattern"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("X1234567L", True),
+        ("Y1234567X", True),
+        ("Z1234567R", True),
+        ("Z0000001Y", True),
+        ("X-1234567-L", True),
+        ("Y 1234567 X", True),
+        ("z1234567r", True),
+        ("X1234567A", False),  # wrong check letter
+        ("12345678Z", False),  # DNI, not NIE prefix
+        ("W1234567L", False),  # invalid prefix
+        ("X123456L", False),  # too short
+        ("X12345678L", False),  # too long
+    ],
+)
+def test_es_nie(value, expected):
+    from complydoc.sensitive.validators import es_nie
+
+    assert es_nie(value) is expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        # Digit-only prefixes (A, B, E, H)
+        ("A58818501", True),
+        ("B12345674", True),
+        ("B-1234567-4", True),
+        ("B 1234567 4", True),
+        ("b12345674", True),
+        ("B1234567D", False),  # letter not allowed for B
+        ("A58818502", False),  # wrong check digit
+        # Letter-only prefixes (N, P, Q, R, S, W)
+        ("P2800000H", True),
+        ("Q2801701J", True),
+        ("R2800123H", True),
+        ("S2800001F", True),
+        ("N0012345E", True),
+        ("W0012345E", True),
+        ("P-2800000-H", True),
+        ("P 2800000 H", True),
+        ("P28000008", False),  # digit not allowed for P
+        ("Q2801701A", False),  # wrong check letter
+        # Either digit or letter (C, D, F, G, J, U, V)
+        ("C12345674", True),
+        ("C1234567D", True),
+        ("G28123453", True),
+        ("G2812345C", True),
+        ("V12345674", True),
+        ("V1234567D", True),
+        # Invalid prefixes and shapes
+        ("K12345674", False),
+        ("L12345674", False),
+        ("M12345674", False),
+        ("X1234567L", False),
+        ("I12345674", False),
+        ("B1234564", False),  # too short
+        ("B123456784", False),  # too long
+    ],
+)
+def test_es_cif(value, expected):
+    from complydoc.sensitive.validators import es_cif
+
+    assert es_cif(value) is expected
+
+
+@pytest.mark.parametrize(
+    ("category", "text"),
+    [
+        ("es_nie", "NIE: X1234567L"),
+        ("es_nie", "NIE: Y-1234567-X"),
+        ("es_nie", "NIE: Z 1234567 R"),
+        ("es_cif", "CIF: B12345674"),
+        ("es_cif", "CIF: A-5881850-1"),
+        ("es_cif", "CIF: P 2800000 H"),
+        ("es_cif", "CIF: Q2801701J"),
+    ],
+)
+def test_spanish_nie_and_cif_are_found_in_text(category, text):
+    import complydoc as cd
+
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert category in found, found
+    if category == "es_nie":
+        assert "es_dni" not in found, found
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "DNI: 12345678Z",
+        "12345678Z",
+    ],
+)
+def test_spanish_dni_is_still_found_without_es_nie(text):
+    import complydoc as cd
+
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert "es_dni" in found, found
+    assert "es_nie" not in found, found
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "B12345674",
+        "A-5881850-1",
+        "P 2800000 H",
+        "Q2801701J",
+        "Reference code B12345674 on the box.",
+    ],
+)
+def test_unlabelled_es_cif_is_ignored(text):
+    import complydoc as cd
+
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert "es_cif" not in found, found

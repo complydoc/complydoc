@@ -218,3 +218,19 @@ def test_one_scan_masks_silent_identifiers_without_reporting_them(monkeypatch):
     assert result.masked == 2
     assert "jane" not in result.text and "6016" not in result.text
     assert result.identifiers == {"IBAN": 1}
+
+
+@pytest.mark.parametrize("value", ["9876543210", "61234 56789", "78901-23456"])
+def test_labelled_indian_mobile_is_masked(gateway, value):
+    result = gateway.filter(f"Mobile No. {value}")
+    assert result.text.startswith("Mobile No. ")
+    assert value not in result.text
+    assert result.masked == 1
+    assert result.verdict != "ready"
+
+
+@pytest.mark.parametrize(
+    "text", ["Order 9876543210", "Mobile No. 98765432101", "Mobile No. 5123456789"]
+)
+def test_indian_mobile_requires_a_label_and_ten_digits(gateway, text):
+    assert gateway.filter(text).text == text

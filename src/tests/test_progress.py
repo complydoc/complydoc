@@ -20,7 +20,9 @@ from complydoc.cli import audits as cli
 
 
 def render(width: int = 100, terminal: bool = True) -> Console:
-    return Console(file=io.StringIO(), force_terminal=terminal, width=width)
+    return Console(
+        file=io.StringIO(), force_terminal=terminal, width=width, _environ={"TERM": "xterm"}
+    )
 
 
 def drawn(console: Console) -> str:
@@ -54,6 +56,14 @@ def test_a_long_filename_does_not_move_the_bar(monkeypatch):
         progress(2, 2, Path("a_very_much_longer_document_name_than_that_one.pdf"))
         long = drawn(cli.console).split("\r")[-1]
     assert len(short) == len(long)
+
+
+def test_a_terminal_without_cursor_control_gets_plain_progress(monkeypatch):
+    monkeypatch.setenv("TERM", "dumb")
+    monkeypatch.setattr(cli, "console", Console(file=io.StringIO(), force_terminal=True))
+    with cli.watching(quiet=False) as progress:
+        progress(1, 2, Path("invoice.pdf"))
+    assert "(1/2) invoice.pdf" in drawn(cli.console)
 
 
 def test_a_pipe_gets_lines_instead_of_a_bar(monkeypatch):

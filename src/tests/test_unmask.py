@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import io
 import json
 import shutil
@@ -11,10 +12,12 @@ from typing import Any
 import pytest
 
 import complydoc as cd
+from complydoc.config.schema import MaskingConfig, SensitiveConfig
 from complydoc.extraction.extract import Placed, mask_matches
 from complydoc.mcp import serve
 from complydoc.sensitive.base import SensitiveMatch
-from complydoc.unmask import Stretch, moved
+from complydoc.sensitive.scanner import scan_text
+from complydoc.unmask import Stretch, moved, number, stretches
 
 FIXTURES = Path(__file__).parent / "fixtures"
 IBAN = "GB29 NWBK 6016 1331 9268 19"
@@ -126,6 +129,47 @@ def test_overlapping_values_are_one_stretch_so_none_comes_out_with_another():
     (stretch,) = placed
     assert (stretch.start, stretch.end) == (0, 5 + len(CARD))
     assert [m.category for m in stretch.matches] == ["card_number", "organisation"]
+
+
+def test_nested_matches_keep_their_reveal_policy_without_counting_twice():
+    text = "abcdefgh"
+    outer = _match("account", 0, 8, "confirmed")
+    inner = _match("password", 2, 4, "pattern")
+    placed: list[Placed] = []
+    masked, count, confirmed = mask_matches(text, [inner, outer], placed)
+    assert (masked, count, confirmed) == ("•" * 8, 1, 1)
+    config = MaskingConfig(never_reveal=["password"])
+    values = number([(None, masked)], stretches(None, text, placed), config)
+    (span,) = values.spans
+    assert not span.revealable
+
+
+def test_reveal_respects_a_protected_match_inside_an_email(config):
+    text = "Card: 4111111111111111@example.org and lee@example.org"
+    found, _ = scan_text(text, config.sensitive, reveal=True)
+    assert any(m.category == "card_number" for m in found)
+    emails = [m.revealed for m in found if m.category == "email_address"]
+    assert emails == [None, "lee@example.org"]
+
+
+def test_a_malformed_mask_cannot_shift_the_next_match():
+    first = dataclasses.replace(_match("name", 0, 3, "pattern"), masked="?")
+    second = _match("password", 4, 3, "pattern")
+    assert mask_matches("abc def", [first, second]) == ("••• •••", 2, 0)
+
+
+def test_mask_is_one_unicode_code_point():
+    def configuration(char: str) -> SensitiveConfig:
+        return SensitiveConfig(
+            schema_version=1, categories={}, masking=MaskingConfig(mask_char=char)
+        )
+
+    for invalid in ("", "**"):
+        with pytest.raises(ValueError, match="mask_char"):
+            configuration(invalid)
+    lock = chr(0x1F512)
+    assert configuration(lock).masking.mask_char == lock
+    assert MaskingConfig.model_validate({"mask_char": "**"}).mask_char == "**"
 
 
 def test_values_move_with_the_passages_taken_out_and_go_with_them():

@@ -38,6 +38,7 @@ FORMAT_ONLY: frozenset[str] = frozenset(
         "plausible_dob",
         "in_pan",
         "in_ifsc",
+        "bic_swift",
         "pk_cnic",
         "card_issuer",
         "card_grouping",
@@ -354,18 +355,58 @@ def pt_nif(value: str) -> bool:
     return int(digits[8]) == (0 if check >= 10 else check)
 
 
+_ES_DNI_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE"
+_ES_NIE_PREFIX = {"X": "0", "Y": "1", "Z": "2"}
+_ES_CIF_CONTROL_LETTERS = "JABCDEFGHI"
+_ES_CIF_DIGIT_PREFIXES = frozenset("ABEH")
+_ES_CIF_LETTER_PREFIXES = frozenset("NPQRSW")
+_ES_CIF_EITHER_PREFIXES = frozenset("CDFGJUV")
+
+
 def es_dni(value: str) -> bool:
     """Spanish DNI or NIE, letter derived from the number mod 23."""
     cleaned = "".join(value.split()).upper().replace("-", "")
     if len(cleaned) != 9:
         return False
     body, letter = cleaned[:8], cleaned[8]
-    prefix = {"X": "0", "Y": "1", "Z": "2"}
-    if body[0] in prefix:
-        body = prefix[body[0]] + body[1:]
+    if body[0] in _ES_NIE_PREFIX:
+        body = _ES_NIE_PREFIX[body[0]] + body[1:]
     if not body.isdigit() or not letter.isalpha():
         return False
-    return "TRWAGMYFPDXBNJZSQVHLCKE"[int(body) % 23] == letter
+    return _ES_DNI_LETTERS[int(body) % 23] == letter
+
+
+def es_nie(value: str) -> bool:
+    """Spanish NIE: leading X/Y/Z mapped to 0/1/2, seven digits, mod-23 check letter."""
+    cleaned = "".join(value.split()).upper().replace("-", "")
+    if len(cleaned) != 9 or cleaned[0] not in _ES_NIE_PREFIX:
+        return False
+    body, letter = _ES_NIE_PREFIX[cleaned[0]] + cleaned[1:8], cleaned[8]
+    if not body.isdigit() or not letter.isalpha():
+        return False
+    return _ES_DNI_LETTERS[int(body) % 23] == letter
+
+
+def es_cif(value: str) -> bool:
+    """Spanish CIF: entity prefix letter, seven digits, and control digit or letter."""
+    cleaned = "".join(value.split()).upper().replace("-", "")
+    if len(cleaned) != 9:
+        return False
+    prefix, digits, control = cleaned[0], cleaned[1:8], cleaned[8]
+    if not digits.isdigit():
+        return False
+    even_sum = sum(int(digits[i]) for i in (1, 3, 5))
+    odd_sum = sum((p := int(digits[i]) * 2) // 10 + p % 10 for i in (0, 2, 4, 6))
+    check = (10 - (even_sum + odd_sum) % 10) % 10
+    expected_digit = str(check)
+    expected_letter = _ES_CIF_CONTROL_LETTERS[check]
+    if prefix in _ES_CIF_LETTER_PREFIXES:
+        return control == expected_letter
+    if prefix in _ES_CIF_DIGIT_PREFIXES:
+        return control == expected_digit
+    if prefix in _ES_CIF_EITHER_PREFIXES:
+        return control in (expected_digit, expected_letter)
+    return False
 
 
 def ie_pps(value: str) -> bool:
@@ -399,6 +440,27 @@ def fr_nir(value: str) -> bool:
     if not body.isdigit() or not check.isdigit():
         return False
     return int(check) == 97 - (int(body) % 97)
+
+
+def fr_siren(value: str) -> bool:
+    """French SIREN company number: nine digits with a Luhn check digit."""
+    digits = _digits(value)
+    return len(digits) == 9 and digits != "0" * 9 and _luhn_valid(digits)
+
+
+def fr_siret(value: str) -> bool:
+    """French SIRET establishment number: 9-digit SIREN and 5-digit NIC.
+
+    Standard SIRET numbers pass Luhn across all 14 digits. Secondary
+    establishments of La Poste (SIREN 356000000, except head office
+    35600000000048) instead require the digit sum to be divisible by 5.
+    """
+    digits = _digits(value)
+    if len(digits) != 14 or not fr_siren(digits[:9]):
+        return False
+    if digits.startswith("356000000") and digits != "35600000000048":
+        return sum(int(d) for d in digits) % 5 == 0
+    return _luhn_valid(digits)
 
 
 def de_steuer_id(value: str) -> bool:
@@ -755,6 +817,51 @@ def in_ifsc(value: str) -> bool:
     return len(code) == 11 and code[:4].isalpha() and code[4] == "0" and code[5:].isalnum()
 
 
+# ISO 3166-1 alpha-2 country codes, grouped by their first letter for readability.
+_ISO_COUNTRY_CODES_BY_LETTER: dict[str, str] = {
+    "A": "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ",
+    "B": "BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ",
+    "C": "CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ",
+    "D": "DE DJ DK DM DO DZ",
+    "E": "EC EE EG EH ER ES ET",
+    "F": "FI FJ FK FM FO FR",
+    "G": "GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY",
+    "H": "HK HM HN HR HT HU",
+    "I": "ID IE IL IM IN IO IQ IR IS IT",
+    "J": "JE JM JO JP",
+    "K": "KE KG KH KI KM KN KP KR KW KY KZ",
+    "L": "LA LB LC LI LK LR LS LT LU LV LY",
+    "M": "MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ",
+    "N": "NA NC NE NF NG NI NL NO NP NR NU NZ",
+    "O": "OM",
+    "P": "PA PE PF PG PH PK PL PM PN PR PS PT PW PY",
+    "Q": "QA",
+    "R": "RE RO RS RU RW",
+    "S": "SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ",
+    "T": "TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ",
+    "U": "UA UG UM US UY UZ",
+    "V": "VA VC VE VG VI VN VU",
+    "W": "WF WS",
+    "Y": "YE YT",
+    "Z": "ZA ZM ZW",
+}
+_ISO_COUNTRY_CODES: frozenset[str] = frozenset(
+    code for codes in _ISO_COUNTRY_CODES_BY_LETTER.values() for code in codes.split()
+)
+
+
+def bic_swift(value: str) -> bool:
+    """ISO 9362 BIC/SWIFT: 4 bank letters, 2 ISO country letters, 2 location, optional 3 branch."""
+    code = "".join(value.split())
+    if len(code) not in (8, 11) or not code.isascii():
+        return False
+    if not code.isalnum() or code.upper() != code:
+        return False
+    if not code[:4].isalpha():
+        return False
+    return code[4:6] in _ISO_COUNTRY_CODES
+
+
 def pk_cnic(value: str) -> bool:
     """Pakistani CNIC: thirteen digits, the first naming the province, 1 to 7."""
     digits = _digits(value)
@@ -773,6 +880,23 @@ def au_tfn(value: str) -> bool:
     if len(digits) != 9:
         return False
     return _weighted_mod(digits, (1, 4, 3, 7, 5, 8, 6, 9, 10), 11) == 0
+
+
+def au_abn(value: str) -> bool:
+    digits = _digits(value)
+    if len(digits) != 11 or digits[0] == "0":
+        return False
+    adjusted = str(int(digits[0]) - 1) + digits[1:]
+    return _weighted_mod(adjusted, (10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19), 89) == 0
+
+
+def au_medicare(value: str) -> bool:
+    digits = _digits(value)
+    if len(digits) not in (10, 11) or digits[0] not in "23456":
+        return False
+    if "0" in digits[9:]:
+        return False
+    return _weighted_mod(digits[:8], (1, 3, 7, 9, 1, 3, 7, 9), 10) == int(digits[8])
 
 
 def jwt_header(value: str) -> bool:
@@ -832,8 +956,12 @@ VALIDATORS: dict[str, Callable[[str], bool]] = {
     "nl_bsn": nl_bsn,
     "pt_nif": pt_nif,
     "es_dni": es_dni,
+    "es_nie": es_nie,
+    "es_cif": es_cif,
     "ie_pps": ie_pps,
     "fr_nir": fr_nir,
+    "fr_siren": fr_siren,
+    "fr_siret": fr_siret,
     "de_steuer_id": de_steuer_id,
     "eu_vat": eu_vat,
     "card_grouping": card_grouping,
@@ -853,9 +981,12 @@ VALIDATORS: dict[str, Callable[[str], bool]] = {
     "in_pan": in_pan,
     "in_gstin": in_gstin,
     "in_ifsc": in_ifsc,
+    "bic_swift": bic_swift,
     "pk_cnic": pk_cnic,
     "ca_sin": ca_sin,
     "au_tfn": au_tfn,
+    "au_abn": au_abn,
+    "au_medicare": au_medicare,
     "jwt_header": jwt_header,
     "real_secret": real_secret,
 }

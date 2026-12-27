@@ -34,6 +34,9 @@ updates:
       # typescript-eslint does not accept TypeScript 7 yet; move it with typescript-eslint.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # TanStack Table 9 is a new API (useReactTable is gone); the tables move to it by hand.
+      - dependency-name: "@tanstack/react-table"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /

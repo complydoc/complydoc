@@ -160,6 +160,28 @@ categories:
       Financial identifier, validated here with the ISO 13616 mod-97 checksum, so
       false positives are rare.
 
+  bic_swift:
+    enabled: true
+    label: BIC / SWIFT code
+    region: international
+    detector: regex
+    severity: low
+    context_patterns:
+      - '\b(?-i:[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}(?:[A-Z0-9]{3})?)\b'
+    validators: [bic_swift]
+    context_terms:
+      - "bic"
+      - "swift"
+      - "swift/bic"
+      - "bic/swift"
+      - "swift code"
+      - "bic code"
+    gdpr_note: >
+      Financial institution identifier (ISO 9362), often paired with an IBAN on
+      invoices and bank statements. Because eight- or eleven-character uppercase
+      strings are common outside banking, a nearby BIC/SWIFT label is required and
+      the country code is checked against ISO 3166-1 alpha-2.
+
   card_number:
     enabled: true
     label: Payment card number
@@ -612,16 +634,48 @@ categories:
 
   es_dni:
     enabled: true
-    label: Spanish DNI or NIE
+    label: Spanish DNI
     region: ES
     detector: regex
     severity: high
     patterns:
-      - '\b(?-i:[XYZ]?\d{7,8}[-]?[A-HJ-NP-TV-Z])\b'
+      - '\b(?-i:\d{8}[-]?[A-HJ-NP-TV-Z])\b'
     validators: [es_dni]
-    context_terms: ["dni", "nie", "documento nacional"]
+    context_terms: ["dni", "documento nacional"]
     gdpr_note: >
       Direct identifier, validated by the letter derived from the number mod 23.
+
+  es_nie:
+    enabled: true
+    label: Spanish NIE
+    region: ES
+    detector: regex
+    severity: high
+    patterns:
+      - '\b(?-i:[XYZ][- ]?\d{7}[- ]?[A-HJ-NP-TV-Z])\b'
+    validators: [es_nie]
+    context_terms:
+      - "nie"
+      - "número de identidad de extranjero"
+      - "numero de identidad de extranjero"
+      - "foreigner id"
+    gdpr_note: >
+      Direct identifier for foreign residents in Spain, validated by replacing
+      the leading X/Y/Z with 0/1/2 and checking the mod-23 letter.
+
+  es_cif:
+    enabled: true
+    label: Spanish CIF
+    region: ES
+    detector: regex
+    severity: low
+    context_patterns:
+      - '\b(?-i:[ABCDEFGHJNPQRSUVW][- ]?\d{7}[- ]?[0-9A-J])\b'
+    validators: [es_cif]
+    context_terms: ["cif", "nif", "código de identificación fiscal", "codigo de identificacion fiscal"]
+    gdpr_note: >
+      Business tax identifier for Spanish legal entities, validated with the
+      official control digit or letter derived from the entity prefix.
 
   fr_nir:
     enabled: true
@@ -636,6 +690,35 @@ categories:
     gdpr_note: >
       Direct identifier encoding sex, birth date and birthplace, validated with
       its mod-97 key. Treated as especially sensitive in France.
+
+  fr_siren:
+    enabled: true
+    label: French SIREN number
+    region: FR
+    detector: regex
+    severity: low
+    context_patterns:
+      - '\b\d{3}[ ]?\d{3}[ ]?\d{3}\b'
+    validators: [fr_siren]
+    context_terms: ["siren", "rcs"]
+    gdpr_note: >
+      French business identifier (9 digits), validated with the Luhn checksum.
+      Personal data when the business is a sole trader.
+
+  fr_siret:
+    enabled: true
+    label: French SIRET number
+    region: FR
+    detector: regex
+    severity: low
+    context_patterns:
+      - '\b\d{3}[ ]?\d{3}[ ]?\d{3}[ ]?\d{5}\b'
+    validators: [fr_siret]
+    context_terms: ["siret", "rcs"]
+    gdpr_note: >
+      French establishment identifier (14 digits: SIREN and NIC), validated with
+      the Luhn checksum (and the mod-5 rule for La Poste secondary establishments).
+      Personal data when the business is a sole trader.
 
   de_steuer_id:
     enabled: true
@@ -934,6 +1017,19 @@ categories:
       Company registration number, validated with its two check digits. Business
       identifier.
 
+  in_mobile:
+    enabled: true
+    label: Indian mobile number
+    region: IN
+    detector: regex
+    severity: medium
+    patterns:
+      - '\b(?P<label>(?:mobile|mob|phone|cell)(?:[ ]*(?:number|no))?\.?)[ ]*[:.-]?[ ]*(?P<value>[6-9][0-9]{4}[ -]?[0-9]{5})\b'
+    context_terms: ["mobile", "mob", "phone", "cell"]
+    gdpr_note: >
+      Domestic ten-digit mobile numbers need a phone label to distinguish them from
+      order references. Numbers with +91 are covered by international_phone.
+
   in_aadhaar:
     enabled: true
     label: Indian Aadhaar number
@@ -1085,6 +1181,35 @@ categories:
     context_terms: ["tfn", "tax file number"]
     gdpr_note: >
       Tax identifier, validated with its weighted mod-11 check.
+
+  au_abn:
+    enabled: true
+    label: Australian Business Number
+    region: AU
+    detector: regex
+    severity: low
+    context_patterns:
+      - '\b\d{2}[ ]?\d{3}[ ]?\d{3}[ ]?\d{3}\b'
+    validators: [au_abn]
+    context_terms: ["abn", "australian business number"]
+    gdpr_note: >
+      Business identifier, on every Australian tax invoice, validated with its mod-89
+      check. Personal data when the business is a sole trader.
+
+  au_medicare:
+    enabled: true
+    label: Australian Medicare number
+    region: AU
+    detector: regex
+    severity: high
+    context_patterns:
+      - '\b[2-6]\d{3}[ ]?\d{5}[ ]?\d(?:[ /-]?[1-9])?\b'
+    validators: [au_medicare]
+    context_terms: ["medicare"]
+    gdpr_note: >
+      A patient identifier, validated with its weighted check digit, with an optional
+      individual reference number. Health data where it is attached to care, so it is
+      personal data and usually special-category data. Treat a breach as high risk.
 
   # ---------------------------------------------------------------------
   # Credentials. Not personal data, and worse to leak: a key pasted into a

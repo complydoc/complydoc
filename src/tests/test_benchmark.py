@@ -10,9 +10,9 @@ from tests.helpers import spacy_model_available
 # The numbers published in docs/explanation/accuracy.md. A change in detection
 # that moves them fails here, so the page cannot quietly go out of date.
 PUBLISHED = {
-    "passages": 53,
-    "labelled": 60,
-    "found": 60,
+    "passages": 54,
+    "labelled": 62,
+    "found": 62,
     "missed": 0,
     "wrongly_flagged": 0,
     "recall_pct": 100.0,

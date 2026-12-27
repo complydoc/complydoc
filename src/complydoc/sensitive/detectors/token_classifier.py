@@ -41,7 +41,7 @@ import json
 import math
 import os
 import threading
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from collections.abc import Sequence
 from functools import lru_cache
 from multiprocessing import parent_process
@@ -70,7 +70,10 @@ __all__ = [
 ]
 
 _WINDOW_CHARS = 1200
-"""Characters read at a time. Comfortably inside the usual 512-token ceiling."""
+"""Characters read at a time. Usually inside the 512-token ceiling; see `_read_whole`."""
+
+_OVERLAP_CHARS = 200
+"""Characters read twice where a window has no line break to end on. Longer than a name."""
 
 _BATCH = 16
 """Windows the model reads at once. Measured on MPS: fewer kernel launches and syncs than 8."""
@@ -419,13 +422,7 @@ class _OnnxBioesReader:
         cfg = json.loads((folder / "config.json").read_text(encoding="utf-8"))
         limit = cfg.get("max_position_embeddings", 512)
         self.max_length = limit if isinstance(limit, int) and limit <= 8192 else 512
-        self._tokenizer.enable_truncation(max_length=self.max_length)
-        card = folder / "veil_card.json"
-        self._temperature = (
-            float(json.loads(card.read_text(encoding="utf-8")).get("temperature", 1.0))
-            if card.is_file()
-            else 1.0
-        )
+        _read_whole(self._tokenizer, self.max_length)
 
     def __call__(
         self, windows: Sequence[str], batch_size: int = _BATCH
@@ -442,6 +439,8 @@ class _OnnxBioesReader:
             idxs = order[first : first + batch_size]
             batch = [windows[i] for i in idxs]
             encs = self._tokenizer.encode_batch(batch, add_special_tokens=True)
+            pieces = _pieces(idxs, batch, encs)
+            encs = [enc for _, _, enc in pieces]
             longest = max(len(e.ids) for e in encs)
             ids = np.full((len(encs), longest), self._pad_id, dtype=np.int64)
             mask = np.zeros((len(encs), longest), dtype=np.int64)
@@ -450,16 +449,20 @@ class _OnnxBioesReader:
                 ids[row_i, :n] = enc.ids
                 mask[row_i, :n] = 1
             logits = run_onnx(self._sess, self._input_names, ids, mask)
-            logprobs = log_softmax_np(logits / self._temperature).tolist()
-            for orig_i, text, rows, enc in zip(idxs, batch, logprobs, encs, strict=True):
+            # Not divided by the calibration temperature in veil_card.json: the PyTorch reader
+            # does not, and each category's `min_confidence` is set against its scores. Doing it
+            # here alone dropped names from the ONNX build that the PyTorch one masked.
+            logprobs = log_softmax_np(logits).tolist()
+            for (orig_i, text, enc), rows in zip(pieces, logprobs, strict=True):
                 spans = enc.offsets
                 real = [i for i, (s, e) in enumerate(spans) if s < e]
-                found[orig_i] = _bioes_entities(
+                found[orig_i] += _bioes_entities(
                     text,
                     [rows[i] for i in real],
                     [(int(spans[i][0]), int(spans[i][1])) for i in real],
                     self.tags,
                 )
+            _merge_split(found, pieces)
         return found
 
 
@@ -486,6 +489,42 @@ def _try_fast_tokenizer(folder: Path) -> tuple[Any, int] | None:
         return None
 
 
+def _read_whole(tokenizer: Any, max_length: int) -> None:
+    """Have the tokenizer cut a long window into overlapping pieces instead of dropping its end.
+
+    A window is measured in characters and a model's limit in tokens: a page of figures
+    goes past 512 tokens well before 1,200 characters.
+    """
+    tokenizer.enable_truncation(max_length=max_length, stride=min(64, max_length // 4))
+
+
+def _pieces(
+    indexes: Sequence[int], windows: Sequence[str], encodings: Sequence[Any]
+) -> list[tuple[int, str, Any]]:
+    """(window number, window, encoding) for every piece of every window, overflow included."""
+    return [
+        (index, window, piece)
+        for index, window, encoding in zip(indexes, windows, encodings, strict=True)
+        for piece in (encoding, *encoding.overflowing)
+    ]
+
+
+def _merge_split(found: list[list[dict[str, Any]]], pieces: Sequence[tuple[int, str, Any]]) -> None:
+    """Keep once what two pieces of a split window both saw."""
+    for index, count in Counter(index for index, _, _ in pieces).items():
+        if count == 1:
+            continue
+        merged: list[dict[str, Any]] = []
+        for entity in sorted(found[index], key=lambda e: (e["start"], -e["end"])):
+            same = [m for m in merged if m["entity_group"] == entity["entity_group"]]
+            if same and entity["start"] < same[-1]["end"]:
+                same[-1]["end"] = max(same[-1]["end"], entity["end"])
+                same[-1]["score"] = max(same[-1]["score"], entity["score"])
+            else:
+                merged.append(dict(entity))
+        found[index] = merged
+
+
 class _BioesReader:
     """Reads windows with a BIOES model, called as the pipeline is called."""
 
@@ -510,7 +549,7 @@ class _BioesReader:
             limit = getattr(self.tokenizer, "model_max_length", 512)
             self.max_length = limit if isinstance(limit, int) and limit <= 8192 else 512
         if self._fast_tok is not None:
-            self._fast_tok.enable_truncation(max_length=self.max_length)
+            _read_whole(self._fast_tok, self.max_length)
 
     @classmethod
     def from_hf(cls, model: Any, tokenizer: Any, device: Any, tags: Sequence[str]) -> _BioesReader:
@@ -546,6 +585,8 @@ class _BioesReader:
             batch = [windows[i] for i in idxs]
             if self._fast_tok is not None:
                 encs = self._fast_tok.encode_batch(batch, add_special_tokens=True)
+                pieces = _pieces(idxs, batch, encs)
+                encs = [enc for _, _, enc in pieces]
                 longest = max(len(e.ids) for e in encs)
                 input_ids = torch.tensor(
                     [e.ids + [self._pad_id] * (longest - len(e.ids)) for e in encs],
@@ -560,15 +601,16 @@ class _BioesReader:
                 with torch.inference_mode():
                     logits = self.model(input_ids=input_ids, attention_mask=attn_mask).logits
                 logprobs = torch.log_softmax(logits.float(), dim=-1).cpu().tolist()
-                for orig_i, text, rows, enc in zip(idxs, batch, logprobs, encs, strict=True):
+                for (orig_i, text, enc), rows in zip(pieces, logprobs, strict=True):
                     spans = enc.offsets
                     real = [i for i, (s, e) in enumerate(spans) if s < e]
-                    found[orig_i] = _bioes_entities(
+                    found[orig_i] += _bioes_entities(
                         text,
                         [rows[i] for i in real],
                         [(int(spans[i][0]), int(spans[i][1])) for i in real],
                         self.tags,
                     )
+                _merge_split(found, pieces)
                 continue
             encoded = self.tokenizer(
                 batch,
@@ -665,16 +707,38 @@ def _read_pages(model_name: str, texts: Sequence[str]) -> None:
     """Read every window of these pages in one request, and remember each page's entities."""
     pages = [t for t in dict.fromkeys(texts) if (model_name, t) not in _entities_by_page]
     windows: list[tuple[int, int, str]] = []
+    overlapped: set[int] = set()
     for index, text in enumerate(pages):
-        windows.extend((index, offset, piece) for offset, piece in _windows(text) if piece.strip())
+        read_to = 0
+        for offset, piece in _windows(text):
+            if offset < read_to:
+                overlapped.add(index)
+            read_to = offset + len(piece)
+            if piece.strip():
+                windows.append((index, offset, piece))
     read = _read(model_name, [piece for _index, _offset, piece in windows])
     found: list[list[Entity]] = [[] for _ in pages]
     for (index, offset, _piece), entities in zip(windows, read, strict=True):
         found[index].extend(
             (label, offset + start, offset + end, score) for label, start, end, score in entities
         )
-    for text, entities in zip(pages, found, strict=True):
-        _remember((model_name, text), entities)
+    for index, (text, entities) in enumerate(zip(pages, found, strict=True)):
+        _remember((model_name, text), _joined(entities) if index in overlapped else entities)
+
+
+def _joined(entities: Sequence[Entity]) -> list[Entity]:
+    """Keep once what two windows both saw: overlapping entities of one label, as one."""
+    joined: list[Entity] = []
+    last: dict[str, int] = {}
+    for label, start, end, score in sorted(entities, key=lambda e: (e[1], -e[2])):
+        at = last.get(label)
+        if at is not None and start < joined[at][2]:
+            _, first, stop, best = joined[at]
+            joined[at] = (label, first, max(stop, end), max(best, score))
+        else:
+            last[label] = len(joined)
+            joined.append((label, start, end, score))
+    return joined
 
 
 def page_entities(model_name: str, text: str) -> list[Entity]:
@@ -702,7 +766,9 @@ def _windows(text: str) -> list[tuple[int, str]]:
     """The page in pieces small enough to read, as (offset, piece).
 
     Cut at line boundaries: an entity split across two windows would be lost,
-    and one split across a line break is dropped anyway.
+    and one split across a line break is dropped anyway. A paragraph longer than
+    a window has no line break to cut at, so it is cut between words and the next
+    window starts before the cut: a name on the cut is whole in one of the two.
     """
     if len(text) <= _WINDOW_CHARS:
         return [(0, text)]
@@ -710,12 +776,21 @@ def _windows(text: str) -> list[tuple[int, str]]:
     start = 0
     while start < len(text):
         end = min(start + _WINDOW_CHARS, len(text))
+        following = end
         if end < len(text):
             cut = text.rfind("\n", start, end)
             if cut > start:
-                end = cut + 1
+                end = following = cut + 1
+            else:
+                space = text.rfind(" ", end - _OVERLAP_CHARS, end)
+                if space >= 0:
+                    end = space + 1
+                following = end - _OVERLAP_CHARS
+                space = text.find(" ", following, end - 1)
+                if space >= 0:
+                    following = space + 1
         pieces.append((start, text[start:end]))
-        start = end
+        start = following
     return pieces
 
 

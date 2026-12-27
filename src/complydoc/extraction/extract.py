@@ -191,8 +191,7 @@ def mask_matches(
     writes where something has already been masked. Masking preserves length —
     separators are kept so an identifier keeps its shape — which makes each
     masked string index-aligned with the characters it covers, so taking part
-    of one is exact. A masked string of some other length would break that, so
-    it takes the whole span instead.
+    of one is exact. A malformed mask falls back to one bullet per character.
 
     Given `placed`, each stretch of text covered is added to it: where it starts and ends,
     and the matches that cover it, strongest first. Matches that overlap are one stretch,
@@ -219,21 +218,20 @@ def mask_matches(
         if end > len(chars):
             continue
 
+        if placed is not None and start < end:
+            # Even a fully covered match can forbid revealing the surrounding value.
+            _place(placed, start, end, match)
         free = [position for position in range(start, end) if position not in covered]
         if not free:
             # Wholly inside something already masked. Counting it would say two
             # things were covered where one was.
             continue
 
-        if len(match.masked) == match.length:
-            for position in free:
-                if chars[position] not in "\r\n":
-                    chars[position] = match.masked[position - start]
-        else:  # pragma: no cover - masking preserves length today
-            chars[start:end] = list(match.masked)
+        aligned = len(match.masked) == match.length
+        for position in free:
+            if chars[position] not in "\r\n":
+                chars[position] = match.masked[position - start] if aligned else "•"
         covered.update(range(start, end))
-        if placed is not None:
-            _place(placed, start, end, match)
         replaced += 1
         if match.evidence == "confirmed":
             confirmed += 1

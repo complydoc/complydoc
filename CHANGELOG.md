@@ -8,6 +8,50 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.11] - 2026-12-26
+
+### Added
+
+- `cd.parsers.readanydoc()`, a parser preset for ReadAnyDoc. A vision model reads each page,
+  so it needs `allow_network=True`.
+- Categories `es_nie` and `es_cif`, for Spanish foreign-resident IDs and company tax
+  numbers. An NIE is checked with the X/Y/Z-to-0/1/2 mod-23 letter and is separate from
+  `es_dni` (narrowed to 8-digit DNIs). A CIF is checked by its entity prefix and control
+  digit or letter, and is reported only beside a label such as "CIF" or "NIF". `es_nie` is
+  in the `hr` and `legal` policy packs and `es_cif` in `finance`.
+- Categories `fr_siren` and `fr_siret`, for French business and establishment numbers.
+  A 9-digit SIREN is checked by Luhn beside a `SIREN` or `RCS` label; a 14-digit SIRET is
+  checked by its SIREN prefix and Luhn (or digit sum mod 5 for La Poste secondary
+  establishments) beside a `SIRET` or `RCS` label, and suppresses a duplicate SIREN match on
+  its prefix. Both are in the `finance` policy pack.
+- Category `bic_swift`, for ISO 9362 BIC / SWIFT codes (eight or eleven uppercase
+  characters, checked against ISO 3166-1 alpha-2 country codes) beside a BIC/SWIFT label.
+  Added to the `finance` policy pack.
+- Indian mobile numbers without +91 are masked after a phone label such as
+  `Mobile No.` in the default rules and the `hr` policy pack.
+- Categories `au_abn` and `au_medicare`, for Australian invoices and health records. An
+  ABN is checked by its mod-89 rule and a Medicare number by its check digit, with or without
+  the individual reference number after it (`2123 45670 1/1`). Both are masked beside their
+  label: `ABN`, `Australian Business Number` or `Medicare`. The ABN is in the `finance`
+  policy pack.
+
+### Fixed
+
+- Veil Mini masks a whole name in a long paragraph. A paragraph over 1,200 characters was
+  cut mid-sentence, and a name on the cut stayed partly or fully visible.
+- Veil Mini reads a whole page of figures. A stretch that came to more than 512 tokens, as
+  tables and invoices do, was cut there, and names after the cut were not masked.
+- Parallel audits respect a disabled instruction model and fall back to patterns when
+  its runtime is unavailable. Progress stays visible in terminals without cursor control,
+  and long installation paths no longer truncate model names at the default width.
+- Overlapping findings respect `never_reveal` in reports and numbered requests. A mask
+  must be one Unicode code point so later values stay aligned with the original text.
+- Veil Mini keeps the same names whichever way it runs. The ONNX build lowered the model's
+  scores with a calibration value the PyTorch reader does not use, so some names and
+  organisations fell under the confidence they are kept at and were not masked.
+- A fresh install of `complydoc[onnx]` now selects `tokenizers` below 1.0. Veil Mini
+  and Veil Instructions need the older padding, truncation and batch encoding API.
+
 ## [0.8.10] - 2026-12-21
 
 ### Added
@@ -54,6 +98,9 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - `complydoc[ocr]` installs on Python 3.13. rapidocr-onnxruntime has no release
   for 3.13, and pip stopped with `ResolutionImpossible`. There the extra now
   installs without it, and the RapidOCR engine says why and to use Tesseract.
+
+Thanks to Vedant Rajpurohit (@VedantR3907) for reporting missing text,
+a citation mistaken for a street address, and unmasked identifiers in scanned PDFs.
 
 ## [0.8.9] — 2026-12-17
 

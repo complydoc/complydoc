@@ -50,6 +50,7 @@ _EXCLUSIVE_GROUP = frozenset(
         "utr",
         "international_phone",
         "us_phone",
+        "in_mobile",
         "us_ssn",
         "us_ein",
         "us_routing_number",
@@ -58,6 +59,8 @@ _EXCLUSIVE_GROUP = frozenset(
         "pt_niss",
         "pt_civil_id",
         "pt_phone",
+        "es_nie",
+        "es_cif",
         "de_steuer_id",
         "be_national_number",
         "pl_pesel",
@@ -66,6 +69,8 @@ _EXCLUSIVE_GROUP = frozenset(
         "no_fnr",
         "fi_hetu",
         "fr_nir",
+        "fr_siren",
+        "fr_siret",
         "ch_ahv",
         "br_cpf",
         "br_cnpj",
@@ -74,6 +79,8 @@ _EXCLUSIVE_GROUP = frozenset(
         "pk_ntn",
         "ca_sin",
         "au_tfn",
+        "au_abn",
+        "au_medicare",
         "api_key",
         "access_token",
         "password",
@@ -212,7 +219,7 @@ _IN_PAN_LABEL = re.compile(
     r"(?i)\bpan\b(?:[ \t]*(?:no|number|#)\.?)?[ \t]*[:#-]?[ \t]*"
     r"(?-i:[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z])\b"
 )
-_PHONES = frozenset({"phone_number", "international_phone", "us_phone", "pt_phone"})
+_PHONES = frozenset({"phone_number", "international_phone", "us_phone", "in_mobile", "pt_phone"})
 
 
 def _another_fields_value(text: str, start: int, end: int, category_id: str) -> bool:
@@ -515,10 +522,19 @@ def _matches(
     reveal: bool,
 ) -> list[SensitiveMatch]:
     matches: list[SensitiveMatch] = []
+    # A second detector may label part of a protected value as an ordinary email.
+    protected = (
+        [c.finding for c in candidates if c.category_id in config.masking.never_reveal]
+        if reveal
+        else []
+    )
     for candidate in candidates:
         finding = candidate.finding
         value = text[finding.start : finding.end]
-        masked, revealed = render(value, candidate.category_id, config.masking, reveal)
+        show = reveal and not any(
+            finding.start < other.end and other.start < finding.end for other in protected
+        )
+        masked, revealed = render(value, candidate.category_id, config.masking, show)
         line, column = _locate(starts, finding.start)
         matches.append(
             SensitiveMatch(

@@ -112,9 +112,14 @@ def _classifier_missed(spec: str | None, jobs: int, files: int, recovered: int) 
     this process and cannot cross, so documents read in a worker went unjudged —
     except the ones a failed pool handed back, which were read here after all.
     """
-    from complydoc.hidden.instructions import registered_classifier
+    from complydoc.hidden.instructions import registered_classifier, uses_default_classifier
 
-    if spec is not None or registered_classifier() is None or jobs <= 1:
+    if (
+        spec is not None
+        or jobs <= 1
+        or uses_default_classifier()
+        or registered_classifier() is None
+    ):
         return 0
     return max(0, files - recovered)
 

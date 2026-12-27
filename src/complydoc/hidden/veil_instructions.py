@@ -268,10 +268,18 @@ def warm_reader() -> None:
 
 def score_texts(texts: Sequence[str]) -> list[float]:
     """Score passages with the local model in this process (used by ModelServer)."""
+    from complydoc.sensitive.registry import DetectorUnavailableError
+
     folder = downloads.installed_path(MODEL)
     if folder is None:
-        raise RuntimeError(f"{MODEL} is not installed")
-    return _read_with(folder).score_many(texts)
+        raise DetectorUnavailableError(f"{MODEL} is not installed")
+    try:
+        reader = _read_with(folder)
+    except Exception as exc:
+        raise DetectorUnavailableError(f"Could not load {MODEL}") from exc
+    # Workers probe availability with an empty batch. Actual scoring errors must
+    # still count as failures in the report.
+    return reader.score_many(texts) if texts else []
 
 
 class _RemoteReader:

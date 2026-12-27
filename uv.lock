@@ -869,7 +869,7 @@ requires-dist = [
     { name = "rich", specifier = ">=13.7" },
     { name = "spacy", marker = "extra == 'ner'", specifier = ">=3.7" },
     { name = "tiktoken", specifier = ">=0.7" },
-    { name = "tokenizers", marker = "extra == 'onnx'", specifier = ">=0.19" },
+    { name = "tokenizers", marker = "extra == 'onnx'", specifier = ">=0.19,<1" },
     { name = "torch", marker = "extra == 'multilingual-names'", specifier = ">=2.2" },
     { name = "transformers", marker = "extra == 'multilingual-names'", specifier = ">=4.40" },
     { name = "typer", specifier = ">=0.12" },

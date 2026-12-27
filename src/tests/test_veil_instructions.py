@@ -175,7 +175,43 @@ def test_cd_load_leaves_an_ordinary_document_alone(downloaded, tmp_path):
 # --- The download ---------------------------------------------------------------
 
 
-def test_the_model_is_offered_by_download_model():
+def test_workers_fall_back_to_patterns_when_the_model_cannot_load(
+    downloaded, tmp_path, monkeypatch
+):
+    from complydoc.audit.run import run_audit
+
+    def missing_runtime(path):
+        raise ImportError("No inference runtime")
+
+    monkeypatch.setattr(veil_instructions, "_read_with", missing_runtime)
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    for i in range(2):
+        (docs / f"{i}.txt").write_text(CV)
+    report = run_audit(docs, load_config(), jobs=2, ocr=False)
+    assert len(report.documents) == 2
+    assert report.run.classifier_calls == report.run.classifier_failures == 0
+    assert report.run.documents_read_after_worker_failure == 0
+
+
+def test_only_an_explicit_in_process_classifier_is_missed_by_workers(downloaded):
+    from complydoc.audit.pool import _wants_instruction_server
+    from complydoc.audit.run import _classifier_missed, plan_audit
+
+    work = plan_audit(Path(__file__), load_config()).work
+    assert _wants_instruction_server(work)
+    assert _classifier_missed(None, 2, 4, 0) == 0
+    cd.register_instruction_classifier(None)
+    assert not _wants_instruction_server(work)
+
+
+def test_the_model_is_offered_by_download_model(tmp_path, monkeypatch):
+    monkeypatch.setenv("COMPLYDOC_HOME", str(tmp_path))
+    monkeypatch.setenv("COLUMNS", "80")
+    for name in downloads.MODELS:
+        folder = tmp_path / "models" / name
+        folder.mkdir(parents=True)
+        (folder / "config.json").write_text("{}")
     result = CliRunner().invoke(app, ["download-model"])
     assert result.exit_code == 0
     assert "veil-instructions-mini" in result.output

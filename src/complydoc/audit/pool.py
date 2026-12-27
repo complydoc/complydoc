@@ -31,6 +31,7 @@ from complydoc.hidden.instructions import (
     classifier_calls,
     register_instruction_classifier,
     resolve_classifier,
+    uses_default_classifier,
 )
 from complydoc.ingest import ocr as ocr_module
 from complydoc.ingest.base import (
@@ -47,6 +48,7 @@ from complydoc.sensitive.detectors.model_server import connect as connect_models
 from complydoc.sensitive.detectors.model_server import (
     connect_instructions as connect_instruction_model,
 )
+from complydoc.sensitive.registry import DetectorUnavailableError
 from complydoc.utils.files import relative_to_root
 from complydoc.verification.vision import (
     register_vision_model,
@@ -180,6 +182,7 @@ def _wants_instruction_server(work: Work) -> bool:
     return (
         "sensitive" in work.requested
         and work.classifier is None
+        and uses_default_classifier()
         and veil_instructions.model_installed()
     )
 
@@ -258,7 +261,9 @@ def _count_classifier(outcome: _Outcome) -> None:
             _CLASSIFIER_HOSTS.append(host)
 
 
-def _worker_init(work: Work, models: ServerAddress | None, ocr_threads: int) -> None:
+def _worker_init(
+    work: Work, models: ServerAddress | None, ocr_threads: int, serve_instructions: bool
+) -> None:
     """Set up a worker process. The network guard is armed here too.
 
     A guard that only holds in the parent would be no guard at all, so every
@@ -284,9 +289,19 @@ def _worker_init(work: Work, models: ServerAddress | None, ocr_threads: int) -> 
         # A worker that cannot reach the audit's model loads its own, on the CPU.
         with suppress(OSError):
             token_classifier.use_server(connect_models(models))
-        if work.classifier is None and veil_instructions.model_installed():
-            with suppress(OSError):
-                veil_instructions.use_server(connect_instruction_model(models))
+        if serve_instructions:
+            try:
+                score = connect_instruction_model(models)
+                # Check that the parent can load the weights before counting any calls.
+                score([])
+                veil_instructions.use_server(score)
+            except DetectorUnavailableError:
+                register_instruction_classifier(None)
+            except OSError:
+                pass  # The worker can still load a local reader.
+    if work.classifier is None and not serve_instructions:
+        # The parent may have explicitly disabled or replaced the default classifier.
+        register_instruction_classifier(None)
     if work.classifier is not None:
         # After the guard, and after the fork rather than in the preload: a
         # classifier of the caller's may load a model, and `warm` is explicit
@@ -309,7 +324,12 @@ def _process_pool(jobs: int, work: Work, models: ServerAddress | None) -> Proces
         max_workers=jobs,
         mp_context=_pool_context(work),
         initializer=_worker_init,
-        initargs=(work, models, max(1, (os.cpu_count() or 1) // jobs)),
+        initargs=(
+            work,
+            models,
+            max(1, (os.cpu_count() or 1) // jobs),
+            _wants_instruction_server(work),
+        ),
     )
 
 
