@@ -10,6 +10,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Fixed
 
+- A Haystack pipeline holding complydoc's own steps can be saved with `pipeline.dumps()` and
+  loaded again. It raised a `SerializationError`.
 - `complydoc find` names every stored item kept under a generated UUID. About one random
   UUID in 1,800 has digits shaped like an identifier, and that item was counted but left out
   of the call that removes it.
