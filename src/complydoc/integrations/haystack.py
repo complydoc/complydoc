@@ -49,7 +49,8 @@ def _component() -> Any:
             self.step = step
 
         def to_dict(self) -> dict[str, Any]:
-            return default_to_dict(self, step=_step_to_dict(self.step))
+            saved: dict[str, Any] = default_to_dict(self, step=_step_to_dict(self.step))
+            return saved
 
         @classmethod
         def from_dict(cls, data: dict[str, Any]) -> "ComplydocComponent":
