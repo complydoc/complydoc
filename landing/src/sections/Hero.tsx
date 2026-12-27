@@ -1,9 +1,8 @@
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { ArrowDownIcon } from "@phosphor-icons/react";
 import { PrintEdge } from "@/art/PrintFall";
 import { CopyButton } from "@/components/CopyButton";
 import { Poster } from "@/components/Poster";
 import { Button } from "@/components/ui/button";
-import { links } from "@/links";
 
 const INSTALL = "uv tool install complydoc";
 
@@ -31,9 +30,9 @@ export function Hero() {
               asChild
               className="h-12 bg-foreground px-6 text-base text-background hover:bg-foreground/85"
             >
-              <a href={links.docs}>
+              <a href="#start">
                 Get started
-                <ArrowUpRightIcon data-icon="inline-end" />
+                <ArrowDownIcon data-icon="inline-end" />
               </a>
             </Button>
             <span className="inline-flex items-center gap-1 font-mono text-sm">

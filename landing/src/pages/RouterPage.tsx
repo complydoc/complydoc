@@ -130,9 +130,7 @@ export function RouterPage() {
       </Section>
 
       <Section id="measured" title="Measured on public benchmarks">
-        <div className="grid gap-4 lg:grid-cols-3">
-          <RouterCard base="../" />
-        </div>
+        <RouterCard base="../" />
       </Section>
     </Page>
   );

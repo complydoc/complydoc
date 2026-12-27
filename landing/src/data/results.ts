@@ -105,7 +105,7 @@ export const PARSEBENCH_2_COST: CostPoint[] = [
   { label: "complydoc balanced tier", score: 66.9, cents: 0.13, complydoc: true },
   { label: "complydoc quality tier", score: 71.1, cents: 0.18, complydoc: true },
   { label: "complydoc vision tier", score: 84.2, cents: 0.4, complydoc: true },
-  { label: "complydoc router, nine readers", score: 86.8, cents: 0.51, complydoc: true },
+  { label: "complydoc router, nine readers, cheaper setting", score: 86.8, cents: 0.51, complydoc: true },
   { label: "complydoc router, nine readers", score: 88.5, cents: 0.87, complydoc: true },
   { label: "complydoc router, four readers", score: 90.1, cents: 1.26, complydoc: true },
   { label: "complydoc economy tier (rules)", score: 64.5, cents: 0.16, complydoc: true },
