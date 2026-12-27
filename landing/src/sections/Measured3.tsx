@@ -4,15 +4,7 @@ import { Section } from "@/components/Section";
 import { INSTRUCTION_CHARTS, PARSEBENCH_2, PIIMB, type Result } from "@/data/results";
 import { cn } from "@/lib/utils";
 
-const FILL: Record<string, string> = {
-  brand: "bg-brand",
-  white: "bg-white",
-  grey: "bg-[#2b87b3]",
-  dim: "bg-[#164e6b]",
-  best: "bg-white/30",
-};
-
-/** Bars across, one row each, scaled to the largest value shown. */
+/** Bars across, one row each, scaled to the largest value shown. Ours is the only one in colour. */
 function Rows({ rows }: { rows: Result[] }) {
   const max = Math.max(...rows.map((row) => row.value));
   return (
@@ -20,12 +12,14 @@ function Rows({ rows }: { rows: Result[] }) {
       {rows.map((row) => (
         <li key={row.label} className="flex flex-col gap-1.5">
           <div className="flex justify-between gap-4 text-sm">
-            <span className={cn(row.fill === "brand" ? "text-foreground" : "text-muted-foreground")}>{row.label}</span>
+            <span className={cn(row.fill === "brand" ? "font-medium text-foreground" : "text-muted-foreground")}>
+              {row.label}
+            </span>
             <span className="font-mono tabular-nums">{row.value.toFixed(1)}</span>
           </div>
           <div className="h-1.5 rounded-full bg-white/10">
             <div
-              className={cn("h-full rounded-full", FILL[row.fill])}
+              className={cn("h-full rounded-full", row.fill === "brand" ? "bg-brand" : "bg-white/30")}
               style={{ width: `${(row.value / max) * 100}%` }}
             />
           </div>
@@ -78,7 +72,7 @@ export function PiiCard({ base = "" }: { base?: string }) {
       <FigureCard
         className="w-full"
         title="PII masking"
-        line="PIIMB, six tasks. F1 per character. Veil 1 Mini runs on a laptop, offline."
+        line="PIIMB, six tasks. F1 out of 100. Veil 1 Mini comes second and flags the least text by mistake."
       >
         <Rows rows={pick(PIIMB, ["GLiNER2-PII", "Veil 1 Mini", "OpenAI Privacy Filter", "Presidio"])} />
       </FigureCard>
@@ -92,7 +86,7 @@ export function InstructionsCard({ base = "" }: { base?: string }) {
       <FigureCard
         className="w-full"
         title="Hidden instructions"
-        line="Documents with an injection inside. Veil Instructions Mini, on a CPU."
+        line="Injections found inside documents by Veil Instructions Mini, and clean documents it flagged."
       >
         <div className="grid grid-cols-2 gap-6">
           <div className="flex flex-col gap-1">
@@ -112,7 +106,7 @@ export function InstructionsCard({ base = "" }: { base?: string }) {
 /** The three things load does, each with the public benchmark it is measured on. */
 export function Measured3() {
   return (
-    <Section id="measured" title="See how our models perform">
+    <Section id="measured" title="Measured on public benchmarks">
       <div className="grid gap-4 lg:grid-cols-3">
         <RouterCard />
         <PiiCard />

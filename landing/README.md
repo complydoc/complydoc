@@ -16,15 +16,15 @@ npm run build    # static files in dist/
 
 | Section | Says |
 | --- | --- |
-| Hero | What complydoc is in a sentence, the install command, the command for a coding agent, and a trace |
-| What to know first | Runs on your machine, network blocked, no account, MIT, and the loaders it works with |
-| Try it | Two small demos side by side: two LangChain PDF loaders on a two-column page, with the order each read it in, and a CV whose hidden prompt injection a switch reveals |
-| Quickstart | Install, wrap a pipeline in `cd.observe`, open the viewer |
-| Features | One row a feature, text beside the thing itself: read, compare, expect, follow, protect, route |
-| Measured | Four figures complydoc prints or its changelog records, each linked to where it is measured |
-| For a team | The viewer shared from a container, and the policy gate |
-| Integrations | LangChain, LlamaIndex, Docling, Unstructured, LlamaParse, Azure, pytest, CI |
-| Questions | What a reader asks before installing: where documents go, overhead, loaders, accounts, cost |
+| Hero | What complydoc does in a sentence, and the install command |
+| Report | The local viewer: what a run leaves behind |
+| Measured on public benchmarks | The router, PII masking and hidden instructions, each linked to its tab on the Benchmarks page |
+| What your model gets | Two sample files, page by page, beside the text `cd.load` returned, with what it changed marked |
+| Integrations | `cd.load`, LangChain, LlamaIndex, Docling, Unstructured, LlamaParse, Azure, pytest, CI |
+| Get started | Two commands that need no install, no account and no API key, and the docs |
+
+Each claim is made once. "On your machine" is in the hero, "no account, no API key" and the network
+block are in Get started, and the licence is in the footer.
 
 ## Where the content comes from
 
