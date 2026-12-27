@@ -172,8 +172,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: complydoc/complydoc4j
-          # Its development branch, where its pull requests land; main is behind it until a release.
-          ref: development
+          # Released code against its released code: main against its main, which is behind its
+          # development branch until a release. Everything else against development, where its
+          # pull requests land.
+          ref: ${{ (github.base_ref || github.ref_name) == 'main' && 'main' || 'development' }}
           path: complydoc4j
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
