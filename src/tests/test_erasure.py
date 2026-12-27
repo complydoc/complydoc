@@ -159,6 +159,18 @@ def test_an_id_that_holds_the_value_is_counted_not_named(tmp_path: Path) -> None
     assert IBAN not in report and "/home/ana" not in report
 
 
+def test_a_generated_id_is_named_though_its_digits_look_like_an_identifier(tmp_path: Path) -> None:
+    # `6319420d` has the shape and check letter of an Irish PPS number.
+    generated = "6319420d-7a65-49e1-9aba-e1e8750cd6d6"
+    padded = "6319420d-0000-0000-0000-000000000000"
+    with cd.observe("ingest", out=tmp_path):
+        InMemoryVectorStore(DeterministicFakeEmbedding(size=8)).add_documents(
+            CHUNKS, ids=[generated, "b", padded]
+        )
+    step = _store_step(cd.find_value(IBAN, tmp_path))
+    assert step.ids == [generated] and step.withheld == 1
+
+
 def test_the_command_prints_the_items_and_the_call(tmp_path: Path) -> None:
     store = InMemoryVectorStore(DeterministicFakeEmbedding(size=8))
     with cd.observe("ingest", out=tmp_path):
