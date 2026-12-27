@@ -2,8 +2,8 @@
 
 The name is set in Manrope SemiBold with -0.02em tracking, then turned into
 paths, so the logos look the same everywhere, with or without the font.
-Needs fonttools and uharfbuzz, and Manrope's variable font from the landing
-page's packages (run `npm ci` in landing/ first). Writes:
+Needs fonttools and uharfbuzz, and Manrope's variable font from the viewer's
+packages (run `npm ci` in viewer/ first). Writes:
 
     .github/images/logo-light.svg, logo-dark.svg   the README wordmark
     brand/logo/social-preview.svg                  the GitHub card
@@ -22,7 +22,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 
 ROOT = Path(__file__).resolve().parents[2]
-WOFF = ROOT / "landing/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"
+WOFF = ROOT / "viewer/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2"
 MARK = (
     "M35 84A30 30 0 0 1 9 58A30 30 0 0 1 35 84Z"
     "M43 84A72 72 0 0 1 93 20A72 72 0 0 1 43 84Z"

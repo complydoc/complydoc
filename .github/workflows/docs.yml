@@ -1,7 +1,8 @@
-# Build the site and publish it to GitHub Pages: the landing page at the root and
-# the documentation under docs/. A repository gets one Pages site, so the two
-# share it; src/scripts/assemble_site.py puts them together and leaves a
-# redirect at every address the documentation had when it was the root.
+# Build the documentation and publish it to GitHub Pages, which readers see at
+# https://complydoc.io/docs/. The landing page is in a repository of its own,
+# complydoc/complydoc-site, and passes that address through to this site.
+# src/scripts/assemble_site.py leaves a redirect at every address the
+# documentation had when it was the root.
 #
 # Publishing happens from `main` only. Every pull request still builds the site,
 # so a page that stops converting or a reference page that stops generating fails
@@ -16,7 +17,6 @@ on:
     branches: [main]
     paths:
       - "docs/**"
-      - "landing/**"
       - "src/scripts/assemble_site.py"
       - "docs-site/**"
       - "src/scripts/build_docs.py"
@@ -25,7 +25,6 @@ on:
   pull_request:
     paths:
       - "docs/**"
-      - "landing/**"
       - "src/scripts/assemble_site.py"
       - "docs-site/**"
       - "src/scripts/build_docs.py"
@@ -53,17 +52,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            docs-site/package-lock.json
-            landing/package-lock.json
+          cache-dependency-path: docs-site/package-lock.json
       - name: build the documentation
         working-directory: docs-site
         run: npm ci && npm run build
-      - name: build the landing page
-        working-directory: landing
-        run: npm ci && npm run build
       - name: assemble the site
-        run: uv run python src/scripts/assemble_site.py --docs docs-site/dist --landing landing/dist --out _site
+        run: uv run python src/scripts/assemble_site.py --docs docs-site/dist --out _site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main'
         with:
