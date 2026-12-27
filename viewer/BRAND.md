@@ -22,8 +22,7 @@ every component picks them up without being told.
 - The mark is a check mark whose two strokes are leaves, with a dot above the
   short one: complydoc's answer about a document. It is built from flat pieces
   with even gaps, as LangChain's mark is, so the two sit well together.
-- Use [`Logo`](src/components/Logo.tsx) in the app. The source files, and where
-  each version goes, are in [`brand/logo`](../brand/logo/README.md).
+- Use [`Logo`](src/components/Logo.tsx) in the app.
 - In the UI the mark is one colour, the primary green, with no plate behind it.
   Don't recolour it, stretch it or outline it.
 
@@ -123,7 +122,7 @@ One scale for the viewer, complydoc.io and the Veil site.
 
 - Phosphor (`@phosphor-icons/react`), regular weight, for everything generic:
   arrows, copy, settings, close.
-- complydoc's own glyphs ([`brand/glyphs`](../brand/glyphs/README.md)) for product ideas (router, trace, extraction, gateway,
+- complydoc's own glyphs for product ideas (router, trace, extraction, gateway,
   personal data, hidden text, model, cost). They are drawn on Phosphor's grid
   (256 units, 16 stroke, round caps), so the two sets sit together.
 - One glyph per idea, the same everywhere. Always `currentColor`, never on a

@@ -8,6 +8,12 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Fixed
+
+- `complydoc find` names every stored item kept under a generated UUID. About one random
+  UUID in 1,800 has digits shaped like an identifier, and that item was counted but left out
+  of the call that removes it.
+
 ## [0.8.11] - 2026-12-26
 
 ### Added
