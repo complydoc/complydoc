@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { createColumnHelper } from "@tanstack/react-table";
 import { DataTable, type Columns } from "./DataTable";
 import { ReadinessChart } from "./ReadinessChart";
-import { Section, SectionStack } from "./Section";
+import { Section } from "./Section";
 import { Stat } from "./Stat";
 import { EvidenceIcon, SeverityIcon } from "./LevelIcons";
 import { ModeToggle } from "./ModeToggle";
@@ -81,18 +81,6 @@ describe("Section", () => {
     const section = screen.getByRole("region", { name: "In numbers" });
     expect(within(section).getByRole("heading", { level: 2 })).toHaveTextContent("In numbers");
     expect(within(section).getByText("9 documents")).toBeInTheDocument();
-  });
-
-  it("stacks sections without separators, skipping the ones that render nothing", () => {
-    render(
-      <SectionStack>
-        <Section title="One">a</Section>
-        {false}
-        <Section title="Two">b</Section>
-      </SectionStack>,
-    );
-    expect(screen.getAllByRole("region")).toHaveLength(2);
-    expect(document.querySelectorAll("[data-slot=separator]")).toHaveLength(0);
   });
 });
 

@@ -21,12 +21,12 @@ describe("AppSidebar", () => {
   it("groups the pages by what they are for, with a figure where one says something", () => {
     renderSidebar();
     expect(screen.getByText("Findings")).toBeInTheDocument();
-    const security = screen.getByRole("link", { name: "Security" }).closest("li");
+    const security = screen.getByRole("link", { name: "Security" });
     const documents = sampleAudit().documents.length;
     expect(
       within(screen.getByRole("link", { name: "Documents" }).closest("li") as HTMLElement).getByText(String(documents)),
     ).toBeInTheDocument();
-    expect(security).not.toBeNull();
+    expect(security).toHaveAttribute("href", "#security");
   });
 
   it("folds away the pages the run has nothing for, and keeps them reachable", async () => {

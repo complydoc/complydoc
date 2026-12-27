@@ -3,14 +3,14 @@ import { TreeStructureIcon } from "@phosphor-icons/react";
 import { DataTable, type Columns } from "@/components/DataTable";
 import { runLabel, type Collection } from "@/report/collections";
 import { formatCount, formatPageUsd, formatSeconds, plural } from "@/report/format";
-import { runFigures, type RunFigures } from "@/report/traceCompare";
+import { traceTotals, type TraceTotals } from "@/report/traceTree";
 
 interface Row {
   id: string;
   name: string;
   runs: number;
   lastRun: string;
-  figures: RunFigures;
+  figures: TraceTotals;
 }
 
 function rowsOf(pipelines: Collection[]): Row[] {
@@ -24,7 +24,7 @@ function rowsOf(pipelines: Collection[]): Row[] {
         name: pipeline.name,
         runs: pipeline.runs.length,
         lastRun: runLabel(latest.report),
-        figures: runFigures(trace),
+        figures: traceTotals(trace),
       },
     ];
   });

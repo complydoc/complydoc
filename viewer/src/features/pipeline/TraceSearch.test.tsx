@@ -20,7 +20,10 @@ describe("searching a trace's calls", () => {
       .slice(1);
     await userEvent.click(required(within(required(rows[0])).getAllByRole("cell")[1]));
     const panel = screen.getByRole("complementary", { name: "Trace" });
+    const calls = within(panel).getByRole("tree", { name: "Calls" });
+    expect(calls).toHaveTextContent(/OpenAI/);
     await userEvent.type(within(panel).getByRole("searchbox", { name: "Search calls" }), "pdf");
-    expect(within(panel).getByRole("searchbox", { name: "Search calls" })).toHaveValue("pdf");
+    expect(calls).toHaveTextContent(/pdf/i);
+    expect(calls).not.toHaveTextContent(/OpenAI/);
   });
 });

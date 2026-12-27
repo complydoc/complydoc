@@ -1,8 +1,7 @@
-import { useContext, type ReactNode } from "react";
+import { useContext } from "react";
 import { NotInRun } from "@/components/NotInRun";
 import { useHashParam } from "@/hooks/useHashRoute";
 import { FolderRunsContext } from "@/hooks/useFolderRuns";
-import { cn } from "@/lib/utils";
 import { traceOf } from "@/report/auditTrace";
 import { runKind } from "@/report/collections";
 import { fileName, formatCount, formatSeconds, formatUsd, plural } from "@/report/format";
@@ -10,19 +9,9 @@ import { measured } from "@/report/measured";
 import { traceTotals } from "@/report/traceTree";
 import type { Trace } from "@/report/traceTypes";
 import type { Report } from "@/report/types";
-import { RunTrace } from "./RunTrace";
+import { Figure, RunTrace } from "./RunTrace";
 import { TracePanel } from "./TracePanel";
 import { TracesTable, type TracedRun } from "./TracesTable";
-
-/** One of the figures across the runs: a label over its value. */
-function Figure({ label, children, tone }: { label: string; children: ReactNode; tone?: string }) {
-  return (
-    <div className="flex min-w-0 flex-col px-4 first:pl-0">
-      <dt className="caps">{label}</dt>
-      <dd className={cn("figure text-sm font-medium whitespace-nowrap", tone)}>{children}</dd>
-    </div>
-  );
-}
 
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);

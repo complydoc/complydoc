@@ -13,8 +13,6 @@ export interface PageChunk {
 /** One splitter's chunks of one document, by page. */
 export interface ChunkLayer {
   splitter: string;
-  /** When the chunks run started, to say which run the chunks are from. */
-  run: string;
   pages: Map<number, PageChunk[]>;
 }
 
@@ -63,7 +61,7 @@ export function chunkLayers(runs: Loaded[], document: DocumentEntry): ChunkLayer
       placed.push({ index: chunk.index, start, end: Math.min(end, shown), tokens: chunk.tokens, flags: chunk.flags });
       pages.set(page, placed);
     }
-    if (pages.size > 0) layers.push({ splitter: splitter.chunker, run: source.report.run.started_at, pages });
+    if (pages.size > 0) layers.push({ splitter: splitter.chunker, pages });
   }
   return layers;
 }
