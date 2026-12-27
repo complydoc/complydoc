@@ -244,20 +244,25 @@ jobs:
           for name in hidden_layout.pdf hidden_runs.docx hidden_cells.xlsx hidden_page.html hidden_mail.eml hidden_slides.pptx hidden_notes.md; do
             test -s "src/tests/fixtures/java/$name" || { echo "not generated: $name"; exit 1; }
           done
+  image-arm:
+    name: build both container stages on ARM64
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # The names stage extends plain, so this builds both without emulation.
+      - run: docker buildx build --platform linux/arm64 --target names .
+
   image:
     name: the container image audits and serves
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: build the plain image and the one with a name model
         run: |
           docker buildx build --load -t complydoc:ci -t complydoc .
           docker buildx build --load -t complydoc:ci-names --target names .
-      # A release publishes both for arm64 too; this is where that build is first tried.
-      - name: the images build for arm64
-        run: docker buildx build --platform linux/arm64 --target names .
       - name: it runs as its own user and says its version
         run: |
           test "$(docker run --rm --entrypoint id complydoc:ci -u)" = 1000
