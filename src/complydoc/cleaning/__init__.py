@@ -137,6 +137,10 @@ def _clean_document(
 
     destination.mkdir(parents=True, exist_ok=True)
     target = destination / source.name
+    if target.exists() and target.samefile(source):
+        return CleanResult(
+            source=source, format=format_name, skipped="would overwrite the original"
+        )
 
     if format_name in {"text", "markdown"}:
         from complydoc.cleaning.formats import clean_text_file
