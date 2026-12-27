@@ -22,7 +22,7 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: npm
-    directories: ["/viewer", "/landing", "/docs-site"]
+    directories: ["/viewer", "/docs-site"]
     target-branch: development
     schedule:
       interval: weekly
