@@ -181,9 +181,8 @@ packages = ["src/complydoc"]
 
 [tool.hatch.build.targets.sdist]
 # The React viewer's source is a separate app with its own toolchain; the package
-# carries only its build, in src/complydoc/viewer/dist. The landing page is the
-# website's, not the package's.
-exclude = ["/viewer", "/landing"]
+# carries only its build, in src/complydoc/viewer/dist.
+exclude = ["/viewer"]
 
 [[tool.mypy.overrides]]
 # Not a dependency: the tesseract engine is there for anyone who already has it

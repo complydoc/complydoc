@@ -21,7 +21,7 @@ export default defineConfig({
           tag: "script",
           attrs: { "data-goatcounter": "https://complydoc.goatcounter.com/count", async: true, src: "https://gc.zgo.at/count.js" },
         },
-        // The card a shared docs link shows. Same image as the landing page, served from the site root.
+        // The card a shared docs link shows. The landing page's image, served by complydoc/complydoc-site.
         {
           tag: "meta",
           attrs: { property: "og:image", content: "https://complydoc.io/og.png" },

@@ -70,11 +70,6 @@ TARGETS: tuple[VersionTarget, ...] = (
         1,
     ),
     VersionTarget(
-        "landing/src/links.ts",
-        r'(export const VERSION = ")(\d+\.\d+\.\d+)(")',
-        1,
-    ),
-    VersionTarget(
         "action.yml",
         r"(complydoc/complydoc@v|@v)(\d+\.\d+\.\d+)(\b)",
         2,
