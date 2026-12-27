@@ -6,8 +6,6 @@ import type { DocumentEntry, Evidence, SensitiveMatch, Severity } from "./types"
 export interface PageFinding {
   /** Unique in the document: `identifier-3`, `hidden-0`, or `ignored-2` for one the run set aside. */
   key: string;
-  /** How a link names it; null for one the run's ignore file already set aside. */
-  ref: FindingRef | null;
   fingerprint: string | undefined;
   label: string;
   /** The value as shown, or the passage. */
@@ -54,7 +52,6 @@ export function documentFindings(document: DocumentEntry, unmasked: boolean): Pa
   document.content_findings.forEach((finding, index) =>
     add({
       key: `hidden-${index}`,
-      ref: { kind: "hidden", index },
       fingerprint: finding.fingerprint,
       label: contentLabel(finding),
       value: finding.excerpt,
@@ -71,7 +68,6 @@ export function documentFindings(document: DocumentEntry, unmasked: boolean): Pa
     const value = shown(match.masked, match.revealed);
     add({
       key: `identifier-${index}`,
-      ref: { kind: "identifier", index },
       fingerprint: match.fingerprint,
       label: match.label,
       value,
@@ -92,7 +88,6 @@ export function documentFindings(document: DocumentEntry, unmasked: boolean): Pa
       : (ignored.content?.excerpt ?? "");
     add({
       key: `ignored-${index}`,
-      ref: null,
       fingerprint: ignored.fingerprint,
       label: ignored.identifier?.label ?? "Hidden text",
       value,

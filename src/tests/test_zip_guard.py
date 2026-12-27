@@ -53,5 +53,5 @@ def test_office_loaders_enforce_zip_guard(
 ):
     archive = _make_zip(tmp_path / f"bomb{suffix}", {"entry.xml": b"0" * 2048})
     monkeypatch.setattr("complydoc.ingest.base.MAX_ZIP_PART_BYTES", 512)
-    with pytest.raises(LoaderError):
+    with pytest.raises(LoaderError, match="part limit"):
         loader.load(archive, IngestOptions())  # type: ignore[attr-defined]

@@ -15,10 +15,9 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from complydoc.cleaning import CleanChange, CleanResult
+from complydoc.cleaning import CleanResult
+from complydoc.cleaning.formats import _mask
 from complydoc.config.schema import Config
-from complydoc.extraction.extract import mask_matches
-from complydoc.sensitive.scanner import scan_text
 
 __all__ = ["clean_office_file"]
 
@@ -27,6 +26,9 @@ _SPLIT_NOTE = (
     "across two of them was not seen as one value."
 )
 _CORE_PROPERTIES = (
+    "creator",
+    "description",
+    "contentStatus",
     "author",
     "category",
     "comments",
@@ -39,31 +41,6 @@ _CORE_PROPERTIES = (
     "title",
     "version",
 )
-
-
-def _mask(
-    text: str, settings: Config, where: str = "", into: list[CleanChange] | None = None
-) -> tuple[str, int, int, dict[str, str]]:
-    """As in `formats`: the masked text, the counts, and what could not be scanned.
-
-    With `into`, each identifier covered over is recorded there, in terms of the
-    part of the document it sat in. Only the masked form is kept.
-    """
-    if not text.strip():
-        return text, 0, 0, {}
-    matches, unavailable = scan_text(text, settings.sensitive)
-    masked, replaced, confirmed = mask_matches(text, matches)
-    if into is not None:
-        into.extend(
-            CleanChange(
-                category=match.category,
-                label=match.label,
-                masked=match.masked,
-                where=where or "text",
-            )
-            for match in matches
-        )
-    return masked, replaced, confirmed, unavailable
 
 
 def clean_office_file(
@@ -88,8 +65,6 @@ def clean_office_file(
 def _clear_core_properties(properties: object, removed: list[str]) -> None:
     """Blank every core property that carries a value."""
     for name in _CORE_PROPERTIES:
-        if not hasattr(properties, name):
-            continue
         try:
             value = getattr(properties, name)
         except (AttributeError, ValueError):
@@ -105,20 +80,20 @@ def _clear_core_properties(properties: object, removed: list[str]) -> None:
 
 def _clean_docx(source: Path, target: Path, settings: Config, result: CleanResult) -> None:
     import docx
-    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+    from docx.oxml.ns import qn
+    from docx.text.run import Run
 
     document = docx.Document(str(source))
 
     def mask_paragraphs(paragraphs: Iterable[Any], area: str = "paragraph") -> None:
         for index, paragraph in enumerate(paragraphs, start=1):
-            for run in paragraph.runs:
+            # Hyperlink runs are not in paragraph.runs.
+            for element in paragraph._p.iter(qn("w:r")):
+                run = Run(element, paragraph)
                 place = f"{area} {index}"
-                masked, count, sure, missing = _mask(run.text, settings, place, result.changes)
+                masked, count = _mask(run.text, settings, result, place, lines=False)
                 if count:
                     run.text = masked
-                result.masked += count
-                result.masked_confirmed += sure
-                result.unscanned_categories.update(missing)
 
     mask_paragraphs(document.paragraphs)
     for number, table in enumerate(document.tables, start=1):
@@ -131,17 +106,37 @@ def _clean_docx(source: Path, target: Path, settings: Config, result: CleanResul
 
     _clear_core_properties(document.core_properties, result.metadata_removed)
 
-    package = document.part.package
-    thumbnails = [rid for rid, rel in package.rels.items() if rel.reltype == RT.THUMBNAIL]
-    for rid in thumbnails:
-        # The part and its relationship go together; dropping the part alone
-        # leaves a reference to something that is no longer in the package.
-        del package.rels[rid]
-    if thumbnails:
-        result.metadata_removed.append("docProps thumbnail")
-
+    _strip_word_metadata(document.part.package, result)
     document.save(str(target))
     result.output = target
+
+
+def _strip_word_metadata(package: Any, result: CleanResult) -> None:
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+    from docx.oxml.ns import qn
+
+    for rid, rel in list(package.rels.items()):
+        if rel.reltype in (RT.THUMBNAIL, RT.EXTENDED_PROPERTIES):
+            del package.rels[rid]
+            result.metadata_removed.append(f"docProps {posixpath.basename(rel.target_ref)}")
+
+    links = 0
+    key = qn("r:id")
+    for part in package.parts:
+        external = {
+            rid for rid, rel in part.rels.items() if rel.reltype == RT.HYPERLINK and rel.is_external
+        }
+        if not external:
+            continue
+        if hasattr(part, "element"):
+            for element in part.element.iter():
+                if element.get(key) in external:
+                    element.attrib.pop(key)
+        for rid in external:
+            del part.rels[rid]
+        links += len(external)
+    if links:
+        result.notes.append(f"Removed {links} external hyperlink target(s).")
 
 
 def _clean_xlsx(source: Path, target: Path, settings: Config, result: CleanResult) -> None:
@@ -154,12 +149,9 @@ def _clean_xlsx(source: Path, target: Path, settings: Config, result: CleanResul
                 if not isinstance(cell.value, str):
                     continue
                 place = f"{sheet.title}!{cell.coordinate}"
-                masked, count, sure, missing = _mask(cell.value, settings, place, result.changes)
+                masked, count = _mask(cell.value, settings, result, place, lines=False)
                 if count:
                     cell.value = masked
-                result.masked += count
-                result.masked_confirmed += sure
-                result.unscanned_categories.update(missing)
 
     _clear_core_properties(workbook.properties, result.metadata_removed)
     workbook.save(str(target))
@@ -187,7 +179,6 @@ def _clean_pptx(source: Path, target: Path, settings: Config, result: CleanResul
         items = archive.infolist()
         contents: dict[str, bytes] = {item.filename: archive.read(item.filename) for item in items}
 
-    rewritten: dict[str, bytes] = {}
     for name, data in contents.items():
         folder = posixpath.dirname(name)
         if not (folder.startswith("ppt/slides") or folder.startswith("ppt/notesSlides")):
@@ -200,56 +191,30 @@ def _clean_pptx(source: Path, target: Path, settings: Config, result: CleanResul
             if not node.text:
                 continue
             place = posixpath.basename(name).removesuffix(".xml")
-            masked, count, sure, missing = _mask(node.text, settings, place, result.changes)
+            masked, count = _mask(node.text, settings, result, place, lines=False)
             if count:
                 node.text = masked
                 changed = True
-            result.masked += count
-            result.masked_confirmed += sure
-            result.unscanned_categories.update(missing)
         if changed:
-            rewritten[name] = etree.tostring(root, xml_declaration=True, encoding="UTF-8")
+            contents[name] = etree.tostring(root, xml_declaration=True, encoding="UTF-8")
 
-    with (
-        zipfile.ZipFile(source) as archive,
-        zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as out,
-    ):
-        for item in archive.infolist():
-            name = item.filename
-            if name in (_CORE_PART, _APP_PART):
-                dropped.append(f"docProps {posixpath.basename(name)}")
-                continue
-            if "thumbnail" in posixpath.basename(name).lower():
-                dropped.append("docProps thumbnail")
-                continue
-            out.writestr(item, rewritten.get(name, contents[name]))
+    for name in list(contents):
+        if name in (_CORE_PART, _APP_PART) or "thumbnail" in posixpath.basename(name).lower():
+            del contents[name]
+            dropped.append(f"docProps {posixpath.basename(name)}")
 
-    if dropped:
-        _drop_relationships(target)
-        result.metadata_removed.extend(dropped)
-    result.output = target
-
-
-def _drop_relationships(package: Path) -> None:
-    """Remove package relationships pointing at parts that are no longer there."""
-    from lxml import etree
-
-    parser = etree.XMLParser(resolve_entities=False, no_network=True)
     rels_part = "_rels/.rels"
+    if dropped and rels_part in contents:
+        root = etree.fromstring(contents[rels_part], parser)
+        for relationship in list(root):
+            target_ref = relationship.get("Target", "").lstrip("/")
+            if target_ref and target_ref not in contents:
+                root.remove(relationship)
+        contents[rels_part] = etree.tostring(root, xml_declaration=True, encoding="UTF-8")
 
-    with zipfile.ZipFile(package) as archive:
-        if rels_part not in archive.namelist():
-            return
-        contents = {item.filename: archive.read(item.filename) for item in archive.infolist()}
-        present = set(contents)
-
-    root = etree.fromstring(contents[rels_part], parser)
-    for relationship in list(root):
-        target_ref = relationship.get("Target", "").lstrip("/")
-        if target_ref and target_ref not in present:
-            root.remove(relationship)
-    contents[rels_part] = etree.tostring(root, xml_declaration=True, encoding="UTF-8")
-
-    with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED) as out:
-        for name, data in contents.items():
-            out.writestr(name, data)
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as out:
+        for item in items:
+            if item.filename in contents:
+                out.writestr(item, contents[item.filename])
+    result.metadata_removed.extend(dropped)
+    result.output = target

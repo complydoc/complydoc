@@ -83,21 +83,11 @@ def test_a_default_audit_writes_no_confirmed_value(tmp_path, folder, confirmed_v
     _audit(folder, out)
     written = _written(out)
     assert "text" in {p.name for p in out.iterdir()}, "the saved text is checked as well"
+    assert "data:image/jpeg" not in written
+    (document,) = json.loads((out / "complydoc.json").read_text())["documents"]
+    assert all(p.get("masked_text") is None for p in document["extracted_text"])
     leaked = [value for value in confirmed_values if value in written]
     assert not leaked, f"written in the clear: {len(leaked)} of {len(confirmed_values)}"
-
-
-def test_a_default_audit_embeds_no_page_picture(tmp_path, folder):
-    out = tmp_path / "out"
-    _audit(folder, out)
-    assert "data:image/jpeg" not in _written(out)
-
-
-def test_reveal_still_shows_the_values(tmp_path, folder, confirmed_values):
-    out = tmp_path / "out"
-    _audit(folder, out, "--reveal")
-    written = _written(out)
-    assert any(value in written for value in confirmed_values)
 
 
 def test_page_pictures_are_opt_in_and_disclosed(tmp_path, folder):
@@ -125,13 +115,6 @@ def test_reveal_keeps_a_masked_copy_of_each_page_for_the_viewer(tmp_path, folder
     assert any(value in shown for value in confirmed_values)
     assert not [value for value in confirmed_values if value in covered]
     assert all(p["masked_readings"].keys() == p["readings"].keys() for p in pages)
-
-
-def test_a_default_audit_keeps_no_second_copy(tmp_path, folder):
-    out = tmp_path / "out"
-    _audit(folder, out)
-    (document,) = json.loads((out / "complydoc.json").read_text())["documents"]
-    assert all(p.get("masked_text") is None for p in document["extracted_text"])
 
 
 # --- A value found in one reading is covered in every reading ----------------

@@ -170,7 +170,7 @@ def test_one_stray_page_in_a_long_document_is_not_a_second_language(loader, conf
 
     from complydoc.readiness.signals import language
 
-    document = loader("native_text.pdf")
+    document = copy.copy(loader("native_text.pdf"))
     first = document.pages[0]
     document.pages = [copy.copy(first) for _ in range(100)]
     for number, page in enumerate(document.pages, start=1):
@@ -189,7 +189,7 @@ def test_a_second_language_on_one_page_of_a_short_document_counts(loader, config
 
     from complydoc.readiness.signals import language
 
-    document = loader("native_text.pdf")
+    document = copy.copy(loader("native_text.pdf"))
     first = document.pages[0]
     document.pages = [copy.copy(first) for _ in range(10)]
     for number, page in enumerate(document.pages, start=1):

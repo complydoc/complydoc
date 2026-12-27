@@ -170,7 +170,7 @@ const page = {
 async function check(name, width, height, widened, port) {
   const chrome = await browser(width, height, port);
   const failures = [];
-  const expect = (what, ok, got) => {
+  const expect = (what, ok, got = ok) => {
     if (!ok) failures.push(`${what} (got ${JSON.stringify(got)})`);
   };
   // A step, then the question a stuck page cannot answer.
@@ -192,10 +192,10 @@ async function check(name, width, height, widened, port) {
     await sleep(2500);
     if (widened) await step("remembering the trace widened", page.widen, 100);
 
-    expect("the pipeline is listed", await step("opening the pipeline", page.open(pipeline), 1200), true);
+    expect("the pipeline is listed", await step("opening the pipeline", page.open(pipeline), 1200));
     const runs = await step("counting the runs", page.runs, 100);
     expect("more than five runs, so the table sorts", runs > 5, runs);
-    expect("a run opens", await step("opening a run", page.openRun, 1200), true);
+    expect("a run opens", await step("opening a run", page.openRun, 1200));
     const panel = await step("measuring the trace", page.panel, 100);
     expect("the trace is open", panel !== null, panel);
     if (panel && widened) {
@@ -207,23 +207,25 @@ async function check(name, width, height, widened, port) {
       expect("its Close is on top", panel.closeOnTop, panel);
     }
     await step("closing the trace", page.closePanel);
-    expect("Close closes the trace", (await step("checking it closed", page.hasPanel, 100)) === false, true);
+    expect("Close closes the trace", (await step("checking it closed", page.hasPanel, 100)) === false);
 
     if (!widened) {
-      expect("the runs sort by duration", await step("sorting the runs", page.sortBy("Duration")), true);
-      expect("a run opens once sorted", await step("opening a run, sorted", page.openRun, 1200), true);
+      expect("the runs sort by duration", await step("sorting the runs", page.sortBy("Duration")));
+      expect("a run opens once sorted", await step("opening a run, sorted", page.openRun, 1200));
       await step("opening the search menu", page.searchMenu);
-      expect("the search menu lists Security", await step("picking Security", page.pick("Security"), 900), true);
-      expect("Security opens", (await step("reading the address", page.hash, 100)).startsWith("#security"), "");
+      expect("the search menu lists Security", await step("picking Security", page.pick("Security"), 900));
+      const address = await step("reading the address", page.hash, 100);
+      expect("Security opens", address.startsWith("#security"), address);
       if (await step("picking a finding", page.pickFinding)) {
         const bar = await step("reading the bar", page.bar, 100);
         expect("picking a finding shows the bar", bar.includes("1 selected"), bar);
       }
       for (const [hash, heading] of [["#documents", "Documents"], ["#home", "Dashboard"], ["#settings", "Settings"], ["#pipeline", "Traces"]]) {
         await step(`going to ${hash}`, page.go(hash), 900);
-        expect(`${hash} shows ${heading}`, (await step("reading the heading", page.heading, 100)) === heading, hash);
+        const actual = await step("reading the heading", page.heading, 100);
+        expect(`${hash} shows ${heading}`, actual === heading, actual);
       }
-      expect("a run opens after coming back", await step("opening a run again", page.openRun, 1200), true);
+      expect("a run opens after coming back", await step("opening a run again", page.openRun, 1200));
     }
   } catch (error) {
     failures.push(error instanceof Hung ? `HUNG: ${error.message}` : `ERROR: ${error.message}`);

@@ -73,6 +73,7 @@ export default defineConfig({
       }
     : {},
   test: {
+    pool: "vmThreads",
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],

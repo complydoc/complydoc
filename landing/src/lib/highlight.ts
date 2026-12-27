@@ -24,5 +24,5 @@ function load(): Promise<HighlighterCore> {
 /** The code as highlighted HTML, coloured by the complydoc theme's variables. */
 export async function highlight(code: string, lang: Lang): Promise<string> {
   const shiki = await load();
-  return shiki.codeToHtml(code, { lang: lang === "text" ? "text" : lang, theme: "complydoc" });
+  return shiki.codeToHtml(code, { lang, theme: "complydoc" });
 }

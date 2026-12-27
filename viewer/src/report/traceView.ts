@@ -14,33 +14,14 @@ export interface Step {
   index: number;
   kind: StepKind;
   component: string;
-  module: string;
-  method: string;
   stages: TraceStage[];
-  /** Settings every call had the same; those that differed, by name, with how many values. */
-  parameters: Record<string, unknown>;
-  varying: Record<string, number>;
-  documentsIn: number | null;
-  documentsOut: number | null;
   charactersIn: number | null;
   charactersOut: number | null;
   seconds: number;
   /** The weakest scan any call had: a step is only as searched as its least searched call. */
   scanned: Scanned;
   identifiers: StageIdentifier[];
-  hidden: number | null;
-  metadataKeys: string[];
-  metadataKeysAdded: string[];
   pathKeys: string[];
-  connections: string[];
-  hosts: string[];
-  vectors: number | null;
-  dimensions: number | null;
-  /** The report's `chunks` entries this step's calls made. */
-  chunks: number[];
-  errors: string[];
-  finished: boolean;
-  sources: string[];
 }
 
 const SCAN_ORDER: Scanned[] = ["off", "patterns", "full"];
@@ -65,42 +46,17 @@ function merged(stages: TraceStage[]): StageIdentifier[] {
 
 function step(index: number, stages: TraceStage[]): Step {
   const first = stages[0] as TraceStage;
-  const names = union(stages.map((s) => Object.keys(s.parameters)));
-  const parameters: Record<string, unknown> = {};
-  const varying: Record<string, number> = {};
-  for (const name of names) {
-    const values = new Set(stages.map((s) => JSON.stringify(s.parameters[name] ?? null)));
-    if (values.size === 1) parameters[name] = first.parameters[name];
-    else varying[name] = values.size;
-  }
   return {
     index,
     kind: first.kind,
     component: first.component,
-    module: first.module,
-    method: first.method,
     stages,
-    parameters,
-    varying,
-    documentsIn: sum(stages.map((s) => s.documents_in)),
-    documentsOut: sum(stages.map((s) => s.documents_out)),
     charactersIn: sum(stages.map((s) => s.characters_in)),
     charactersOut: sum(stages.map((s) => s.characters_out)),
     seconds: stages.reduce((total, s) => total + s.seconds, 0),
     scanned: SCAN_ORDER[Math.min(...stages.map((s) => SCAN_ORDER.indexOf(s.scanned)))] ?? "off",
     identifiers: merged(stages),
-    hidden: sum(stages.map((s) => s.hidden)),
-    metadataKeys: union(stages.map((s) => s.metadata_keys)),
-    metadataKeysAdded: union(stages.map((s) => s.metadata_keys_added)),
     pathKeys: union(stages.map((s) => s.path_keys)),
-    connections: union(stages.map((s) => s.connections)),
-    hosts: union(stages.map((s) => s.hosts)),
-    vectors: sum(stages.map((s) => s.vectors)),
-    dimensions: stages.find((s) => s.dimensions !== null)?.dimensions ?? null,
-    chunks: stages.flatMap((s) => (s.chunks === null ? [] : [s.chunks])),
-    errors: stages.flatMap((s) => (s.error ? [s.error] : [])),
-    finished: stages.every((s) => s.finished),
-    sources: union(stages.map((s) => s.sources)),
   };
 }
 
@@ -138,7 +94,6 @@ export interface Change {
   text: number | null;
   pathKeysRemoved: string[];
   pathKeysAdded: string[];
-  keysAdded: string[];
 }
 
 /** What a step changed against the one before it, counting only what both could see. */
@@ -156,7 +111,6 @@ export function changeBetween(before: Step, after: Step): Change {
         : null,
     pathKeysRemoved: before.pathKeys.filter((key) => !after.pathKeys.includes(key) && after.kind !== "embed"),
     pathKeysAdded: after.pathKeys.filter((key) => !before.pathKeys.includes(key)),
-    keysAdded: after.metadataKeysAdded,
   };
 }
 
@@ -192,30 +146,4 @@ export function trailsOf(steps: Step[]): Trail[] {
         SEVERITY[a.identifier.severity] - SEVERITY[b.identifier.severity] ||
         a.identifier.label.localeCompare(b.identifier.label),
     );
-}
-
-/** The step that sent text off the machine, if one did: the one with hosts, the last first. */
-export function sendingStep(steps: Step[]): Step | undefined {
-  return [...steps].reverse().find((s) => s.hosts.length > 0);
-}
-
-/** Settings worth naming when two runs of a pipeline are set side by side: how it split. */
-const SHAPING = ["chunk_size", "chunk_overlap"];
-
-/** A pipeline's steps in a line, with the settings that most change what it makes. */
-export function pipelineShape(trace: Trace): string {
-  return stepsOf(trace)
-    .map((step) => {
-      const settings = SHAPING.filter((name) => name in step.parameters).map(
-        (name) => `${name} ${String(step.parameters[name])}`,
-      );
-      return settings.length > 0 ? `${step.component} (${settings.join(", ")})` : step.component;
-    })
-    .join(" → ");
-}
-
-/** Identifiers in what the pipeline sent off the machine; null where nothing was sent or it was not scanned. */
-export function identifiersSent(trace: Trace): number | null {
-  const step = sendingStep(stepsOf(trace));
-  return step && step.scanned !== "off" ? step.identifiers.length : null;
 }

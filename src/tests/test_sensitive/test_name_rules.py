@@ -199,3 +199,33 @@ def test_the_small_model_no_longer_takes_a_heading_for_an_organisation(config):
     )
     found, _ = scan_text(text, unfiltered, reveal=True)
     assert "CONDITIONS 4" in [m.revealed for m in found if m.category == "organisation_name"]
+
+
+def test_spacy_reads_past_its_window_and_keeps_absolute_offsets(config, monkeypatch):
+    from types import SimpleNamespace
+
+    from complydoc.sensitive.detectors import ner
+
+    name = "Maria Silva"
+    text = "word " * 78 + name + " word " * 15 + name
+
+    def parse(model, piece):
+        assert len(piece) <= 400
+        import re
+
+        return SimpleNamespace(
+            ents=[
+                SimpleNamespace(label_="PERSON", start_char=m.start(), end_char=m.end())
+                for m in re.finditer(name, piece)
+            ]
+        )
+
+    monkeypatch.setattr(ner, "_MAX_CHARS", 400)
+    monkeypatch.setattr(ner, "_parse", parse)
+    spec = NerModelSpec(name="test", entity_labels=["PERSON"])
+    category = config.sensitive.categories["person_name"].model_copy(update={"model": spec})
+    found = ner.NerDetector().find(text, DetectorContext("person_name", category))
+    assert [(item.start, text[item.start : item.end]) for item in found] == [
+        (text.index(name), name),
+        (text.rindex(name), name),
+    ]

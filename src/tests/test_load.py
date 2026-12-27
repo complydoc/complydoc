@@ -23,7 +23,7 @@ def test_a_file_comes_back_cleaned(gateway):
     assert isinstance(result, cd.GatewayResult)
     assert result.verdict == "stop"
     assert result.instruction
-    assert "ignore" not in result.text.lower() or "[hidden text removed]" in result.text
+    assert "ignore" not in result.text.lower()
 
 
 def test_a_path_in_a_string_is_read_as_a_file(gateway):

@@ -13,7 +13,6 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/EmptyState";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { useRunWith } from "@/hooks/useFolderRuns";
 import { runKind, runLabel } from "@/report/collections";
@@ -126,36 +125,22 @@ const GUIDE_PAGE: Record<Content, Page> = {
 interface NotInRunProps {
   report: Report;
   content: Content;
-  /** A whole page, or one card or section of one. */
-  size?: "page" | "section";
 }
 
 /**
- * What a page or section shows when this run did not produce it: the fact, what
+ * What a page shows when this run did not produce it: the fact, what
  * the page is for, and the command that fills it for the same folder.
  */
-export function NotInRun({ report, content, size = "page" }: NotInRunProps) {
+export function NotInRun({ report, content }: NotInRunProps) {
   const { icon: Icon, title, shows, note } = COPY[content];
   const command = commandFor(report, content);
   // Another run of this folder may already hold it; opening that beats running a command.
   const other = useRunWith(content);
   const openOther = other && (
-    <Button variant={size === "page" ? "default" : "outline"} size="sm" onClick={other.open} className="self-start">
+    <Button size="sm" onClick={other.open} className="self-start">
       Open the {runKind(other.run.report).toLowerCase()} run of {runLabel(other.run.report)}
     </Button>
   );
-
-  if (size === "section") {
-    return (
-      <EmptyState
-        icon={Icon}
-        title={title}
-        description="Run it on the same folder to fill this in."
-        action={openOther ?? <Command command={command} />}
-        className="py-6"
-      />
-    );
-  }
 
   return (
     <Empty className="border py-16">

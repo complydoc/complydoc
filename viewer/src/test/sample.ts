@@ -2,7 +2,7 @@ import auditRaw from "@/fixtures/audit.json?raw";
 import loadersRaw from "@/fixtures/loaders.json?raw";
 import shareRaw from "@/fixtures/share.json?raw";
 import { parseReport } from "@/report/parse";
-import type { LoaderComparison, Report } from "@/report/types";
+import type { Report } from "@/report/types";
 
 /**
  * The report complydoc wrote comparing pypdf and pdfplumber over its sample
@@ -13,13 +13,6 @@ export function sampleReport(): Report {
 }
 
 export const sampleText = loadersRaw;
-
-/** The sample report with its loader comparison, which it always has. */
-export function sampleWithComparison(): Report & { loader_comparison: LoaderComparison } {
-  const report = sampleReport();
-  if (!report.loader_comparison) throw new Error("the sample report has no loader comparison");
-  return { ...report, loader_comparison: report.loader_comparison };
-}
 
 /**
  * A full audit of the same folder: pdfplumber kept, pypdf compared, every page

@@ -106,7 +106,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: uv sync --extra ocr --group dev
       - name: tests
-        run: uv run pytest -q
+        run: uv run pytest -n auto -q
 
   test-platforms:
     name: tests (${{ matrix.os }})
@@ -141,7 +141,7 @@ jobs:
       - name: the locked model loads
         run: uv run python -c "import spacy; spacy.load('en_core_web_sm')"
       - name: tests
-        run: uv run pytest -q
+        run: uv run pytest -n auto -q
 
   test-integrations:
     name: tests with LangChain loaders
@@ -154,7 +154,7 @@ jobs:
           python-version: "3.12"
       - run: uv sync --extra ocr --extra typesafe --group dev --group integrations
       - name: tests
-        run: uv run pytest -q
+        run: uv run pytest -n auto -q
 
   test-pipelines:
     name: tests with real ingestion pipelines

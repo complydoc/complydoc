@@ -78,7 +78,7 @@
   --card-foreground: #0a0a0a;
   --popover: #ffffff;
   --popover-foreground: #0a0a0a;
-  --primary: #0a0a0a; /* complydoc baby blue */
+  --primary: #0a0a0a;
   --primary-foreground: #ffffff;
   --secondary: #ffffff;
   --secondary-foreground: #0a0a0a;
@@ -248,54 +248,11 @@
   }
 }
 
-/* A flat plate in the poster's sky colour, behind figures. */
-@utility showcase-backdrop {
-  background-color: var(--poster);
-}
-
 /* Moving between the site's pages fades from one to the next instead of flashing. */
 @view-transition {
   navigation: auto;
 }
 
-/* Veil's page: the name rises into place letter by letter, and the country code turns over. */
-@keyframes veil-rise {
-  from {
-    transform: translateY(105%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-@keyframes veil-turn {
-  from {
-    transform: translateY(70%);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-@layer components {
-  .veil-letter {
-    animation: veil-rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
-  }
-  .veil-turn {
-    animation: veil-turn 0.45s cubic-bezier(0.2, 0.7, 0.1, 1) both;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .veil-letter,
-  .veil-turn {
-    animation: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .flow-motion {
-    display: none;
-  }
-}
 /* On a touch screen the footer's links get a hit area of at least 40px, without moving anything. */
 @media (pointer: coarse) {
   footer li > a,

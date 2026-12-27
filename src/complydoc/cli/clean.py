@@ -66,6 +66,7 @@ def clean(
         errors.print(f"[bold red]No such path:[/] {source}")
         raise typer.Exit(2)
 
+    root = source.parent if source.is_file() else source
     if source.is_file():
         paths = [source]
     else:
@@ -76,7 +77,10 @@ def clean(
         raise typer.Exit(2)
 
     results = [
-        clean_document(path, out, config, rasterise=rasterise, redact=redact) for path in paths
+        clean_document(
+            path, out / path.relative_to(root).parent, config, rasterise=rasterise, redact=redact
+        )
+        for path in paths
     ]
     written = [result for result in results if result.written]
     skipped = [result for result in results if not result.written]

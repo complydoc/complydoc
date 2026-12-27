@@ -35,6 +35,7 @@ def build_reports(out: Path) -> None:
 
     import complydoc as cd
 
+    paths = set()
     for run in range(RUNS):
         splitter = RecursiveCharacterTextSplitter(chunk_size=400 + 100 * run, chunk_overlap=0)
         with cd.observe(PIPELINE, out=out) as observed:
@@ -42,8 +43,8 @@ def build_reports(out: Path) -> None:
             chunks = splitter.split_documents(documents)
             InMemoryVectorStore(DeterministicFakeEmbedding(size=64)).add_documents(chunks)
         assert observed.path is not None, observed.error
-        # Runs are named by the second they started in.
-        time.sleep(1.05)
+        paths.add(observed.path)
+    assert len(paths) == RUNS
     report = cd.full_audit(SAMPLE, page_images=True, extracted_text=True, jobs=1)
     cd.write_json(report, out / "complydoc.json", detail="full")
 

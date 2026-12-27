@@ -42,13 +42,9 @@ export function useReports(initial: () => ReportsState = () => ({ loaded: [], er
     [addTexts],
   );
 
-  const remove = useCallback((id: string) => {
-    setState((current) => ({ ...current, loaded: current.loaded.filter((item) => item.id !== id) }));
-  }, []);
-
   const closeAll = useCallback(() => setState({ loaded: [], errors: [] }), []);
 
-  return { state, addTexts, addFiles, remove, closeAll };
+  return { state, addTexts, addFiles, closeAll };
 }
 
 /**

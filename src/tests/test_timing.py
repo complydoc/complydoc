@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from complydoc.audit.run import run_audit
-from tests.helpers import FIXTURES
+from tests.helpers import FIXTURES, requires_ocr
 
 
 @pytest.fixture(scope="module")
@@ -49,14 +49,15 @@ def test_the_backlog_projection_follows_the_measured_rate(report):
     )
 
 
+@requires_ocr
 def test_ocr_throughput_is_observed_not_assumed(report):
     """OCR dominates the clock on scans, and its speed is a property of the machine."""
     aggregate = report.aggregate
-    if aggregate.ocr_pages:
-        assert aggregate.ocr_seconds > 0
-        assert aggregate.ocr_pages_per_second == pytest.approx(
-            aggregate.ocr_pages / aggregate.ocr_seconds, abs=0.05
-        )
+    assert aggregate.ocr_pages > 0
+    assert aggregate.ocr_seconds > 0
+    assert aggregate.ocr_pages_per_second == pytest.approx(
+        aggregate.ocr_pages / aggregate.ocr_seconds, abs=0.05
+    )
 
 
 def test_scans_take_longer_to_read_than_a_text_page(report):
@@ -67,10 +68,9 @@ def test_scans_take_longer_to_read_than_a_text_page(report):
     assert scan.read_seconds > text.read_seconds
 
 
-def test_counters_reset_between_runs(config):
-    first = run_audit(FIXTURES, config, ocr=True)
+def test_counters_reset_between_runs(config, report):
     second = run_audit(FIXTURES, config, ocr=True)
-    assert second.aggregate.ocr_pages == first.aggregate.ocr_pages
+    assert second.aggregate.ocr_pages == report.aggregate.ocr_pages
 
 
 # --- model time -------------------------------------------------------------

@@ -222,12 +222,16 @@ def test_a_path_that_is_not_there_raises_rather_than_returning_nothing():
         cd.security_audit("no-such-path-exists-here")
 
 
-def test_the_guard_is_put_back_even_when_the_audit_fails(tmp_path):
+def test_the_guard_is_put_back_even_when_the_audit_fails(monkeypatch):
     original = socket.socket.connect
-    broken = tmp_path / "truncated.pdf"
-    broken.write_bytes(b"%PDF-1.7 and nothing else")
-    with pytest.raises(Exception):  # noqa: B017 - whatever it raises, the guard restores
-        cd.security_audit(broken, config=cd.load_config(tmp_path / "no-config-here"))
+
+    def fail(*args, **kwargs):
+        assert offline.is_armed()
+        raise RuntimeError("interrupted audit")
+
+    monkeypatch.setattr("complydoc.api.run_audit", fail)
+    with pytest.raises(RuntimeError, match="interrupted audit"):
+        cd.security_audit(SAMPLE)
     assert not offline.is_armed()
     assert socket.socket.connect is original
 

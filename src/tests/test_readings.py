@@ -39,7 +39,7 @@ def stub_engine(monkeypatch):
 
     engine = StubEngine()
     monkeypatch.setitem(registry._ENGINES, "stub", engine)
-    registry._discovered = True
+    monkeypatch.setattr(registry, "_discovered", True)
     return engine
 
 

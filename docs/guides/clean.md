@@ -18,6 +18,9 @@ print(result.masked, "identifiers masked")
 print(result.metadata_removed)
 ```
 
+When copying a folder, the command keeps its subfolders under `--out` so files
+with the same name stay separate. Use a separate output directory.
+
 ## What each format gets
 
 | Format | Text | Metadata |
@@ -25,7 +28,7 @@ print(result.metadata_removed)
 | `.txt`, `.md` | masked in place | — |
 | `.html` | masked in every text node; comments removed | — |
 | `.eml` | masked in every text part and in the subject | `From`, `To`, `Cc`, `Bcc` and `Reply-To` removed |
-| `.docx` | masked in runs, tables, headers and footers | core properties and the thumbnail |
+| `.docx` | masked in runs, tables, headers and footers. External hyperlink targets are removed | core and extended properties and the thumbnail |
 | `.xlsx` | masked in every string cell | core properties |
 | `.pptx` | masked in slide and notes text | `docProps` parts |
 | `.pdf` | see below | the document information dictionary |

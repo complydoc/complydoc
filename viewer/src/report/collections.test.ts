@@ -1,6 +1,6 @@
 import { required, sampleAudit, sampleReport } from "@/test/sample";
 import { traceReport } from "@/test/trace";
-import { collectionsOf, leadRun, runKind, runTraits, type Loaded } from "./collections";
+import { collectionsOf, leadRun, runKind, type Loaded } from "./collections";
 import type { ChunkRun, Report } from "./types";
 
 function run(id: string, report: Report, started: string, target?: string): Loaded {
@@ -77,15 +77,6 @@ describe("collections", () => {
     expect(folder && leadRun(folder)?.id).toBe("audit");
   });
 
-  it("names what set a run apart, values shown in the clear first", () => {
-    const audit = sampleAudit();
-    expect(runTraits({ ...audit, run: { ...audit.run, reveal_used: true, page_images_used: true } })).toEqual([
-      "values revealed",
-      "page pictures",
-      ...runTraits(audit).filter((t) => t !== "page pictures"),
-    ]);
-  });
-
   it("puts a pipeline's runs together under its name, whatever folders they read", () => {
     const first = { ...traceReport(), run: { ...traceReport().run, target: "/data/contracts" } };
     const second = { ...traceReport(), run: { ...traceReport().run, target: "/data/finance" } };
@@ -93,7 +84,6 @@ describe("collections", () => {
     expect(collections).toHaveLength(1);
     expect(collections[0]?.name).toBe("contracts-ingest");
     expect(runKind(first)).toBe("Pipeline");
-    expect(runTraits(first)).toContain("identifiers sent");
   });
 
   it("keeps an audit with its folder, though it carries a trace of its own", () => {

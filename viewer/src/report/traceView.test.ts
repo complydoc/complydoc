@@ -1,17 +1,14 @@
 import { nestedTrace, sampleTrace, stage } from "@/test/trace";
-import { pairSteps } from "./traceCompare";
 import { spansOf, timeByKind } from "./traceTree";
-import { changeBetween, pipelineShape, sendingStep, stepsOf, trailsOf } from "./traceView";
+import { changeBetween, stepsOf, trailsOf } from "./traceView";
 
 describe("traceView", () => {
-  it("makes calls of the same loader one after another one step, and says which settings differed", () => {
+  it("groups consecutive calls to the same loader and keeps their order", () => {
     const steps = stepsOf(sampleTrace());
     expect(steps.map((s) => s.kind)).toEqual(["load", "transform", "split", "embed"]);
     const [load] = steps;
     expect(load?.stages).toHaveLength(2);
-    expect(load?.documentsOut).toBe(4);
-    expect(load?.parameters).toEqual({ mode: "page" });
-    expect(load?.varying).toEqual({ file_path: 2 });
+    expect(load?.stages.map((s) => s.parameters.file_path)).toEqual(["a.pdf", "b.pdf"]);
   });
 
   it("counts only what both steps could see as entering or leaving", () => {
@@ -31,14 +28,6 @@ describe("traceView", () => {
     expect(iban?.cells).toEqual([1, 1, 1, 1]);
     expect(trails[0]?.reachedEnd).toBe(true);
   });
-
-  it("names the step that sent text away, and the settings that shape a run", () => {
-    const steps = stepsOf(sampleTrace());
-    expect(sendingStep(steps)?.component).toBe("OpenAIEmbeddings");
-    expect(pipelineShape(sampleTrace())).toBe(
-      "PyPDFLoader → StripPathMetadata → RecursiveCharacterTextSplitter (chunk_size 400, chunk_overlap 0) → OpenAIEmbeddings",
-    );
-  });
 });
 
 describe("timeByKind", () => {
@@ -47,7 +36,7 @@ describe("timeByKind", () => {
     // The directory loader's time is its two files', counted once.
     expect(split.map((part) => part.kind)).toEqual(["load", "embed", "split"]);
     expect(split[0]?.seconds).toBeCloseTo(0.5);
-    expect(split.reduce((sum, part) => sum + part.share, 0)).toBeCloseTo(1);
+    expect(split.reduce((sum, part) => sum + part.seconds, 0)).toBeCloseTo(1);
   });
 });
 
@@ -81,41 +70,5 @@ describe("spansOf for an audit", () => {
     ]);
     // From the first document's start to the last one's end.
     expect(contracts?.stage.seconds).toBe(3);
-  });
-});
-
-describe("pairSteps", () => {
-  it("lines up two runs' steps, a step one lacks against a gap, and names the settings that changed", () => {
-    const first = sampleTrace();
-    const second = sampleTrace();
-    const masking = stage(9, {
-      kind: "transform",
-      component: "MaskIdentifiers",
-      method: "transform_documents",
-      scanned: "patterns",
-    });
-    second.stages = [
-      ...second.stages.slice(0, 3),
-      masking,
-      ...second.stages
-        .slice(3)
-        .map((s) =>
-          s.component === "RecursiveCharacterTextSplitter"
-            ? { ...s, parameters: { chunk_size: 1200, chunk_overlap: 120 } }
-            : s,
-        ),
-    ];
-    const pairs = pairSteps(first, second);
-    expect(pairs.map((p) => [p.a?.component ?? null, p.b?.component ?? null])).toEqual([
-      ["PyPDFLoader", "PyPDFLoader"],
-      ["StripPathMetadata", "StripPathMetadata"],
-      [null, "MaskIdentifiers"],
-      ["RecursiveCharacterTextSplitter", "RecursiveCharacterTextSplitter"],
-      ["OpenAIEmbeddings", "OpenAIEmbeddings"],
-    ]);
-    expect(pairs[3]?.changed).toEqual([
-      { name: "chunk_overlap", a: 0, b: 120 },
-      { name: "chunk_size", a: 400, b: 1200 },
-    ]);
   });
 });

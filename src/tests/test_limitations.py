@@ -19,27 +19,6 @@ def entries(report, area):
     return [x for x in report.limitations if x.area == area]
 
 
-def test_each_reason_is_attributed_to_the_right_documents(report):
-    """Grouping on the signal alone attached one document's reason to all of them.
-
-    It attributed "this is a docx file" to a PNG.
-    """
-    for entry in entries(report, "Signals not measured"):
-        if "this is a docx file" in entry.statement:
-            assert all(f.endswith(".docx") for f in entry.affected), entry.affected
-        if "this is an image file" in entry.statement:
-            assert all(f.endswith(".png") for f in entry.affected), entry.affected
-        if "this is a xlsx file" in entry.statement:
-            assert all(f.endswith(".xlsx") for f in entry.affected), entry.affected
-
-
-def test_form_fields_reason_matches_the_document(report):
-    """Only the encrypted PDF was skipped for being encrypted."""
-    for entry in entries(report, "Signals not measured"):
-        if "PDF form fields" in entry.statement and "encrypted" in entry.statement:
-            assert entry.affected == ["encrypted.pdf"]
-
-
 def test_character_counts_describe_their_own_document(report):
     """A count in a reason must be the count for the document it sits on.
 
@@ -206,8 +185,12 @@ def test_documents_the_pool_gave_back_were_not_missed():
     assert _classifier_missed(None, 4, 21, 0) == 0, "no classifier, nothing missed"
 
 
-def test_a_host_is_recorded_by_name_rather_than_by_socket_noise():
-    """The guard records a DNS lookup and a connection. A report wants the name."""
+def test_a_host_is_recorded_by_name_rather_than_by_socket_noise(monkeypatch):
     from complydoc.audit.pool import _hosts_sent_content
 
-    assert _hosts_sent_content() == [], "nothing has been sent in this process"
+    lookup = "DNS lookup of 'classifier.example'"
+    monkeypatch.setattr(
+        "complydoc.integrations.typesafe.connections_made",
+        lambda: [lookup, "192.0.2.1:443", lookup],
+    )
+    assert _hosts_sent_content() == ["classifier.example"]

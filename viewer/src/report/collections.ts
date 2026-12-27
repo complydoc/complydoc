@@ -6,7 +6,6 @@
  * viewer can say what changed between one run and the one before.
  */
 import { fileName } from "./format";
-import { identifiersSent } from "./traceView";
 import type { Report } from "./types";
 
 export interface Loaded {
@@ -118,20 +117,6 @@ export function runKind(report: Report): string {
     "cost,readiness": "Routing",
   };
   return kinds[parts] ?? "Audit";
-}
-
-/**
- * What set a run apart from others of its kind, in a few words each: values shown in the
- * clear first, since a report that holds them is to be handled as the documents are.
- */
-export function runTraits(report: Report): string[] {
-  return [
-    report.run.reveal_used && "values revealed",
-    report.trace?.kind !== "audit" && report.trace && (identifiersSent(report.trace) ?? 0) > 0 && "identifiers sent",
-    report.run.page_images_used && "page pictures",
-    report.run.ocr_compare_used && "OCR compared",
-    report.verification && "vision checked",
-  ].filter((trait): trait is string => Boolean(trait));
 }
 
 /** When a run started, as a person reads it. */

@@ -15,11 +15,10 @@ import sys
 
 import pytest
 
-from complydoc.sensitive.base import DetectorContext
+from complydoc.sensitive.base import DetectorContext, model_windows
 from complydoc.sensitive.detectors import token_classifier
 from complydoc.sensitive.detectors.token_classifier import (
     TokenClassifierDetector,
-    _windows,
     configured_models,
     model_available,
     use_server,
@@ -41,12 +40,12 @@ def test_the_detector_is_registered():
 
 def test_a_short_page_is_one_window():
     text = "Signed by Jane Doe.\n"
-    assert _windows(text) == [(0, text)]
+    assert model_windows(text) == [(0, text)]
 
 
 def test_a_long_page_is_cut_into_windows_that_still_know_where_they_are():
     page = "\n".join(f"Line {index}: some contract text." for index in range(400))
-    pieces = _windows(page)
+    pieces = model_windows(page)
 
     assert len(pieces) > 1, "a page this long has to be read in pieces"
     assert "".join(text for _, text in pieces) == page, "no text may be dropped"
@@ -57,7 +56,7 @@ def test_a_long_page_is_cut_into_windows_that_still_know_where_they_are():
 def test_windows_are_cut_at_line_boundaries():
     """An entity split across two windows is lost, so the cut goes where one ends."""
     page = "\n".join(f"Line {index}: some contract text." for index in range(400))
-    for _, text in _windows(page)[:-1]:
+    for _, text in model_windows(page)[:-1]:
         assert text.endswith("\n")
 
 
@@ -67,7 +66,7 @@ def test_a_paragraph_without_line_breaks_is_read_twice_around_the_cut():
     page = lead + "Maria Santos" + " word" * 600
     assert lead.index("word") == 0 and len(lead) < 1200 < len(lead) + len("Maria Santos")
 
-    pieces = _windows(page)
+    pieces = model_windows(page)
 
     assert any("Maria Santos" in text for _, text in pieces), "whole in one window"
     covered = 0
@@ -81,7 +80,7 @@ def test_a_paragraph_without_line_breaks_is_read_twice_around_the_cut():
 
 def test_a_paragraph_without_spaces_is_still_read_to_its_end():
     page = "x" * 3000
-    pieces = _windows(page)
+    pieces = model_windows(page)
     assert pieces[-1][0] + len(pieces[-1][1]) == len(page)
     assert all(len(text) <= 1200 for _, text in pieces)
 
@@ -161,7 +160,7 @@ def test_a_document_is_read_ahead_in_one_request(config, served):
     detector.prepare(pages, _context(config, "person_name"))
 
     assert len(served) == 1, "every window of every page in one batch"
-    assert len(served[0]) == 1 + len(_windows(long_page))
+    assert len(served[0]) == 1 + len(model_windows(long_page))
     found = detector.find(long_page, _context(config, "person_name"))
     assert [long_page[f.start : f.end] for f in found] == ["Jane Doe"], "an offset that slipped"
     assert len(served) == 1, "the page was already read"
@@ -248,9 +247,6 @@ def test_the_offline_switch_is_set_before_the_library_is_imported(tmp_path):
     test may have imported the library already, and then the ordering under
     test no longer happens.
     """
-    import subprocess
-    import sys
-
     script = """
 import sys
 from complydoc import offline
@@ -261,8 +257,6 @@ assert "transformers" not in sys.modules, "the library must not be imported yet"
 ok, reason = model_available("Babelscape/wikineural-multilingual-ner")
 print("OK" if ok else f"FAILED {reason}")
 """
-    import os
-
     # The real HOME: the model cache lives under it, and a fresh HOME would
     # hide the weights and pass this test for the wrong reason.
     environment = dict(os.environ)
