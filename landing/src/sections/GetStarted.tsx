@@ -5,7 +5,7 @@ import { Poster } from "@/components/Poster";
 import { Button } from "@/components/ui/button";
 import { links } from "@/links";
 
-const STEPS = ["uv tool install complydoc", "complydoc audit ./documents", "complydoc ui"];
+const STEPS = ["uvx complydoc audit ./documents", "uvx complydoc ui"];
 
 export function GetStarted() {
   return (
@@ -26,32 +26,27 @@ export function GetStarted() {
                 Experiment on your documents today
               </h2>
               <p className="max-w-md text-lg leading-snug text-pretty">
-                complydoc blocks network access while it reads documents, and each report records that.
+                No account and no API key. complydoc blocks network access while it reads, and each report records that.
               </p>
               <div className="flex w-full max-w-md items-start justify-between border-t border-foreground/25 pt-4">
                 <pre className="font-mono text-sm leading-7">{STEPS.join("\n")}</pre>
                 <CopyButton
                   text={STEPS.join("\n")}
-                  label="Copy the three commands"
+                  label="Copy the two commands"
                   size="icon"
                   className="hover:bg-foreground/10 dark:hover:bg-foreground/10"
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-6">
-                <Button
-                  size="lg"
-                  asChild
-                  className="h-12 bg-foreground px-6 text-base text-background hover:bg-foreground/85"
-                >
-                  <a href={links.docs}>
-                    Read the docs
-                    <ArrowUpRightIcon data-icon="inline-end" />
-                  </a>
-                </Button>
-                <a href={links.github} className="font-medium underline underline-offset-4">
-                  View on GitHub
+              <Button
+                size="lg"
+                asChild
+                className="h-12 bg-foreground px-6 text-base text-background hover:bg-foreground/85"
+              >
+                <a href={links.docs}>
+                  Read the docs
+                  <ArrowUpRightIcon data-icon="inline-end" />
                 </a>
-              </div>
+              </Button>
             </div>
           </div>
         </div>

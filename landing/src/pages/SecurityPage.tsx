@@ -114,7 +114,7 @@ export function SecurityPage() {
       </Section>
 
       <Section id="measured" title="Measured on public benchmarks">
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-2">
           <PiiCard base="../" />
           <InstructionsCard base="../" />
         </div>

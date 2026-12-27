@@ -7,13 +7,13 @@ export function Marked({ text }: { text: string }) {
         i % 2 === 0 ? (
           part
         ) : part.startsWith("[") ? (
-          <span key={i} className="text-muted-foreground">
+          <mark key={i} className="rounded-sm bg-warning-soft px-1 text-foreground">
             {part}
-          </span>
+          </mark>
         ) : (
-          <span key={i} className="text-foreground">
+          <mark key={i} className="rounded-sm bg-primary-soft px-1 text-foreground">
             {part}
-          </span>
+          </mark>
         ),
       )}
     </>

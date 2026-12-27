@@ -25,9 +25,9 @@ export function Section({ id, title, children, className, quiet }: SectionProps)
     );
   }
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cn("scroll-mt-14", className)}>
-      <div className="mx-auto max-w-[100rem] px-6 xl:px-12 py-24 md:py-32">
-        <header className="mb-14">
+    <section id={id} aria-labelledby={`${id}-title`} className={cn("scroll-mt-14 last:pb-10 md:last:pb-14", className)}>
+      <div className="mx-auto max-w-[100rem] px-6 xl:px-12 py-14 md:py-20">
+        <header className="mb-8 md:mb-10">
           <h2
             id={`${id}-title`}
             className="max-w-4xl text-4xl leading-[1.05] font-medium tracking-[-0.035em] text-balance md:text-5xl"

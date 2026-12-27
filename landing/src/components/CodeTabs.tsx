@@ -22,7 +22,10 @@ export function CodeTabs({ tabs }: { tabs: CodeTab[] }) {
   return (
     <Tabs value={active} onValueChange={setActive} className="gap-0 overflow-hidden rounded-2xl border bg-card">
       <div className="flex items-center gap-2 border-b bg-muted/40 pr-2">
-        <TabsList variant="line" className="h-11 flex-1 justify-start overflow-x-auto px-2">
+        <TabsList
+          variant="line"
+          className="h-11 flex-1 justify-start overflow-x-auto overflow-y-hidden [scrollbar-width:none] px-2"
+        >
           {tabs.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value} className="flex-none px-2.5">
               {tab.icon}

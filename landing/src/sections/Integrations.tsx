@@ -131,7 +131,7 @@ jobs:
 
 export function Integrations() {
   return (
-    <Section id="integrations" title="Works with your loaders, or wraps them">
+    <Section id="integrations" title="Works with your loaders, or wraps them" className="pb-10 md:pb-14">
       <CodeTabs tabs={TABS} />
       <p className="mt-6 text-sm text-muted-foreground">
         <TextLink href={links.api}>Python API</TextLink> · <TextLink href={links.cli}>Command line</TextLink> ·{" "}

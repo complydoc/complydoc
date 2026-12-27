@@ -40,7 +40,11 @@ export function BenchmarksPage() {
       />
       <div className="sticky top-14 z-20 mt-12 bg-background md:mt-16">
         <div className="mx-auto max-w-[100rem] px-6 xl:px-12">
-          <div role="tablist" aria-label="Area" className="flex gap-6 overflow-x-auto border-b sm:gap-8">
+          <div
+            role="tablist"
+            aria-label="Area"
+            className="flex gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none] border-b sm:gap-8"
+          >
             {AREAS.map((a) => (
               <button
                 type="button"

@@ -49,7 +49,6 @@ const columns = (home: string) => [
       { label: "Veil", href: VEIL },
       { label: "Contact", href: `mailto:${CONTACT_EMAIL}` },
       { label: "MIT licence", href: links.license },
-      { label: "Cookies", href: `${home}cookies/` },
     ],
   },
 ];
@@ -91,7 +90,7 @@ export function Footer({ home = "" }: { home?: string }) {
               <p className="max-w-xs text-2xl leading-tight font-medium tracking-tight text-balance text-white">
                 Get document loading right.
               </p>
-              <p className="text-pretty text-white">Open source and MIT licensed. Runs on your machine.</p>
+              <p className="text-pretty text-white">Open source and MIT licensed.</p>
             </div>
             <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
               {columns(home).map((column) => (
