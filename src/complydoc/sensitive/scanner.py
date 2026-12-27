@@ -636,7 +636,6 @@ def prepare(texts: list[str], config: SensitiveConfig) -> None:
             logging.getLogger(__name__).debug(
                 "detector %s prepare failed (will retry per page): %s", detector_id, exc
             )
-            continue
 
 
 def scan(document: Document, config: SensitiveConfig, reveal: bool = False) -> ScanResult:

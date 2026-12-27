@@ -54,6 +54,7 @@ from complydoc.sensitive.base import (
     DetectorContext,
     Finding,
     drop_entity,
+    model_windows,
     wraps_a_line,
 )
 from complydoc.sensitive.detectors.model_server import Classify, Entity
@@ -68,12 +69,6 @@ __all__ = [
     "page_entities",
     "use_server",
 ]
-
-_WINDOW_CHARS = 1200
-"""Characters read at a time. Usually inside the 512-token ceiling; see `_read_whole`."""
-
-_OVERLAP_CHARS = 200
-"""Characters read twice where a window has no line break to end on. Longer than a name."""
 
 _BATCH = 16
 """Windows the model reads at once. Measured on MPS: fewer kernel launches and syncs than 8."""
@@ -184,9 +179,10 @@ def _load_once(model_name: str) -> Any:
             model = model.to(device).eval()
             fast = _try_fast_tokenizer(folder)
             if fast is not None:
-                return _BioesReader.from_fast(model, fast, device, tags, model.config)
+                tok, pad_id = fast
+                return _BioesReader(model, tok, device, tags, fast=True, pad_id=pad_id)
             tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
-            return _BioesReader.from_hf(model, tokenizer, device, tags)
+            return _BioesReader(model, tokenizer, device, tags)
         tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
         return pipeline(
             "token-classification",
@@ -530,46 +526,28 @@ class _BioesReader:
 
     def __init__(
         self,
-        pipe: Any,
-        tags: Sequence[str],
-        *,
-        fast_tokenizer: Any = None,
-        pad_id: int = 0,
-        max_length: int | None = None,
-    ) -> None:
-        self.model = pipe.model
-        self.tokenizer = pipe.tokenizer
-        self.device = pipe.device
-        self.tags = list(tags)
-        self._fast_tok = fast_tokenizer
-        self._pad_id = pad_id
-        if max_length is not None:
-            self.max_length = max_length
-        else:
-            limit = getattr(self.tokenizer, "model_max_length", 512)
-            self.max_length = limit if isinstance(limit, int) and limit <= 8192 else 512
-        if self._fast_tok is not None:
-            _read_whole(self._fast_tok, self.max_length)
-
-    @classmethod
-    def from_hf(cls, model: Any, tokenizer: Any, device: Any, tags: Sequence[str]) -> _BioesReader:
-        holder = type("_Holder", (), {"model": model, "tokenizer": tokenizer, "device": device})()
-        return cls(holder, tags)
-
-    @classmethod
-    def from_fast(
-        cls,
         model: Any,
-        fast: tuple[Any, int],
+        tokenizer: Any,
         device: Any,
         tags: Sequence[str],
-        config: Any,
-    ) -> _BioesReader:
-        tok, pad_id = fast
-        limit = getattr(config, "max_position_embeddings", 512)
-        max_len = limit if isinstance(limit, int) and limit <= 8192 else 512
-        holder = type("_Holder", (), {"model": model, "tokenizer": None, "device": device})()
-        return cls(holder, tags, fast_tokenizer=tok, pad_id=pad_id, max_length=max_len)
+        *,
+        fast: bool = False,
+        pad_id: int = 0,
+    ) -> None:
+        self.model = model
+        self.tokenizer = tokenizer
+        self.device = device
+        self.tags = list(tags)
+        self._fast_tok = tokenizer if fast else None
+        self._pad_id = pad_id
+        limit = (
+            getattr(model.config, "max_position_embeddings", 512)
+            if fast
+            else getattr(tokenizer, "model_max_length", 512)
+        )
+        self.max_length = limit if isinstance(limit, int) and limit <= 8192 else 512
+        if fast:
+            _read_whole(tokenizer, self.max_length)
 
     def __call__(
         self, windows: Sequence[str], batch_size: int = _BATCH
@@ -710,7 +688,7 @@ def _read_pages(model_name: str, texts: Sequence[str]) -> None:
     overlapped: set[int] = set()
     for index, text in enumerate(pages):
         read_to = 0
-        for offset, piece in _windows(text):
+        for offset, piece in model_windows(text):
             if offset < read_to:
                 overlapped.add(index)
             read_to = offset + len(piece)
@@ -760,38 +738,6 @@ def _page_entities(model_name: str, text: str) -> list[Entity]:
 def configured_models(config: SensitiveConfig) -> list[str]:
     """Every model named by an enabled category that uses this detector, in order."""
     return models_for_detector(config, TokenClassifierDetector.id)
-
-
-def _windows(text: str) -> list[tuple[int, str]]:
-    """The page in pieces small enough to read, as (offset, piece).
-
-    Cut at line boundaries: an entity split across two windows would be lost,
-    and one split across a line break is dropped anyway. A paragraph longer than
-    a window has no line break to cut at, so it is cut between words and the next
-    window starts before the cut: a name on the cut is whole in one of the two.
-    """
-    if len(text) <= _WINDOW_CHARS:
-        return [(0, text)]
-    pieces: list[tuple[int, str]] = []
-    start = 0
-    while start < len(text):
-        end = min(start + _WINDOW_CHARS, len(text))
-        following = end
-        if end < len(text):
-            cut = text.rfind("\n", start, end)
-            if cut > start:
-                end = following = cut + 1
-            else:
-                space = text.rfind(" ", end - _OVERLAP_CHARS, end)
-                if space >= 0:
-                    end = space + 1
-                following = end - _OVERLAP_CHARS
-                space = text.find(" ", following, end - 1)
-                if space >= 0:
-                    following = space + 1
-        pieces.append((start, text[start:end]))
-        start = following
-    return pieces
 
 
 @detector
