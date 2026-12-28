@@ -8,6 +8,14 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Added
+
+- Categories `tr_tckn` and `tr_vkn`, for Turkish citizen and tax numbers. A citizen number
+  (T.C. Kimlik No) is checked by its two check digits and reported with or without a label.
+  A tax number (Vergi Kimlik No) has one check digit, so it is reported only beside a label
+  such as `VKN`, `Vergi No` or `Vergi Dairesi`. `tr_tckn` is in the `finance`, `hr` and
+  `legal` policy packs and `tr_vkn` in `finance`.
+
 ### Fixed
 
 - A Haystack pipeline holding complydoc's own steps can be saved with `pipeline.dumps()` and

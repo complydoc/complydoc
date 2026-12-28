@@ -899,6 +899,28 @@ def au_medicare(value: str) -> bool:
     return _weighted_mod(digits[:8], (1, 3, 7, 9, 1, 3, 7, 9), 10) == int(digits[8])
 
 
+def tr_tckn(value: str) -> bool:
+    """Turkish citizen number (T.C. Kimlik No): eleven digits, the last two check digits."""
+    digits = _digits(value)
+    if len(digits) != 11 or digits[0] == "0":
+        return False
+    d = [int(c) for c in digits]
+    tenth = (7 * sum(d[0:9:2]) - sum(d[1:8:2])) % 10
+    return d[9] == tenth and d[10] == sum(d[:10]) % 10
+
+
+def tr_vkn(value: str) -> bool:
+    """Turkish tax number (Vergi Kimlik No): ten digits, the last a check digit."""
+    digits = _digits(value)
+    if len(digits) != 10 or digits == "0" * 10:
+        return False
+    total = 0
+    for i, c in enumerate(digits[:9]):
+        shifted = (int(c) + 9 - i) % 10
+        total += 9 if shifted == 9 else shifted * 2 ** (9 - i) % 9
+    return int(digits[9]) == -total % 10
+
+
 def jwt_header(value: str) -> bool:
     """A JSON Web Token: its first part decodes to a JSON object that names an `alg`.
 
@@ -987,6 +1009,8 @@ VALIDATORS: dict[str, Callable[[str], bool]] = {
     "au_tfn": au_tfn,
     "au_abn": au_abn,
     "au_medicare": au_medicare,
+    "tr_tckn": tr_tckn,
+    "tr_vkn": tr_vkn,
     "jwt_header": jwt_header,
     "real_secret": real_secret,
 }
