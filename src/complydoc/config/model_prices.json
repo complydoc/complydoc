@@ -23,7 +23,7 @@
   },
   "embed-multilingual-light-v3.0": {
    "dimensions": 384,
-   "input_per_mtok_usd": 100.0,
+   "input_per_mtok_usd": 0.1,
    "provider": "cohere"
   },
   "embed-multilingual-v3.0": {
@@ -208,7 +208,7 @@
   }
  },
  "embeddings_source_url": "https://github.com/BerriAI/litellm",
- "imported": "2026-12-21",
+ "imported": "2026-12-28",
  "models": {
   "claude-fable-5": {
    "accepts_image": true,
@@ -366,6 +366,18 @@
    "provider": "anthropic",
    "release_date": "2026-09-22"
   },
+  "claude-opus-5-6": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": 2.0,
+   "display_name": "Claude Opus 5.6",
+   "family": "claude-opus-5-6",
+   "input_per_mtok_usd": 4.0,
+   "max_input_tokens": 1000000,
+   "output_per_mtok_usd": 20.0,
+   "provider": "anthropic",
+   "release_date": "2026-12-21"
+  },
   "claude-sonnet-4-6": {
    "accepts_image": true,
    "accepts_pdf": true,
@@ -402,10 +414,22 @@
    "provider": "anthropic",
    "release_date": "2026-09-28"
   },
+  "claude-sonnet-5-6": {
+   "accepts_image": true,
+   "accepts_pdf": true,
+   "batch_input_per_mtok_usd": 1.0,
+   "display_name": "Claude Sonnet 5.6",
+   "family": "claude-sonnet-5-6",
+   "input_per_mtok_usd": 2.0,
+   "max_input_tokens": 1000000,
+   "output_per_mtok_usd": 10.0,
+   "provider": "anthropic",
+   "release_date": "2026-12-21"
+  },
   "codestral-2508": {
    "accepts_image": false,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.15,
    "display_name": "Codestral 25.08",
    "family": "codestral",
    "input_per_mtok_usd": 0.3,
@@ -417,7 +441,7 @@
   "codestral-latest": {
    "accepts_image": false,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.15,
    "display_name": "Codestral (latest)",
    "family": "codestral",
    "input_per_mtok_usd": 0.3,
@@ -441,7 +465,7 @@
   "deepseek-v4-1-flash-1017": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.15,
    "display_name": "DeepSeek V4.1 Flash 1017",
    "family": "deepseek-v4-1-flash",
    "input_per_mtok_usd": 0.3,
@@ -520,7 +544,7 @@
    "max_input_tokens": 8192,
    "output_per_mtok_usd": 10.0,
    "provider": "gemini",
-   "release_date": "2025-05-01"
+   "release_date": "2025-05-20"
   },
   "gemini-2.5-pro": {
    "accepts_image": true,
@@ -544,7 +568,7 @@
    "max_input_tokens": 8192,
    "output_per_mtok_usd": 20.0,
    "provider": "gemini",
-   "release_date": "2025-05-01"
+   "release_date": "2025-05-20"
   },
   "gemini-3-flash-preview": {
    "accepts_image": true,
@@ -573,7 +597,7 @@
   "gemini-3.1-flash-live-preview": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.375,
    "display_name": "Gemini 3.1 Flash Live Preview",
    "family": "gemini-3.1-flash-live-preview",
    "input_per_mtok_usd": 0.75,
@@ -626,7 +650,7 @@
    "family": "gemini-3.5-flash",
    "input_per_mtok_usd": 1.5,
    "max_input_tokens": 1048576,
-   "output_per_mtok_usd": 9.0,
+   "output_per_mtok_usd": 7.5,
    "provider": "gemini",
    "release_date": "2026-05-19"
   },
@@ -645,7 +669,7 @@
   "gemini-3.5-live-translate-preview": {
    "accepts_image": false,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 1.75,
    "display_name": "Gemini 3.5 Live Translate Preview",
    "family": "gemini-3.5-live-translate-preview",
    "input_per_mtok_usd": 3.5,
@@ -829,7 +853,7 @@
    "display_name": "GLM-4.5V",
    "family": "glm-4.5v",
    "input_per_mtok_usd": 0.6,
-   "max_input_tokens": 64000,
+   "max_input_tokens": 65536,
    "output_per_mtok_usd": 1.8,
    "provider": "zai",
    "release_date": "2025-08-11"
@@ -1029,7 +1053,7 @@
   "gpt-4o": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 1.25,
+   "batch_input_per_mtok_usd": 1.719,
    "display_name": "GPT-4o",
    "family": "gpt-4o",
    "input_per_mtok_usd": 2.5,
@@ -1053,7 +1077,7 @@
   "gpt-4o-2024-11-20": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 1.25,
+   "batch_input_per_mtok_usd": 1.719,
    "display_name": "GPT-4o (2024-11-20)",
    "family": "gpt-4o",
    "input_per_mtok_usd": 2.5,
@@ -1065,7 +1089,7 @@
   "gpt-4o-mini": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 0.075,
+   "batch_input_per_mtok_usd": 0.1035,
    "display_name": "GPT-4o mini",
    "family": "gpt-4o-mini",
    "input_per_mtok_usd": 0.15,
@@ -1077,7 +1101,7 @@
   "gpt-5.1": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 0.625,
+   "batch_input_per_mtok_usd": 0.535,
    "display_name": "GPT-5.1",
    "family": "gpt-5.1",
    "input_per_mtok_usd": 1.25,
@@ -1089,7 +1113,7 @@
   "gpt-5.2": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 0.9625,
+   "batch_input_per_mtok_usd": 0.875,
    "display_name": "GPT-5.2",
    "family": "gpt-5.2",
    "input_per_mtok_usd": 1.75,
@@ -1113,7 +1137,7 @@
   "gpt-5.3-codex": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.9625,
    "display_name": "GPT-5.3 Codex",
    "family": "gpt-5.3-codex",
    "input_per_mtok_usd": 1.75,
@@ -1137,7 +1161,7 @@
   "gpt-5.4-mini": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 0.4125,
+   "batch_input_per_mtok_usd": 0.375,
    "display_name": "GPT-5.4 mini",
    "family": "gpt-5.4-mini",
    "input_per_mtok_usd": 0.75,
@@ -1149,7 +1173,7 @@
   "gpt-5.4-nano": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 0.11,
+   "batch_input_per_mtok_usd": 0.1,
    "display_name": "GPT-5.4 nano",
    "family": "gpt-5.4-nano",
    "input_per_mtok_usd": 0.2,
@@ -1221,7 +1245,7 @@
   "gpt-5.6-sol": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 2.5,
+   "batch_input_per_mtok_usd": 2.0,
    "display_name": "GPT-5.6 Sol",
    "family": "gpt-5.6-sol",
    "input_per_mtok_usd": 5.0,
@@ -1602,10 +1626,22 @@
    "provider": "moonshot",
    "release_date": "2026-10-23"
   },
+  "kimi-k3.2-flash": {
+   "accepts_image": true,
+   "accepts_pdf": false,
+   "batch_input_per_mtok_usd": null,
+   "display_name": "Kimi K3.2 Flash",
+   "family": "kimi-k3.2-flash",
+   "input_per_mtok_usd": 0.3,
+   "max_input_tokens": 1048576,
+   "output_per_mtok_usd": 1.2,
+   "provider": "moonshot",
+   "release_date": "2026-12-22"
+  },
   "magistral-medium-latest": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.75,
    "display_name": "Magistral Medium (latest)",
    "family": "magistral-medium",
    "input_per_mtok_usd": 1.5,
@@ -1617,7 +1653,7 @@
   "ministral-14b-2512": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.1,
    "display_name": "Ministral 3 14B",
    "family": "ministral-14b",
    "input_per_mtok_usd": 0.2,
@@ -1629,7 +1665,7 @@
   "ministral-14b-latest": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.1,
    "display_name": "Ministral 3 14B (latest)",
    "family": "ministral-14b",
    "input_per_mtok_usd": 0.2,
@@ -1641,7 +1677,7 @@
   "ministral-3b-2512": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.05,
    "display_name": "Ministral 3 3B",
    "family": "ministral-3b",
    "input_per_mtok_usd": 0.1,
@@ -1653,7 +1689,7 @@
   "ministral-3b-latest": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.05,
    "display_name": "Ministral 3 3B (latest)",
    "family": "ministral-3b",
    "input_per_mtok_usd": 0.1,
@@ -1665,7 +1701,7 @@
   "ministral-8b-2512": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.075,
    "display_name": "Ministral 3 8B",
    "family": "ministral-8b",
    "input_per_mtok_usd": 0.15,
@@ -1677,7 +1713,7 @@
   "ministral-8b-latest": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.075,
    "display_name": "Ministral 3 8B (latest)",
    "family": "ministral-8b",
    "input_per_mtok_usd": 0.15,
@@ -1689,7 +1725,7 @@
   "mistral-5-flash": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.105,
    "display_name": "Mistral 5 Flash",
    "family": "mistral-5-flash",
    "input_per_mtok_usd": 0.21,
@@ -1701,7 +1737,7 @@
   "mistral-5-nano": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.0525,
    "display_name": "Mistral 5 Nano",
    "family": "mistral-5-nano",
    "input_per_mtok_usd": 0.105,
@@ -1713,7 +1749,7 @@
   "mistral-embed": {
    "accepts_image": false,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.05,
    "display_name": "Mistral Embed",
    "family": "mistral-embed",
    "input_per_mtok_usd": 0.1,
@@ -1725,7 +1761,7 @@
   "mistral-large-2512": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.25,
    "display_name": "Mistral Large 3",
    "family": "mistral-large",
    "input_per_mtok_usd": 0.5,
@@ -1737,7 +1773,7 @@
   "mistral-large-4": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.35,
    "display_name": "Mistral Large 4",
    "family": "mistral-large-4",
    "input_per_mtok_usd": 0.7,
@@ -1749,7 +1785,7 @@
   "mistral-large-latest": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.35,
    "display_name": "Mistral Large (latest)",
    "family": "mistral-large",
    "input_per_mtok_usd": 0.7,
@@ -1761,7 +1797,7 @@
   "mistral-medium-2604": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.75,
    "display_name": "Mistral Medium 3.5",
    "family": "mistral-medium",
    "input_per_mtok_usd": 1.5,
@@ -1773,7 +1809,7 @@
   "mistral-medium-latest": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.75,
    "display_name": "Mistral Medium (latest)",
    "family": "mistral-medium",
    "input_per_mtok_usd": 1.5,
@@ -1785,7 +1821,7 @@
   "mistral-small-2603": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.075,
    "display_name": "Mistral Small 4",
    "family": "mistral-small",
    "input_per_mtok_usd": 0.15,
@@ -1797,7 +1833,7 @@
   "mistral-small-latest": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.075,
    "display_name": "Mistral Small (latest)",
    "family": "mistral-small",
    "input_per_mtok_usd": 0.15,
@@ -1809,7 +1845,7 @@
   "voxtral-small-2507": {
    "accepts_image": false,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.05,
    "display_name": "Voxtral Small",
    "family": "voxtral-small",
    "input_per_mtok_usd": 0.1,
@@ -1821,7 +1857,7 @@
   "voxtral-small-latest": {
    "accepts_image": false,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.05,
    "display_name": "Voxtral Small (latest)",
    "family": "voxtral-small",
    "input_per_mtok_usd": 0.1,
@@ -1833,7 +1869,7 @@
   "zai-glm-5-3": {
    "accepts_image": false,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.7,
    "display_name": "GLM-5.3",
    "family": "zai-glm-5-3",
    "input_per_mtok_usd": 1.4,
@@ -1845,7 +1881,7 @@
   "zai-glm-5-3-flash": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.075,
    "display_name": "GLM-5.3-Flash",
    "family": "zai-glm-5-3-flash",
    "input_per_mtok_usd": 0.15,
@@ -1857,7 +1893,7 @@
   "zai-glm-5-4": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": null,
+   "batch_input_per_mtok_usd": 0.7,
    "display_name": "GLM-5.4",
    "family": "zai-glm-5-4",
    "input_per_mtok_usd": 1.4,
