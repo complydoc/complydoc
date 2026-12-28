@@ -8,6 +8,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.12] - 2026-12-28
+
 ### Changed
 
 - The viewer has a new look, with the new logo: warm white or near-black, ink, blue and
