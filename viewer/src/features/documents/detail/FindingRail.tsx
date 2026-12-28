@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 const TICK: Record<MarkTone, string> = {
   high: "bg-destructive",
-  medium: "bg-warning",
+  medium: "bg-viz-iris",
   low: "bg-muted-foreground/60",
   ignored: "bg-muted-foreground/30",
 };
@@ -40,7 +40,7 @@ export function FindingRail({ ticks, active, onPick, label }: FindingRailProps) 
           className={cn(
             "pointer-events-auto absolute right-0 h-1 w-2 -translate-y-1/2 rounded-full transition-[width]",
             TICK[tick.tone],
-            active === tick.key ? "w-3.5 ring-2 ring-primary/60" : "hover:w-3",
+            active === tick.key ? "w-3.5 ring-2 ring-foreground" : "hover:w-3",
           )}
         />
       ))}

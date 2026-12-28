@@ -15,8 +15,8 @@ function Spread({ score }: { score: Score }) {
       aria-label={`${score.reader} kept ${score.kept} of ${score.total}`}
       className="flex h-2 w-full min-w-24 overflow-hidden rounded-[2px] bg-muted"
     >
-      <span className="bg-success" style={{ width: part(score.kept) }} />
-      <span className="bg-warning" style={{ width: part(score.near) }} />
+      <span className="bg-viz-blue" style={{ width: part(score.kept) }} />
+      <span className="bg-viz-iris" style={{ width: part(score.near) }} />
       <span className="bg-destructive" style={{ width: part(score.lost) }} />
     </div>
   );

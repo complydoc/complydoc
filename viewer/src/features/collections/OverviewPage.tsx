@@ -1,22 +1,22 @@
-import { createColumnHelper } from "@tanstack/react-table";
 import {
   CurrencyCircleDollarIcon,
-  FileTextIcon,
   FileArrowUpIcon,
+  FileTextIcon,
   FolderIcon,
   ShieldWarningIcon,
 } from "@phosphor-icons/react";
-import { Button } from "@/components/ui/button";
-import { DataTable, type Columns } from "@/components/DataTable";
-import { Section, SectionStack } from "@/components/Section";
-import { Stat, StatGrid } from "@/components/Stat";
+import { createColumnHelper } from "@tanstack/react-table";
+import { type Columns, DataTable } from "@/components/DataTable";
 import { HUE_BG, type Hue } from "@/components/hues";
 import { ScoreRing } from "@/components/LevelIcons";
-import { measured } from "@/report/measured";
-import { isPipeline, leadRun, runLabel, type Collection } from "@/report/collections";
+import { Section, SectionStack } from "@/components/Section";
+import { Stat, StatGrid } from "@/components/Stat";
+import { Button } from "@/components/ui/button";
+import { type Collection, isPipeline, leadRun, runLabel } from "@/report/collections";
 import { formatCount, formatPageUsd, formatScore, formatSeconds, plural } from "@/report/format";
-import { EMPTY, combine, reportTotals, type Totals } from "@/report/planEstimate";
+import { measured } from "@/report/measured";
 import { planFor } from "@/report/planChoice";
+import { combine, EMPTY, reportTotals, type Totals } from "@/report/planEstimate";
 import { bandCounts, bandTone } from "@/report/select";
 import type { Band } from "@/report/types";
 import { PipelinesTable } from "./PipelinesTable";
@@ -72,7 +72,12 @@ function NotMeasured() {
   );
 }
 
-const BAND_HUE: Record<string, Hue> = { ready: "mint", workable: "blue", needsWork: "amber", notReady: "coral" };
+const BAND_HUE: Record<string, Hue> = {
+  ready: "blue",
+  workable: "sky",
+  needsWork: "iris",
+  notReady: "indigo",
+};
 
 /** Each folder's documents by readiness band, one strip a folder, so where work is needed shows at a glance. */
 function BandStrips({ rows }: { rows: Row[] }) {
@@ -82,7 +87,10 @@ function BandStrips({ rows }: { rows: Row[] }) {
   for (const row of scored)
     for (const band of row.bands) {
       const seen = legend.get(band.id);
-      legend.set(band.id, { label: band.label, count: (seen?.count ?? 0) + band.count });
+      legend.set(band.id, {
+        label: band.label,
+        count: (seen?.count ?? 0) + band.count,
+      });
     }
   return (
     <div className="flex flex-col gap-4">
@@ -96,7 +104,7 @@ function BandStrips({ rows }: { rows: Row[] }) {
                 <span className="truncate">{row.name}</span>
               </span>
               <div
-                className="flex h-2.5 gap-0.5 overflow-hidden rounded-full"
+                className="flex h-2.5 gap-0.5 overflow-hidden rounded-none"
                 role="img"
                 aria-label={row.bands.map((band) => `${band.count} ${band.label.toLowerCase()}`).join(", ")}
               >
@@ -256,18 +264,20 @@ export function OverviewPage({
             value={formatCount(rows.length)}
             note={plural(all.documents, "document")}
           />
-          <Stat label="Pages" icon={FileTextIcon} hue="violet" value={formatCount(all.pages)} />
+          <Stat label="Pages" icon={FileTextIcon} hue="sky" value={formatCount(all.pages)} />
           <Stat
             label="Identifiers"
             icon={ShieldWarningIcon}
-            hue="coral"
+            hue="slate"
             value={formatCount(sensitive)}
-            {...(unscanned > 0 && { note: `${plural(unscanned, "folder")} not scanned` })}
+            {...(unscanned > 0 && {
+              note: `${plural(unscanned, "folder")} not scanned`,
+            })}
           />
           <Stat
             label="To read it all"
             icon={CurrencyCircleDollarIcon}
-            hue="mint"
+            hue="stone"
             value={formatPageUsd(all.usd)}
             note={`${all.seconds === null ? "not timed" : formatSeconds(all.seconds)}, under the plan chosen for each`}
           />

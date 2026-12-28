@@ -165,7 +165,7 @@ export function ReviewQueue({ report, at }: { report: Report; at: number }) {
               {context.before !== null && <span className="block text-muted-foreground">{context.before}</span>}
               <span className="block">
                 {context.line.lead}
-                <mark className="rounded bg-destructive/20 px-0.5 text-foreground">{context.line.hit}</mark>
+                <mark className="rounded bg-viz-iris/45 px-0.5 text-foreground">{context.line.hit}</mark>
                 {context.line.tail}
               </span>
               {context.after !== null && <span className="block text-muted-foreground">{context.after}</span>}

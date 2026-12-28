@@ -1,28 +1,16 @@
-import {
-  FlaskIcon,
-  CheckIcon,
-  CoinsIcon,
-  CopyIcon,
-  FilesIcon,
-  FileTextIcon,
-  GaugeIcon,
-  ScissorsIcon,
-  ShieldWarningIcon,
-  TreeStructureIcon,
-  type Icon,
-} from "@phosphor-icons/react";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import type { Page } from "@/app/pages";
+import { Cat } from "@/components/Cat";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { useRunWith } from "@/hooks/useFolderRuns";
 import { runKind, runLabel } from "@/report/collections";
-import type { Page } from "@/app/pages";
 import { guideFor } from "@/report/docs";
-import { commandFor, type Content } from "@/report/measured";
+import { type Content, commandFor } from "@/report/measured";
 import type { Report } from "@/report/types";
 
 interface Copy {
-  icon: Icon;
   title: string;
   /** What the page or section shows when the run has it. */
   shows: string;
@@ -32,51 +20,43 @@ interface Copy {
 
 const COPY: Record<Content, Copy> = {
   sensitive: {
-    icon: ShieldWarningIcon,
     title: "No identifier scan in this run",
     shows:
       "This page lists the personal and financial identifiers in each document, and passages written for a model rather than a reader.",
   },
   cost: {
-    icon: CoinsIcon,
     title: "No pricing in this run",
     shows:
       "This page shows what reading these documents costs on each model, from the text layer and as page images, and how long it takes.",
   },
   readiness: {
-    icon: GaugeIcon,
     title: "Readiness was not measured in this run",
     shows: "Readiness scores how much of each document's text can be got off the page.",
   },
   loaders: {
-    icon: FilesIcon,
     title: "No loader comparison in this run",
     shows:
       "This page puts document loaders side by side on the same files: the text each returns, the identifiers and facts it keeps, its load time, and which to use for each file type.",
     note: "loaders.yaml names the loaders and the documents. See Comparing loaders in the docs.",
   },
   trace: {
-    icon: TreeStructureIcon,
     title: "No pipeline in this run",
     shows:
       "This page follows an ingestion pipeline stage by stage: what each loader, splitter and embedding model was given and passed on, its settings, the identifiers in its output, and the hosts it sent text to.",
     note: "Wrap your ingestion code in the block, in Python, with complydoc imported as cd. The run is written to .complydoc when the block ends.",
   },
   evals: {
-    icon: FlaskIcon,
     title: "No evals in this run",
     shows:
       "This page scores each reading of your documents on the passages you expect it to keep, and shows what a missed one came out as.",
     note: "Add passages to .complydoc-evals.yaml in the folder first, then run this.",
   },
   chunks: {
-    icon: ScissorsIcon,
     title: "No chunks in this run",
     shows:
       "This page shows how a text splitter cut the documents: chunk sizes, chunks cut mid-sentence or mid-table, identifiers repeated across chunks, and whether each expected fact stayed in one chunk.",
   },
   documents: {
-    icon: FileTextIcon,
     title: "No documents in this run",
     shows:
       "A chunks run splits the folder's text without keeping a report per document. An audit reads each document: its pages, text, identifiers and cost.",
@@ -132,7 +112,7 @@ interface NotInRunProps {
  * the page is for, and the command that fills it for the same folder.
  */
 export function NotInRun({ report, content }: NotInRunProps) {
-  const { icon: Icon, title, shows, note } = COPY[content];
+  const { title, shows, note } = COPY[content];
   const command = commandFor(report, content);
   // Another run of this folder may already hold it; opening that beats running a command.
   const other = useRunWith(content);
@@ -145,8 +125,8 @@ export function NotInRun({ report, content }: NotInRunProps) {
   return (
     <Empty className="border py-16">
       <EmptyHeader className="max-w-md">
-        <EmptyMedia variant="icon">
-          <Icon weight="duotone" />
+        <EmptyMedia>
+          <Cat mood="asleep" />
         </EmptyMedia>
         <EmptyTitle className="text-base">{title}</EmptyTitle>
         <EmptyDescription>{shows}</EmptyDescription>

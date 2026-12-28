@@ -13,10 +13,10 @@ export interface BandSlice {
 }
 
 const TONE_COLOUR: Record<Tone, string> = {
-  good: "var(--primary)",
-  neutral: "var(--chart-2)",
-  warn: "var(--warning)",
-  bad: "var(--destructive)",
+  good: "var(--viz-blue)",
+  neutral: "var(--viz-blue)",
+  warn: "var(--viz-iris)",
+  bad: "var(--viz-indigo)",
 };
 
 const SIZE = 192;

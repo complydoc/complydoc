@@ -4,7 +4,7 @@ import type { Severity } from "@/report/types";
 
 const DOT: Record<Severity, string> = {
   high: "bg-destructive",
-  medium: "bg-warning",
+  medium: "bg-viz-iris",
   low: "bg-muted-foreground/60",
 };
 

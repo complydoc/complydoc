@@ -8,6 +8,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Changed
+
+- The viewer has a new look, with the new logo: warm white or near-black, ink, blue and
+  violet. Status no longer relies on red, amber and green; each one has its word or icon.
+
 ### Fixed
 
 - A Haystack pipeline holding complydoc's own steps can be saved with `pipeline.dumps()` and
