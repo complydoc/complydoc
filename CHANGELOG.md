@@ -8,6 +8,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.12] - 2026-12-28
+
 ### Added
 
 - Categories `tr_tckn` and `tr_vkn`, for Turkish citizen and tax numbers. A citizen number
@@ -15,8 +17,6 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   A tax number (Vergi Kimlik No) has one check digit, so it is reported only beside a label
   such as `VKN`, `Vergi No` or `Vergi Dairesi`. `tr_tckn` is in the `finance`, `hr` and
   `legal` policy packs and `tr_vkn` in `finance`.
-
-## [0.8.12] - 2026-12-28
 
 ### Changed
 
