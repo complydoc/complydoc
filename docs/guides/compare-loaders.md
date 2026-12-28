@@ -164,6 +164,19 @@ Results are in `report.loader_comparison.facts`, each loader's count in
 
 The libraries are not dependencies; a preset reports what to install when its
 library is missing. A hosted preset raises unless `allow_network=True`.
+
+Docling downloads its models the first time it converts a file. A comparison keeps
+Docling offline, also with `allow_network=True`, so convert one file with Docling
+before the first comparison:
+
+```python
+from langchain_docling import DoclingLoader
+
+DoclingLoader("contract.pdf").load()
+```
+
+Without the models, the comparison reports `LocalEntryNotFoundError` for each file.
+
 OpenDataLoader PDF reads PDFs locally by default; its safety filters do not replace
 an audit of the extracted text before indexing.
 
