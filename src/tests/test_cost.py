@@ -29,7 +29,6 @@ def test_a_real_tokenizer_is_used_not_a_character_heuristic():
     spec = TokenizerSpec(encoding="o200k_base", fidelity="exact")
     count = count_tokens("Invoice total 5,100.00 due 26/03/2026", spec)
     assert count.fidelity == "exact"
-    assert count.fidelity != "estimated"
     assert 5 < count.tokens < 30
 
 
@@ -41,7 +40,6 @@ def test_empty_text_costs_nothing():
 def test_an_unavailable_encoding_degrades_loudly_rather_than_silently():
     spec = TokenizerSpec(encoding="not-a-real-encoding", fidelity="exact")
     count = count_tokens("some text here", spec)
-    assert count.fidelity == "estimated"
     assert count.fidelity == "estimated"
     assert "will not download it at runtime" in (count.note or "")
 
@@ -177,6 +175,8 @@ def test_without_a_volume_there_is_no_extrapolation(loader, config):
 
 
 def test_unpriced_models_are_not_costed(loader, config):
-    estimate = estimate_document(loader("native_text.pdf"), config.pricing)
-    ids = {m.model_id for m in estimate.models}
-    assert "openai-vision-model" not in ids, "an unpriced template must not be costed"
+    priced = config.pricing.usable_models[0]
+    unpriced = priced.model_copy(update={"id": "unpriced", "input_per_mtok_usd": None})
+    pricing = config.pricing.model_copy(update={"models": [priced, unpriced]})
+    estimate = estimate_document(loader("native_text.pdf"), pricing)
+    assert [m.model_id for m in estimate.models] == [priced.id]

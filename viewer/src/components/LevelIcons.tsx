@@ -4,11 +4,12 @@
  * reads at a glance without a column of coloured badges competing with the rest.
  * Each carries its word for a screen reader and in a tooltip.
  */
-import { EVIDENCE } from "@/report/select";
+
 import type { ReactNode } from "react";
-import type { Tone } from "@/report/select";
-import type { Evidence, Severity } from "@/report/types";
 import { cn } from "@/lib/utils";
+import type { Tone } from "@/report/select";
+import { EVIDENCE } from "@/report/select";
+import type { Evidence, Severity } from "@/report/types";
 
 const FILLED: Record<Severity, number> = { high: 3, medium: 2, low: 1 };
 const BARS = [
@@ -40,7 +41,12 @@ export function SeverityIcon({ severity, className }: { severity: Severity; clas
   );
 }
 
-const SHARE: Record<Evidence, number> = { confirmed: 1, corroborated: 0.75, pattern: 0.5, model: 0 };
+const SHARE: Record<Evidence, number> = {
+  confirmed: 1,
+  corroborated: 0.75,
+  pattern: 0.5,
+  model: 0,
+};
 
 /** The inside of the ring filled from twelve o'clock, clockwise, by `share`. */
 function pie(share: number): string {
@@ -94,7 +100,7 @@ export function EvidenceIcon({ evidence, className }: { evidence: Evidence; clas
 }
 
 const RING: Record<Tone, string> = {
-  good: "text-primary-ink",
+  good: "text-success",
   neutral: "text-muted-foreground",
   warn: "text-warning",
   bad: "text-destructive",

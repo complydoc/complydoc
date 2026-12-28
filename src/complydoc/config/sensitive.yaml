@@ -1211,6 +1211,40 @@ categories:
       individual reference number. Health data where it is attached to care, so it is
       personal data and usually special-category data. Treat a breach as high risk.
 
+  tr_tckn:
+    enabled: true
+    label: Turkish citizen number (TCKN)
+    region: TR
+    detector: regex
+    severity: high
+    patterns:
+      - '\b[1-9]\d{10}\b'
+    validators: [tr_tckn]
+    context_terms: ["tckn", "t.c. kimlik", "tc kimlik", "kimlik no", "kimlik numarası", "yabancı kimlik"]
+    gdpr_note: >
+      Direct identifier under Turkish data protection law (KVKK), validated with its
+      two check digits. Foreign residents hold one in the same format, starting with 99.
+
+  tr_vkn:
+    enabled: true
+    label: Turkish tax number (VKN)
+    region: TR
+    detector: regex
+    severity: low
+    patterns:
+      # V.D. is Vergi Dairesi, the tax office: Beşiktaş V.D. 1234567890. In capitals and
+      # straight before the number, because "v.d." in a Dutch name is "van der".
+      - '\b(?P<label>(?-i:V\.[ ]?D\.))[ ]?(?:No\.?)?[ ]*[:/-]?[ ]*(?P<value>\d{3}[ ]?\d{3}[ ]?\d{4})\b'
+    context_patterns:
+      # Not the rest of a phone number: 0 212 555 1234, 90 212 555 1234.
+      - '(?<!\b0[ ])(?<!\b90[ ])\b\d{3}[ ]?\d{3}[ ]?\d{4}\b'
+    validators: [tr_vkn]
+    context_terms: ["vkn", "vergi no", "vergi numarası", "vergi kimlik", "vergi dairesi"]
+    gdpr_note: >
+      Business tax identifier, validated with its one check digit, which one number in
+      ten passes by chance, so a nearby label is required. Personal data when the
+      business is a sole trader.
+
   # ---------------------------------------------------------------------
   # Credentials. Not personal data, and worse to leak: a key pasted into a
   # spec, an email or a slide works for whoever reads it, a model included.

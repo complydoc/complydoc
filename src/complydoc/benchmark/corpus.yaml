@@ -270,6 +270,20 @@ passages:
     expect:
       - [au_abn, "51 824 753 556"]
 
+  - id: turkey
+    text: |
+      PERSONEL KARTI
+      T.C. KİMLİK NO: 10000000146
+    expect:
+      - [tr_tckn, "10000000146"]
+
+  - id: turkey-invoice
+    text: |
+      FATURA
+      Vergi Kimlik No: 1234567890
+    expect:
+      - [tr_vkn, "1234567890"]
+
   # ------------------------------------------------- harder negatives
   # Reference numbers that carry an identifier's own label, which is what
   # defeats a detector that trusts nearby words.

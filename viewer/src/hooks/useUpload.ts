@@ -19,8 +19,6 @@ export interface Picked {
 export interface UploadState {
   phase: "idle" | "sending" | "reading" | "done" | "failed";
   name: string;
-  /** Where the server keeps the documents, on this machine. */
-  folder: string;
   sent: number;
   files: number;
   done: number;
@@ -33,7 +31,6 @@ export interface UploadState {
 interface Status {
   id: string;
   name: string;
-  folder: string;
   state: "receiving" | "waiting" | "reading" | "done" | "failed";
   files: number;
   done: number;
@@ -43,7 +40,7 @@ interface Status {
   report: string | null;
 }
 
-const IDLE: UploadState = { phase: "idle", name: "", folder: "", sent: 0, files: 0, done: 0, total: 0, current: "" };
+const IDLE: UploadState = { phase: "idle", name: "", sent: 0, files: 0, done: 0, total: 0, current: "" };
 
 /** Whether the server that served the page takes documents: `complydoc ui` on this machine, allowed to write. */
 export function takesUploads(): boolean {
@@ -139,7 +136,7 @@ export function useUpload(onReport: (report: { name: string; text: string; sourc
       try {
         let status = await post(config.uploads, { name });
         const at = `${config.uploads}/${status.id}`;
-        setState({ ...IDLE, phase: "sending", name: status.name, folder: status.folder, files: documents.length });
+        setState({ ...IDLE, phase: "sending", name: status.name, files: documents.length });
         for (const [index, { file, path }] of documents.entries()) {
           const where = path.split("/").map(encodeURIComponent).join("/");
           await asked(`${at}/files/${where}`, {

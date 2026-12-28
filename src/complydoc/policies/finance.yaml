@@ -29,6 +29,8 @@ rules:
       - pk_ntn
       - au_tfn
       - au_abn
+      - tr_tckn
+      - tr_vkn
       - br_cpf
       - br_cnpj
       - fr_siren

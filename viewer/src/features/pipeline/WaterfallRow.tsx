@@ -146,7 +146,7 @@ export function WaterfallRow({
         selected && "bg-muted hover:bg-muted",
       )}
     >
-      {selected && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-primary" />}
+      {selected && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-foreground" />}
       <div
         className="@container relative flex h-full min-w-0 items-center gap-1.5 pr-3"
         style={{ paddingLeft: 8 + span.depth * INDENT }}

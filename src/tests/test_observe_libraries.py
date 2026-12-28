@@ -14,6 +14,7 @@ import contextlib
 import importlib.util
 import inspect
 import json
+import subprocess
 import sys
 import threading
 import types
@@ -491,6 +492,57 @@ def test_a_haystack_document_with_no_text_keeps_none() -> None:
     document = Document(blob=ByteStream(b"%PDF-1.7"), meta={"file_path": "/home/jane/a.pdf"})
     (cleaned,) = as_component(cd.StripPathMetadata()).run(documents=[document])["documents"]
     assert cleaned.content is None and cleaned.meta == {"file_path": "a.pdf"}
+
+
+def test_a_haystack_pipeline_with_complydoc_steps_can_be_saved(tmp_path: Path) -> None:
+    pytest.importorskip("haystack")
+    from haystack import Pipeline
+
+    from complydoc.config.loader import load_config
+    from complydoc.integrations.haystack import as_component
+
+    pipeline = Pipeline()
+    pipeline.add_component("paths", as_component(cd.StripPathMetadata()))
+    pipeline.add_component("drop", as_component(cd.DropHiddenPassages(drop_document=True)))
+    pipeline.add_component(
+        "mask", as_component(cd.MaskIdentifiers(metadata=False, config=load_config()))
+    )
+    pipeline.connect("paths", "drop")
+    pipeline.connect("drop", "mask")
+    saved = tmp_path / "pipeline.yaml"
+    saved.write_text(pipeline.dumps())
+
+    # Loaded where nothing has made the component yet, as a server reading the file would.
+    script = """
+import sys
+from haystack import Document, Pipeline
+pipeline = Pipeline.loads(open(sys.argv[1]).read(), allowed_modules=[
+    "complydoc.integrations.haystack"])
+assert pipeline.get_component("drop").step.drop_document is True
+assert pipeline.get_component("mask").step.metadata is False
+assert pipeline.get_component("mask").step.config is not None
+result = pipeline.run({"paths": {"documents": [Document(content=sys.argv[2])]}})
+print(result["mask"]["documents"][0].content)
+"""
+    run = subprocess.run(
+        [sys.executable, "-c", script, str(saved), PAGES[0]],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.strip() and IBAN not in run.stdout
+
+
+def test_a_step_of_your_own_is_not_saved_with_a_haystack_pipeline() -> None:
+    pytest.importorskip("haystack")
+    from complydoc.integrations.haystack import as_component
+
+    class Mine(cd.MaskIdentifiers):
+        pass
+
+    with pytest.raises(TypeError, match="Mine cannot be saved"):
+        as_component(Mine()).to_dict()
 
 
 def test_chonkie_chunkers_are_split_steps() -> None:

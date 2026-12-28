@@ -21,6 +21,7 @@ from complydoc.sensitive.base import (
     DetectorContext,
     Finding,
     drop_entity,
+    model_windows,
     wraps_a_line,
 )
 from complydoc.sensitive.registry import DetectorUnavailableError, detector, models_for_detector
@@ -30,7 +31,7 @@ from complydoc.utils.text import detect_language
 __all__ = ["NerDetector", "configured_models", "model_available"]
 
 _MAX_CHARS = 400_000
-"""spaCy's default parser ceiling; longer pages are truncated and the scan says so."""
+"""Bound the memory used by a single spaCy parse, including for long unbroken pages."""
 
 
 @lru_cache(maxsize=4)
@@ -120,14 +121,18 @@ class NerDetector:
         name, labels = _model_for(spec, text)
         wanted = {label.upper() for label in labels}
 
-        findings: list[Finding] = []
-        document = _parse(name, text[:_MAX_CHARS])
-        for label, start, end, score in _entities(document, spec):
-            if label.upper() not in wanted:
-                continue
-            if drop_entity(text[start:end], spec, wrapped=wraps_a_line(text, start, end)):
-                continue
-            # `doc.ents` carries no score, so confidence is None unless a span group
-            # with scores was configured.
-            findings.append(Finding(start=start, end=end, confidence=score))
-        return findings
+        findings: dict[tuple[int, int], Finding] = {}
+        for offset, piece in model_windows(text, _MAX_CHARS):
+            document = _parse(name, piece)
+            for label, start, end, score in _entities(document, spec):
+                if label.upper() not in wanted:
+                    continue
+                start += offset
+                end += offset
+                if drop_entity(text[start:end], spec, wrapped=wraps_a_line(text, start, end)):
+                    continue
+                key = (start, end)
+                previous = findings.get(key)
+                if previous is None or (score or 0) > (previous.confidence or 0):
+                    findings[key] = Finding(start=start, end=end, confidence=score)
+        return list(findings.values())

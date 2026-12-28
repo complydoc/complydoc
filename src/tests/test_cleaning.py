@@ -203,3 +203,62 @@ def test_show_lists_the_changes_and_is_off_by_default(folder, tmp_path):
     assert shown.exit_code == 0, shown.output
     assert "line 2" in shown.output
     assert "line 2" not in plain.output
+
+
+def test_excel_creator_and_description_are_removed(tmp_path, config):
+    import openpyxl
+
+    source = tmp_path / "input.xlsx"
+    book = openpyxl.Workbook()
+    book.properties.creator = book.properties.description = book.properties.contentStatus = (
+        "Private author"
+    )
+    book.save(source)
+    result = clean_document(source, tmp_path / "out", config)
+    assert result.written, result.skipped
+    with zipfile.ZipFile(result.output) as archive:
+        assert b"Private author" not in archive.read("docProps/core.xml")
+    assert openpyxl.load_workbook(result.output).sheetnames == ["Sheet"]
+
+
+def test_word_hyperlinks_are_cleaned_in_the_text_and_relationships(tmp_path, config):
+    import docx
+    from docx.opc.constants import RELATIONSHIP_TYPE as RT
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    source = tmp_path / "linked.docx"
+    document = docx.Document()
+    paragraph = document.add_paragraph()
+    link = OxmlElement("w:hyperlink")
+    link.set(
+        qn("r:id"),
+        document.part.relate_to("mailto:jane.doe@example.com", RT.HYPERLINK, is_external=True),
+    )
+    link.append(paragraph.add_run("jane.doe@example.com")._r)
+    paragraph._p.append(link)
+    document.save(source)
+    result = clean_document(source, tmp_path / "out", config)
+    assert result.written, result.skipped
+    assert result.masked > 0
+    with zipfile.ZipFile(result.output) as archive:
+        assert "docProps/app.xml" not in archive.namelist()
+        assert all(b"jane.doe@example.com" not in archive.read(name) for name in archive.namelist())
+    assert docx.Document(result.output).paragraphs
+
+
+def test_nested_copies_do_not_overwrite_each_other(tmp_path):
+    source, out = tmp_path / "in", tmp_path / "out"
+    for name in ("first", "second"):
+        (source / name).mkdir(parents=True)
+        (source / name / "note.txt").write_text(name)
+    result = CliRunner().invoke(app, ["clean", str(source), "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    for name in ("first", "second"):
+        assert (out / name / "note.txt").read_text() == name
+
+
+def test_a_safe_copy_cannot_replace_the_original(folder, config):
+    source = folder / "notes.txt"
+    assert not clean_document(source, folder, config).written
+    assert source.read_text() == BODY

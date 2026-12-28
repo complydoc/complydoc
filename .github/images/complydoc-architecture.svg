@@ -1,131 +1,104 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 976 648" role="img" aria-labelledby="complydoc-architecture-title complydoc-architecture-desc" xmlns="http://www.w3.org/2000/svg">
-  <title id="complydoc-architecture-title">complydoc architecture</title>
-  <desc id="complydoc-architecture-desc">Files are read by per-format readers and loader output is taken as it is; both feed four independent analyses (cost, readiness, identifiers, hidden content), configured by YAML, which produce an HTML and JSON report and masked text, all inside a network guard that blocks outbound connections.</desc>
-  <defs>
-    <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Manrope:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap');</style>
-  
-    <marker id="complydoc-architecture-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/>
-    </marker>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1240" height="884" viewBox="0 0 1240 884" role="img" font-family="Arial, Helvetica, sans-serif">
+<title>Complydoc  /  From input to decision</title><desc>Three ways to use the Python package. Paths in the first two columns start at src/complydoc/.</desc>
+<rect width="1240" height="884" rx="20" fill="#fff"/>
+<g transform="translate(36.00 31.00) scale(0.468750) translate(-0.0 -0.0)"><title>complydoc</title>
+  <rect width="128" height="128" rx="28" fill="#0a1318"/>
+  <path fill="#a3dcf1" fill-rule="evenodd" transform="translate(64 64) scale(1.05) translate(-51 -52)" d="M35 84A30 30 0 0 1 9 58A30 30 0 0 1 35 84ZM43 84A72 72 0 0 1 93 20A72 72 0 0 1 43 84ZM11 34a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"/>
+</g>
+<text x="114" y="56" fill="#172334" font-size="28" font-weight="700" >Complydoc  /  From input to decision</text>
+<text x="114" y="85" fill="#495666" font-size="18" font-weight="400" >Three ways to use the Python package. Paths in the first two columns start at src/complydoc/.</text>
+<text x="36" y="148" fill="#126580" font-size="21" font-weight="700" >01    Audit a collection</text>
+<rect x="36" y="170" width="372" height="166" rx="16" stroke="#d3dae2" fill="#f7f8fa"/>
+<g transform="translate(55.00 187.00) scale(0.234375) translate(-0.0 -0.0)"><title>python</title><linearGradient id="i55y187-python-original-a" gradientUnits="userSpaceOnUse" x1="70.252" y1="1237.476" x2="170.659" y2="1151.089" gradientTransform="matrix(.563 0 0 -.568 -29.215 707.817)"><stop offset="0" stop-color="#5A9FD4"/><stop offset="1" stop-color="#306998"/></linearGradient><linearGradient id="i55y187-python-original-b" gradientUnits="userSpaceOnUse" x1="209.474" y1="1098.811" x2="173.62" y2="1149.537" gradientTransform="matrix(.563 0 0 -.568 -29.215 707.817)"><stop offset="0" stop-color="#FFD43B"/><stop offset="1" stop-color="#FFE873"/></linearGradient><path fill="url(#i55y187-python-original-a)" d="M63.391 1.988c-4.222.02-8.252.379-11.8 1.007-10.45 1.846-12.346 5.71-12.346 12.837v9.411h24.693v3.137H29.977c-7.176 0-13.46 4.313-15.426 12.521-2.268 9.405-2.368 15.275 0 25.096 1.755 7.311 5.947 12.519 13.124 12.519h8.491V67.234c0-8.151 7.051-15.34 15.426-15.34h24.665c6.866 0 12.346-5.654 12.346-12.548V15.833c0-6.693-5.646-11.72-12.346-12.837-4.244-.706-8.645-1.027-12.866-1.008zM50.037 9.557c2.55 0 4.634 2.117 4.634 4.721 0 2.593-2.083 4.69-4.634 4.69-2.56 0-4.633-2.097-4.633-4.69-.001-2.604 2.073-4.721 4.633-4.721z" transform="translate(0 10.26)"/><path fill="url(#i55y187-python-original-b)" d="M91.682 28.38v10.966c0 8.5-7.208 15.655-15.426 15.655H51.591c-6.756 0-12.346 5.783-12.346 12.549v23.515c0 6.691 5.818 10.628 12.346 12.547 7.816 2.297 15.312 2.713 24.665 0 6.216-1.801 12.346-5.423 12.346-12.547v-9.412H63.938v-3.138h37.012c7.176 0 9.852-5.005 12.348-12.519 2.578-7.735 2.467-15.174 0-25.096-1.774-7.145-5.161-12.521-12.348-12.521h-9.268zM77.809 87.927c2.561 0 4.634 2.097 4.634 4.692 0 2.602-2.074 4.719-4.634 4.719-2.55 0-4.633-2.117-4.633-4.719 0-2.595 2.083-4.692 4.633-4.692z" transform="translate(0 10.26)"/><radialGradient id="i55y187-python-original-c" cx="1825.678" cy="444.45" r="26.743" gradientTransform="matrix(0 -.24 -1.055 0 532.979 557.576)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B8B8B8" stop-opacity=".498"/><stop offset="1" stop-color="#7F7F7F" stop-opacity="0"/></radialGradient><path opacity=".444" fill="url(#i55y187-python-original-c)" d="M97.309 119.597c0 3.543-14.816 6.416-33.091 6.416-18.276 0-33.092-2.873-33.092-6.416 0-3.544 14.815-6.417 33.092-6.417 18.275 0 33.091 2.872 33.091 6.417z"/></g>
+<text x="96" y="209" fill="#172334" font-size="20" font-weight="700" >Discover files</text>
+<text x="56" y="241" fill="#495666" font-size="17" font-weight="400" >The CLI plans a folder audit, applies</text>
+<text x="56" y="263" fill="#495666" font-size="17" font-weight="400" >sampling and records skipped files.</text>
+<text x="56" y="315" fill="#126580" font-size="14" font-weight="500" font-family="Menlo, monospace">cli/  →  audit/run.py</text>
+<path d="M222 336v35m-6 -6l6 6 6 -6" stroke="#126580" fill="none" stroke-width="2"/>
+<rect x="36" y="380" width="372" height="166" rx="16" stroke="#d3dae2" fill="#f7f8fa"/>
+<text x="56" y="419" fill="#172334" font-size="20" font-weight="700" >Read and inspect</text>
+<text x="56" y="451" fill="#495666" font-size="17" font-weight="400" >Readers extract pages. Checks cover</text>
+<text x="56" y="473" fill="#495666" font-size="17" font-weight="400" >identifiers, hidden text, readiness</text>
+<text x="56" y="495" fill="#495666" font-size="17" font-weight="400" >and token costs as configured.</text>
+<text x="56" y="525" fill="#126580" font-size="14" font-weight="500" font-family="Menlo, monospace">ingest/  →  audit/entry.py</text>
+<path d="M222 546v35m-6 -6l6 6 6 -6" stroke="#126580" fill="none" stroke-width="2"/>
+<rect x="36" y="590" width="372" height="166" rx="16" stroke="#d3dae2" fill="#f7f8fa"/>
+<g transform="translate(55.00 607.00) scale(0.234375) translate(-0.0 -0.0)"><title>react</title><g fill="#61DAFB"><circle cx="64" cy="64" r="11.4"/><path d="M107.3 45.2c-2.2-.8-4.5-1.6-6.9-2.3.6-2.4 1.1-4.8 1.5-7.1 2.1-13.2-.2-22.5-6.6-26.1-1.9-1.1-4-1.6-6.4-1.6-7 0-15.9 5.2-24.9 13.9-9-8.7-17.9-13.9-24.9-13.9-2.4 0-4.5.5-6.4 1.6-6.4 3.7-8.7 13-6.6 26.1.4 2.3.9 4.7 1.5 7.1-2.4.7-4.7 1.4-6.9 2.3C8.2 50 1.4 56.6 1.4 64s6.9 14 19.3 18.8c2.2.8 4.5 1.6 6.9 2.3-.6 2.4-1.1 4.8-1.5 7.1-2.1 13.2.2 22.5 6.6 26.1 1.9 1.1 4 1.6 6.4 1.6 7.1 0 16-5.2 24.9-13.9 9 8.7 17.9 13.9 24.9 13.9 2.4 0 4.5-.5 6.4-1.6 6.4-3.7 8.7-13 6.6-26.1-.4-2.3-.9-4.7-1.5-7.1 2.4-.7 4.7-1.4 6.9-2.3 12.5-4.8 19.3-11.4 19.3-18.8s-6.8-14-19.3-18.8zM92.5 14.7c4.1 2.4 5.5 9.8 3.8 20.3-.3 2.1-.8 4.3-1.4 6.6-5.2-1.2-10.7-2-16.5-2.5-3.4-4.8-6.9-9.1-10.4-13 7.4-7.3 14.9-12.3 21-12.3 1.3 0 2.5.3 3.5.9zM81.3 74c-1.8 3.2-3.9 6.4-6.1 9.6-3.7.3-7.4.4-11.2.4-3.9 0-7.6-.1-11.2-.4-2.2-3.2-4.2-6.4-6-9.6-1.9-3.3-3.7-6.7-5.3-10 1.6-3.3 3.4-6.7 5.3-10 1.8-3.2 3.9-6.4 6.1-9.6 3.7-.3 7.4-.4 11.2-.4 3.9 0 7.6.1 11.2.4 2.2 3.2 4.2 6.4 6 9.6 1.9 3.3 3.7 6.7 5.3 10-1.7 3.3-3.4 6.6-5.3 10zm8.3-3.3c1.5 3.5 2.7 6.9 3.8 10.3-3.4.8-7 1.4-10.8 1.9 1.2-1.9 2.5-3.9 3.6-6 1.2-2.1 2.3-4.2 3.4-6.2zM64 97.8c-2.4-2.6-4.7-5.4-6.9-8.3 2.3.1 4.6.2 6.9.2 2.3 0 4.6-.1 6.9-.2-2.2 2.9-4.5 5.7-6.9 8.3zm-18.6-15c-3.8-.5-7.4-1.1-10.8-1.9 1.1-3.3 2.3-6.8 3.8-10.3 1.1 2 2.2 4.1 3.4 6.1 1.2 2.2 2.4 4.1 3.6 6.1zm-7-25.5c-1.5-3.5-2.7-6.9-3.8-10.3 3.4-.8 7-1.4 10.8-1.9-1.2 1.9-2.5 3.9-3.6 6-1.2 2.1-2.3 4.2-3.4 6.2zM64 30.2c2.4 2.6 4.7 5.4 6.9 8.3-2.3-.1-4.6-.2-6.9-.2-2.3 0-4.6.1-6.9.2 2.2-2.9 4.5-5.7 6.9-8.3zm22.2 21l-3.6-6c3.8.5 7.4 1.1 10.8 1.9-1.1 3.3-2.3 6.8-3.8 10.3-1.1-2.1-2.2-4.2-3.4-6.2zM31.7 35c-1.7-10.5-.3-17.9 3.8-20.3 1-.6 2.2-.9 3.5-.9 6 0 13.5 4.9 21 12.3-3.5 3.8-7 8.2-10.4 13-5.8.5-11.3 1.4-16.5 2.5-.6-2.3-1-4.5-1.4-6.6zM7 64c0-4.7 5.7-9.7 15.7-13.4 2-.8 4.2-1.5 6.4-2.1 1.6 5 3.6 10.3 6 15.6-2.4 5.3-4.5 10.5-6 15.5C15.3 75.6 7 69.6 7 64zm28.5 49.3c-4.1-2.4-5.5-9.8-3.8-20.3.3-2.1.8-4.3 1.4-6.6 5.2 1.2 10.7 2 16.5 2.5 3.4 4.8 6.9 9.1 10.4 13-7.4 7.3-14.9 12.3-21 12.3-1.3 0-2.5-.3-3.5-.9zM96.3 93c1.7 10.5.3 17.9-3.8 20.3-1 .6-2.2.9-3.5.9-6 0-13.5-4.9-21-12.3 3.5-3.8 7-8.2 10.4-13 5.8-.5 11.3-1.4 16.5-2.5.6 2.3 1 4.5 1.4 6.6zm9-15.6c-2 .8-4.2 1.5-6.4 2.1-1.6-5-3.6-10.3-6-15.6 2.4-5.3 4.5-10.5 6-15.5 13.8 4 22.1 10 22.1 15.6 0 4.7-5.8 9.7-15.7 13.4z"/></g></g>
+<text x="96" y="629" fill="#172334" font-size="20" font-weight="700" >Review findings</text>
+<text x="56" y="661" fill="#495666" font-size="17" font-weight="400" >The viewer opens the JSON report. The</text>
+<text x="56" y="683" fill="#495666" font-size="17" font-weight="400" >check command evaluates policy against</text>
+<text x="56" y="705" fill="#495666" font-size="17" font-weight="400" >that same report.</text>
+<text x="56" y="735" fill="#126580" font-size="14" font-weight="500" font-family="Menlo, monospace">report/  →  viewer/ or cli/</text>
+<text x="434" y="148" fill="#4c539a" font-size="21" font-weight="700" >02    Protect a request</text>
+<rect x="434" y="170" width="372" height="166" rx="16" stroke="#d3dae2" fill="#f7f8fa"/>
+<g transform="translate(453.00 187.00) scale(0.234375) translate(-0.0 -0.0)"><title>complydoc</title>
+  <rect width="128" height="128" rx="28" fill="#0a1318"/>
+  <path fill="#a3dcf1" fill-rule="evenodd" transform="translate(64 64) scale(1.05) translate(-51 -52)" d="M35 84A30 30 0 0 1 9 58A30 30 0 0 1 35 84ZM43 84A72 72 0 0 1 93 20A72 72 0 0 1 43 84ZM11 34a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"/>
+</g>
+<text x="494" y="209" fill="#172334" font-size="20" font-weight="700" >Gateway</text>
+<text x="454" y="241" fill="#495666" font-size="17" font-weight="400" >Pass text to filter() or a file to</text>
+<text x="454" y="263" fill="#495666" font-size="17" font-weight="400" >read(). The file path goes through a</text>
+<text x="454" y="285" fill="#495666" font-size="17" font-weight="400" >document reader first.</text>
+<text x="454" y="315" fill="#4c539a" font-size="14" font-weight="500" font-family="Menlo, monospace">gateway.py</text>
+<path d="M620 336v35m-6 -6l6 6 6 -6" stroke="#4c539a" fill="none" stroke-width="2"/>
+<rect x="434" y="380" width="372" height="166" rx="16" stroke="#d3dae2" fill="#f7f8fa"/>
+<g transform="translate(453.00 397.00) scale(0.166667) translate(90.0 90.0)"><title>veil</title><g fill="#8fd3ee"><circle r="56"/><circle cy="-47" r="39" transform="rotate(0)"/><circle cy="-47" r="39" transform="rotate(72)"/><circle cy="-47" r="39" transform="rotate(144)"/><circle cy="-47" r="39" transform="rotate(216)"/><circle cy="-47" r="39" transform="rotate(288)"/></g><g fill="#06222e" transform="translate(-15 -6)"><ellipse cx="-18" rx="9.4" ry="13.5"/><ellipse cx="18" rx="10.5" ry="13.5"/></g></g>
+<text x="494" y="419" fill="#172334" font-size="20" font-weight="700" >Detect spans</text>
+<text x="454" y="451" fill="#495666" font-size="17" font-weight="400" >Rules and optional Veil models flag</text>
+<text x="454" y="473" fill="#495666" font-size="17" font-weight="400" >sensitive values or instructions. The</text>
+<text x="454" y="495" fill="#495666" font-size="17" font-weight="400" >configured tier selects checks.</text>
+<text x="454" y="525" fill="#4c539a" font-size="14" font-weight="500" font-family="Menlo, monospace">sensitive/  +  hidden/</text>
+<path d="M620 546v35m-6 -6l6 6 6 -6" stroke="#4c539a" fill="none" stroke-width="2"/>
+<rect x="434" y="590" width="372" height="166" rx="16" stroke="#d3dae2" fill="#f7f8fa"/>
+<text x="454" y="629" fill="#172334" font-size="20" font-weight="700" >Enforce policy</text>
+<text x="454" y="661" fill="#495666" font-size="17" font-weight="400" >The caller gets text and a verdict.</text>
+<text x="454" y="683" fill="#495666" font-size="17" font-weight="400" >Blocking mode can stop the call before</text>
+<text x="454" y="705" fill="#495666" font-size="17" font-weight="400" >text reaches a model.</text>
+<text x="454" y="735" fill="#4c539a" font-size="14" font-weight="500" font-family="Menlo, monospace">gateway.py  →  GatewayResult</text>
+<text x="832" y="148" fill="#186c56" font-size="21" font-weight="700" >03    Observe ingestion</text>
+<rect x="832" y="170" width="372" height="166" rx="16" stroke="#d3dae2" fill="#f7f8fa"/>
+<g transform="translate(851.00 187.00) scale(0.234375) translate(-0.0 -0.0)"><title>python</title><linearGradient id="i851y187-python-original-a" gradientUnits="userSpaceOnUse" x1="70.252" y1="1237.476" x2="170.659" y2="1151.089" gradientTransform="matrix(.563 0 0 -.568 -29.215 707.817)"><stop offset="0" stop-color="#5A9FD4"/><stop offset="1" stop-color="#306998"/></linearGradient><linearGradient id="i851y187-python-original-b" gradientUnits="userSpaceOnUse" x1="209.474" y1="1098.811" x2="173.62" y2="1149.537" gradientTransform="matrix(.563 0 0 -.568 -29.215 707.817)"><stop offset="0" stop-color="#FFD43B"/><stop offset="1" stop-color="#FFE873"/></linearGradient><path fill="url(#i851y187-python-original-a)" d="M63.391 1.988c-4.222.02-8.252.379-11.8 1.007-10.45 1.846-12.346 5.71-12.346 12.837v9.411h24.693v3.137H29.977c-7.176 0-13.46 4.313-15.426 12.521-2.268 9.405-2.368 15.275 0 25.096 1.755 7.311 5.947 12.519 13.124 12.519h8.491V67.234c0-8.151 7.051-15.34 15.426-15.34h24.665c6.866 0 12.346-5.654 12.346-12.548V15.833c0-6.693-5.646-11.72-12.346-12.837-4.244-.706-8.645-1.027-12.866-1.008zM50.037 9.557c2.55 0 4.634 2.117 4.634 4.721 0 2.593-2.083 4.69-4.634 4.69-2.56 0-4.633-2.097-4.633-4.69-.001-2.604 2.073-4.721 4.633-4.721z" transform="translate(0 10.26)"/><path fill="url(#i851y187-python-original-b)" d="M91.682 28.38v10.966c0 8.5-7.208 15.655-15.426 15.655H51.591c-6.756 0-12.346 5.783-12.346 12.549v23.515c0 6.691 5.818 10.628 12.346 12.547 7.816 2.297 15.312 2.713 24.665 0 6.216-1.801 12.346-5.423 12.346-12.547v-9.412H63.938v-3.138h37.012c7.176 0 9.852-5.005 12.348-12.519 2.578-7.735 2.467-15.174 0-25.096-1.774-7.145-5.161-12.521-12.348-12.521h-9.268zM77.809 87.927c2.561 0 4.634 2.097 4.634 4.692 0 2.602-2.074 4.719-4.634 4.719-2.55 0-4.633-2.117-4.633-4.719 0-2.595 2.083-4.692 4.633-4.692z" transform="translate(0 10.26)"/><radialGradient id="i851y187-python-original-c" cx="1825.678" cy="444.45" r="26.743" gradientTransform="matrix(0 -.24 -1.055 0 532.979 557.576)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B8B8B8" stop-opacity=".498"/><stop offset="1" stop-color="#7F7F7F" stop-opacity="0"/></radialGradient><path opacity=".444" fill="url(#i851y187-python-original-c)" d="M97.309 119.597c0 3.543-14.816 6.416-33.091 6.416-18.276 0-33.092-2.873-33.092-6.416 0-3.544 14.815-6.417 33.092-6.417 18.275 0 33.091 2.872 33.091 6.417z"/></g>
+<text x="892" y="209" fill="#172334" font-size="20" font-weight="700" >Instrument a pipeline</text>
+<text x="852" y="241" fill="#495666" font-size="17" font-weight="400" >Wrap a supported ingestion pipeline.</text>
+<text x="852" y="263" fill="#495666" font-size="17" font-weight="400" >Its own loaders and models still run.</text>
+<text x="852" y="315" fill="#186c56" font-size="14" font-weight="500" font-family="Menlo, monospace">src/complydoc/observe/</text>
+<path d="M1018 336v35m-6 -6l6 6 6 -6" stroke="#186c56" fill="none" stroke-width="2"/>
+<rect x="832" y="380" width="372" height="166" rx="16" stroke="#d3dae2" fill="#f7f8fa"/>
+<text x="852" y="419" fill="#172334" font-size="20" font-weight="700" >Record stages</text>
+<text x="852" y="451" fill="#495666" font-size="17" font-weight="400" >Collect timing, hosts and available</text>
+<text x="852" y="473" fill="#495666" font-size="17" font-weight="400" >scan results across loader, splitter</text>
+<text x="852" y="495" fill="#495666" font-size="17" font-weight="400" >and embedding calls.</text>
+<text x="852" y="525" fill="#186c56" font-size="14" font-weight="500" font-family="Menlo, monospace">src/complydoc/report/trace_models.py</text>
+<path d="M1018 546v35m-6 -6l6 6 6 -6" stroke="#186c56" fill="none" stroke-width="2"/>
+<rect x="832" y="590" width="372" height="166" rx="16" stroke="#d3dae2" fill="#f7f8fa"/>
+<g transform="translate(851.00 607.00) scale(0.234375) translate(-0.0 -0.0)"><title>react</title><g fill="#61DAFB"><circle cx="64" cy="64" r="11.4"/><path d="M107.3 45.2c-2.2-.8-4.5-1.6-6.9-2.3.6-2.4 1.1-4.8 1.5-7.1 2.1-13.2-.2-22.5-6.6-26.1-1.9-1.1-4-1.6-6.4-1.6-7 0-15.9 5.2-24.9 13.9-9-8.7-17.9-13.9-24.9-13.9-2.4 0-4.5.5-6.4 1.6-6.4 3.7-8.7 13-6.6 26.1.4 2.3.9 4.7 1.5 7.1-2.4.7-4.7 1.4-6.9 2.3C8.2 50 1.4 56.6 1.4 64s6.9 14 19.3 18.8c2.2.8 4.5 1.6 6.9 2.3-.6 2.4-1.1 4.8-1.5 7.1-2.1 13.2.2 22.5 6.6 26.1 1.9 1.1 4 1.6 6.4 1.6 7.1 0 16-5.2 24.9-13.9 9 8.7 17.9 13.9 24.9 13.9 2.4 0 4.5-.5 6.4-1.6 6.4-3.7 8.7-13 6.6-26.1-.4-2.3-.9-4.7-1.5-7.1 2.4-.7 4.7-1.4 6.9-2.3 12.5-4.8 19.3-11.4 19.3-18.8s-6.8-14-19.3-18.8zM92.5 14.7c4.1 2.4 5.5 9.8 3.8 20.3-.3 2.1-.8 4.3-1.4 6.6-5.2-1.2-10.7-2-16.5-2.5-3.4-4.8-6.9-9.1-10.4-13 7.4-7.3 14.9-12.3 21-12.3 1.3 0 2.5.3 3.5.9zM81.3 74c-1.8 3.2-3.9 6.4-6.1 9.6-3.7.3-7.4.4-11.2.4-3.9 0-7.6-.1-11.2-.4-2.2-3.2-4.2-6.4-6-9.6-1.9-3.3-3.7-6.7-5.3-10 1.6-3.3 3.4-6.7 5.3-10 1.8-3.2 3.9-6.4 6.1-9.6 3.7-.3 7.4-.4 11.2-.4 3.9 0 7.6.1 11.2.4 2.2 3.2 4.2 6.4 6 9.6 1.9 3.3 3.7 6.7 5.3 10-1.7 3.3-3.4 6.6-5.3 10zm8.3-3.3c1.5 3.5 2.7 6.9 3.8 10.3-3.4.8-7 1.4-10.8 1.9 1.2-1.9 2.5-3.9 3.6-6 1.2-2.1 2.3-4.2 3.4-6.2zM64 97.8c-2.4-2.6-4.7-5.4-6.9-8.3 2.3.1 4.6.2 6.9.2 2.3 0 4.6-.1 6.9-.2-2.2 2.9-4.5 5.7-6.9 8.3zm-18.6-15c-3.8-.5-7.4-1.1-10.8-1.9 1.1-3.3 2.3-6.8 3.8-10.3 1.1 2 2.2 4.1 3.4 6.1 1.2 2.2 2.4 4.1 3.6 6.1zm-7-25.5c-1.5-3.5-2.7-6.9-3.8-10.3 3.4-.8 7-1.4 10.8-1.9-1.2 1.9-2.5 3.9-3.6 6-1.2 2.1-2.3 4.2-3.4 6.2zM64 30.2c2.4 2.6 4.7 5.4 6.9 8.3-2.3-.1-4.6-.2-6.9-.2-2.3 0-4.6.1-6.9.2 2.2-2.9 4.5-5.7 6.9-8.3zm22.2 21l-3.6-6c3.8.5 7.4 1.1 10.8 1.9-1.1 3.3-2.3 6.8-3.8 10.3-1.1-2.1-2.2-4.2-3.4-6.2zM31.7 35c-1.7-10.5-.3-17.9 3.8-20.3 1-.6 2.2-.9 3.5-.9 6 0 13.5 4.9 21 12.3-3.5 3.8-7 8.2-10.4 13-5.8.5-11.3 1.4-16.5 2.5-.6-2.3-1-4.5-1.4-6.6zM7 64c0-4.7 5.7-9.7 15.7-13.4 2-.8 4.2-1.5 6.4-2.1 1.6 5 3.6 10.3 6 15.6-2.4 5.3-4.5 10.5-6 15.5C15.3 75.6 7 69.6 7 64zm28.5 49.3c-4.1-2.4-5.5-9.8-3.8-20.3.3-2.1.8-4.3 1.4-6.6 5.2 1.2 10.7 2 16.5 2.5 3.4 4.8 6.9 9.1 10.4 13-7.4 7.3-14.9 12.3-21 12.3-1.3 0-2.5-.3-3.5-.9zM96.3 93c1.7 10.5.3 17.9-3.8 20.3-1 .6-2.2.9-3.5.9-6 0-13.5-4.9-21-12.3 3.5-3.8 7-8.2 10.4-13 5.8-.5 11.3-1.4 16.5-2.5.6 2.3 1 4.5 1.4 6.6zm9-15.6c-2 .8-4.2 1.5-6.4 2.1-1.6-5-3.6-10.3-6-15.6 2.4-5.3 4.5-10.5 6-15.5 13.8 4 22.1 10 22.1 15.6 0 4.7-5.8 9.7-15.7 13.4z"/></g></g>
+<text x="892" y="629" fill="#172334" font-size="20" font-weight="700" >Inspect the trace</text>
+<text x="852" y="661" fill="#495666" font-size="17" font-weight="400" >Follow identifiers through stages.</text>
+<text x="852" y="683" fill="#495666" font-size="17" font-weight="400" >Missing scans remain distinct from</text>
+<text x="852" y="705" fill="#495666" font-size="17" font-weight="400" >scans with zero findings.</text>
+<text x="852" y="735" fill="#186c56" font-size="14" font-weight="500" font-family="Menlo, monospace">viewer/src/features/pipeline/</text>
+<rect x="36" y="790" width="1168" height="64" rx="14" fill="#172334"/>
+<text x="60" y="829" fill="#fff" font-size="18" font-weight="500" >Verification     Python tests live in src/tests/.  The Java conformance suite checks shared inputs against Python results.</text>
+<!-- Technology icons from Devicon v2.17.0, https://github.com/devicons/devicon
+The MIT License (MIT)
 
-  <rect width="100%" height="100%" fill="#f5f5f5"/>
+Copyright (c) 2015 konpa
 
-  <!-- Network guard boundary -->
-  <rect x="24" y="64" width="928" height="512" rx="8" fill="rgba(58,159,208,0.04)" stroke="rgba(58,159,208,0.55)" stroke-width="1" stroke-dasharray="4,4"/>
-  <rect x="44" y="56" width="96" height="16" rx="2" fill="#f5f5f5"/>
-  <text x="52" y="68" fill="#3a9fd0" font-size="8" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">NETWORK GUARD</text>
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
 
-  <!-- Analysis zone -->
-  <rect x="448" y="96" width="200" height="368" rx="8" fill="rgba(34,39,46,0.02)" stroke="rgba(34,39,46,0.10)" stroke-width="0.8"/>
-  <rect x="496" y="100" width="104" height="12" rx="2" fill="#f5f5f5"/>
-  <text x="548" y="109" fill="rgba(34,39,46,0.40)" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.14em">ANALYSIS</text>
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-  <!-- Arrows, drawn before boxes -->
-  <line x1="208" y1="184" x2="256" y2="184" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#complydoc-architecture-arrow)"/>
-  <line x1="208" y1="368" x2="256" y2="368" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#complydoc-architecture-arrow)"/>
-  <line x1="400" y1="184" x2="448" y2="184" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#complydoc-architecture-arrow)"/>
-  <line x1="400" y1="368" x2="448" y2="368" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#complydoc-architecture-arrow)"/>
-  <line x1="648" y1="184" x2="696" y2="184" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#complydoc-architecture-arrow)"/>
-  <line x1="648" y1="368" x2="696" y2="368" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#complydoc-architecture-arrow)"/>
-  <line x1="548" y1="496" x2="548" y2="464" stroke="#4f5d75" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#complydoc-architecture-arrow)"/>
-
-  <!-- Nodes -->
-
-  <rect x="48" y="152" width="160" height="64" rx="6" fill="#f5f5f5"/>
-  <rect x="48" y="152" width="160" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
-  <rect x="60" y="162" width="36" height="12" rx="2" fill="none" stroke="#7a8399" stroke-opacity="0.40" stroke-width="0.8"/>
-  <text x="78.0" y="171" fill="#7a8399" fill-opacity="0.85" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
-  <text x="128.0" y="192.0" fill="#22272e" font-size="12" font-weight="600" font-family="'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="middle">documents/</text>
-  <text x="128.0" y="208.0" fill="#7a8399" font-size="9" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">pdf · img · docx · xlsx</text>
-
-  <rect x="48" y="336" width="160" height="64" rx="6" fill="#f5f5f5"/>
-  <rect x="48" y="336" width="160" height="64" rx="6" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
-  <rect x="60" y="346" width="36" height="12" rx="2" fill="none" stroke="#7a8399" stroke-opacity="0.40" stroke-width="0.8"/>
-  <text x="78.0" y="355" fill="#7a8399" fill-opacity="0.85" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
-  <text x="128.0" y="376.0" fill="#22272e" font-size="12" font-weight="600" font-family="'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="middle">loader output</text>
-  <text x="128.0" y="392.0" fill="#7a8399" font-size="9" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">langchain · llamaindex</text>
-
-  <rect x="256" y="152" width="144" height="64" rx="6" fill="#f5f5f5"/>
-  <rect x="256" y="152" width="144" height="64" rx="6" fill="#ffffff" stroke="#22272e" stroke-width="1"/>
-  <rect x="268" y="162" width="32" height="12" rx="2" fill="none" stroke="#22272e" stroke-opacity="0.40" stroke-width="0.8"/>
-  <text x="284.0" y="171" fill="#22272e" fill-opacity="0.85" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">READ</text>
-  <text x="328.0" y="192.0" fill="#22272e" font-size="12" font-weight="600" font-family="'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="middle">Ingest</text>
-  <text x="328.0" y="208.0" fill="#7a8399" font-size="9" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">text layer · ocr</text>
-
-  <rect x="256" y="336" width="144" height="64" rx="6" fill="#f5f5f5"/>
-  <rect x="256" y="336" width="144" height="64" rx="6" fill="#ffffff" stroke="#22272e" stroke-width="1"/>
-  <rect x="268" y="346" width="44" height="12" rx="2" fill="none" stroke="#22272e" stroke-opacity="0.40" stroke-width="0.8"/>
-  <text x="290.0" y="355" fill="#22272e" fill-opacity="0.85" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">LOADER</text>
-  <text x="328.0" y="376.0" fill="#22272e" font-size="12" font-weight="600" font-family="'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="middle">Inspect</text>
-  <text x="328.0" y="392.0" fill="#7a8399" font-size="9" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">one or several loaders</text>
-
-  <rect x="460" y="128" width="176" height="64" rx="6" fill="#f5f5f5"/>
-  <rect x="460" y="128" width="176" height="64" rx="6" fill="#ffffff" stroke="#22272e" stroke-width="1"/>
-  <rect x="472" y="138" width="20" height="12" rx="2" fill="none" stroke="#22272e" stroke-opacity="0.40" stroke-width="0.8"/>
-  <text x="482.0" y="147" fill="#22272e" fill-opacity="0.85" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">01</text>
-  <text x="548.0" y="168.0" fill="#22272e" font-size="12" font-weight="600" font-family="'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="middle">Cost</text>
-  <text x="548.0" y="184.0" fill="#7a8399" font-size="9" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">tokens · prices</text>
-
-  <rect x="460" y="212" width="176" height="64" rx="6" fill="#f5f5f5"/>
-  <rect x="460" y="212" width="176" height="64" rx="6" fill="#ffffff" stroke="#22272e" stroke-width="1"/>
-  <rect x="472" y="222" width="20" height="12" rx="2" fill="none" stroke="#22272e" stroke-opacity="0.40" stroke-width="0.8"/>
-  <text x="482.0" y="231" fill="#22272e" fill-opacity="0.85" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">02</text>
-  <text x="548.0" y="252.0" fill="#22272e" font-size="12" font-weight="600" font-family="'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="middle">Readiness</text>
-  <text x="548.0" y="268.0" fill="#7a8399" font-size="9" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">measured signals</text>
-
-  <rect x="460" y="296" width="176" height="64" rx="6" fill="#f5f5f5"/>
-  <rect x="460" y="296" width="176" height="64" rx="6" fill="#ffffff" stroke="#22272e" stroke-width="1"/>
-  <rect x="472" y="306" width="20" height="12" rx="2" fill="none" stroke="#22272e" stroke-opacity="0.40" stroke-width="0.8"/>
-  <text x="482.0" y="315" fill="#22272e" fill-opacity="0.85" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">03</text>
-  <text x="548.0" y="336.0" fill="#22272e" font-size="12" font-weight="600" font-family="'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="middle">Identifiers</text>
-  <text x="548.0" y="352.0" fill="#7a8399" font-size="9" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">checksums · masked</text>
-
-  <rect x="460" y="380" width="176" height="64" rx="6" fill="#f5f5f5"/>
-  <rect x="460" y="380" width="176" height="64" rx="6" fill="rgba(58,159,208,0.08)" stroke="#3a9fd0" stroke-width="1"/>
-  <rect x="472" y="390" width="20" height="12" rx="2" fill="none" stroke="#3a9fd0" stroke-opacity="0.40" stroke-width="0.8"/>
-  <text x="482.0" y="399" fill="#3a9fd0" fill-opacity="0.85" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">04</text>
-  <text x="548.0" y="420.0" fill="#22272e" font-size="12" font-weight="600" font-family="'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="middle">Hidden content</text>
-  <text x="548.0" y="436.0" fill="#7a8399" font-size="9" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">visibility · instructions</text>
-
-  <rect x="460" y="496" width="176" height="64" rx="6" fill="#f5f5f5"/>
-  <rect x="460" y="496" width="176" height="64" rx="6" fill="rgba(34,39,46,0.05)" stroke="#4f5d75" stroke-width="1"/>
-  <rect x="472" y="506" width="32" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-opacity="0.40" stroke-width="0.8"/>
-  <text x="488.0" y="515" fill="#4f5d75" fill-opacity="0.85" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">YAML</text>
-  <text x="548.0" y="536.0" fill="#22272e" font-size="12" font-weight="600" font-family="'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="middle">Config</text>
-  <text x="548.0" y="552.0" fill="#7a8399" font-size="9" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">prices · signals · patterns</text>
-
-  <rect x="696" y="152" width="200" height="64" rx="6" fill="#f5f5f5"/>
-  <rect x="696" y="152" width="200" height="64" rx="6" fill="rgba(34,39,46,0.05)" stroke="#4f5d75" stroke-width="1"/>
-  <rect x="708" y="162" width="28" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-opacity="0.40" stroke-width="0.8"/>
-  <text x="722.0" y="171" fill="#4f5d75" fill-opacity="0.85" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">OUT</text>
-  <text x="796.0" y="192.0" fill="#22272e" font-size="12" font-weight="600" font-family="'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="middle">Report</text>
-  <text x="796.0" y="208.0" fill="#7a8399" font-size="9" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">html · json</text>
-
-  <rect x="696" y="336" width="200" height="64" rx="6" fill="#f5f5f5"/>
-  <rect x="696" y="336" width="200" height="64" rx="6" fill="rgba(34,39,46,0.05)" stroke="#4f5d75" stroke-width="1"/>
-  <rect x="708" y="346" width="28" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-opacity="0.40" stroke-width="0.8"/>
-  <text x="722.0" y="355" fill="#4f5d75" fill-opacity="0.85" font-size="7" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle" letter-spacing="0.08em">OUT</text>
-  <text x="796.0" y="376.0" fill="#22272e" font-size="12" font-weight="600" font-family="'Manrope', 'Helvetica Neue', Helvetica, Arial, sans-serif" text-anchor="middle">Masked text</text>
-  <text x="796.0" y="392.0" fill="#7a8399" font-size="9" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" text-anchor="middle">chunks · token counts</text>
-
-  <!-- Legend -->
-  <line x1="24" y1="600" x2="952" y2="600" stroke="rgba(34,39,46,0.12)" stroke-width="0.8"/>
-  <text x="24" y="624" fill="#4f5d75" font-size="8" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">LEGEND</text>
-
-  <rect x="112" y="612" width="16" height="12" rx="2" fill="rgba(79,93,117,0.10)" stroke="#7a8399" stroke-width="1"/>
-  <text x="136" y="622" fill="#7a8399" font-size="8" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">INPUT</text>
-
-  <rect x="276" y="612" width="16" height="12" rx="2" fill="#ffffff" stroke="#22272e" stroke-width="1"/>
-  <text x="300" y="622" fill="#7a8399" font-size="8" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">STAGE</text>
-
-  <rect x="440" y="612" width="16" height="12" rx="2" fill="rgba(58,159,208,0.08)" stroke="#3a9fd0" stroke-width="1"/>
-  <text x="464" y="622" fill="#7a8399" font-size="8" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">HIDDEN TEXT · INJECTION</text>
-
-  <rect x="644" y="612" width="16" height="12" rx="2" fill="rgba(34,39,46,0.05)" stroke="#4f5d75" stroke-width="1"/>
-  <text x="668" y="622" fill="#7a8399" font-size="8" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">CONFIG AND OUTPUT</text>
-
-  <rect x="824" y="612" width="16" height="12" rx="2" fill="rgba(58,159,208,0.04)" stroke="rgba(58,159,208,0.55)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="848" y="622" fill="#7a8399" font-size="8" font-family="'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace">NO OUTBOUND</text>
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
 </svg>

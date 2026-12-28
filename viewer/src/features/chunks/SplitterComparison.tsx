@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 import { factCounts, flaggedChunks, retrievalHitRate } from "@/report/chunks";
 import {
   FLAG_HELP,
-  SPREAD_HELP,
   flagSummary,
+  SPREAD_HELP,
+  splitterShortName as shortName,
   sizeHistogram,
   splitterName,
-  splitterShortName as shortName,
 } from "@/report/chunkView";
 import { formatCount, formatPercent, plural } from "@/report/format";
 import type { ChunkRun } from "@/report/types";
@@ -24,8 +24,10 @@ function Sizes({ run }: { run: ChunkRun }) {
         {counts.map((count, index) => (
           <div
             key={index}
-            className="flex-1 rounded-t-sm bg-primary/70"
-            style={{ height: `${count === 0 ? 0 : Math.max(6, (count / most) * 100)}%` }}
+            className="flex-1 rounded-t-sm bg-viz-blue"
+            style={{
+              height: `${count === 0 ? 0 : Math.max(6, (count / most) * 100)}%`,
+            }}
           />
         ))}
       </div>
@@ -41,9 +43,9 @@ function Sizes({ run }: { run: ChunkRun }) {
 /** A share as a short bar, for a column read down the page. */
 function Bar({ share, tone }: { share: number; tone: "warn" | "primary" }) {
   return (
-    <span className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+    <span className="h-1.5 w-16 shrink-0 overflow-hidden rounded-none bg-muted" aria-hidden="true">
       <span
-        className={cn("block h-full rounded-full", tone === "warn" ? "bg-warning" : "bg-primary/70")}
+        className={cn("block h-full rounded-none", tone === "warn" ? "bg-viz-iris" : "bg-viz-blue")}
         style={{ width: `${Math.min(100, share * 100)}%` }}
       />
     </span>
@@ -127,17 +129,19 @@ export function Comparison({
                 <TableCell>
                   {/* Where the chunks' sizes run, from the smallest to the largest, on one scale for every row. */}
                   <span className="flex items-center gap-2 text-xs tabular-nums">
-                    <span className="relative h-1.5 w-24 shrink-0 rounded-full bg-muted" aria-hidden="true">
+                    <span className="relative h-1.5 w-24 shrink-0 rounded-none bg-muted" aria-hidden="true">
                       <span
-                        className="absolute inset-y-0 rounded-full bg-primary/50"
+                        className="absolute inset-y-0 rounded-none bg-viz-blue"
                         style={{
                           left: `${(run.stats.tokens_min / largest) * 100}%`,
                           width: `${Math.max(2, ((run.stats.tokens_max - run.stats.tokens_min) / largest) * 100)}%`,
                         }}
                       />
                       <span
-                        className="absolute -inset-y-0.5 w-0.5 rounded-full bg-primary"
-                        style={{ left: `${(run.stats.tokens_median / largest) * 100}%` }}
+                        className="absolute -inset-y-0.5 w-0.5 rounded-none bg-primary"
+                        style={{
+                          left: `${(run.stats.tokens_median / largest) * 100}%`,
+                        }}
                       />
                     </span>
                     <span>

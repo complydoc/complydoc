@@ -24,29 +24,26 @@ _SPLIT_NOTE = (
 
 
 def _mask(
-    text: str, settings: Config, where: str = "", into: list[CleanChange] | None = None
-) -> tuple[str, int, int, dict[str, str]]:
-    """`text` with its identifiers masked, the counts, and what could not be scanned.
-
-    With `into`, each identifier covered over is recorded there, said in terms of
-    `where` it sat. Only the masked form is kept.
-    """
+    text: str, settings: Config, result: CleanResult, where: str = "", *, lines: bool = True
+) -> tuple[str, int]:
+    """Record each replacement and any categories that could not be scanned."""
     if not text.strip():
-        return text, 0, 0, {}
+        return text, 0
     matches, unavailable = scan_text(text, settings.sensitive)
     masked, replaced, confirmed = mask_matches(text, matches)
-    if into is not None:
-        for match in matches:
-            place = f"{where} line {match.line}" if where else f"line {match.line}"
-            into.append(
-                CleanChange(
-                    category=match.category,
-                    label=match.label,
-                    masked=match.masked,
-                    where=place.strip(),
-                )
+    result.masked += replaced
+    result.masked_confirmed += confirmed
+    result.unscanned_categories.update(unavailable)
+    for match in matches:
+        result.changes.append(
+            CleanChange(
+                category=match.category,
+                label=match.label,
+                masked=match.masked,
+                where=f"{where} line {match.line}".strip() if lines else where,
             )
-    return masked, replaced, confirmed, unavailable
+        )
+    return masked, replaced
 
 
 def clean_text_file(source: Path, target: Path, format_name: str, settings: Config) -> CleanResult:
@@ -63,13 +60,10 @@ def clean_text_file(source: Path, target: Path, format_name: str, settings: Conf
     if note:
         result.notes.append(note)
 
-    masked, replaced, confirmed, unavailable = _mask(text, settings, into=result.changes)
+    masked, _ = _mask(text, settings, result)
     target.write_text(masked, encoding="utf-8")
 
     result.output = target
-    result.masked = replaced
-    result.masked_confirmed = confirmed
-    result.unscanned_categories = unavailable
     return result
 
 
@@ -98,8 +92,6 @@ def clean_html_file(source: Path, target: Path, settings: Config) -> CleanResult
         result.skipped = f"the file could not be parsed as HTML ({exc})"
         return result
 
-    replaced = confirmed = 0
-    unavailable: dict[str, str] = {}
     comments = 0
 
     for node in list(root.iter()):
@@ -122,18 +114,12 @@ def clean_html_file(source: Path, target: Path, settings: Config) -> CleanResult
                 continue
             tag = getattr(node, "tag", "")
             place = f"<{tag}>" if isinstance(tag, str) and tag else "text"
-            masked, count, sure, missing = _mask(value, settings, place, result.changes)
+            masked, _ = _mask(value, settings, result, place)
             setattr(node, attribute, masked)
-            replaced += count
-            confirmed += sure
-            unavailable.update(missing)
 
     target.write_bytes(lxml_html.tostring(root, encoding="utf-8"))
 
     result.output = target
-    result.masked = replaced
-    result.masked_confirmed = confirmed
-    result.unscanned_categories = unavailable
     result.notes.append(_SPLIT_NOTE)
     if comments:
         result.metadata_removed.append(f"{comments} HTML comment(s)")
@@ -172,8 +158,6 @@ def clean_email_file(source: Path, target: Path, settings: Config) -> CleanResul
         result.skipped = f"the file could not be parsed as an email ({exc})"
         return result
 
-    replaced = confirmed = 0
-    unavailable: dict[str, str] = {}
     attachments = 0
 
     for part in message.walk():
@@ -188,28 +172,18 @@ def clean_email_file(source: Path, target: Path, settings: Config) -> CleanResul
             content = part.get_content()
         except (LookupError, ValueError):
             continue
-        masked, count, sure, missing = _mask(
-            content, settings, part.get_content_type(), result.changes
-        )
+        masked, count = _mask(content, settings, result, part.get_content_type())
         if count:
             part.set_content(masked, subtype=part.get_content_subtype())
-        replaced += count
-        confirmed += sure
-        unavailable.update(missing)
 
     for header in _MASKED_HEADERS:
         value = message.get(header)
         if not value:
             continue
-        masked, count, sure, missing = _mask(
-            str(value), settings, f"{header} header", result.changes
-        )
+        masked, count = _mask(str(value), settings, result, f"{header} header")
         if count:
             del message[header]
             message[header] = masked
-            replaced += count
-            confirmed += sure
-        unavailable.update(missing)
 
     removed = [header for header in _REMOVED_HEADERS if message.get(header)]
     for header in removed:
@@ -218,9 +192,6 @@ def clean_email_file(source: Path, target: Path, settings: Config) -> CleanResul
     target.write_bytes(message.as_bytes())
 
     result.output = target
-    result.masked = replaced
-    result.masked_confirmed = confirmed
-    result.unscanned_categories = unavailable
     result.notes.append(_SPLIT_NOTE)
     if removed:
         result.metadata_removed.extend(f"{header} header" for header in removed)

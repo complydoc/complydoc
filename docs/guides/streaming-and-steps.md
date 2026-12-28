@@ -61,3 +61,12 @@ pipeline.connect("mask.documents", "writer.documents")
 Each document keeps its ID, so what the writer stores is stored under the ID it had. It
 keeps its embedding too, which was made from the text before the step changed it: put the
 step before the document embedder, as above, so the vector stored is the masked text's.
+
+`pipeline.dumps()` saves complydoc's own steps with their options. Haystack loads only the
+modules it is told to trust, so name this one when you load the pipeline:
+
+```python
+Pipeline.loads(saved, allowed_modules=["complydoc.integrations.haystack"])
+```
+
+A step class of your own is not saved, and `dumps()` raises `TypeError`.

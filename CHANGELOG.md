@@ -8,6 +8,29 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.12] - 2026-12-28
+
+### Added
+
+- Categories `tr_tckn` and `tr_vkn`, for Turkish citizen and tax numbers. A citizen number
+  (T.C. Kimlik No) is checked by its two check digits and reported with or without a label.
+  A tax number (Vergi Kimlik No) has one check digit, so it is reported only beside a label
+  such as `VKN`, `Vergi No` or `Vergi Dairesi`. `tr_tckn` is in the `finance`, `hr` and
+  `legal` policy packs and `tr_vkn` in `finance`.
+
+### Changed
+
+- The viewer has a new look, with the new logo: warm white or near-black, ink, blue and
+  violet. Status no longer relies on red, amber and green; each one has its word or icon.
+
+### Fixed
+
+- A Haystack pipeline holding complydoc's own steps can be saved with `pipeline.dumps()` and
+  loaded again. It raised a `SerializationError`.
+- `complydoc find` names every stored item kept under a generated UUID. About one random
+  UUID in 1,800 has digits shaped like an identifier, and that item was counted but left out
+  of the call that removes it.
+
 ## [0.8.11] - 2026-12-26
 
 ### Added

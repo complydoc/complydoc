@@ -1,9 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CategoriesState } from "@/hooks/useCategories";
-import { notLookedFor } from "@/report/limitations";
 import type { CategoryRow } from "@/report/types";
-import { sampleAudit } from "@/test/sample";
 import { CategoriesSection } from "./CategoriesSection";
 
 const row = (id: string, label: string, over: Partial<CategoryRow> = {}): CategoryRow => ({
@@ -89,35 +87,5 @@ describe("CategoriesSection", () => {
     render(<CategoriesSection state={state({ editable: false, categories: [] })} lastRun={summary} />);
     expect(screen.getByRole("list", { name: "Changed categories" })).toHaveTextContent("US ZIP code switched off");
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-  });
-});
-
-describe("notLookedFor with a category switched off", () => {
-  it("names it, for every document, beside those the run could not scan", () => {
-    const report = sampleAudit();
-    report.categories = {
-      file: "/work/.complydoc-categories.yaml",
-      changes: [
-        {
-          category: "us_zip_code",
-          label: "US ZIP code",
-          enabled: false,
-          severity: "medium",
-          shipped_enabled: true,
-          shipped_severity: "medium",
-        },
-        {
-          category: "iban",
-          label: "IBAN",
-          enabled: true,
-          severity: "low",
-          shipped_enabled: true,
-          shipped_severity: "high",
-        },
-      ],
-    };
-    const found = notLookedFor(report);
-    expect(found.map((f) => f.label)).toEqual(["US ZIP code"]);
-    expect(found[0]?.documents).toBe(report.documents.length);
   });
 });

@@ -1,5 +1,5 @@
 import { CaretDownIcon } from "@phosphor-icons/react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { EvidenceIcon, SeverityIcon } from "@/components/LevelIcons";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
@@ -53,14 +53,14 @@ function FindingItem({
   onToggle: () => void;
 }) {
   return (
-    <li data-finding={finding.key} className={cn(expanded && "bg-primary/5")}>
+    <li data-finding={finding.key} className={cn(expanded && "bg-viz-iris/5")}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={expanded}
         className={cn(
           "flex w-full items-start gap-3 px-3 py-2 text-left transition-colors hover:bg-muted/60",
-          expanded && "hover:bg-primary/10",
+          expanded && "hover:bg-viz-iris/10",
           ignored && "opacity-55",
         )}
       >

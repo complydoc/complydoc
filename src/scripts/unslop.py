@@ -88,7 +88,7 @@ def added_lines(diff: str) -> list[tuple[str, int, str]]:
         elif raw.startswith("+") and path:
             lines.append((path, number, raw[1:]))
             number += 1
-        elif not raw.startswith("-"):
+        elif raw.startswith(" "):
             number += 1
     return lines
 

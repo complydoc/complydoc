@@ -150,10 +150,10 @@ describe("PipelinePage", () => {
     expect(open).toHaveBeenCalledWith("empty");
     expect(window.location.hash).toBe("#home");
   });
-  it("says which identifiers the run could not look for, and that they are shown unmasked", () => {
+  it("names each skipped category and explains why it was skipped", () => {
     const report = nestedReport();
     const trace = { ...required(report.trace), unscanned: { "Person name": "names need the ner extra" } };
     renderPage(<PipelinePage report={{ ...report, trace }} />);
-    expect(screen.queryByText(/not looked for/)).not.toBeInTheDocument();
+    expect(screen.getByText("Person name: names need the ner extra")).toBeInTheDocument();
   });
 });

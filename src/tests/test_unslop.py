@@ -48,3 +48,8 @@ def test_assistant_attribution_is_flagged_in_a_line():
 
 def test_a_waived_line_is_not_flagged():
     assert unslop.check_line("src/complydoc/x.py", "print('out')  # unslop: ok") == []
+
+
+def test_missing_newline_marker_does_not_increment_the_new_line_number():
+    diff = "+++ b/sample.py\n@@ -1 +1 @@\n-old\n\\ No newline at end of file\n+new\n"
+    assert unslop.added_lines(diff) == [("sample.py", 1, "new")]

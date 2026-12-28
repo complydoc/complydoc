@@ -36,6 +36,9 @@ VALID = [
     (v.fr_siret, "73282932000074"),
     (v.fr_siret, "356 000 000 00048"),
     (v.au_abn, "51 824 753 556"),
+    (v.tr_tckn, "10000000146"),
+    (v.tr_vkn, "1234567890"),
+    (v.tr_vkn, "0123456789"),
 ]
 
 
@@ -119,6 +122,12 @@ def test_verhoeff_rejects_a_single_digit_change():
         (v.fr_siret, "35600000000011", False),  # La Poste secondary: digit sum 16 % 5 != 0
         (v.fr_siret, "35600000000049", False),  # La Poste head office invalid Luhn
         (v.fr_siret, "73282932100074", False),  # Invalid SIREN prefix
+        (v.tr_tckn, "99999999990", True),  # foreign residents start with 99
+        (v.tr_tckn, "10000000157", False),  # tenth digit wrong, the last fits it
+        (v.tr_tckn, "00000000000", False),
+        (v.tr_tckn, "1000000014", False),
+        (v.tr_vkn, "0000000000", False),
+        (v.tr_vkn, "123456789", False),
     ],
 )
 def test_format_rules(checker, value, expected):
@@ -176,6 +185,14 @@ def test_format_rules(checker, value, expected):
         ("au_abn", "Australian Business Number: 51824753556"),
         ("au_medicare", "Medicare number: 2123 45670 1"),
         ("au_medicare", "Medicare card 2123456701/1"),
+        ("tr_tckn", "T.C. Kimlik No: 10000000146"),
+        ("tr_tckn", "T.C. KİMLİK NO: 10000000146"),
+        ("tr_tckn", "YABANCI KİMLİK NO: 99999999990"),
+        ("tr_tckn", "Personel 10000000146"),
+        ("tr_vkn", "VKN: 1234567890"),
+        ("tr_vkn", "Vergi No: 123 456 7890"),
+        ("tr_vkn", "Vergi Dairesi: Beşiktaş 1234567890"),
+        ("tr_vkn", "Beşiktaş V.D. 1234567890"),
         ("street_address", "Morada: Rua Augusta, 12"),
         ("street_address", "Adresse : 12 rue de la Paix"),
         ("street_address", "Anschrift: Hauptstraße 5"),
@@ -199,6 +216,7 @@ def test_each_identifier_is_found_in_text(category, text):
         "Batch 73282932000074 completed.",
         "Order 51 824 753 556 shipped.",
         "Room 2123 45670 1 is booked.",
+        "Kargo 1234567890 teslim edildi.",
     ],
 )
 def test_bare_numbers_without_a_label_are_not_reported(text):
@@ -210,6 +228,7 @@ def test_bare_numbers_without_a_label_are_not_reported(text):
         "au_tfn",
         "au_abn",
         "au_medicare",
+        "tr_vkn",
         "in_aadhaar",
         "us_zip_code",
         "fr_siren",
@@ -441,3 +460,33 @@ def test_an_australian_number_beside_its_label_is_confirmed_by_its_check_digit(c
 def test_numbers_shaped_like_australian_identifiers_are_left_alone(text):
     found = {m.category for m in cd.scan_text(text).matches}
     assert not found & {"au_abn", "au_medicare"}, found
+
+
+@pytest.mark.parametrize(
+    ("term", "text"),
+    [
+        ("vergi kimlik", "VERGİ KİMLİK NUMARASI: 1234567890"),
+        ("vergi numarası", "VERGİ NUMARASI: 1234567890"),  # noqa: RUF001
+        ("vergi dairesi", "VERGİ DAİRESİ: KADIKÖY 1234567890"),
+    ],
+)
+def test_a_turkish_label_in_capitals_is_read_with_its_dotted_and_dotless_i(term, text):
+    [match] = [m for m in cd.scan_text(text).matches if m.category == "tr_vkn"]
+    assert match.evidence == "confirmed"
+    assert match.context_term == term
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Fatura No: 1234567890",
+        "Vergi Dairesi: Beşiktaş Fatura No: 1234567890",
+        "VKN: 1234567891",
+        "Vergi Dairesi: Beşiktaş Faks: 0 212 555 1234",
+        "Dhr. J. v.d. Berg, 0612345605",
+        "T.C. Kimlik No: 10000000147",
+    ],
+)
+def test_numbers_shaped_like_turkish_identifiers_are_left_alone(text):
+    found = {m.category for m in cd.scan_text(text).matches}
+    assert not found & {"tr_tckn", "tr_vkn"}, found

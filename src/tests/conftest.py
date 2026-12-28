@@ -46,3 +46,11 @@ def _guard_left_as_found():
     yield
     if offline.is_armed() and not armed:
         offline.disarm()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _isolated_model_cache(tmp_path_factory):
+    """Forkserver workers inherit their initial environment, including installed models."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("COMPLYDOC_HOME", str(tmp_path_factory.mktemp("models")))
+        yield

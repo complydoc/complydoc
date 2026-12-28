@@ -94,7 +94,8 @@ def test_an_audit_finds_a_concept_like_any_identifier(tmp_path, config):
     (match,) = [m for m in document.sensitive.matches if m.category == "concept_tariff_engine_id"]
     assert match.label == "Tariff engine ID"
     assert match.severity == "high"
-    assert "00012" not in match.masked or "•" in match.masked
+    assert "TE-2024-00012" not in match.masked
+    assert "•" in match.masked
     assert match.fingerprint.startswith("id-")
     assert report.concepts is not None
     assert [(c.id, c.found) for c in report.concepts.concepts] == [("tariff_engine_id", 1)]

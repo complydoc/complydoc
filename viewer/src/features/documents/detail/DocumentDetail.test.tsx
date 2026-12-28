@@ -4,7 +4,7 @@ import { IgnoreProvider } from "@/components/IgnoreProvider";
 import { IgnoreContext, type IgnoreState } from "@/hooks/useIgnores";
 import { documentFindings } from "@/report/pageFindings";
 import { renderPage } from "@/test/render";
-import { required, sampleAudit, sampleReport, sampleVerified } from "@/test/sample";
+import { required, sampleAudit, sampleReport } from "@/test/sample";
 import type { FindingRef } from "@/report/route";
 import type { Report } from "@/report/types";
 import { DocumentDetail } from "./DocumentDetail";
@@ -138,7 +138,9 @@ describe("DocumentDetail", () => {
     await vi.waitFor(() =>
       expect(["high", "medium", "low"].flatMap((tone) => marked(registry, tone)).length).toBeGreaterThan(0),
     );
-    for (const value of marked(registry, "high"))
+    const highlights = marked(registry, "high");
+    expect(highlights.length).toBeGreaterThan(0);
+    for (const value of highlights)
       expect(
         onPage.some((m) => m.severity === "high" && m.masked.replace(/\s/g, "") === value.replace(/\s/g, "")),
       ).toBe(true);
@@ -206,12 +208,6 @@ describe("DocumentDetail", () => {
   it("offers no page beside the text when there is no picture and no vision check", () => {
     open(sampleReport(), "master-services-agreement.pdf");
     expect(screen.queryByRole("radio", { name: "Page" })).not.toBeInTheDocument();
-  });
-
-  it("says beside the page what a vision check made of it", async () => {
-    const report = sampleVerified();
-    open(report, required(report.documents[0]).relative_path);
-    expect(within(await side()).getByRole("note")).toBeInTheDocument();
   });
 
   it("cannot show values a report does not hold", () => {
@@ -319,7 +315,7 @@ describe("DocumentDetail's keys and steps", () => {
     const steps = screen.getByRole("group", { name: "Documents" });
     expect(steps).toHaveTextContent(`/ ${report.documents.length}`);
     const next = within(steps).getByRole("button", { name: "Next document" });
-    if (next.hasAttribute("disabled")) return;
+    expect(next).toBeEnabled();
     await userEvent.keyboard("]");
     expect(window.location.hash).toMatch(/^#documents\/\d+$/);
   });

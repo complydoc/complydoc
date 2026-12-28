@@ -17,7 +17,7 @@ import { ValueTrail } from "./ValueTrail";
 import { Waterfall } from "./Waterfall";
 
 /** One of the run's figures in the strip across the top: a label over its value. */
-function Figure({ label, children, tone }: { label: string; children: ReactNode; tone?: string }) {
+export function Figure({ label, children, tone }: { label: string; children: ReactNode; tone?: string }) {
   return (
     <div className="flex min-w-0 flex-col px-4 first:pl-0">
       <dt className="caps">{label}</dt>
@@ -35,17 +35,6 @@ function documentOf(report: Report, span: Span): number | null {
   return index >= 0 ? index : null;
 }
 
-function find(roots: Span[], index: number): Span | undefined {
-  for (const span of roots) {
-    if (span.stage.index === index) return span;
-    const inside = find(span.children, index);
-    if (inside) return inside;
-  }
-  return undefined;
-}
-
-/** `text` begun with a capital, as the scanner's reasons are not. */
-
 /**
  * One run as a trace: every call the pipeline made, the calls made inside each, when each
  * ran and for how long; the call picked, with what it passed on and how it was set; and the
@@ -62,14 +51,15 @@ export function RunTrace({ report, trace }: { report: Report; trace: Trace }) {
   const totals = traceTotals(trace);
   const sender = [...trace.stages].reverse().find((s) => s.hosts.length > 0);
   const selected = spanParam !== null ? Number(spanParam) : (sender?.index ?? roots[0]?.stage.index ?? 0);
-  const span = find(roots, selected) ?? roots[0];
+  const calls = visibleSpans(roots, new Set());
+  const span = calls.find((call) => call.stage.index === selected) ?? roots[0];
   if (!span) return null;
   // Against the step before, for a step the pipeline itself called.
   const at = steps.findIndex((step) => step.stages.some((s) => s.index === span.stage.index));
   const [before, current] = [steps[at - 1], steps[at]];
   const change = at > 0 && before && current ? changeBetween(before, current) : null;
   // The call after this one, in the order the tree lists them.
-  const order = visibleSpans(roots, new Set()).map((s) => s.stage.index);
+  const order = calls.map((s) => s.stage.index);
   const next = order[order.indexOf(span.stage.index) + 1];
 
   return (
@@ -124,6 +114,21 @@ export function RunTrace({ report, trace }: { report: Report; trace: Trace }) {
         )}
       </div>
 
+      {trace.unscanned && Object.keys(trace.unscanned).length > 0 && (
+        <Alert>
+          <WarningIcon />
+          <AlertTitle>Some identifiers were not checked</AlertTitle>
+          <AlertDescription>
+            <ul>
+              {Object.entries(trace.unscanned).map(([label, reason]) => (
+                <li key={label}>
+                  {label}: {reason}
+                </li>
+              ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
       {trace.error && (
         <Alert variant="destructive">
           <WarningIcon />

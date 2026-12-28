@@ -21,6 +21,7 @@ __all__ = [
     "SensitiveMatch",
     "drop_entity",
     "evidence_of",
+    "model_windows",
     "not_a_name",
     "not_an_organisation",
     "numbered_heading",
@@ -291,3 +292,38 @@ def drop_entity(span: str, spec: NerModelSpec, *, wrapped: bool = False) -> bool
         and span.isupper()
         and " " not in span.strip()
     )
+
+
+def model_windows(text: str, limit: int = 1200) -> list[tuple[int, str]]:
+    """The page in pieces small enough to read, as (offset, piece).
+
+    Cut at line boundaries: an entity split across two windows would be lost,
+    and one split across a line break is dropped anyway. A paragraph longer than
+    a window has no line break to cut at, so it is cut between words and the next
+    window starts before the cut: a name on the cut is whole in one of the two.
+    """
+    if limit <= 0:
+        raise ValueError("the model window must have a positive size")
+    overlap = min(200, limit // 4)
+    if len(text) <= limit:
+        return [(0, text)]
+    pieces: list[tuple[int, str]] = []
+    start = 0
+    while start < len(text):
+        end = min(start + limit, len(text))
+        following = end
+        if end < len(text):
+            cut = text.rfind("\n", start, end)
+            if cut > start:
+                end = following = cut + 1
+            else:
+                space = text.rfind(" ", end - overlap, end)
+                if space >= 0:
+                    end = space + 1
+                following = end - overlap
+                space = text.find(" ", following, end - 1)
+                if space >= 0:
+                    following = space + 1
+        pieces.append((start, text[start:end]))
+        start = following
+    return pieces
