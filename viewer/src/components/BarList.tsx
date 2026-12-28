@@ -60,7 +60,7 @@ export function BarList<T>({ series, data, category, format, colour, onSelect, l
           {/* Labels start on one edge, as a list's do, rather than ending ragged against the bars. */}
           <div className="flex h-5 items-center justify-start gap-1.5 text-xs text-muted-foreground">
             {row && logo && (
-              <span className="inline-flex" style={{ color: colour?.(row) }}>
+              <span className="inline-flex text-foreground">
                 <ProviderLogo provider={logo(row)} className="size-3.5" />
               </span>
             )}
@@ -143,7 +143,7 @@ export function BarList<T>({ series, data, category, format, colour, onSelect, l
               <LabelList
                 dataKey={key}
                 position="right"
-                className="fill-muted-foreground text-xs"
+                className="fill-muted-foreground! text-xs"
                 formatter={(value: unknown) => (format ? format(Number(value)) : String(value))}
               />
             )}

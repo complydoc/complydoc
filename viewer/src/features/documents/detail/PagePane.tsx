@@ -29,7 +29,7 @@ interface PagePaneProps {
 /** The page, in the panel beside the text, and enlarged on request to read it. */
 export function PagePane({ number, preview, name, mark, ignored = [] }: PagePaneProps) {
   const found = preview?.sensitive.filter((box) => !isIgnoredBox(box, ignored)).length ?? 0;
-  const identifiers = found > 0 && <Badge variant="destructive">{plural(found, "identifier")}</Badge>;
+  const identifiers = found > 0 && <Badge variant="secondary">{plural(found, "identifier")}</Badge>;
 
   return (
     <Card size="sm" className="h-full bg-transparent py-1 shadow-none ring-0">

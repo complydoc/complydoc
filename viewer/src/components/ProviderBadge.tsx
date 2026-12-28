@@ -3,8 +3,8 @@ import { Badge } from "@/components/ui/badge";
 import { providerColour, providerName } from "@/report/cost";
 
 /**
- * A model provider: its logo in the colour it takes on every chart, on a tint
- * of that colour, so a row in a table reads as the bar it matches.
+ * A model provider: its logo and name, on a tint of the colour it takes on
+ * every chart, so a row in a table reads as the bar it matches.
  */
 export function ProviderBadge({ provider }: { provider: string }) {
   const colour = providerColour(provider);
@@ -16,7 +16,7 @@ export function ProviderBadge({ provider }: { provider: string }) {
         background: `color-mix(in oklab, ${colour} 12%, transparent)`,
       }}
     >
-      <span style={{ color: colour }} className="inline-flex">
+      <span className="inline-flex">
         <ProviderLogo provider={provider} className="size-3" />
       </span>
       {providerName(provider)}

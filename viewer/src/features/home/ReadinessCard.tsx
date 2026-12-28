@@ -30,9 +30,9 @@ export function ReadinessCard({ report, row = false }: { report: Report; row?: b
               aria-valuenow={factor.score ?? 0}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="h-1.5 overflow-hidden rounded-full bg-muted"
+              className="h-1.5 overflow-hidden rounded-none bg-muted"
             >
-              <span className="block h-full rounded-full bg-viz-blue" style={{ width: `${factor.score ?? 0}%` }} />
+              <span className="block h-full rounded-none bg-viz-blue" style={{ width: `${factor.score ?? 0}%` }} />
             </span>
           </li>
         ))}
