@@ -1,12 +1,12 @@
-import { FileCodeIcon } from "@phosphor-icons/react";
-import { useRef, useState, type DragEvent } from "react";
+import { type DragEvent, useRef, useState } from "react";
+import { Cat } from "@/components/Cat";
 import { Logo } from "@/components/Logo";
 import { ModeToggle } from "@/components/ModeToggle";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-import type { LocalState } from "@/hooks/useLocalReports";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { UploadPanel } from "@/features/upload/UploadPanel";
+import type { LocalState } from "@/hooks/useLocalReports";
 import type { Uploader } from "@/hooks/useUpload";
 import { cn } from "@/lib/utils";
 import { SAMPLES } from "./samples";
@@ -65,7 +65,7 @@ export function OpenReport({ dark, onToggleTheme, onFiles, onSamples, error, loc
       ) : (
         <Empty
           className={cn(
-            "max-w-md flex-none border bg-card py-10 transition-colors",
+            "relative mt-16 max-w-md flex-none border bg-card py-10 transition-colors",
             dragging && "border-primary bg-success-soft",
           )}
           onDragOver={(event) => {
@@ -75,10 +75,8 @@ export function OpenReport({ dark, onToggleTheme, onFiles, onSamples, error, loc
           onDragLeave={() => setDragging(false)}
           onDrop={drop}
         >
+          <Cat className="absolute bottom-full left-1/2 -mb-px w-20 -translate-x-1/2" />
           <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <FileCodeIcon />
-            </EmptyMedia>
             <EmptyTitle>
               <h1 className="text-lg">{served ? "No reports yet" : "Open a report"}</h1>
             </EmptyTitle>

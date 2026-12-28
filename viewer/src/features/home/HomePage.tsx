@@ -31,7 +31,7 @@ import { stepRows } from "@/report/stepTimes";
 import { StepTimes } from "./StepTimes";
 
 /** A headline figure that is also the way to what it counts. */
-const COST = { usd: { label: "Cost", color: "var(--viz-mint)" } } satisfies ChartConfig;
+const COST = { usd: { label: "Cost", color: "var(--viz-stone)" } } satisfies ChartConfig;
 
 /**
  * The run's dashboard: its headline figures, where its time went step by step, how the
@@ -72,7 +72,7 @@ export function HomePage({ report }: { report: Report }) {
             href="#documents"
             label="Documents"
             icon={FileTextIcon}
-            hue="violet"
+            hue="sky"
             value={formatCount(totals.documents || report.documents.length)}
             note={plural(report.aggregate.pages_total, "page")}
           />
@@ -82,7 +82,7 @@ export function HomePage({ report }: { report: Report }) {
             href="#security"
             label="High-severity identifiers"
             icon={ShieldWarningIcon}
-            hue="coral"
+            hue="slate"
             value={formatCount(findings.high)}
             note={`${formatCount(findings.confirmedHigh)} proved by a check`}
           />
@@ -92,7 +92,7 @@ export function HomePage({ report }: { report: Report }) {
             href="#security"
             label="Hidden instructions"
             icon={EyeSlashIcon}
-            hue="amber"
+            hue="iris"
             value={formatCount(hidden)}
             note={
               hidden
@@ -108,7 +108,7 @@ export function HomePage({ report }: { report: Report }) {
             href="#cost"
             label="To read it all"
             icon={CurrencyCircleDollarIcon}
-            hue="mint"
+            hue="stone"
             value={formatPageUsd(totals.usd)}
             note={[plan.text?.name, totals.seconds !== null ? formatSeconds(totals.seconds) : null]
               .filter(Boolean)

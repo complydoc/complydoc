@@ -21,11 +21,11 @@ import { judgedRows } from "@/report/judged";
 import { activeEntry, useIgnores } from "@/hooks/useIgnores";
 import { nextUnreviewed, progressOf, readKept, reviewId, reviewKey } from "@/report/review";
 
-const BY_KIND = { count: { label: "Found", color: "var(--viz-indigo)" } } satisfies ChartConfig;
-const BY_EVIDENCE = { count: { label: "Found", color: "var(--primary)" } } satisfies ChartConfig;
+const BY_KIND = { count: { label: "Found", color: "var(--viz-blue)" } } satisfies ChartConfig;
+const BY_EVIDENCE = { count: { label: "Found", color: "var(--viz-indigo)" } } satisfies ChartConfig;
 const BY_SEVERITY = {
-  high: { label: "High", color: "var(--viz-coral)" },
-  medium: { label: "Medium", color: "var(--viz-amber)" },
+  high: { label: "High", color: "var(--viz-indigo)" },
+  medium: { label: "Medium", color: "var(--viz-iris)" },
   low: { label: "Low", color: "var(--chart-2)" },
 } satisfies ChartConfig;
 

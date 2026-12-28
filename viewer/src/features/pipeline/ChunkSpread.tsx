@@ -66,7 +66,7 @@ export function ChunkSpread({ run }: { run: ChunkRun }) {
               key={i}
               className={cn(
                 "min-h-px flex-1 rounded-t-[2px]",
-                i * width < TINY ? "bg-muted-foreground/45" : "bg-amber-500/60",
+                i * width < TINY ? "bg-muted-foreground/45" : "bg-viz-iris",
               )}
               style={{ height: n ? `${Math.max(6, (n / most) * 100)}%` : "1px" }}
               title={`${i * width}–${(i + 1) * width - 1} tokens: ${plural(n, "chunk")}`}

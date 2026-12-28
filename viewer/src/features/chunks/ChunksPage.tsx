@@ -5,13 +5,12 @@ import { Section, SectionStack } from "@/components/Section";
 import { ToneBadge } from "@/components/ToneBadge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useDocumentLink } from "@/hooks/useFolderRuns";
-import { splitterShortName as shortName } from "@/report/chunkView";
-import { Comparison, SplitterDetail } from "./SplitterComparison";
-import { FACT_TONE, RETRIEVAL_TONE, factCounts, flaggedChunks } from "@/report/chunks";
-import { cutsByDocument, leastBad, splitterName } from "@/report/chunkView";
+import { FACT_TONE, factCounts, flaggedChunks, RETRIEVAL_TONE } from "@/report/chunks";
+import { cutsByDocument, leastBad, splitterShortName as shortName, splitterName } from "@/report/chunkView";
 import { fileName, formatCount, formatPercent, humanise, plural } from "@/report/format";
 import { measured } from "@/report/measured";
 import type { ChunkRun, Report } from "@/report/types";
+import { Comparison, SplitterDetail } from "./SplitterComparison";
 
 /** Documents listed by name under "where the cuts fall" before the rest are left to the document view. */
 const DOCUMENTS_SHOWN = 8;
@@ -33,10 +32,12 @@ function WhereCutsFall({ run }: { run: ChunkRun }) {
             <span className="text-xs text-muted-foreground tabular-nums">
               {formatCount(entry.flagged)} of {plural(entry.chunks, "chunk")} cut badly
             </span>
-            <span className="h-1.5 w-24 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+            <span className="h-1.5 w-24 overflow-hidden rounded-none bg-muted" aria-hidden="true">
               <span
-                className="block h-full rounded-full bg-warning"
-                style={{ width: `${entry.chunks ? (entry.flagged / entry.chunks) * 100 : 0}%` }}
+                className="block h-full rounded-none bg-viz-iris"
+                style={{
+                  width: `${entry.chunks ? (entry.flagged / entry.chunks) * 100 : 0}%`,
+                }}
               />
             </span>
           </>

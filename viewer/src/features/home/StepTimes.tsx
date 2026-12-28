@@ -22,7 +22,7 @@ export function StepTimes({ report }: { report: Report }) {
   const overhead = report.trace?.kind !== "audit" ? (report.trace?.overhead_seconds ?? 0) : 0;
   return (
     <div className="flex flex-col gap-4">
-      <div aria-hidden className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted">
+      <div aria-hidden className="flex h-2.5 w-full overflow-hidden rounded-none bg-muted">
         {rows.map((row, index) => (
           <span
             key={`${row.name}-${index}`}
@@ -45,9 +45,9 @@ export function StepTimes({ report }: { report: Report }) {
                 <span className="truncate">{row.name}</span>
                 {row.detail && <span className="shrink-0 text-xs text-muted-foreground">{row.detail}</span>}
               </span>
-              <span className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <span className="h-1.5 overflow-hidden rounded-none bg-muted">
                 <span
-                  className={cn("block h-full rounded-full", kind.bar)}
+                  className={cn("block h-full rounded-none", kind.bar)}
                   style={{ width: `${(row.seconds / slowest) * 100}%` }}
                 />
               </span>

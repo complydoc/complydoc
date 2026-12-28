@@ -1,5 +1,5 @@
 import { ArrowDownIcon, FileTextIcon, WarningIcon } from "@phosphor-icons/react";
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { CodeBlock } from "@/components/CodeBlock";
 import { SeverityIcon } from "@/components/LevelIcons";
 import { Button } from "@/components/ui/button";
@@ -106,7 +106,11 @@ export function SpanDetail({
   const [tab, setTab] = useState<Tab>("run");
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "run", label: "Run" },
-    { id: "identifiers", label: "Identifiers", count: stage.identifiers.length },
+    {
+      id: "identifiers",
+      label: "Identifiers",
+      count: stage.identifiers.length,
+    },
     { id: "settings", label: "Settings" },
     { id: "metadata", label: "Metadata" },
   ];
@@ -183,7 +187,7 @@ export function SpanDetail({
               onClick={() => setTab(t.id)}
               className={cn(
                 "-mb-px flex items-center gap-1.5 border-b-2 border-transparent pb-2 text-sm text-muted-foreground hover:text-foreground",
-                tab === t.id && "border-primary text-foreground",
+                tab === t.id && "border-foreground text-foreground",
               )}
             >
               {t.label}

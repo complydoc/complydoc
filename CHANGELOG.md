@@ -16,6 +16,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   such as `VKN`, `Vergi No` or `Vergi Dairesi`. `tr_tckn` is in the `finance`, `hr` and
   `legal` policy packs and `tr_vkn` in `finance`.
 
+### Changed
+
+- The viewer has a new look, with the new logo: warm white or near-black, ink, blue and
+  violet. Status no longer relies on red, amber and green; each one has its word or icon.
+
 ### Fixed
 
 - A Haystack pipeline holding complydoc's own steps can be saved with `pipeline.dumps()` and

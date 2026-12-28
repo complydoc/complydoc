@@ -1,5 +1,5 @@
-/* The documentation in the landing page's look: paper and ink, one baby blue, Manrope type,
-   hairline borders instead of shadows. */
+/* The documentation in the landing page's look: warm white or near-black paper, ink, coral
+   for links, Manrope type, hairline borders instead of shadows. */
 
 :root {
   --sl-font: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
@@ -8,47 +8,65 @@
   --sl-text-body: 0.95rem;
 }
 
-/* Dark: black paper, the landing page's greys and baby blue. */
+/* Dark: a neutral near-black. */
 :root,
 ::backdrop {
-  --sl-color-accent-low: #0e2a35;
-  --sl-color-accent: #a3dcf1;
-  --sl-color-accent-high: #d9f1fa;
-  --sl-color-white: #ffffff;
-  --sl-color-gray-1: #e9e9e7;
-  --sl-color-gray-2: #c4c7ca;
-  --sl-color-gray-3: #9aa0a6;
-  --sl-color-gray-4: #6f757b;
-  --sl-color-gray-5: #2a2d31;
-  --sl-color-gray-6: #16171a;
-  --sl-color-black: #000000;
-  --sl-color-hairline: #222427;
-  --sl-color-hairline-light: #1a1c1f;
-  --sl-color-bg-nav: #000000;
-  --sl-color-bg-sidebar: #000000;
+  --sl-color-accent-low: #3a2620;
+  --sl-color-accent: #ff8a5f;
+  --sl-color-accent-high: #ffc4ad;
+  --sl-color-white: #fafaf4;
+  --sl-color-gray-1: #ecece6;
+  --sl-color-gray-2: #cfcfca;
+  --sl-color-gray-3: #a1a1aa;
+  --sl-color-gray-4: #74747d;
+  --sl-color-gray-5: #2f2f34;
+  --sl-color-gray-6: #1a1a1e;
+  --sl-color-black: #101013;
+  --sl-color-hairline: #27272b;
+  --sl-color-hairline-light: #27272b;
+  --sl-color-bg-nav: #101013;
+  --sl-color-bg-sidebar: #101013;
+  --sl-color-text-accent: #ff9a78;
 }
 
-/* Light: paper and ink. */
+/* Light: warm white and ink. */
 :root[data-theme="light"],
 [data-theme="light"] ::backdrop {
-  --sl-color-accent-low: #dcf1f9;
-  --sl-color-accent: #1d6f96;
-  --sl-color-accent-high: #0b3446;
-  --sl-color-white: #111111;
-  --sl-color-gray-1: #1d1d1d;
-  --sl-color-gray-2: #3a3a3a;
-  --sl-color-gray-3: #555555;
-  --sl-color-gray-4: #8a8a8a;
-  --sl-color-gray-5: #e2e2df;
-  --sl-color-gray-6: #f1f1ef;
-  --sl-color-gray-7: #f7f7f5;
-  --sl-color-black: #fbfbfa;
-  --sl-color-hairline: #e8e8e6;
-  --sl-color-hairline-light: #efefed;
-  --sl-color-bg-nav: #fbfbfa;
-  --sl-color-bg-sidebar: #fbfbfa;
+  --sl-color-accent-low: #ffe3d8;
+  --sl-color-accent: #bb3d1b;
+  --sl-color-accent-high: #6b2410;
+  --sl-color-white: #1a2036;
+  --sl-color-gray-1: #1a2036;
+  --sl-color-gray-2: #343a4e;
+  --sl-color-gray-3: #5d5a60;
+  --sl-color-gray-4: #8d8a88;
+  --sl-color-gray-5: #c9c8c1;
+  --sl-color-gray-6: #eeede6;
+  --sl-color-gray-7: #f5f4ef;
+  --sl-color-black: #fbfbf8;
+  --sl-color-hairline: #e4e3de;
+  --sl-color-hairline-light: #e4e3de;
+  --sl-color-bg-nav: #fbfbf8;
+  --sl-color-bg-sidebar: #fbfbf8;
+  --sl-color-text-accent: #bb3d1b;
 }
 
+/* The current page and the main button are ink, so coral stays for links. */
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:is(:hover, :focus) {
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+}
+.sl-link-button.primary {
+  background: var(--sl-color-white);
+  border-color: var(--sl-color-white);
+  color: var(--sl-color-black);
+}
+
+.site-title,
+.social-icons a {
+  color: var(--sl-color-white);
+}
 .site-title {
   font-weight: 650;
   letter-spacing: -0.01em;
