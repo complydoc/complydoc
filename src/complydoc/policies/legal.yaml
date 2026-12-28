@@ -26,6 +26,7 @@ rules:
       - fi_hetu
       - ch_ahv
       - in_aadhaar
+      - tr_tckn
       - pk_cnic
       - passport_number
       - ca_sin

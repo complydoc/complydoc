@@ -81,6 +81,8 @@ _EXCLUSIVE_GROUP = frozenset(
         "au_tfn",
         "au_abn",
         "au_medicare",
+        "tr_tckn",
+        "tr_vkn",
         "api_key",
         "access_token",
         "password",

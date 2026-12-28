@@ -26,9 +26,10 @@ MUST_INCLUDE = {
         "vat_number",
         "utr",
         "es_cif",
+        "tr_vkn",
     },
-    "legal": {"ni_number", "us_ssn", "es_dni", "es_nie", "fr_nir", "it_codice_fiscale"},
-    "hr": {"person_name", "date_of_birth", "ni_number", "email_address", "es_nie"},
+    "legal": {"ni_number", "us_ssn", "es_dni", "es_nie", "fr_nir", "it_codice_fiscale", "tr_tckn"},
+    "hr": {"person_name", "date_of_birth", "ni_number", "email_address", "es_nie", "tr_tckn"},
 }
 
 
