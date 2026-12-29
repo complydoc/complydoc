@@ -6,6 +6,7 @@ import json
 import pathlib
 
 import pytest
+import yaml
 from typer.testing import CliRunner
 
 from complydoc.cli import app
@@ -265,8 +266,10 @@ def test_skill_prints_valid_frontmatter():
     result = runner.invoke(app, ["skill"])
     assert result.exit_code == 0
     assert result.output.lstrip().startswith("---")
-    assert "name: complydoc" in result.output
-    assert "description:" in result.output
+    # Agents read this as YAML and skip a skill that is not, or whose description is too long.
+    front = yaml.safe_load(result.output.split("---")[1])
+    assert front["name"] == "complydoc"
+    assert 0 < len(front["description"]) <= 1024
 
 
 def test_skill_installs_where_asked(tmp_path):

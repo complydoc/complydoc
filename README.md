@@ -4,7 +4,8 @@
     <img alt="complydoc" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/logo-light.svg" width="320">
   </picture>
 
-  <p><b>See what your AI reads. Mask what is private, remove what is hidden, pay only for hard pages.</b></p>
+  <p><b>The open source secure document loader for Python.</b><br>
+  Mask what is private, remove what is hidden, pay only for hard pages.</p>
 
   <p>
     <a href="https://complydoc.io/docs/">Docs</a> ·
@@ -26,6 +27,11 @@
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/viewer-trace-dark.webp">
   <img alt="The complydoc viewer: a LangChain ingestion pipeline traced step by step, with the time of each loader, splitter, vector store and embedding call, the identifiers it passed on, and the output of the selected document" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/viewer-trace-light.webp" width="100%">
 </picture>
+
+complydoc loads PDF, Word, Excel, PowerPoint, HTML, Markdown and email files for an LLM or a RAG
+index, with the security steps built in. It masks personal data (PII) and removes hidden white
+text and prompt injection before a model reads the file. It is MIT licensed and runs on your
+machine.
 
 ## Install
 
@@ -51,6 +57,15 @@ says so. On every document it:
 - **masks** personal and financial identifiers,
 - **removes** text a person cannot see and a model can,
 - **tells you** whether the result is safe to use.
+
+| You want to | Start here |
+| --- | --- |
+| Load documents for RAG without leaking data or obeying hidden text | [Secure document loader](https://complydoc.io/docs/guides/secure-document-loader/) |
+| Mask personal data in a PDF before ChatGPT or Claude | [Mask a PDF](https://complydoc.io/docs/guides/mask-pdf-before-chatgpt/) |
+| Find white text or prompt injection in a PDF, CV or resume | [Hidden text](https://complydoc.io/docs/guides/hidden-text-in-pdf-and-cv/) |
+
+Names of people and companies are masked once a [name model](https://complydoc.io/docs/guides/veil-mini/)
+is installed; without one, `doc.unscanned` says they were not looked for.
 
 Already have a loader? Pass in what LangChain, LlamaIndex, Unstructured, Haystack, Docling,
 LlamaParse, Marker or Chonkie returned and get the same documents back, cleaned.
@@ -92,7 +107,7 @@ In Claude Code: `/plugin marketplace add complydoc/complydoc`, then
 ## Check documents in CI
 
 ```yaml
-- uses: complydoc/complydoc@v0.8.12
+- uses: complydoc/complydoc@v0.8.13
   with:
     path: documents
     policy: policy.yaml
@@ -120,6 +135,16 @@ script, each with its default settings.
 | OpenAI Privacy Filter | 68.6 | 2.7% |
 | GLiNER-PII | 62.5 | 3.0% |
 | Presidio | 56.9 | 15.2% |
+
+| Hidden instructions, 208 generated files | Reached the model unnoticed (of 160) |
+| --- | ---: |
+| **`cd.load` with Veil Instructions Mini** | **0** |
+| `cd.load`, default install | 10 |
+| pypdf, python-docx and LLM Guard, by sentence | 28 |
+| pypdf, python-docx and LLM Guard, default | 64 |
+
+The hidden-instruction files are our own and repeat eight phrasings. None of the four flagged any
+of the 48 clean files. [Method and limits](https://github.com/complydoc/complydoc/blob/main/examples/homemade-stack-benchmark/README.md)
 
 The router is trained and scored on ParseBench 2, on different files but similar documents. The
 benchmark weights charts heavily, so a folder without charts gains less.
