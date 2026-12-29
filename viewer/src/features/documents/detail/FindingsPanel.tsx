@@ -1,6 +1,7 @@
 import { CaretDownIcon } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useRef } from "react";
 import { EvidenceIcon, SeverityIcon } from "@/components/LevelIcons";
+import { Masked } from "@/components/Masked";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import type { FindingContext, PageFinding } from "@/report/pageFindings";
@@ -73,7 +74,7 @@ function FindingItem({
           </span>
           {!expanded && (
             <span className="truncate font-mono text-xs text-muted-foreground" title={finding.value}>
-              {finding.value}
+              <Masked text={finding.value} />
             </span>
           )}
         </span>

@@ -24,10 +24,12 @@ interface PagePaneProps {
   mark: BoxRef | null;
   /** Findings ignored as not a problem: drawn faintly, and left out of the count. */
   ignored?: BoxRef[];
+  /** The run kept its values, so the page's picture shows them. */
+  revealed?: boolean;
 }
 
 /** The page, in the panel beside the text, and enlarged on request to read it. */
-export function PagePane({ number, preview, name, mark, ignored = [] }: PagePaneProps) {
+export function PagePane({ number, preview, name, mark, ignored = [], revealed = false }: PagePaneProps) {
   const found = preview?.sensitive.filter((box) => !isIgnoredBox(box, ignored)).length ?? 0;
   const identifiers = found > 0 && <Badge variant="secondary">{plural(found, "identifier")}</Badge>;
 
@@ -53,10 +55,12 @@ export function PagePane({ number, preview, name, mark, ignored = [] }: PagePane
                   <DialogTitle>
                     {name}, page {number}
                   </DialogTitle>
-                  <DialogDescription>Every identifier found is boxed where it sits.</DialogDescription>
+                  <DialogDescription>
+                    Every identifier found is {revealed ? "boxed" : "covered"} where it sits.
+                  </DialogDescription>
                 </DialogHeader>
                 <div className="min-h-0 flex-1">
-                  <PagePicture preview={preview} mark={mark} ignored={ignored} />
+                  <PagePicture preview={preview} mark={mark} ignored={ignored} revealed={revealed} />
                 </div>
               </DialogContent>
             </Dialog>
@@ -65,7 +69,7 @@ export function PagePane({ number, preview, name, mark, ignored = [] }: PagePane
       </CardHeader>
       {/* Tighter than a card's usual padding: every pixel here goes to the page. */}
       <CardContent className="min-h-0 flex-1 px-2">
-        <PagePicture preview={preview} mark={mark} ignored={ignored} />
+        <PagePicture preview={preview} mark={mark} ignored={ignored} revealed={revealed} />
       </CardContent>
     </Card>
   );

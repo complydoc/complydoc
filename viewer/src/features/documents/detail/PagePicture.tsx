@@ -28,9 +28,11 @@ interface PagePictureProps {
   mark?: BoxRef | null;
   /** Findings ignored as not a problem, drawn faintly rather than flagged. */
   ignored?: BoxRef[];
+  /** The run kept its values, so the picture shows them: mark them without covering them. */
+  revealed?: boolean;
 }
 
-export function PagePicture({ preview, mark = null, ignored = [] }: PagePictureProps) {
+export function PagePicture({ preview, mark = null, ignored = [], revealed = false }: PagePictureProps) {
   const source = useReportSource();
   if (!hasPicture(preview)) {
     return (
@@ -92,11 +94,13 @@ export function PagePicture({ preview, mark = null, ignored = [] }: PagePictureP
                   data-finding={marked || undefined}
                   className={cn(
                     "absolute rounded-xs",
+                    // Covered in the picture already: the same weave, sharp at any size.
+                    !revealed && "weave weave-paper",
                     marked
-                      ? "z-10 bg-viz-iris/40 ring-2 ring-foreground"
+                      ? cn("z-10 ring-2 ring-foreground", revealed && "bg-viz-iris/40")
                       : quiet
                         ? "outline-1 outline-muted-foreground/50 outline-dashed"
-                        : "bg-viz-blue/25 ring-1 ring-viz-blue",
+                        : revealed && "bg-viz-blue/25 ring-1 ring-viz-blue",
                   )}
                   style={place(box)}
                 />
