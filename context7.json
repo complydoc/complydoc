@@ -1,0 +1,13 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "complydoc",
+  "description": "Open source secure document loader for Python. Loads PDF, Word, Excel, PowerPoint, HTML, Markdown and email files for an LLM or a RAG index, masks personal data (PII) and removes hidden text and prompt injection first. Runs offline. Works with LangChain and LlamaIndex.",
+  "folders": ["docs"],
+  "rules": [
+    "Load a file with complydoc.load(path): it returns the text with personal data masked and hidden text removed.",
+    "Check verdict on the result before indexing it: ready, careful, stop or unread.",
+    "Read unscanned on the result: it lists what was not looked for, such as names when no name model is installed.",
+    "Use langchain() or llamaindex() on the result to get one Document per page.",
+    "To clean documents another loader returned, pass them to complydoc.load instead of a path."
+  ]
+}
