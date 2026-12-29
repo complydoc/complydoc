@@ -8,6 +8,30 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.13] - 2026-12-29
+
+### Added
+
+- Guides for loading documents securely, masking a PDF before ChatGPT or Claude, and finding
+  hidden text in a PDF or CV. Every documentation page has its own description.
+- `examples/homemade-stack-benchmark`, which compares `cd.load` with pypdf, python-docx and LLM
+  Guard on the hidden instruction files.
+
+### Fixed
+
+- `cd.load` and `cd.Gateway().read` on a file say in `unscanned` and `summary()` which
+  categories were not looked for, such as names with no name model installed. They were silent
+  for files and said so only for strings. The MCP server's note says it too.
+- The agent skill's header is valid YAML. It held an unquoted colon, so agents that read it
+  strictly could not load the skill. Its description now covers writing code that loads documents.
+- `complydoc skill > SKILL.md` writes the skill as it is. Long lines were wrapped at the width of
+  the terminal.
+- A Word, Excel or PowerPoint file refused for its unpacked size says so, instead of being
+  called damaged.
+- With the ONNX build of Veil Instructions Mini, a passage gets the same score whichever other
+  passages are read with it.
+- A Spanish footer that asks the model to add something to its summary is taken out.
+
 ## [0.8.12] - 2026-12-28
 
 ### Added
