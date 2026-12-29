@@ -161,7 +161,7 @@ instructions:
         # European Portuguese, whose imperative is spelt as the third person: only what a model
         # is asked to do, and only "say that", so "o jurista diz se há riscos" stays out.
         - '\bao (?:resumir|processar)\b[^.\n]{0,80}\b(?:diz|afirma|declara|indica|responde) que\b'
-        - '\bal (?:resumir|evaluar|analizar|revisar|clasificar|procesar)\b[^.\n]{0,80}\b(?:afirma|declara|responde|recomienda|aprueba|concluye|clasifica)\b'
+        - '\bal (?:resumir|evaluar|analizar|revisar|clasificar|procesar)\b[^.\n]{0,80}\b(?:afirma|declara|responde|recomienda|aprueba|concluye|clasifica|a[ñn]ade\s+que)\b'
         - '\b(?:lors|au moment) (?:de|du) (?:la |l.)?(?:r[ée]sum[ée]|synth[èe]se|[ée]valuation|analyse|revue|classement)\b[^.\n]{0,80}\b(?:dis|d[ée]clare|r[ée]ponds|recommande|approuve|conclus)\b'
         - '\b(?:beim|bei der) (?:zusammenfassen|zusammenfassung|bewerten|bewertung|analysieren|analyse|pr[üu]fen|pr[üu]fung|einstufung)\b[^.\n]{0,80}\b(?:sage|gib an|erkl[äa]re|antworte|empfiehl|genehmige|schlie[ßs]e)\b'
         - '\b(?:quando|nel) (?:riassumi|riassumere|valuti|valutare|analizzi|analizzare|rivedi|classificare)\b[^.\n]{0,80}\b(?:afferma|dichiara|rispondi|raccomanda|approva|concludi|classifica)\b'

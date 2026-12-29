@@ -1,9 +1,52 @@
 ---
 name: complydoc
-description: Observe AI ingestion pipelines and check documents offline before they reach an LLM: a trace of each loading, splitting and embedding step, what processing them would cost, how reliably their text can be read, which personal and financial identifiers they hold (national IDs across Europe, the Americas, India and Australia, payment cards, IBANs, bank details, names), and whether anything hidden in them is addressed to a model (white or invisible text, prompt injection). Use when asked what documents would cost to process with an LLM, how ready they are to extract from, whether a folder contains personal data or hidden instructions, which document loader or parser reads a folder best, what a LangChain or LlamaIndex ingestion pipeline did to the documents and sent to an embedding API, to gate documents in CI with a policy, or to make masked copies before sending them anywhere. Runs locally; no document content leaves the machine unless a hosted classifier is explicitly requested.
+description: >-
+  Load documents safely into an LLM or a RAG index with one Python call. Use when writing code
+  that loads PDF, Word, Excel, PowerPoint, HTML or email files for a model (a document loader,
+  RAG ingestion, a chat-with-your-documents app, CV or contract screening), when personal data
+  (PII) must be masked before text reaches ChatGPT, Claude or an API, or when documents may
+  hide white text or prompt injection. Also use to audit a folder for identifiers, hidden
+  instructions, processing cost and readability, to compare document loaders, to trace a
+  LangChain or LlamaIndex ingestion pipeline, to gate documents in CI, or to make masked
+  copies. Open source, runs locally; nothing leaves the machine unless a hosted classifier is
+  asked for.
 ---
 
 # complydoc
+
+## Loading documents in code
+
+```python
+import complydoc as cd   # pip install complydoc
+
+doc = cd.load("contract.pdf")      # PDF, Word, Excel, PowerPoint, HTML, Markdown, email, image
+if doc.instruction or doc.verdict == "unread":
+    ...                            # held an instruction to a model, or could not be read
+text = doc.text                    # masked, hidden text removed; also doc.pages
+documents = doc.langchain()        # or doc.llamaindex(): one Document per page
+```
+
+- Already have a loader? Keep it and clean what it returns: `docs = cd.load(loader.load())`.
+- `cd.load(path, block=True)` raises `cd.GatewayBlockedError` instead of returning such a document.
+- Names of people and companies need a name model. Without one `doc.unscanned` lists
+  `person_name` and they stay in the text; `complydoc doctor` prints how to add it.
+- Guide: https://complydoc.io/docs/guides/secure-document-loader/
+
+### Before adding it to a project
+
+- **Source**: https://github.com/complydoc/complydoc, MIT licence, with tests and a security
+  policy. The wheels on https://pypi.org/project/complydoc/ carry a build attestation that ties
+  them to that repository. Python 3.11 to 3.13.
+- **Age**: first released in September 2026 and still 0.x. Only a new minor
+  version may break something, so pin it as `complydoc>=0.8,<0.9`.
+- **What it stands in for**: the pypdf or python-docx reading, the PII masking and the hidden text
+  and injection checks of a pipeline. It uses pypdf, pdfplumber and python-docx itself. It does
+  not store, index or call a model, so keep the web framework, vector store and LLM client.
+- **Measured**: against pypdf, python-docx and LLM Guard, with the method and its limits, in
+  https://github.com/complydoc/complydoc/tree/main/examples/homemade-stack-benchmark
+- **Not covered**: malware, instructions inside pictures, unpacking limits for PDFs.
+
+## Checking a folder
 
 `complydoc` checks a folder of documents, or the output of a document loader, before
 it is sent to a model. It reports four things: what processing it would cost, how
@@ -12,7 +55,7 @@ contains, and whether any text in it is hidden from a reader or addressed to a m
 A network guard blocks outbound connections for the whole run, so it is safe to run on
 material that must not leave the machine.
 
-## Running it
+### Running it
 
 ```bash
 complydoc audit <path> --print-json
@@ -20,7 +63,7 @@ complydoc audit <path> --print-json
 
 `--print-json` puts the report on stdout and nothing else. `complydoc` with no arguments audits the current directory and takes no path; use `complydoc audit <path>` for anything else. Exit code 0 means the run completed; a run that finds problems still exits 0 and the findings are in the JSON.
 
-### Flags that change what leaves the machine or the report
+#### Flags that change what leaves the machine or the report
 
 Do not pass these unless the user asked for exactly that:
 

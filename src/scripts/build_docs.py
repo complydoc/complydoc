@@ -117,6 +117,28 @@ def _links(text: str, page: PurePosixPath) -> str:
     return re.sub(r"(\[[^\]]*\])\((?!https?:|#|/)([^)#\s]+\.md)(#[^)\s]*)?\)", address, text)
 
 
+DESCRIPTION = 160
+"""Characters of a page's description, about what a search result shows."""
+
+
+def _description(body: str) -> str:
+    """The page's first paragraph as plain text: what a search result says it is about."""
+    prose = re.sub(r"^```.*?^```$", "", body, flags=re.M | re.S)
+    for block in re.split(r"\n\s*\n", prose):
+        block = block.strip()
+        if not block or re.match(r"[#|>!:<\-*]|\d+\.", block):
+            continue
+        text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", block)
+        text = " ".join(re.sub(r"[`*]", "", text).split())
+        if len(text) <= DESCRIPTION:
+            return text
+        sentence = text[:DESCRIPTION].rfind(". ")
+        if sentence > DESCRIPTION // 3:
+            return text[: sentence + 1]
+        return text[: DESCRIPTION - 1].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return ""
+
+
 def _page(source: Path) -> None:
     relative = PurePosixPath(source.relative_to(DOCS).as_posix())
     edit = f"editUrl: {EDIT}/{relative}"
@@ -128,7 +150,8 @@ def _page(source: Path) -> None:
     else:
         title, body = _title(text)
         body = _links(_asides(_snippets(body)), relative)
-        body = f"---\ntitle: {json.dumps(title)}\n{edit}\n---\n\n{body}"
+        said = json.dumps(_description(body), ensure_ascii=False)
+        body = f"---\ntitle: {json.dumps(title)}\ndescription: {said}\n{edit}\n---\n\n{body}"
         target = OUT / relative
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(body, encoding="utf-8")

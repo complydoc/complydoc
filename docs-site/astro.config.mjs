@@ -12,7 +12,7 @@ export default defineConfig({
     starlight({
       title: "complydoc",
       description:
-        "Get document loading right. Mask personal data, take out hidden instructions, read each page with the cheapest reader that keeps it, and trace every step.",
+        "Open source secure document loader for Python. Masks personal data, removes hidden text and prompt injection, and runs on your machine.",
       logo: { light: "./public/mark.svg", dark: "./public/mark-dark.svg", alt: "complydoc" },
       favicon: "/favicon.svg",
       // Visits are counted without cookies and nothing is stored in the browser.
@@ -81,7 +81,7 @@ export default defineConfig({
         },
         {
           label: "Security",
-          items: ["guides/assistant-mcp", "guides/mcp/claude-desktop", "guides/mcp/claude-code", "guides/mcp/codex", "guides/mcp/cursor", "guides/mcp/gemini-cli", "guides/mcp/vscode-copilot", "guides/mcp/windsurf", "guides/load", "guides/gateway", "guides/ignore-findings", "guides/categories", "guides/custom-concepts", "guides/name-detection-models", "guides/veil-mini", "guides/veil-instructions-mini", "guides/assist"],
+          items: [{ label: "Secure document loader", slug: "guides/secure-document-loader" }, { label: "Mask a PDF before ChatGPT", slug: "guides/mask-pdf-before-chatgpt" }, { label: "Hidden text in a PDF or CV", slug: "guides/hidden-text-in-pdf-and-cv" }, "guides/assistant-mcp", "guides/mcp/claude-desktop", "guides/mcp/claude-code", "guides/mcp/codex", "guides/mcp/cursor", "guides/mcp/gemini-cli", "guides/mcp/vscode-copilot", "guides/mcp/windsurf", "guides/load", "guides/gateway", "guides/ignore-findings", "guides/categories", "guides/custom-concepts", "guides/name-detection-models", "guides/veil-mini", "guides/veil-instructions-mini", "guides/assist"],
         },
         {
           label: "CI and code",
