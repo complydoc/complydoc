@@ -6,7 +6,7 @@ the document are rendered, and no character of its text reaches the output.
 
 A picture of the page would show the values the scan masks, so one is kept only when the
 caller asks for it with `page_images`, and then with every identifier found on the page
-blacked out. Where one of them cannot be placed on the page, the picture is left out: a
+covered. Where one of them cannot be placed on the page, the picture is left out: a
 picture with some of its identifiers showing would be taken for a masked one. A run that
 reveals values keeps its pictures as the pages are.
 """
@@ -93,14 +93,14 @@ class PagePreview:
     image_data_uri: str | None = None
     """The page itself, as a JPEG data URI. Only set when --page-images is used.
 
-    This is real document content, with the identifiers found on the page blacked out.
+    This is real document content, with the identifiers found on the page covered.
     Everything else in a preview is geometry, and the default report contains no page
     images at all. A written report keeps the picture as a file beside it instead, named
     in `image`.
     """
     image: str | None = None
     """Schema 20: where the written report keeps the picture, relative to the report's
-    folder: `<report>.parts/pages/<document>-<page>.jpg`. Its identifiers are blacked
+    folder: `<report>.parts/pages/<document>-<page>.jpg`. Its identifiers are covered
     out, unless the run revealed values."""
     image_withheld: int = 0
     """Schema 22: identifiers found on the page that could not be placed on it, for which
@@ -282,7 +282,7 @@ def _encode_page(
 ) -> tuple[str, int, int] | None:
     """A page raster as a JPEG data URI, with the size it was encoded at.
 
-    Each rectangle of `cover`, in the page's points, is blacked out first.
+    Each rectangle of `cover`, in the page's points, is covered first.
 
     The size travels with the image so the report can declare it on the `img`
     element. Without that the browser does not know how tall the page will be
@@ -302,19 +302,18 @@ def _encode_page(
             (_IMAGE_WIDTH_PX, max(1, round(image.height * ratio))), PILImage.Resampling.LANCZOS
         )
     if cover and width_pt > 0 and height_pt > 0:
-        from PIL import ImageDraw
+        from complydoc.utils.weave import cover_with_weave
 
-        draw = ImageDraw.Draw(image)
         across, down = image.width / width_pt, image.height / height_pt
         for rect in cover:
-            draw.rectangle(
+            cover_with_weave(
+                image,
                 (
                     (rect.x0 - _COVER_MARGIN_PT) * across,
                     (rect.y0 - _COVER_MARGIN_PT) * down,
                     (rect.x1 + _COVER_MARGIN_PT) * across,
                     (rect.y1 + _COVER_MARGIN_PT) * down,
                 ),
-                fill=0,
             )
     buffer = io.BytesIO()
     image.save(buffer, format="JPEG", quality=_IMAGE_QUALITY, optimize=True)
@@ -325,7 +324,7 @@ def _encode_page(
 def _attach_image(
     preview: PagePreview, raster: object, cover: list[Rect] | None = None, uncovered: int = 0
 ) -> None:
-    """Keep the page's picture, its identifiers blacked out; leave it out if one cannot be."""
+    """Keep the page's picture, its identifiers covered; leave it out if one cannot be."""
     if uncovered:
         preview.image_withheld = uncovered
         return

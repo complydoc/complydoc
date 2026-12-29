@@ -9,6 +9,7 @@ import {
 import { useContext } from "react";
 import { BarList } from "@/components/BarList";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
+import { Masked } from "@/components/Masked";
 import { Panel } from "@/components/Panel";
 import { EmptyState } from "@/components/EmptyState";
 import { FolderRunsContext } from "@/hooks/useFolderRuns";
@@ -184,7 +185,9 @@ export function HomePage({ report }: { report: Report }) {
                           {row.values > 1 ? (
                             <span className="shrink-0 text-xs text-muted-foreground">{row.values} values</span>
                           ) : (
-                            <code className="shrink-0 font-mono text-xs text-muted-foreground">{row.masked}</code>
+                            <code className="shrink-0 font-mono text-xs text-muted-foreground">
+                              <Masked text={row.masked} />
+                            </code>
                           )}
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">

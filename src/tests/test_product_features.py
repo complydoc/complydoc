@@ -83,6 +83,16 @@ def test_pdf_destructive_redaction_and_certificate(tmp_path: Path) -> None:
     extracted = "\n".join(page.extract_text() or "" for page in reader.pages)
     assert secret_email not in extracted
 
+    # On the page's picture the address is under pale lines, past the words printed beside it.
+    picture = reader.pages[0].images[0].image.convert("L")
+    columns = [
+        picture.crop((x, 0, x + 1, picture.height)).getextrema()[0] for x in range(picture.width)
+    ]
+    printed = [x for x, darkest in enumerate(columns) if darkest < 120]
+    lined = [x for x, darkest in enumerate(columns) if 150 < darkest < 225]
+    assert printed and len(lined) > 100
+    assert max(printed) < max(lined)
+
     # Certificate JSON + HTML contain hashes and counts, never the original value.
     cert_json = write_certificate([result], tmp_path / "cert.json", mode="redact")
     payload = json.loads(cert_json.read_text(encoding="utf-8"))
