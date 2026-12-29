@@ -13,6 +13,9 @@ from the code and its docstrings, the report's shape from the code that writes i
 the identifiers from the shipped configuration. A flag renamed or a field removed
 changes the documentation in the same commit.
 
+The same pages are written once more for AI assistants, as `llms.txt`, an index of them,
+and `llms-full.txt`, their whole text (https://llmstxt.org).
+
 Nothing under `docs-site/src/content/docs` is committed.
 """
 
@@ -40,6 +43,12 @@ and the report's JSON Schemas, which are served as files."""
 
 SCHEMAS = ROOT / "docs-site" / "public" / "schema"
 """Where the site serves the report's JSON Schemas from: one file a version."""
+
+LLMS = ROOT / "docs-site" / "public"
+"""Where the site serves `llms.txt` and `llms-full.txt` from."""
+
+SITE = "https://complydoc.io"
+"""The public address, for text that is read away from the site."""
 
 HIDDEN = {"--help", "--install-completion", "--show-completion"}
 
@@ -510,6 +519,55 @@ def identifiers_page() -> None:
     _write("reference/identifiers.md", "Identifiers", lines)
 
 
+# ------------------------------------------------------------------ for AI assistants
+
+
+SECTIONS = {
+    "guides": "Guides",
+    "guides/mcp": "Set up an assistant",
+    "explanation": "How it works",
+    "reference": "Reference",
+}
+"""The folders of pages, in the order the files list them, and what each is called."""
+
+
+def _front(text: str) -> tuple[dict[str, str], str]:
+    """A written page's title and description, and its body."""
+    _, front, body = text.split("---\n", 2)
+    said = {}
+    for line in front.splitlines():
+        key, _, value = line.partition(": ")
+        if key in ("title", "description"):
+            said[key] = json.loads(value) if value.startswith('"') else value
+    return said, body.strip()
+
+
+def llms_files() -> int:
+    """Write `llms.txt` and `llms-full.txt` from the pages in `OUT`, and count the pages."""
+    home, _ = _front((OUT / "index.mdx").read_text(encoding="utf-8"))
+    head = f"# complydoc documentation\n\n> {home['description']}\n"
+    index = [head, f"The text of every page in one file: {SITE}{BASE}/llms-full.txt\n"]
+    full = [head]
+    count = 0
+    for folder, heading in SECTIONS.items():
+        index.append(f"## {heading}\n")
+        for page in sorted((OUT / folder).glob("*.md")):
+            said, body = _front(page.read_text(encoding="utf-8"))
+            address = f"{SITE}{BASE}/{folder}/{page.stem}/"
+            # A first paragraph that leads into a code block says nothing without it.
+            note = said.get("description", "")
+            note = "" if note.endswith(":") else note
+            index.append(f"- [{said['title']}]({address})" + (f": {note}" if note else ""))
+            body = body.replace(f"]({BASE}/", f"]({SITE}{BASE}/")
+            full.append(f"# {said['title']}\n\nSource: {address}\n\n{body}\n")
+            count += 1
+        index.append("")
+    LLMS.mkdir(parents=True, exist_ok=True)
+    (LLMS / "llms.txt").write_text("\n".join(index).rstrip() + "\n", encoding="utf-8")
+    (LLMS / "llms-full.txt").write_text("\n".join(full), encoding="utf-8")
+    return count
+
+
 def build(out: Path = OUT) -> int:
     """Write every page into `out`, emptied first, and return how many came from `docs/`."""
     global OUT
@@ -524,6 +582,7 @@ def build(out: Path = OUT) -> int:
     schema_files()
     configuration_page()
     identifiers_page()
+    llms_files()
     return written
 
 
