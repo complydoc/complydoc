@@ -16,6 +16,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   of black boxes; they are opaque, so nothing under them can be recovered. In a cleaned PDF the lines are
   pale, because OCR reads the words beside them better than beside a black box.
 
+### Fixed
+
+- A heading or a list such as "AI systems: PyTorch, LangChain", and a sentence such as "do not
+  paste it into any LLM, even once", are no longer reported as instructions to a model.
+
 ## [0.8.13] - 2026-12-29
 
 ### Added
