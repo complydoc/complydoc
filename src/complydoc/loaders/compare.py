@@ -155,7 +155,7 @@ def compare_loaders(
 
     `page_images`, with `paths`, puts a picture of each page of every file read beside
     its text, rendered by complydoc from the file, with the identifiers found on the page
-    blacked out, as `full_audit(page_images=True)` does. A page with one that cannot be
+    covered, as `full_audit(page_images=True)` does. A page with one that cannot be
     placed has no picture; with `reveal`, the pictures are as the pages are.
     """
     named = _named(loaders)
@@ -343,7 +343,7 @@ def _attach_pictures(entries: list[DocumentReport], settings: Config, reveal: bo
     The loaders' output carries no page geometry, so the pages are opened again here. The
     identifiers are not marked on them: they were found in the loaders' text, and where
     that text sits on the page is known only to the reader that placed it. They are
-    blacked out, though: complydoc's reader is scanned for them itself, since a picture
+    covered, though: complydoc's reader is scanned for them itself, since a picture
     beside masked text must not show what the text hides.
     """
     from complydoc.ingest.base import IngestOptions, LoaderError

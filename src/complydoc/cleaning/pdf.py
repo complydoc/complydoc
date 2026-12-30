@@ -33,7 +33,7 @@ _RASTER_NOTE = (
     "by a text extractor, and a model reading it needs OCR or vision."
 )
 _REDACT_NOTE = (
-    "Detected identifiers were painted over with solid black boxes on rasterised "
+    "Detected identifiers were painted over with an opaque pattern on rasterised "
     "page images and the PDF was rebuilt without a text layer or metadata."
 )
 
@@ -134,9 +134,10 @@ def _redact_and_rasterise(
     import pdfplumber
     import pypdf
     import pypdfium2 as pdfium
-    from PIL import Image, ImageDraw
+    from PIL import Image
 
     from complydoc.sensitive.scanner import scan_text
+    from complydoc.utils.weave import cover_with_weave
 
     dpi = 150.0
     scale = dpi / 72.0
@@ -155,12 +156,11 @@ def _redact_and_rasterise(
                     if stream:
                         matches, unavailable = scan_text(stream, settings.sensitive)
                         result.unscanned_categories.update(unavailable)
-                        draw = ImageDraw.Draw(img)
                         width, height = img.size
                         for match in matches:
                             m_start = max(0, match.column)
                             m_end = m_start + match.length
-                            hit = False
+                            strips: list[tuple[int, int, int, int]] = []
                             for w_start, w_end, word in word_spans:
                                 if w_end <= m_start or w_start >= m_end:
                                     continue
@@ -168,9 +168,20 @@ def _redact_and_rasterise(
                                 y0 = max(0, int(float(word["top"]) * scale) - pad_px)
                                 x1 = min(width, int(float(word["x1"]) * scale) + pad_px)
                                 y1 = min(height, int(float(word["bottom"]) * scale) + pad_px)
-                                draw.rectangle((x0, y0, x1, y1), fill=(0, 0, 0))
-                                hit = True
-                            if hit:
+                                last = strips[-1] if strips else None
+                                if last and last[2] <= x1 and y0 < last[3] and last[1] < y1:
+                                    # The next word on the line: one strip, with the gap in it.
+                                    strips[-1] = (
+                                        min(last[0], x0),
+                                        min(last[1], y0),
+                                        x1,
+                                        max(last[3], y1),
+                                    )
+                                else:
+                                    strips.append((x0, y0, x1, y1))
+                            for strip in strips:
+                                cover_with_weave(img, strip, pale=True)
+                            if strips:
                                 result.masked += 1
                                 if match.evidence == "confirmed":
                                     result.masked_confirmed += 1

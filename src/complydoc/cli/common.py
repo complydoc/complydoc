@@ -170,7 +170,7 @@ PageImagesOpt = Annotated[
     typer.Option(
         "--page-images/--no-page-images",
         help="Keep a picture of each page beside what was extracted from it, with the "
-        "identifiers found on it blacked out. Off by default: a picture still shows "
+        "identifiers found on it covered. Off by default: a picture still shows "
         "whatever the scan did not find.",
     ),
 ]

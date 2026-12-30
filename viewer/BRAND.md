@@ -151,13 +151,17 @@ only put shadcn parts together:
 | Light or dark | `ModeToggle`, one button at the top right | `Button`, `Tooltip` |
 | Navigation | `Sidebar` and `Breadcrumb` | shadcn |
 
-Two things are drawn here, because no shadcn registry has them (checked:
+Three things are drawn here, because no shadcn registry has them (checked:
 @shadcn, @reui, @kibo-ui, @magicui, @shadcnblocks, @diceui, @tailark):
 
 - the diff marks in a reading ([`DiffText`](src/features/documents/detail/DiffText.tsx)),
   `<mark>` on the theme's tokens: lost words `destructive-soft`, added ones `success-soft`;
 - the identifier boxes laid over a page picture ([`PagePicture`](src/features/documents/detail/PagePicture.tsx)),
-  each a shadcn `Tooltip` trigger.
+  each a shadcn `Tooltip` trigger;
+- the weave ([`Masked`](src/components/Masked.tsx), `.weave` in `index.css`), slanted ink
+  lines on a pale strip: a value was here and is covered. Use it for masked values and for
+  nothing else, so it always means the same. Page pictures and cleaned PDFs draw the same
+  lines ([`utils/weave.py`](../src/complydoc/utils/weave.py)).
 
 ## Voice
 

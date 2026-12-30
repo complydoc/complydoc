@@ -197,7 +197,7 @@ Page pictures need a report written with them:
 complydoc audit ./documents --page-images
 ```
 
-The identifiers found on a page are blacked out in its picture; a page with one that
+The identifiers found on a page are covered with slanted lines in its picture; a page with one that
 could not be placed is shown as its outline instead, and says so. They are kept in the
 `.parts` folder beside the report, and the viewer fetches a page's
 picture only when the page is shown, so a report of thousands of pages opens as fast as

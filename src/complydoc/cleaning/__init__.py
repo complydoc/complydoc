@@ -102,7 +102,7 @@ def clean_document(
 
     `rasterise` applies to PDFs only: each page is rendered to an image and the
     file rebuilt from those, so the text layer does not survive. `redact` also
-    paints solid black boxes over detected identifiers before rebuilding the PDF.
+    paints an opaque pattern over detected identifiers before rebuilding the PDF.
     """
     from complydoc import offline
 

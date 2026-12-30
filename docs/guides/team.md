@@ -133,7 +133,7 @@ credentials, and remove the reports volume.
 
 - **Run without `--reveal`.** A report holds masked values unless a run asked
   for the real ones. A report everyone opens is the wrong place for them.
-- **Leave page pictures off unless you need them.** They are blacked out where
+- **Leave page pictures off unless you need them.** They are covered where
   identifiers were found, and a page with one that could not be placed has no
   picture; they are still the documents' pages.
 - **Give the folder to the people who should have the documents' findings**,

@@ -326,6 +326,36 @@
   background-color: color-mix(in oklab, var(--muted) 60%, transparent);
 }
 
+/* The weave: a value was here, and it is covered. Slanted lines of ink on a pale strip, drawn
+   on masked characters, on a page's picture and on a cleaned PDF (complydoc.utils.weave).
+   The covered text is transparent, not gone, so it still reads and copies as its dots. */
+.weave {
+  --weave-ink: var(--foreground);
+  --weave-pitch: max(0.24em, 3.6px);
+  border-radius: 2px;
+  color: transparent;
+  box-decoration-break: clone;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--weave-ink) 0 calc(var(--weave-pitch) * 0.36),
+    transparent calc(var(--weave-pitch) * 0.48) calc(var(--weave-pitch) * 0.88),
+    var(--weave-ink) var(--weave-pitch)
+  );
+  background-color: color-mix(in srgb, var(--weave-ink) 9%, transparent);
+}
+/* On a page, which is white paper by day and by night, and opaque. */
+.weave-paper {
+  --weave-ink: #1a2036;
+  --weave-pitch: 4.5px;
+  background-color: #ededef;
+}
+/* Colours chosen by the reader's system take the lines away, so the dots come back. */
+@media (forced-colors: active) {
+  .weave {
+    color: CanvasText;
+  }
+}
+
 /* Motion, the way Linear moves: quick, eased out, and never in the way. A page fades in
    rather than sliding, since a transform would carry the trace panel (fixed to the window)
    with it; the panel slides in from the edge it is pinned to. Both stop for anyone who asks

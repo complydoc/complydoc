@@ -195,7 +195,6 @@ export function DocumentDetail({
     },
   };
 
-  const eyeToggle = <EyeToggle available={revealable} on={unmasked} onChange={setEye} />;
   const pagePanel =
     pictures || verified ? (
       <>
@@ -206,6 +205,7 @@ export function DocumentDetail({
                 number={page.number}
                 name={fileName(document.relative_path)}
                 preview={preview}
+                revealed={revealable}
                 mark={highlight && highlight.page === page.number ? highlight.box : null}
                 ignored={findings
                   .filter((f) => f.match && isIgnored(f))
@@ -269,7 +269,7 @@ export function DocumentDetail({
               }}
             />
             <WholeDocument report={report} document={document} />
-            {eyeToggle}
+            <EyeToggle available={revealable} on={unmasked} onChange={setEye} />
           </>
         }
       />

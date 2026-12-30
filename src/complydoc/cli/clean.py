@@ -38,7 +38,7 @@ def clean(
         bool,
         typer.Option(
             "--redact",
-            help="PDFs only: black out detected identifiers on rasterised pages.",
+            help="PDFs only: cover detected identifiers on rasterised pages.",
         ),
     ] = False,
     certificate: Annotated[
