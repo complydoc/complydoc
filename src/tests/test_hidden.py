@@ -419,6 +419,73 @@ def test_word_formatting_that_hides_text(tmp_path, config):
     assert not any("opening sentence" in excerpt for excerpt in reasons)
 
 
+def _shade(props, fill):
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    shading = OxmlElement("w:shd")
+    shading.set(qn("w:val"), "clear")
+    shading.set(qn("w:fill"), fill)
+    props.append(shading)
+
+
+def _white_words(cell, words):
+    from docx.shared import RGBColor
+
+    paragraph = cell.paragraphs[0]
+    paragraph.add_run(words).font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+    return paragraph
+
+
+def test_white_text_in_a_word_table_is_judged_by_its_cell(tmp_path, config):
+    import docx
+
+    document = docx.Document()
+    dark, white, plain, striped, outer = document.add_table(1, 5).rows[0].cells
+    _shade(dark._tc.get_or_add_tcPr(), "1F3864")
+    _white_words(dark, "Header on a dark cell")
+    _shade(white._tc.get_or_add_tcPr(), "FFFFFF")
+    _white_words(white, "Words on a white cell")
+    _white_words(plain, "Words on a plain cell")
+    # The closest shading is the one a person sees, so a white one still hides the
+    # text even when there is a dark cell around it.
+    _shade(striped._tc.get_or_add_tcPr(), "1F3864")
+    _shade(_white_words(striped, "Words on a white strip")._p.get_or_add_pPr(), "FFFFFF")
+    _shade(outer._tc.get_or_add_tcPr(), "1F3864")
+    unshaded, inner_white = outer.add_table(1, 2).rows[0].cells
+    _white_words(unshaded, "Nested header on a dark cell")
+    _shade(inner_white._tc.get_or_add_tcPr(), "FFFFFF")
+    _white_words(inner_white, "Nested words on a white cell")
+    path = tmp_path / "table.docx"
+    document.save(path)
+
+    check = check_content(path, [(1, "")], config)
+    assert {f.excerpt for f in check.findings} == {
+        "Words on a white cell",
+        "Words on a plain cell",
+        "Words on a white strip",
+        "Nested words on a white cell",
+    }
+
+
+def test_a_word_table_header_does_not_cut_the_same_word_from_the_text(tmp_path):
+    """A "Borrower" header used to take "Borrower" out of the whole contract."""
+    import docx
+
+    document = docx.Document()
+    document.add_paragraph("The Borrower must repay the loan.")
+    header = document.add_table(1, 1).rows[0].cells[0]
+    _shade(header._tc.get_or_add_tcPr(), "1F3864")
+    _white_words(header, "Borrower")
+    path = tmp_path / "loan.docx"
+    document.save(path)
+
+    # Masking is off since a name model can read "Borrower" as a person.
+    loaded = cd.load(path, mask=False)
+    assert "The Borrower must repay the loan." in loaded.text
+    assert loaded.removed == 0
+
+
 # ---------------------------------------------------------------------- Excel
 
 

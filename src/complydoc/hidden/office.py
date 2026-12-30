@@ -59,7 +59,7 @@ def docx_hidden_runs(
     for paragraph in source.element.body.iter(qn("w:p")):
         paragraph_props = paragraph.find(qn("w:pPr"))
         paragraph_style = _style_id(paragraph_props, "w:pStyle", qn)
-        shaded_paragraph = _shaded(paragraph_props, qn, config)
+        shaded_paragraph = _shaded_behind(paragraph, qn, config)
 
         current: tuple[str, ...] = ()
         parts: list[str] = []
@@ -110,14 +110,30 @@ def _style_id(props: Any, tag: str, qn: Any) -> str | None:
     return element.get(qn("w:val")) if element is not None else None
 
 
+def _fill(props: Any, qn: Any) -> str | None:
+    """The shading colour set in these properties, or None when they set none."""
+    shading = props.find(qn("w:shd")) if props is not None else None
+    fill: str | None = shading.get(qn("w:fill")) if shading is not None else None
+    return None if fill == "auto" else fill
+
+
 def _shaded(props: Any, qn: Any, config: VisibilityConfig) -> bool:
-    if props is None:
-        return False
-    shading = props.find(qn("w:shd"))
-    if shading is None:
-        return False
-    fill = shading.get(qn("w:fill"))
-    return fill not in (None, "auto") and not _is_white(fill, config)
+    fill = _fill(props, qn)
+    return fill is not None and not _is_white(fill, config)
+
+
+def _shaded_behind(paragraph: Any, qn: Any, config: VisibilityConfig) -> bool:
+    """Whether a paragraph sits on a colour, its own or the one of its table cell.
+
+    The closest shading wins, so white text on a white strip is still hidden even when
+    the cell around it is dark.
+    """
+    cells = (cell.find(qn("w:tcPr")) for cell in paragraph.iterancestors(qn("w:tc")))
+    for props in (paragraph.find(qn("w:pPr")), *cells):
+        fill = _fill(props, qn)
+        if fill is not None:
+            return not _is_white(fill, config)
+    return False
 
 
 def _properties(props: Any, qn: Any, config: VisibilityConfig) -> dict[str, Any]:

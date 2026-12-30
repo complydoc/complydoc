@@ -8,6 +8,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Fixed
+
+- White text on a coloured table cell in Word is no longer reported as hidden. A white
+  "Borrower" header on a dark cell also used to take that word out of the whole contract (#395).
+
 ## [0.8.16] - 2026-12-30
 
 ### Changed
