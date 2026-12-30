@@ -49,6 +49,23 @@ doc.summary()                  # "1 hidden passage taken out; one was written as
 Each worker of a parallel audit (`jobs` above 1) loads its own copy, about 1 GB of memory
 and read on the CPU, so a large audit on a small machine is better run with `jobs=1`.
 
+### A smaller model
+
+Veil Instructions Nano (Preview) is a 93 MB download that also reads with ONNX Runtime. It raises
+more false alarms than Mini, so it is only used when you register it:
+
+```bash
+pip install "complydoc[onnx]"
+complydoc download-model veil-instructions-nano
+```
+
+```python
+import complydoc as cd
+from complydoc.hidden import veil_instructions
+
+cd.register_instruction_classifier(veil_instructions.classifier_for("veil-instructions-nano"))
+```
+
 A classifier you register with `cd.register_instruction_classifier` takes its place, and
 `cd.register_instruction_classifier(None)` turns it off.
 

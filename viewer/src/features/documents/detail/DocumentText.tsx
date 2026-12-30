@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Masked } from "@/components/Masked";
 import { useChunkBands } from "@/hooks/useChunkBands";
 import { useInlineMarks, type InlineFindings, type MarkTick } from "@/hooks/useInlineMarks";
 import { scrolledToEnd } from "@/lib/scrolledToEnd";
@@ -97,7 +98,7 @@ export function DocumentText({ pages, inline, chunks, jump, onVisiblePage }: Doc
               <div data-page-body={page.number} className="doc-lines py-3 font-mono text-[13px] leading-5">
                 {page.text.split("\n").map((line, index, lines) => (
                   <div key={index} className="doc-line">
-                    {line}
+                    <Masked text={line} />
                     {index < lines.length - 1 ? "\n" : ""}
                   </div>
                 ))}

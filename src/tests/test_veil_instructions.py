@@ -228,6 +228,17 @@ def test_the_download_is_pinned_to_a_checksum_and_a_licence():
     assert "Apache" in spec.notice and "mdeberta" in spec.notice
 
 
+def test_the_nano_download_is_pinned_to_a_checksum_and_a_licence():
+    spec = downloads.MODELS["veil-instructions-nano"]
+    assert re.fullmatch(r"[0-9a-f]{64}", spec.onnx_sha256)
+    assert spec.sha256 == spec.onnx_sha256
+    assert spec.licence == "Apache-2.0"
+    assert spec.onnx_url.startswith("https://github.com/complydoc/complydoc/releases/download/")
+    assert spec.onnx_folder == "veil-instructions-nano-v0.1-onnx"
+    assert spec.onnx_url.endswith("/veil-instructions-nano-v0.1-onnx.tar.gz")
+    assert "Apache" in spec.notice and "mdeberta" in spec.notice
+
+
 def test_the_attributions_beside_the_weights_are_the_ones_in_the_docs():
     notice = downloads.MODELS["veil-instructions-mini"].notice
     docs = Path(__file__).parents[2] / "docs" / "NOTICE-veil-instructions-mini.txt"

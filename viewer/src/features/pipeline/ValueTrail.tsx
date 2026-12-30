@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { SeverityIcon } from "@/components/LevelIcons";
+import { Masked } from "@/components/Masked";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
@@ -61,7 +62,9 @@ export function ValueTrail({ steps, selected }: { steps: Step[]; selected: numbe
                   <span className="flex items-center gap-2">
                     <SeverityIcon severity={trail.identifier.severity} className="shrink-0" />
                     <span className="font-medium">{trail.identifier.label}</span>
-                    <code className="font-mono text-xs text-muted-foreground">{trail.identifier.masked}</code>
+                    <code className="font-mono text-xs text-muted-foreground">
+                      <Masked text={trail.identifier.masked} />
+                    </code>
                   </span>
                 </TableCell>
                 {trail.cells.map((value, index) => (

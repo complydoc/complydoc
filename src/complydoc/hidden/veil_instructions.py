@@ -34,8 +34,10 @@ _log = logging.getLogger(__name__)
 
 __all__ = [
     "MODEL",
+    "NANO_MODEL",
     "WINDOW",
     "ModelReader",
+    "classifier_for",
     "combine",
     "default_classifier",
     "model_installed",
@@ -44,6 +46,7 @@ __all__ = [
 ]
 
 MODEL = "veil-instructions-mini"
+NANO_MODEL = "veil-instructions-nano"
 WINDOW = 512
 OVERLAP = 128
 
@@ -324,6 +327,19 @@ class _CombinedClassifier:
         return [known[t] for t in texts]
 
 
+def classifier_for(model_name: str = MODEL) -> Callable[[str], float] | None:
+    """The classifier for a downloaded instruction model, or None when unavailable."""
+    folder = downloads.installed_path(model_name)
+    if folder is None:
+        return None
+    try:
+        reader = _read_with(folder)
+    except Exception:
+        _log.debug("could not load %s from %s", model_name, folder, exc_info=True)
+        return None
+    return _CombinedClassifier(_patterns(), reader)
+
+
 def default_classifier() -> Callable[[str], float] | None:
     """The classifier of the downloaded model, or None when there is nothing to read with.
 
@@ -332,12 +348,4 @@ def default_classifier() -> Callable[[str], float] | None:
     """
     if _server is not None:
         return _CombinedClassifier(_patterns(), _RemoteReader(_server))
-    folder = downloads.installed_path(MODEL)
-    if folder is None:
-        return None
-    try:
-        reader = _read_with(folder)
-    except Exception:
-        _log.debug("could not load %s from %s", MODEL, folder, exc_info=True)
-        return None
-    return _CombinedClassifier(_patterns(), reader)
+    return classifier_for(MODEL)

@@ -3,6 +3,7 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { type Columns, DataTable } from "@/components/DataTable";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
 import { SeverityIcon } from "@/components/LevelIcons";
+import { Masked } from "@/components/Masked";
 import { Button } from "@/components/ui/button";
 import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut } from "@/components/ui/context-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -47,7 +48,9 @@ const columns: Columns<FindingRow> = [
             {row.original.label}
           </a>
         </Button>
-        <code className="font-mono text-xs text-muted-foreground">{row.original.masked}</code>
+        <code className="font-mono text-xs text-muted-foreground">
+          <Masked text={row.original.masked} />
+        </code>
       </span>
     ),
   }),
