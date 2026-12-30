@@ -60,6 +60,9 @@ It needs `langchain-core`. The transformer runs the step you give it on your mac
 returns the documents with their IDs kept: put it after the splitter and before the vector
 store. `as_transformer(step)` makes the same object.
 
+To see what the step received and returned, run the pipeline inside `cd.observe()`:
+[Observe a pipeline](observe-a-pipeline.md) shows how. The trace stays on your machine.
+
 In LlamaIndex, wrap the step with `complydoc.integrations.llamaindex.as_transform(step)`
 to get a `TransformComponent` for an `IngestionPipeline`. In Haystack,
 `complydoc.integrations.haystack.as_component(step)` is a component that takes
