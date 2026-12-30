@@ -121,12 +121,13 @@ policies. [GitHub Action](https://complydoc.io/docs/guides/github-action/)
 On public benchmarks. The router is scored by the benchmark's own scorer, the detectors by one
 script, each with its default settings.
 
-| Page router, ParseBench 2 (4,296 pages) | Score | Cents per page |
+| Page router, olmOCR-bench (1,403 pages) | Score | Pages sent to a vision model |
 | --- | ---: | ---: |
-| **complydoc router over nine readers** | **88.5** | **0.87** |
-| LlamaParse Agentic, every page | 88.5 | 1.25 |
-| Parse Gateway (LlamaIndex) | 88.3 | 1.99 |
-| Text layer only | 44.8 | 0 |
+| Every page to GLM-OCR | 71.1 | 100% |
+| **Learned router (`text_or_vision: model`)** | **53.9** | **25%** |
+| complydoc's rules, the default | 50.5 | 25% |
+| Pages chosen at random | 40.5 | 25% |
+| Text layer only | 30.1 | 0% |
 
 | Personal data, PIIMB | F1 | Text flagged wrongly |
 | --- | ---: | ---: |
@@ -146,8 +147,8 @@ script, each with its default settings.
 The hidden-instruction files are our own and repeat eight phrasings. None of the four flagged any
 of the 48 clean files. [Method and limits](https://github.com/complydoc/complydoc/blob/main/examples/homemade-stack-benchmark/README.md)
 
-The router is trained and scored on ParseBench 2, on different files but similar documents. The
-benchmark weights charts heavily, so a folder without charts gains less.
+The router never trained on olmOCR-bench. It can also choose among several paid readers, which did
+no better on ParseBench 2 than one good low-cost reader on every page.
 [Method and limits](https://github.com/complydoc/complydoc/blob/main/benchmarks/router/README.md)
 
 ## Private by default

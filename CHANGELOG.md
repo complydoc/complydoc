@@ -15,6 +15,9 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   of blue boxes. Page pictures and PDFs from `complydoc clean --redact` have them in place
   of black boxes; they are opaque, so nothing under them can be recovered. In a cleaned PDF the lines are
   pale, because OCR reads the words beside them better than beside a black box.
+- The routing guide and the README no longer say that choosing among nine readers matches
+  LlamaParse Agentic for less. Measured again with today's scorer and prices, it does no better than
+  LlamaParse Cost Effective on every page. The new numbers are in `benchmarks/router`.
 
 ## [0.8.13] - 2026-12-29
 

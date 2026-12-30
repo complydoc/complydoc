@@ -461,9 +461,8 @@ class RoutingConfig(_Base):
     points_per_cent: float = Field(default=3.0, ge=0.0)
     """ParseBench 2 points a page may give up for each cent it saves.
 
-    0 sends every page to the reader expected to score highest. At 3, choosing among all the
-    readers scored 88.5 for 0.87 cents a page on held-out ParseBench 2 pages, where LlamaParse
-    Agentic alone scores 88.5 for 1.25.
+    0 sends every page to the reader expected to score highest. On ParseBench 2, choosing among
+    all the readers did no better than one good low-cost reader on every page.
     """
 
     @field_validator("readers")
