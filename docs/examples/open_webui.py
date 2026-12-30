@@ -22,10 +22,11 @@ class Extraction(BaseHTTPRequestHandler):
         size = int(self.headers.get("Content-Length", 0))
         if self.path != "/process" or not 0 < size <= LIMIT:
             return self.answer(400, {"error": "send one file to /process"})
-        # Only the last part of the name is used, so it cannot point outside the folder.
-        name = Path(unquote(self.headers.get("X-Filename", "document"))).name
+        # Only the kind of file is taken from the name, so it cannot point outside the folder.
+        name = unquote(self.headers.get("X-Filename", "")).lower()
+        kind = next((kind for kind in cd.supported_extensions() if name.endswith(kind)), "")
         with tempfile.TemporaryDirectory() as folder:
-            file = Path(folder, f"upload-{name}")
+            file = Path(folder, f"upload{kind}")
             file.write_bytes(self.rfile.read(size))
             safe = gateway.read(file)
         # Nothing read means nothing checked: Open WebUI shows this as a failed upload.

@@ -62,6 +62,8 @@ def test_open_webui_gets_masked_pages(serve, monkeypatch):
     assert status == 200
     assert "Write to" in pages[0]["page_content"]
     assert EMAIL not in json.dumps(pages)
+    unknown = {**headers, "X-Filename": "note.xyz"}
+    assert send("PUT", "/process", b"text", unknown)[0] == 422
     wrong = {**headers, "Authorization": "Bearer wrong"}
     assert send("PUT", "/process", b"text", wrong)[0] == 401
 
