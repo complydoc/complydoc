@@ -204,7 +204,6 @@ _SPECIALISED = (
     "build",
     "multi-agent",
     # Code models.
-    "codex",
     "codestral",
     "devstral",
     # Speech models.
