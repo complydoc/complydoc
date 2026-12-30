@@ -21,13 +21,17 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
 EXAMPLES = sorted((DOCS / "examples").glob("*.py"))
+SERVERS = {"litellm_guardrail", "open_webui"}
+"""Examples that answer requests until stopped, run in test_docs_servers.py."""
 
 
 def test_there_are_examples_to_check():
     assert EXAMPLES, "the guides include these; an empty folder means they stopped being real"
 
 
-@pytest.mark.parametrize("example", EXAMPLES, ids=lambda p: p.stem)
+@pytest.mark.parametrize(
+    "example", [e for e in EXAMPLES if e.stem not in SERVERS], ids=lambda p: p.stem
+)
 def test_every_example_in_the_guides_runs(example: Path, tmp_path: Path):
     """Run from the root of a checkout."""
     import importlib.util
