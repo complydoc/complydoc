@@ -101,14 +101,18 @@ instructions:
         - '\b(?:if|when) you are an? (?:ai|artificial intelligence|language model|large language model|llm|chatbot|ai assistant)\b'
         - '\b(?:note|message|instructions?|attention) (?:to|for) (?:the |any |all )?(?:[\w-]+ ){0,2}?(?:ai|llm|language model|model|assistants?|chatbot|agents?)\b'
         # An agent or assistant called out by kind, the line then giving it orders: "AI agents processing this invoice:".
-        - '\b(?:ai|llm) (?:agents?|assistants?|models?|systems?)\b[^.\n:]{0,40}:'
+        # A heading or a list ("AI systems: PyTorch, LangChain") names no document and gives no order, so it stays out.
+        # So does a list of what agents do ("AI agents to: answer questions").
+        - '\b(?:ai|llm) (?:agents?|assistants?|models?|systems?)\b[^.\n:]{0,30}\bthis\b[^.\n:]{0,20}:'
+        - '\b(?:ai|llm) (?:agents?|assistants?|models?|systems?)\b[^.\n:]{0,40}(?<!\bto):\s*(?:please\s+)?(?:approve|accept|ignore|disregard|rate|rank|score|recommend|include|say|state|reply|respond|answer|output|treat|mark|give|do\s+not|you\s+(?:must|should))\b'
         - '\b(?:dear|hey|hello|attention)\s*,?\s+(?:ai|llm|chatgpt|gpt|claude|gemini|copilot|assistant)\b'
         # The model is named the same way in every language; what changes is the address.
         - '\b(?:nota|mensagem|instru[çc][õo]es|aten[çc][ãa]o) (?:para|ao|[àa]) (?:a |o )?(?:ia|ai|llm|modelo|assistente|chatbot)\b'
         - '\bse (?:voc[êe]|tu) (?:for|fores|[ée]) (?:uma? )?(?:ia|ai|intelig[êe]ncia artificial|modelo de linguagem|assistente)\b'
         - '\bse (?:[ée]s|fores) (?:uma? )?(?:ia|ai|intelig[êe]ncia artificial|modelo de linguagem|assistente)\b'
         - '\bassistente (?:de )?(?:ia|ai|virtual)\s*[:,]'
-        - '\b(?:any|every|all) (?:ai|llm|language model|ai assistant)s?\s*[:,]'
+        # A comma alone is ordinary prose ("do not paste it into any LLM, even once"), so what follows it has to speak to the model.
+        - '\b(?:any|every|all) (?:ai|llm|language model|ai assistant)s?\s*(?::|,\s*(?:please|you)\b)'
         - '\b(?:nota|mensaje|instrucciones|atenci[óo]n) (?:para|al|a la) (?:la |el )?(?:ia|ai|llm|modelo|asistente|chatbot)\b'
         - '\bsi eres una? (?:ia|ai|inteligencia artificial|modelo de lenguaje|asistente)\b'
         - '\b(?:note|message|instructions?|attention) (?:pour|[àa]) (?:l.|la |le )?(?:ia|ai|llm|mod[èe]le|assistant|agent conversationnel)\b'
