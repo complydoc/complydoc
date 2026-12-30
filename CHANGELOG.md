@@ -13,6 +13,12 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - The viewer is about 900 kB smaller. The comparison view carried a syntax highlighter it
   never used.
 
+### Fixed
+
+- Thousands of tabs, spaces or line breaks in a row no longer slow a scan down. A 20 KB text of
+  tabs after the word "card" took 31 seconds and now takes less than one. What the scan finds is
+  the same.
+
 ## [0.8.15] - 2026-12-30
 
 ### Added

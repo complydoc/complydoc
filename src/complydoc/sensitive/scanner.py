@@ -211,14 +211,14 @@ _CARD_WORDS = re.compile(
 # OCR runs the word before into the label and the label into the number, `tocard4111...`:
 # a card word right against the digits still names them.
 _GLUED_CARD_WORD = re.compile(
-    r"(?i)(?:card|cart[ãa]o|tarjeta|carte|karte)(?:[ ]?(?:number|no\.?))?[ \t]*[:#]?[ \t]*$"
+    r"(?i)(?:card|cart[ãa]o|tarjeta|carte|karte)(?:[ ]?(?:number|no\.?))?[ \t]*(?:[:#][ \t]*)?$"
 )
 # On an Indian invoice "PAN" is the Permanent Account Number, a tax identifier, not a
 # card's primary account number: `PAN: AAPFU0939F` names no card. OCR runs a whole
 # invoice onto one line, so without this every account number that passes Luhn on it
 # was reported as a card.
 _IN_PAN_LABEL = re.compile(
-    r"(?i)\bpan\b(?:[ \t]*(?:no|number|#)\.?)?[ \t]*[:#-]?[ \t]*"
+    r"(?i)\bpan\b(?:[ \t]*(?:no|number|#)\.?)?[ \t]*(?:[:#-][ \t]*)?"
     r"(?-i:[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z])\b"
 )
 _PHONES = frozenset({"phone_number", "international_phone", "us_phone", "in_mobile", "pt_phone"})
