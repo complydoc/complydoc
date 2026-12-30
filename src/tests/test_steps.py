@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import importlib
+import sys
 
 import pytest
 
@@ -89,15 +91,26 @@ def test_async_transform():
 
 def test_langchain_adapter():
     documents = pytest.importorskip("langchain_core.documents")
-    from complydoc.integrations.langchain import as_transformer
+    from complydoc.integrations.langchain import ComplydocTransformer, as_transformer
 
-    transformer = as_transformer(cd.MaskIdentifiers())
+    transformer = ComplydocTransformer(cd.MaskIdentifiers())
     assert isinstance(transformer, documents.BaseDocumentTransformer)
-    (doc,) = transformer.transform_documents(
-        [documents.Document(page_content="jane.doe@example.com")]
-    )
-    assert isinstance(doc, documents.Document)
-    assert "jane.doe" not in doc.page_content
+    assert isinstance(as_transformer(cd.MaskIdentifiers()), ComplydocTransformer)
+    given = [documents.Document(page_content="jane.doe@example.com", id="a")]
+    for (doc,) in (
+        transformer.transform_documents(given),
+        asyncio.run(transformer.atransform_documents(given)),
+    ):
+        assert isinstance(doc, documents.Document)
+        assert doc.id == "a"
+        assert "jane.doe" not in doc.page_content
+
+
+def test_langchain_adapter_says_what_to_install(monkeypatch):
+    monkeypatch.setitem(sys.modules, "langchain_core.documents", None)
+    monkeypatch.delitem(sys.modules, "complydoc.integrations.langchain", raising=False)
+    with pytest.raises(ImportError, match="pip install langchain-core"):
+        importlib.import_module("complydoc.integrations.langchain")
 
 
 def test_llamaindex_adapter():

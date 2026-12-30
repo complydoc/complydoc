@@ -8,6 +8,13 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.15] - 2026-12-30
+
+### Added
+
+- `ComplydocTransformer` can be imported from `complydoc.integrations.langchain`, to use a step
+  as a LangChain document transformer. `as_transformer(step)` still works and makes the same object.
+
 ## [0.8.14] - 2026-12-30
 
 ### Added

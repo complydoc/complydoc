@@ -71,6 +71,16 @@ Already have a loader? Pass in what LangChain, LlamaIndex, Unstructured, Haystac
 LlamaParse, Marker or Chonkie returned and get the same documents back, cleaned.
 [Load a document safely](https://complydoc.io/docs/guides/load/)
 
+<a href="https://docs.langchain.com/oss/python/integrations/providers/all_providers">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/langchain-dark.svg">
+    <img alt="LangChain" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/langchain-light.svg" width="150">
+  </picture>
+</a>
+
+Works with LangChain: [`ComplydocTransformer`](https://complydoc.io/docs/guides/streaming-and-steps/#pipeline-steps) is
+[listed in LangChain's integrations](https://docs.langchain.com/oss/python/integrations/providers/all_providers).
+
 ## Open the viewer
 
 ```bash
@@ -107,7 +117,7 @@ In Claude Code: `/plugin marketplace add complydoc/complydoc`, then
 ## Check documents in CI
 
 ```yaml
-- uses: complydoc/complydoc@v0.8.14
+- uses: complydoc/complydoc@v0.8.15
   with:
     path: documents
     policy: policy.yaml
