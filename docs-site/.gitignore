@@ -5,3 +5,6 @@ dist/
 src/content/docs/
 # The report's JSON Schemas, copied from docs/schema when the site is built.
 public/schema/
+# Written for AI assistants from the same pages, by the same script.
+public/llms.txt
+public/llms-full.txt

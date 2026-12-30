@@ -8,6 +8,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Added
+
+- The documentation has an [llms.txt](https://complydoc.io/docs/llms.txt), which lists every page
+  for AI assistants, and an `llms-full.txt` with the text of all of them.
+
 ### Changed
 
 - A covered value has one look everywhere: slanted ink lines on a pale strip. The viewer
@@ -18,6 +23,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 - The routing guide and the README no longer say that choosing among nine readers matches
   LlamaParse Agentic for less. Measured again with today's scorer and prices, it does no better than
   LlamaParse Cost Effective on every page. The new numbers are in `benchmarks/router`.
+
+### Fixed
+
+- A heading or a list such as "AI systems: PyTorch, LangChain", and a sentence such as "do not
+  paste it into any LLM, even once", are no longer reported as instructions to a model.
 
 ## [0.8.13] - 2026-12-29
 
