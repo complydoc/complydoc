@@ -185,3 +185,9 @@ def test_pdf_loader_skips_pdfplumber_when_extract_layout_false_and_pdfium_only(m
     )
     assert doc.pages
     assert doc.full_text.strip()
+
+
+def test_equal_configurations_share_one_instruction_matcher(config):
+    shipped = config.hidden.instructions
+    copy = shipped.model_copy(deep=True)
+    assert instructions.matcher_for(shipped) is instructions.matcher_for(copy)

@@ -8,9 +8,10 @@ and the report weighs it together with whether the text is visible.
 
 from __future__ import annotations
 
+import functools
 import logging
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
 from complydoc.config.schema import InstructionsConfig
@@ -223,11 +224,11 @@ class InstructionMatch:
 class InstructionMatcher:
     """The patterns from `hidden.yaml`, compiled once."""
 
-    def __init__(self, config: InstructionsConfig) -> None:
+    def __init__(self, patterns: Iterable[tuple[str, str, Iterable[str]]]) -> None:
         self._compiled = [
-            (pattern.id, pattern.label, re.compile(regex, re.IGNORECASE | re.MULTILINE))
-            for pattern in config.patterns
-            for regex in pattern.regexes
+            (pattern_id, label, re.compile(regex, re.IGNORECASE | re.MULTILINE))
+            for pattern_id, label, regexes in patterns
+            for regex in regexes
         ]
 
     def find(self, text: str) -> list[InstructionMatch]:
@@ -239,12 +240,10 @@ class InstructionMatcher:
         return sorted(found, key=lambda m: (m.start, m.end))
 
 
-_matchers: dict[int, tuple[InstructionsConfig, InstructionMatcher]] = {}
-
-
 def matcher_for(config: InstructionsConfig) -> InstructionMatcher:
-    cached = _matchers.get(id(config))
-    if cached is None or cached[0] is not config:
-        cached = (config, InstructionMatcher(config))
-        _matchers[id(config)] = cached
-    return cached[1]
+    return _matcher(tuple((p.id, p.label, tuple(p.regexes)) for p in config.patterns))
+
+
+@functools.lru_cache(maxsize=8)
+def _matcher(patterns: tuple[tuple[str, str, tuple[str, ...]], ...]) -> InstructionMatcher:
+    return InstructionMatcher(patterns)

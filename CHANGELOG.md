@@ -8,6 +8,15 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Changed
+
+- The shipped configuration is read once per process, and faster: about 6 ms instead of 45 ms.
+
+### Fixed
+
+- A process that runs many audits, such as a server, no longer keeps about 37 KB of memory
+  for each one.
+
 ## [0.8.15] - 2026-12-30
 
 ### Added

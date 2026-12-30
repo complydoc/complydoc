@@ -8,7 +8,7 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from complydoc.config.loader import ConfigError, check_staleness, load_config
+from complydoc.config.loader import DEFAULT_CONFIG_DIR, ConfigError, check_staleness, load_config
 from complydoc.config.schema import (
     PricingConfig,
     ReadinessConfig,
@@ -131,3 +131,16 @@ def test_unknown_config_key_is_rejected():
         ReadinessConfig.model_validate(
             {"schema_version": 1, "scoring": {}, "signals": {}, "surprise": 1}
         )
+
+
+def test_the_shipped_config_is_read_once():
+    assert load_config() is load_config()
+
+
+def test_another_directory_is_read_again_after_an_edit(tmp_path):
+    for name in ("pricing.yaml", "readiness.yaml", "sensitive.yaml"):
+        (tmp_path / name).write_bytes((DEFAULT_CONFIG_DIR / name).read_bytes())
+    before = load_config(tmp_path)
+    pricing = tmp_path / "pricing.yaml"
+    pricing.write_text(pricing.read_text(encoding="utf-8") + "\n# edited\n", encoding="utf-8")
+    assert load_config(tmp_path).digest != before.digest
