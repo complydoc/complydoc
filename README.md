@@ -71,6 +71,9 @@ Already have a loader? Pass in what LangChain, LlamaIndex, Unstructured, Haystac
 LlamaParse, Marker or Chonkie returned and get the same documents back, cleaned.
 [Load a document safely](https://complydoc.io/docs/guides/load/)
 
+Works with LangChain: [`ComplydocTransformer`](https://complydoc.io/docs/guides/streaming-and-steps/#pipeline-steps) is
+[listed in LangChain's integrations](https://docs.langchain.com/oss/python/integrations/providers/all_providers).
+
 ## Open the viewer
 
 ```bash
