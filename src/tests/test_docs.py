@@ -74,8 +74,9 @@ def test_the_site_content_builds_with_every_reference_page(tmp_path: Path):
         sys.path.remove(str(ROOT / "src" / "scripts"))
 
     out = tmp_path / "docs"
-    # The schema files are copied for the site; here, into the temporary folder.
+    # The schema files and the text for assistants are the site's; here, in the temporary folder.
     build_docs.SCHEMAS = tmp_path / "schema"
+    build_docs.LLMS = tmp_path / "llms"
     assert build_docs.build(out) > 20
     assert (tmp_path / "schema" / "report.json").is_file()
     for page in ("cli", "api", "report", "configuration", "identifiers"):
@@ -114,6 +115,15 @@ def test_the_site_content_builds_with_every_reference_page(tmp_path: Path):
             assert edit.group(1).endswith(f"/edit/development/docs/{relative.as_posix()}"), page
         else:
             assert edit.group(1) == "false", page
+
+    # llms.txt lists every page but the home page, and llms-full.txt holds the text of each.
+    index = (tmp_path / "llms" / "llms.txt").read_text(encoding="utf-8")
+    full = (tmp_path / "llms" / "llms-full.txt").read_text(encoding="utf-8")
+    listed = re.findall(r"^- \[[^\]]+\]\(https://complydoc\.io/docs/([^)]+)/\)", index, re.M)
+    assert sorted(listed) == sorted(pages - {"index"})
+    for slug in listed:
+        assert f"\nSource: https://complydoc.io/docs/{slug}/\n" in full, slug
+    assert "](/docs/" not in index + full
 
 
 def test_the_documented_schema_version_is_the_real_one():
