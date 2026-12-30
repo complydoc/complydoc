@@ -84,21 +84,31 @@ def _fetch(url: str) -> Any:
         return json.loads(response.read().decode("utf-8"))
 
 
+OWN_PREFIXES = frozenset({"gemini", "mistral", "xai"})
+"""Prefixes litellm puts on a provider's own models, not on a cloud's or reseller's."""
+
+
 def _batch_prices(table: dict[str, Any]) -> dict[str, float]:
     """Published batch input prices, keyed by the bare model id.
 
     litellm prefixes some ids with their provider; the catalogue does not, so the
-    prefix is dropped to let the two line up.
+    prefix is dropped to let the two line up. Clouds and resellers list the same ids
+    at other prices, so only the provider's own prefix counts, and a bare id wins.
     """
     prices: dict[str, float] = {}
+    own: dict[str, float] = {}
     for name, entry in table.items():
         if not isinstance(entry, dict):
             continue
         rate = entry.get("input_cost_per_token_batches")
         if not isinstance(rate, int | float) or rate <= 0:
             continue
-        prices[name.split("/")[-1]] = round(float(rate) * _PER_MTOK, 6)
-    return prices
+        prefix, _, model_id = name.rpartition("/")
+        if not prefix:
+            own[model_id] = round(float(rate) * _PER_MTOK, 6)
+        elif prefix in OWN_PREFIXES:
+            prices[model_id] = round(float(rate) * _PER_MTOK, 6)
+    return prices | own
 
 
 EMBEDDING_PROVIDERS = {

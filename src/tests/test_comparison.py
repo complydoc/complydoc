@@ -75,9 +75,9 @@ def test_reach_never_exceeds_the_folder(comparisons):
 def test_cost_scales_with_price(comparisons, config):
     by_id = {c.model_id: c for c in comparisons}
     # Same vision formula, same tokens: the cost moves with the input price alone.
-    opus, haiku = by_id["claude-opus-5-5"], by_id["claude-haiku-5-5"]
+    opus, haiku = by_id["claude-opus-5-6"], by_id["claude-haiku-5-5"]
     prices = {m.id: m.input_per_mtok_usd for m in config.pricing.models}
-    ratio = prices["claude-opus-5-5"] / prices["claude-haiku-5-5"]
+    ratio = prices["claude-opus-5-6"] / prices["claude-haiku-5-5"]
     assert opus.by_key("vision").folder_usd == pytest.approx(
         haiku.by_key("vision").folder_usd * ratio, rel=1e-6
     )

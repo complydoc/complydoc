@@ -22,9 +22,15 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   of blue boxes. Page pictures and PDFs from `complydoc clean --redact` have them in place
   of black boxes; they are opaque, so nothing under them can be recovered. In a cleaned PDF the lines are
   pale, because OCR reads the words beside them better than beside a black box.
+- The routing guide and the README no longer say that choosing among nine readers matches
+  LlamaParse Agentic for less. Measured again with today's scorer and prices, it does no better than
+  LlamaParse Cost Effective on every page. The new numbers are in `benchmarks/router`.
 
 ### Fixed
 
+- Batch prices are the provider's own. Some, such as GPT-5.2 and GPT-5.4 mini, were a cloud's or a
+  reseller's price for the same model.
+- The price table has Claude Opus 5.6, Claude Sonnet 5.6 and Kimi K3.2 Flash.
 - A heading or a list such as "AI systems: PyTorch, LangChain", and a sentence such as "do not
   paste it into any LLM, even once", are no longer reported as instructions to a model.
 

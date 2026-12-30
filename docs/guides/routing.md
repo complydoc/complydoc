@@ -113,8 +113,7 @@ of pages sent to vision:
 
 olmOCR-bench has many scans and formulas, so the model sends more of it to vision than of a
 folder of reports. A setting given beside a tier, such as `model_vision_pct`, wins over it.
-To also choose which vision reader each page goes to, see `readers` below: over nine
-ParseBench 2 readers it scored 88.5 at 0.87 cents a page.
+To also choose which vision reader each page goes to, see `readers` below.
 
 ## Letting a model decide text or vision
 
@@ -173,12 +172,16 @@ listed prices with yours. The readers the model knows are `text`, `gpt-6-luna`, 
 `llamaparse-agentic` and `llamaparse-agentic-plus`.
 
 The model was trained on [ParseBench 2](https://huggingface.co/datasets/llamaindex/ParseBench-2)
-and the outputs its leaderboard publishes for each reader. On files it did not train on, choosing
-among all nine readers at 3 points per cent scored 88.5 at 0.87 cents a page, what LlamaParse
-Agentic scores on every page at 1.25 cents. Between the text layer and Datalab Balanced alone, at
-the share of pages the rules send, it scored 71.6 where the rules score 64.5. These are
-in-distribution numbers, and the benchmark weights chart pages heavily. On olmOCR-bench,
-documents it was not trained on, it chose no better than the rules;
+and the outputs its leaderboard publishes for each reader. Choosing among many paid readers has not
+paid for itself there. Measured again on 29 December 2026, on documents it did not train on, the
+model over all nine readers scored 89.1 at 0.73 cents a page. LlamaParse Cost Effective on every
+page scored 88.9 at 0.30 cents, and LlamaParse Agentic 90.8 at 1.00 cent. If one low-cost reader
+suits your documents, send it every page that needs vision.
+
+In the first run, between the text layer and Datalab Balanced alone, at the share of pages the
+rules send, it scored 71.6 where the rules score 64.5. These are in-distribution numbers, and the
+benchmark weights chart pages heavily. On olmOCR-bench, documents it was not trained on, it chose
+no better than the rules;
 [benchmarks/router](https://github.com/complydoc/complydoc/tree/development/benchmarks/router)
 has every number and the steps to reproduce them.
 
