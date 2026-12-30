@@ -10,7 +10,7 @@ changed. The
 originals are not modified. `step.changes` records what each call changed.
 
 LangChain pipelines call `transform_documents`; LlamaIndex pipelines call the step
-with nodes. `complydoc.integrations.langchain.as_transformer`,
+with nodes. `complydoc.integrations.langchain.ComplydocTransformer`,
 `complydoc.integrations.llamaindex.as_transform` and
 `complydoc.integrations.haystack.as_component` wrap a step as each framework's component.
 """

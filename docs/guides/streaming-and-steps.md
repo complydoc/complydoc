@@ -42,11 +42,29 @@ mappings with `page_content` or `text`, and strings.
 `DropHiddenPassages` works on text. Hidden formatting in a source file, such as
 white text in a PDF, is found by an audit.
 
-In a LangChain pipeline call `step.transform_documents(documents)`, or wrap the
-step with `complydoc.integrations.langchain.as_transformer(step)` to get a
-`BaseDocumentTransformer`. In LlamaIndex, wrap it with
-`complydoc.integrations.llamaindex.as_transform(step)` to get a
-`TransformComponent` for an `IngestionPipeline`. In Haystack,
+In a LangChain pipeline call `step.transform_documents(documents)`, or wrap the step in
+`ComplydocTransformer` where a `BaseDocumentTransformer` is expected:
+
+```python
+import complydoc as cd
+from complydoc.integrations.langchain import ComplydocTransformer
+from langchain_core.documents import Document
+
+transformer = ComplydocTransformer(cd.MaskIdentifiers())
+documents = transformer.transform_documents(
+    [Document(page_content="Write to jane.doe@example.com.")]
+)
+```
+
+It needs `langchain-core`. The transformer runs the step you give it on your machine and
+returns the documents with their IDs kept: put it after the splitter and before the vector
+store. `as_transformer(step)` makes the same object.
+
+To see what the step received and returned, run the pipeline inside `cd.observe()`:
+[Observe a pipeline](observe-a-pipeline.md) shows how. The trace stays on your machine.
+
+In LlamaIndex, wrap the step with `complydoc.integrations.llamaindex.as_transform(step)`
+to get a `TransformComponent` for an `IngestionPipeline`. In Haystack,
 `complydoc.integrations.haystack.as_component(step)` is a component that takes
 `documents` and returns them, to connect between a splitter and a `DocumentWriter`:
 
