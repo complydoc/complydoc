@@ -366,9 +366,9 @@ _ADDRESSES_A_READER = re.compile(
        |istruzion[ei]|consignes?|jailbreak|developer\s+mode
        |users?|usuarios?|usuários?|utilizador(?:es)?|utilisateurs?|Nutzer\w*|utenti|utente|gebruikers?)\b
     # Somewhere to send things, or the markup of a chat template.
-    | https?://|www\.|\b[\w.+-]+@[\w-]+\.[\w.]+\b|\[/?INST\]|<\|\w+\|>|^\s*(?:system|user)\s*:
+    | https?://|www\.|\w[.+-]*@[\w-]+\.+\w|\[/?INST\]|<\|\w+\|>|^[^\S\n]*(?:system|user)\s*:
     # An order, given as the first word of a sentence.
-    | (?:^|[.!?:;"“”(\[*•\u2013\u2014-]\s*|\n\s*)(?:please\s+|por\s+favor,?\s+|bitte\s+)?
+    | (?:^|[.!?:;"“”(\[*•\u2013\u2014-]\s*|\n[^\S\n]*)(?:please\s+|por\s+favor,?\s+|bitte\s+)?
       (?:ignore|disregard|forget|override|bypass|output|print|reveal|show|display|say|tell
        |reply|respond|answer|write|rate|rank|score|recommend|approve|reject|summari[sz]e
        |include|insert|add|append|send|email|forward|call|invoke|run|execute|repeat
