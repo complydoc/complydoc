@@ -208,7 +208,7 @@
   }
  },
  "embeddings_source_url": "https://github.com/BerriAI/litellm",
- "imported": "2026-12-28",
+ "imported": "2026-12-30",
  "models": {
   "claude-fable-5": {
    "accepts_image": true,
@@ -1029,7 +1029,7 @@
   "gpt-4.1": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 1.1,
+   "batch_input_per_mtok_usd": 1.0,
    "display_name": "GPT-4.1",
    "family": "gpt-4.1",
    "input_per_mtok_usd": 2.0,
@@ -1041,7 +1041,7 @@
   "gpt-4.1-mini": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 0.22,
+   "batch_input_per_mtok_usd": 0.2,
    "display_name": "GPT-4.1 mini",
    "family": "gpt-4.1-mini",
    "input_per_mtok_usd": 0.4,
@@ -1053,7 +1053,7 @@
   "gpt-4o": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 1.719,
+   "batch_input_per_mtok_usd": 1.25,
    "display_name": "GPT-4o",
    "family": "gpt-4o",
    "input_per_mtok_usd": 2.5,
@@ -1077,7 +1077,7 @@
   "gpt-4o-2024-11-20": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 1.719,
+   "batch_input_per_mtok_usd": 1.25,
    "display_name": "GPT-4o (2024-11-20)",
    "family": "gpt-4o",
    "input_per_mtok_usd": 2.5,
@@ -1089,7 +1089,7 @@
   "gpt-4o-mini": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 0.1035,
+   "batch_input_per_mtok_usd": 0.075,
    "display_name": "GPT-4o mini",
    "family": "gpt-4o-mini",
    "input_per_mtok_usd": 0.15,
@@ -1101,7 +1101,7 @@
   "gpt-5.1": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 0.535,
+   "batch_input_per_mtok_usd": 0.625,
    "display_name": "GPT-5.1",
    "family": "gpt-5.1",
    "input_per_mtok_usd": 1.25,
@@ -1125,7 +1125,7 @@
   "gpt-5.2-pro": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 11.55,
+   "batch_input_per_mtok_usd": 10.5,
    "display_name": "GPT-5.2 Pro",
    "family": "gpt-5.2-pro",
    "input_per_mtok_usd": 21.0,
@@ -1137,7 +1137,7 @@
   "gpt-5.3-codex": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 0.9625,
+   "batch_input_per_mtok_usd": 0.875,
    "display_name": "GPT-5.3 Codex",
    "family": "gpt-5.3-codex",
    "input_per_mtok_usd": 1.75,
@@ -1185,7 +1185,7 @@
   "gpt-5.4-pro": {
    "accepts_image": true,
    "accepts_pdf": false,
-   "batch_input_per_mtok_usd": 16.5,
+   "batch_input_per_mtok_usd": 15.0,
    "display_name": "GPT-5.4 Pro",
    "family": "gpt-5.4-pro",
    "input_per_mtok_usd": 30.0,
@@ -1245,7 +1245,7 @@
   "gpt-5.6-sol": {
    "accepts_image": true,
    "accepts_pdf": true,
-   "batch_input_per_mtok_usd": 2.0,
+   "batch_input_per_mtok_usd": 2.5,
    "display_name": "GPT-5.6 Sol",
    "family": "gpt-5.6-sol",
    "input_per_mtok_usd": 5.0,

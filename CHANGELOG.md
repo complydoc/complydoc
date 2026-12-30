@@ -21,6 +21,12 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
   of black boxes; they are opaque, so nothing under them can be recovered. In a cleaned PDF the lines are
   pale, because OCR reads the words beside them better than beside a black box.
 
+### Fixed
+
+- Batch prices are the provider's own. Some, such as GPT-5.2 and GPT-5.4 mini, were a cloud's or a
+  reseller's price for the same model.
+- The price table has Claude Opus 5.6, Claude Sonnet 5.6 and Kimi K3.2 Flash.
+
 ## [0.8.13] - 2026-12-29
 
 ### Added
