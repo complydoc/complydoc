@@ -11,6 +11,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 ### Changed
 
 - The shipped configuration is read once per process, and faster: about 6 ms instead of 45 ms.
+- The viewer is about 900 kB smaller. The comparison view carried a syntax highlighter it
+  never used.
 
 ### Fixed
 
