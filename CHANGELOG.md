@@ -8,6 +8,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.16] - 2026-12-30
+
 ### Changed
 
 - The shipped configuration is read once per process, and faster: about 6 ms instead of 45 ms.
