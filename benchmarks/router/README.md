@@ -54,6 +54,34 @@ saw it.
 
 ## Results
 
+### Measured again on 29 December 2026
+
+Choosing among nine paid readers does not pay for itself on ParseBench 2. We scored the published
+outputs of every reader again with the current official scorer and the prices of that day, and
+split the pages by source document as well as by file.
+
+| Reader or router | Score | Cents per page |
+| --- | --- | --- |
+| LlamaParse Cost Effective on every page | 88.9 | 0.30 |
+| The model over all nine readers, 3 points per cent | 89.1 | 0.73 |
+| LlamaParse Agentic on every page | 90.8 | 1.00 |
+| LlamaParse Agentic Plus on every page | 93.2 | 2.50 |
+
+- The model's 0.2 points over Cost Effective could be chance (95% interval -0.5 to 0.9), and it
+  costs more than twice as much.
+- It no longer matches LlamaParse Agentic. Agentic scores higher than before and costs less.
+- With the split by file used below, 48% of the test pages came from a document that also had
+  pages in training. Splitting by document takes about 0.6 points off the model.
+- The scorer has changed for forms, so scores are up to half a point higher than the leaderboard's.
+
+If one low-cost reader suits your documents, use it for every page that needs vision, and let the
+rules or `text_or_vision: model` decide which pages those are.
+
+### First run
+
+These are the numbers of the first run, with the scorer and prices of that time. The results above
+replace what they say about nine readers.
+
 ParseBench 2, 4,296 pages, overall score out of 100 and US cents per page. Learned routers are
 scored on held-out folds.
 
@@ -82,8 +110,8 @@ Choosing between the text layer and one vision reader, at the same share of page
 What the numbers mean:
 
 - Over LlamaParse's own readers, the model scores 1.8 points more than Parse Gateway for 37% less
-  per page. Over all nine readers it matches LlamaParse Agentic on every page for 70% of the
-  price.
+  per page. Over all nine readers it matched LlamaParse Agentic on every page for 70% of the
+  price, which the later run above does not confirm.
 - The model is trained and scored on the same benchmark, on different files. The documents are
   of the same kinds, so this is in-distribution. olmOCR-bench is the check on documents it has
   not seen.
