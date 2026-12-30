@@ -130,7 +130,7 @@ categories:
     # with or without a space, which OCR may drop.
     patterns:
       - '\b(?P<label>account|acct)[ \t]*(?:\r?\n[ \t]*)?(?P<value>\d{8})\b'
-      - '\b(?P<label>account[ ]?(?:number|no\.?)|bank[ ]?account|acct[ ]?(?:number|no\.?))[ \t]*[:#]?[ \t]*(?:\r?\n[ \t]*)?(?P<value>\d{8})\b'
+      - '\b(?P<label>account[ ]?(?:number|no\.?)|bank[ ]?account|acct[ ]?(?:number|no\.?))[ \t]*(?:[:#][ \t]*)?(?:\r?\n[ \t]*)?(?P<value>\d{8})\b'
     context_patterns:
       - '\b\d{8}\b'
     context_terms:
@@ -368,7 +368,7 @@ categories:
       - '\b(?P<label>approved|signed|prepared|reviewed|authori[sz]ed|witnessed) by[ \t]+(?P<value>(?-i:[A-ZÀ-Þ][a-zà-ÿ''’-]+(?:[ \t]+(?:[A-ZÀ-Þ]\.|d[aeo]s?|van|von|der|[A-ZÀ-Þ][a-zà-ÿ''’-]+)){1,3}))'
       # Title blocks of drawings: the drafter and checker after their label, and the
       # names in a NAME / DATE / SIGN column.
-      - '(?m)(?:^|[ \t|;])[ \t]*(?P<label>(?:drawn[ \t]+by|drafted[ \t]+by|designed[ \t]+by|checked[ \t]+by|approved[ \t]+by|prepared[ \t]+by|created[ \t]+by|reviewed[ \t]+by|draw|drawn|drafter|draftsman|design|designer|check|checked|chk[’''\.]?d|approved?|appr|eng|engineer|author|owner|gezeichnet(?:[ \t]+von)?|gez|gepr(?:ü|u|ue)ft(?:[ \t]+von)?|bearbeitet|konstrukteur|dessin[ée](?:[ \t]+par)?|v[ée]rifi[ée](?:[ \t]+par)?|desenhado(?:[ \t]+por)?|verificado(?:[ \t]+por)?|aprovado(?:[ \t]+por)?|desenhador|dibujado(?:[ \t]+por)?|revisado(?:[ \t]+por)?|aprobado(?:[ \t]+por)?))[ \t]*:[ \t]*(?P<value>(?-i:(?:(?:Mr|Ms|Mrs|Miss|Dr|Khun|Ing|Nai|Nang)\.?[ \t]+)?(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?(?:[ \t]+(?:der|d[aeo]s?|van|von|la|le|(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?)){0,3}))'
+      - '(?m)(?:^|[ \t|;])(?P<label>(?:drawn[ \t]+by|drafted[ \t]+by|designed[ \t]+by|checked[ \t]+by|approved[ \t]+by|prepared[ \t]+by|created[ \t]+by|reviewed[ \t]+by|draw|drawn|drafter|draftsman|design|designer|check|checked|chk[’''\.]?d|approved?|appr|eng|engineer|author|owner|gezeichnet(?:[ \t]+von)?|gez|gepr(?:ü|u|ue)ft(?:[ \t]+von)?|bearbeitet|konstrukteur|dessin[ée](?:[ \t]+par)?|v[ée]rifi[ée](?:[ \t]+par)?|desenhado(?:[ \t]+por)?|verificado(?:[ \t]+por)?|aprovado(?:[ \t]+por)?|desenhador|dibujado(?:[ \t]+por)?|revisado(?:[ \t]+por)?|aprobado(?:[ \t]+por)?))[ \t]*:[ \t]*(?P<value>(?-i:(?:(?:Mr|Ms|Mrs|Miss|Dr|Khun|Ing|Nai|Nang)\.?[ \t]+)?(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?(?:[ \t]+(?:der|d[aeo]s?|van|von|la|le|(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?)){0,3}))'
       - '(?m)^[^\n]*\b(?P<label>NAME)\b[^\n]*\n[ \t]*(?P<value>(?-i:(?:(?:Mr|Ms|Mrs|Miss|Dr|Khun|Ing|Nai|Nang)\.?[ \t]+)?(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?(?:[ \t]+(?:der|d[aeo]s?|van|von|la|le|(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?)){0,3}))(?=[ \t]+\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}\b)'
       - '(?m)^[^\n]*\b(?P<label>NAME)\b[^\n]*\n(?:[^\n]*\n){1}[ \t]*(?P<value>(?-i:(?:(?:Mr|Ms|Mrs|Miss|Dr|Khun|Ing|Nai|Nang)\.?[ \t]+)?(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?(?:[ \t]+(?:der|d[aeo]s?|van|von|la|le|(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?)){0,3}))(?=[ \t]+\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}\b)'
       - '(?m)^[^\n]*\b(?P<label>NAME)\b[^\n]*\n(?:[^\n]*\n){2}[ \t]*(?P<value>(?-i:(?:(?:Mr|Ms|Mrs|Miss|Dr|Khun|Ing|Nai|Nang)\.?[ \t]+)?(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?(?:[ \t]+(?:der|d[aeo]s?|van|von|la|le|(?!(?:DATE|SIGN|CHECK|CHECKED|DRAWN|DRAW|APPR|APPROVED|SCALE|TITLE|SHEET|REV|DWG|NAME|COMPANY|ADDRESS|TEL|WEB|ENG|DESIGN|DESIGNED|MATERIAL|UNIT|UNITS|SIZE|MASS|WEIGHT|NONE|TBD|NA|N/A)\b)[A-ZÀ-Þ][A-Za-zà-ÿ''''’-]*\.?)){0,3}))(?=[ \t]+\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}\b)'
@@ -425,7 +425,7 @@ categories:
     patterns:
       # Masked to its last four digits beside its label, as a patient record prints it:
       # SSN xxx-xx-1660. The four digits are still part of the number.
-      - '\b(?P<label>ssn|social[ ]security(?:[ ](?:number|no\.?))?)[ \t]*[:#]?[ \t]*(?P<value>[xX*•#]{3}-[xX*•#]{2}-\d{4})\b'
+      - '\b(?P<label>ssn|social[ ]security(?:[ ](?:number|no\.?))?)[ \t]*(?:[:#][ \t]*)?(?P<value>[xX*•#]{3}-[xX*•#]{2}-\d{4})\b'
     context_patterns:
       - '\b\d{3}-\d{2}-\d{4}\b'
       - '\b\d{9}\b'
@@ -444,7 +444,7 @@ categories:
     # Hospitals number records in their own formats, so the label is what says it is one:
     # MRN 79914378, MRN: A4977576, Medical record no. 849-86-0630.
     patterns:
-      - '\b(?P<label>MRN|medical[ ]record(?:[ ](?:number|no\.?|\#))?)[ \t]*[:#]?[ \t]*(?P<value>(?-i:[A-Z]{0,3})\d[\d-]{4,13}\d)(?![\w-])'
+      - '\b(?P<label>MRN|medical[ ]record(?:[ ](?:number|no\.?|\#))?)[ \t]*(?:[:#][ \t]*)?(?P<value>(?-i:[A-Z]{0,3})\d[\d-]{4,13}\d)(?![\w-])'
     gdpr_note: >
       HIPAA Safe Harbor identifier: a medical record number links every entry of a
       patient's chart, and is health data under the GDPR.
@@ -479,7 +479,7 @@ categories:
     patterns:
       # Not after a card word: "card account number 4111..." is a card (complydoc4j
       # follows these patterns, and resolves overlaps on its own).
-      - '(?<!card[ ])\b(?P<label>acct(?:[ ]?(?:no\.?|number|\#))?|account[ ]?(?:no\.?|number|\#))[ \t]*[:#]?[ \t]*(?P<value>\d{9,17}|\d{3,6}-\d{5,12})\b'
+      - '(?<!card[ ])\b(?P<label>acct(?:[ ]?(?:no\.?|number|\#))?|account[ ]?(?:no\.?|number|\#))[ \t]*(?:[:#][ \t]*)?(?P<value>\d{9,17}|\d{3,6}-\d{5,12})\b'
     gdpr_note: >
       A HIPAA Safe Harbor identifier, and a financial one when it is a bank account.
 
@@ -1024,7 +1024,7 @@ categories:
     detector: regex
     severity: medium
     patterns:
-      - '\b(?P<label>(?:mobile|mob|phone|cell)(?:[ ]*(?:number|no))?\.?)[ ]*[:.-]?[ ]*(?P<value>[6-9][0-9]{4}[ -]?[0-9]{5})\b'
+      - '\b(?P<label>(?:mobile|mob|phone|cell)(?:[ ]*(?:number|no))?\.?)[ ]*(?:[:.-][ ]*)?(?P<value>[6-9][0-9]{4}[ -]?[0-9]{5})\b'
     context_terms: ["mobile", "mob", "phone", "cell"]
     gdpr_note: >
       Domestic ten-digit mobile numbers need a phone label to distinguish them from
@@ -1234,7 +1234,7 @@ categories:
     patterns:
       # V.D. is Vergi Dairesi, the tax office: Beşiktaş V.D. 1234567890. In capitals and
       # straight before the number, because "v.d." in a Dutch name is "van der".
-      - '\b(?P<label>(?-i:V\.[ ]?D\.))[ ]?(?:No\.?)?[ ]*[:/-]?[ ]*(?P<value>\d{3}[ ]?\d{3}[ ]?\d{4})\b'
+      - '\b(?P<label>(?-i:V\.[ ]?D\.))[ ]?(?:No\.?)?[ ]*(?:[:/-][ ]*)?(?P<value>\d{3}[ ]?\d{3}[ ]?\d{4})\b'
     context_patterns:
       # Not the rest of a phone number: 0 212 555 1234, 90 212 555 1234.
       - '(?<!\b0[ ])(?<!\b90[ ])\b\d{3}[ ]?\d{3}[ ]?\d{4}\b'
@@ -1268,7 +1268,7 @@ categories:
       - '\b(?-i:AIza[0-9A-Za-z_-]{35})'  # Google
       # A key written after its label, in configuration or in prose. A JWT after
       # "Bearer" is left to access_token, which can confirm it.
-      - '(?P<label>\b(?:api[_ -]?key|api[_ -]?secret|client[_ -]?secret|secret[_ -]?key|access[_ -]?key(?:[_ -]?id)?|auth[_ -]?token|access[_ -]?token|bearer))\b["'']?[ \t]*(?:[:=]|=>)?[ \t]*["'']?(?P<value>(?-i:(?!eyJ)[A-Za-z0-9_+/=.-]{16,200}))'
+      - '(?P<label>\b(?:api[_ -]?key|api[_ -]?secret|client[_ -]?secret|secret[_ -]?key|access[_ -]?key(?:[_ -]?id)?|auth[_ -]?token|access[_ -]?token|bearer))\b["'']?[ \t]*(?:(?:[:=]|=>)[ \t]*)?["'']?(?P<value>(?-i:(?!eyJ)[A-Za-z0-9_+/=.-]{16,200}))'
     validators: [real_secret]
     gdpr_note: >
       A credential, not personal data, but whoever reads it can use it, a model
