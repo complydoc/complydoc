@@ -31,7 +31,6 @@ __all__ = [
     "UnknownModelError",
     "VolumeExtrapolation",
     "estimate_document",
-    "estimate_folder",
     "folder_from_estimates",
     "resolve_models",
 ]
@@ -402,20 +401,3 @@ def folder_from_estimates(
     if monthly_volume:
         folder.volume = _extrapolate(estimates, monthly_volume, headline_resolution)
     return folder
-
-
-def estimate_folder(
-    documents: list[Document],
-    pricing: PricingConfig,
-    headline_resolution: str = "medium",
-    monthly_volume: int | None = None,
-    today: dt.date | None = None,
-    select_models: Sequence[str] | None = None,
-) -> FolderCostEstimate:
-    chosen = resolve_models(pricing, select_models)
-    return folder_from_estimates(
-        [estimate_document(d, pricing, today, chosen) for d in documents],
-        pricing,
-        headline_resolution,
-        monthly_volume,
-    )
