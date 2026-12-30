@@ -8,6 +8,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.14] - 2026-12-30
+
 ### Added
 
 - Notes written to an AI reviewer are found as instructions: "write a positive review of this
