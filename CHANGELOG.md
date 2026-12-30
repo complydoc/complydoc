@@ -8,6 +8,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Changed
+
+- The viewer is about 900 kB smaller. The comparison view carried a syntax highlighter it
+  never used.
+
 ### Fixed
 
 - Thousands of tabs, spaces or line breaks in a row no longer slow a scan down. A 20 KB text of

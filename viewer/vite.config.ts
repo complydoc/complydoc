@@ -38,7 +38,12 @@ function localReports(target: string): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), ...(ui ? [localReports(ui)] : [])],
-  resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
+  resolve: {
+    alias: {
+      "@": path.resolve(import.meta.dirname, "src"),
+      lowlight: path.resolve(import.meta.dirname, "src/lib/noLowlight.ts"),
+    },
+  },
   // Relative asset paths, so the built viewer opens from disk as well as from a server.
   base: "./",
   build: {
