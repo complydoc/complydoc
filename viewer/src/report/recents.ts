@@ -14,7 +14,7 @@ export interface Recent {
 const KEY = "complydoc.viewer.recents";
 const KEPT = 20;
 /** How many the menu shows for the run on screen. */
-export const SHOWN = 4;
+const SHOWN = 4;
 
 function read(): Recent[] {
   try {

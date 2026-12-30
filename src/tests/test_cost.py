@@ -11,7 +11,7 @@ from complydoc.config.schema import (
     TokenizerSpec,
     WidthHeightVisionFormula,
 )
-from complydoc.cost.estimator import estimate_document, estimate_folder
+from complydoc.cost.estimator import estimate_document, folder_from_estimates
 from complydoc.cost.tokenizer import available_encodings, count_tokens
 from complydoc.cost.vision import RenderedSize, rendered_size, vision_tokens
 
@@ -161,7 +161,8 @@ def test_cost_scales_with_the_price(loader, config):
 
 def test_monthly_volume_extrapolates(loader, config):
     documents = [loader("native_text.pdf"), loader("two_column.pdf")]
-    folder = estimate_folder(documents, config.pricing, monthly_volume=1000)
+    estimates = [estimate_document(document, config.pricing) for document in documents]
+    folder = folder_from_estimates(estimates, config.pricing, monthly_volume=1000)
     volume = folder.volume
     assert volume is not None
     assert volume.monthly_text_usd == pytest.approx(volume.mean_text_path_usd * 1000)
@@ -170,7 +171,8 @@ def test_monthly_volume_extrapolates(loader, config):
 
 
 def test_without_a_volume_there_is_no_extrapolation(loader, config):
-    folder = estimate_folder([loader("native_text.pdf")], config.pricing)
+    estimate = estimate_document(loader("native_text.pdf"), config.pricing)
+    folder = folder_from_estimates([estimate], config.pricing)
     assert folder.volume is None
 
 

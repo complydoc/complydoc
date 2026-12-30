@@ -123,8 +123,17 @@ jobs:
       # network, which the offline guard tests assert on every run.
       - name: the locked model loads
         run: uv run python -c "import spacy; spacy.load('en_core_web_sm')"
+      # Tests that need the model skip without it.
+      # A pull request runs the files that ask for it: the rest already ran in the tests jobs.
+      # After a merge everything runs.
       - name: tests
-        run: uv run pytest -n auto -q
+        shell: bash
+        run: |
+          files=src/tests
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(grep -rlE 'requires_ner|spacy|find_spec' src/tests --include='test_*.py')
+          fi
+          uv run pytest -n auto -q $files
 
   test-integrations:
     name: tests with LangChain loaders
@@ -136,8 +145,17 @@ jobs:
           enable-cache: true
           python-version: "3.12"
       - run: uv sync --extra ocr --extra typesafe --group dev --group integrations
+      # Tests that need these libraries skip without them.
+      # A pull request runs the files that ask for it: the rest already ran in the tests jobs.
+      # After a merge everything runs.
       - name: tests
-        run: uv run pytest -n auto -q
+        shell: bash
+        run: |
+          files=src/tests
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(grep -rlE 'importorskip|find_spec|skipif' src/tests --include='test_*.py')
+          fi
+          uv run pytest -n auto -q $files
 
   test-pipelines:
     name: tests with real ingestion pipelines

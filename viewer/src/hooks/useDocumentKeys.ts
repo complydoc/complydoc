@@ -3,7 +3,7 @@ import type { PageFinding } from "@/report/pageFindings";
 import { documentHref } from "@/report/route";
 
 /** Whether a key press belongs to a field, a menu or a dialog rather than to the page. */
-export function keyIsTaken(event: KeyboardEvent): boolean {
+function keyIsTaken(event: KeyboardEvent): boolean {
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return true;
   const target = event.target instanceof Element ? event.target : null;
   if (target?.closest("input, textarea, select, [contenteditable=true], [role=menu], [role=listbox]")) return true;
