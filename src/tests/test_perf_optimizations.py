@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import gzip
 import threading
+import time
 import urllib.request
 from pathlib import Path
 
+import pytest
+
+from complydoc import Gateway
 from complydoc.config.schema import RoutingConfig
 from complydoc.extraction import page_model, routing
 from complydoc.hidden import instructions, veil_instructions
@@ -191,3 +195,15 @@ def test_equal_configurations_share_one_instruction_matcher(config):
     shipped = config.hidden.instructions
     copy = shipped.model_copy(deep=True)
     assert instructions.matcher_for(shipped) is instructions.matcher_for(copy)
+
+
+@pytest.mark.parametrize(
+    ("words", "run"),
+    [("card", "\t"), ("pan", " "), ("drawn by", "\t"), ("account number", "\t"), ("hello", "\n")],
+)
+def test_a_long_run_of_blanks_does_not_slow_the_scan(words, run):
+    """Each took from seconds to minutes while a pattern tried every way to split the run."""
+    text = words + run * 20_000 + "4111111111111111"
+    started = time.perf_counter()
+    Gateway()(text)
+    assert time.perf_counter() - started < 5
