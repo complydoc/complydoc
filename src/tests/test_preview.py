@@ -240,26 +240,35 @@ def _picture(preview):
     return Image.open(io.BytesIO(base64.b64decode(preview.image_data_uri.split(",", 1)[1])))
 
 
-def _darkness(picture, box) -> float:
-    """The mean grey level under a mark's box: near 0 where it is blacked out."""
+def _under(picture, box):
+    """The part of a picture under a mark's box."""
     x0, y0 = int(box.x * picture.width), int(box.y * picture.height)
     x1, y1 = int((box.x + box.w) * picture.width), int((box.y + box.h) * picture.height)
-    from PIL import ImageStat
-
-    return ImageStat.Stat(picture.crop((x0, y0, max(x1, x0 + 1), max(y1, y0 + 1)))).mean[0]
+    return picture.crop((x0, y0, max(x1, x0 + 1), max(y1, y0 + 1)))
 
 
-def test_a_picture_has_every_identifier_found_on_the_page_blacked_out(config):
+def _is_weave(part) -> bool:
+    """Whether a part of a picture is the weave: about two fifths ink, and no row of it blank.
+
+    Printed text leaves far less ink, and blank rows above and below its letters.
+    """
+    from PIL import Image
+
+    rows = part.resize((1, part.height), Image.Resampling.BOX)
+    levels = [rows.getpixel((0, y)) for y in range(rows.height)]
+    return 125 < sum(levels) / len(levels) < 175 and max(levels) < 200
+
+
+def test_a_picture_has_every_identifier_found_on_the_page_covered(config):
     document = _rendered()
     scanned = scan(document, config.sensitive)
     page = build_previews(document, scanned, page_images=True)[0]
     assert page.sensitive, "the fixture has identifiers that can be placed"
     assert page.image_withheld == 0
     picture = _picture(page)
-    # JPEG leaves a black box a few grey levels off black; printed text on white is far lighter.
-    assert all(_darkness(picture, box) < 12 for box in page.sensitive)
+    assert all(_is_weave(_under(picture, box)) for box in page.sensitive)
     plain = _picture(build_previews(document, None, page_images=True)[0])
-    assert all(_darkness(plain, box) > 60 for box in page.sensitive)
+    assert not any(_is_weave(_under(plain, box)) for box in page.sensitive)
 
 
 def test_a_run_that_reveals_values_keeps_its_pictures_as_the_pages_are(config):
@@ -267,7 +276,7 @@ def test_a_run_that_reveals_values_keeps_its_pictures_as_the_pages_are(config):
     revealed = scan(document, config.sensitive, reveal=True)
     page = build_previews(document, revealed, page_images=True)[0]
     picture = _picture(page)
-    assert all(_darkness(picture, box) > 60 for box in page.sensitive)
+    assert not any(_is_weave(_under(picture, box)) for box in page.sensitive)
 
 
 def test_a_page_with_an_identifier_that_cannot_be_placed_has_no_picture(config):
@@ -283,7 +292,7 @@ def test_a_page_with_an_identifier_that_cannot_be_placed_has_no_picture(config):
     assert page.image_withheld == len(found) > 0
 
 
-def test_what_was_found_only_to_be_masked_is_blacked_out_too(config):
+def test_what_was_found_only_to_be_masked_is_covered_too(config):
     from complydoc.report.preview import _locate_all, _value_at
 
     document = _rendered()
@@ -312,14 +321,12 @@ def test_what_was_found_only_to_be_masked_is_blacked_out_too(config):
             int(rect.y1 / first.height_pt * picture.height),
         )
     )
-    from PIL import ImageStat
-
-    assert ImageStat.Stat(box).mean[0] < 12
+    assert _is_weave(box)
 
 
 def test_a_picture_with_no_marks_of_its_own_is_still_covered(config):
     """A loader comparison's pictures: nothing is marked on them, and what complydoc's
-    own reader finds on the page is blacked out all the same."""
+    own reader finds on the page is covered all the same."""
     from complydoc.report.preview import _locate_all, _value_at
 
     document = _rendered()
@@ -330,8 +337,6 @@ def test_a_picture_with_no_marks_of_its_own_is_still_covered(config):
     first = document.pages[0]
     match = found.matches[0]
     (rect, *_) = _locate_all(_value_at(first, match.line, match.column, match.length), first)
-    from PIL import ImageStat
-
     box = picture.crop(
         (
             int(rect.x0 / first.width_pt * picture.width),
@@ -340,4 +345,4 @@ def test_a_picture_with_no_marks_of_its_own_is_still_covered(config):
             int(rect.y1 / first.height_pt * picture.height),
         )
     )
-    assert ImageStat.Stat(box).mean[0] < 12
+    assert _is_weave(box)

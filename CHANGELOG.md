@@ -8,6 +8,58 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Added
+
+- The documentation has an [llms.txt](https://complydoc.io/docs/llms.txt), which lists every page
+  for AI assistants, and an `llms-full.txt` with the text of all of them.
+
+### Changed
+
+- A covered value has one look everywhere: slanted ink lines on a pale strip. The viewer
+  draws them over masked characters and over the identifiers on a page's picture, in place
+  of blue boxes. Page pictures and PDFs from `complydoc clean --redact` have them in place
+  of black boxes; they are opaque, so nothing under them can be recovered. In a cleaned PDF the lines are
+  pale, because OCR reads the words beside them better than beside a black box.
+
+## [0.8.13] - 2026-12-29
+
+### Added
+
+- Guides for loading documents securely, masking a PDF before ChatGPT or Claude, and finding
+  hidden text in a PDF or CV. Every documentation page has its own description.
+- `examples/homemade-stack-benchmark`, which compares `cd.load` with pypdf, python-docx and LLM
+  Guard on the hidden instruction files.
+
+### Fixed
+
+- `cd.load` and `cd.Gateway().read` on a file say in `unscanned` and `summary()` which
+  categories were not looked for, such as names with no name model installed. They were silent
+  for files and said so only for strings. The MCP server's note says it too.
+- The agent skill's header is valid YAML. It held an unquoted colon, so agents that read it
+  strictly could not load the skill. Its description now covers writing code that loads documents.
+- `complydoc skill > SKILL.md` writes the skill as it is. Long lines were wrapped at the width of
+  the terminal.
+- A Word, Excel or PowerPoint file refused for its unpacked size says so, instead of being
+  called damaged.
+- With the ONNX build of Veil Instructions Mini, a passage gets the same score whichever other
+  passages are read with it.
+- A Spanish footer that asks the model to add something to its summary is taken out.
+
+## [0.8.12] - 2026-12-28
+
+### Added
+
+- Categories `tr_tckn` and `tr_vkn`, for Turkish citizen and tax numbers. A citizen number
+  (T.C. Kimlik No) is checked by its two check digits and reported with or without a label.
+  A tax number (Vergi Kimlik No) has one check digit, so it is reported only beside a label
+  such as `VKN`, `Vergi No` or `Vergi Dairesi`. `tr_tckn` is in the `finance`, `hr` and
+  `legal` policy packs and `tr_vkn` in `finance`.
+
+### Changed
+
+- The viewer has a new look, with the new logo: warm white or near-black, ink, blue and
+  violet. Status no longer relies on red, amber and green; each one has its word or icon.
+
 ### Fixed
 
 - A Haystack pipeline holding complydoc's own steps can be saved with `pipeline.dumps()` and

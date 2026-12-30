@@ -26,10 +26,10 @@
   --color-primary-ink: var(--primary-ink);
   --color-viz-blue: var(--viz-blue);
   --color-viz-indigo: var(--viz-indigo);
-  --color-viz-violet: var(--viz-violet);
-  --color-viz-mint: var(--viz-mint);
-  --color-viz-amber: var(--viz-amber);
-  --color-viz-coral: var(--viz-coral);
+  --color-viz-sky: var(--viz-sky);
+  --color-viz-stone: var(--viz-stone);
+  --color-viz-iris: var(--viz-iris);
+  --color-viz-slate: var(--viz-slate);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -73,134 +73,138 @@
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.25rem;
 
-  --background: #fbfbfa; /* Paper */
-  --foreground: #111111; /* Ink */
-  --card: #ffffff;
-  --card-foreground: #111111;
-  --popover: #ffffff;
-  --popover-foreground: #111111;
-  --primary: #a3dcf1; /* baby blue */
-  --primary-foreground: #0b3446;
-  --primary-soft: #dcf1f9;
-  --primary-ink: #1d6f96;
-  --secondary: #f1f1ef;
-  --secondary-foreground: #333333;
-  --muted: #f1f1ef;
-  --muted-foreground: #666666;
-  --accent: #f1f1ef;
-  --accent-foreground: #111111;
-  --destructive: #c8473b; /* Attention */
-  --border: #e8e8e6;
-  --input: #d8d8d4;
-  --ring: #7cc8e8;
+  --background: #fbfbf8;
+  --foreground: #1a2036;
+  --card: #fbfbf8;
+  --card-foreground: #1a2036;
+  --popover: #fbfbf8;
+  --popover-foreground: #1a2036;
+  --primary: #1a2036;
+  --primary-foreground: #fbfbf8;
+  --primary-soft: #e4f1fc;
+  --primary-ink: #2f5f96;
+  --secondary: #f5f4ef;
+  --secondary-foreground: #1a2036;
+  --muted: #f5f4ef;
+  --muted-foreground: #5d5a60;
+  --accent: #eeede6;
+  --accent-foreground: #1a2036;
+  --destructive: #1a2036;
+  --border: #e4e3de;
+  --input: #c9c8c1;
+  --ring: #5cb6fb;
 
-  --success: #1d7fb3;
-  --success-soft: #e4f4fb;
-  --warning: #b7791f;
-  --warning-soft: #fbf0dc;
-  --destructive-soft: #fbe7e4;
-  --faint: #999999;
-  --panel-header: #f6f6f4;
+  --success: #2f5f96;
+  --success-soft: #e4f1fc;
+  --warning: #3f4192;
+  --warning-soft: #e9eafd;
+  --destructive-soft: #eeede6;
+  --faint: #77717c;
+  --panel-header: #fbfbf8;
 
-  /* The palette: one family of hues for charts and kinds of work, brand blue first. */
-  --viz-blue: #56b4e0;
-  --viz-indigo: #6b7cf0;
-  --viz-violet: #9a7cf4;
-  --viz-mint: #2bb38a;
-  --viz-amber: #e6a23c;
-  --viz-coral: #ee6b5f;
+  /* The palette, as on complydoc.io: blue and its shades, stone grey, and iris for what needs a look.
+     No yellow, no green, no red. */
+  --key-edge: #5cb6fb;
+  --mark: #5cb6fb; /* the leaf mark */
+  --viz-blue: #5cb6fb;
+  --viz-indigo: #2f4a75;
+  --viz-sky: #a9d4f7;
+  --viz-stone: #b9b8b1;
+  --viz-iris: #8b8ff0;
+  --viz-slate: #8496b3;
 
   --chart-1: var(--viz-blue);
-  --chart-2: #9aa1a9;
-  --chart-3: var(--viz-amber);
-  --chart-4: var(--viz-coral);
-  --chart-5: var(--viz-mint);
+  --chart-2: #dddcd6;
+  --chart-3: var(--viz-iris);
+  --chart-4: var(--viz-slate);
+  --chart-5: var(--viz-stone);
 
-  --sidebar: #f4f4f2;
-  --sidebar-foreground: #333333;
-  --sidebar-primary: #a3dcf1;
-  --sidebar-primary-foreground: #0b3446;
-  --sidebar-accent: #e9e9e6;
-  --sidebar-accent-foreground: #111111;
-  --sidebar-border: #e8e8e6;
-  --sidebar-ring: #7cc8e8;
+  --sidebar: #f5f4ef;
+  --sidebar-foreground: #2b3149;
+  --sidebar-primary: #1a2036;
+  --sidebar-primary-foreground: #fbfbf8;
+  --sidebar-accent: #e6e5df;
+  --sidebar-accent-foreground: #1a2036;
+  --sidebar-border: #e4e3de;
+  --sidebar-ring: #5cb6fb;
 
   /* One colour per model provider, told apart at a glance, never meaning good or bad. */
-  --provider-1: #c96442;
-  --provider-2: #2a78d6;
-  --provider-3: #7c5cc4;
-  --provider-4: #c98a00;
-  --provider-5: #0f8a8a;
-  --provider-6: #cc4b87;
-  --provider-7: #5b6b7f;
-  --provider-8: #8a6d3b;
+  --provider-1: #2f4a75;
+  --provider-2: #5cb6fb;
+  --provider-3: #8496b3;
+  --provider-4: #8b8ff0;
+  --provider-5: #a9d4f7;
+  --provider-6: #b9b8b1;
+  --provider-7: #1a2036;
+  --provider-8: #5a7aa8;
 }
 
-/* Dark is black: the page and the sidebar are one black surface, with no seam
-   between them, and cards sit a step above it. */
+/* Dark is a neutral near-black, with off-white for the main action. */
 .dark {
-  --background: #000000;
-  --foreground: #e9e9e7;
-  --card: #0d0e0f;
-  --card-foreground: #e9e9e7;
-  --popover: #0d0e0f;
-  --popover-foreground: #e9e9e7;
-  --primary: #a3dcf1;
-  --primary-foreground: #06222e;
-  --primary-soft: #102a35;
-  --primary-ink: #a3dcf1;
-  --secondary: #18191b;
-  --secondary-foreground: #c9c9c6;
-  --muted: #18191b;
-  --muted-foreground: #9aa0a6;
-  --accent: #18191b;
-  --accent-foreground: #e9e9e7;
-  --destructive: #f6998e;
-  --border: #222427;
-  --input: #2e3135;
-  --ring: #7cc8e8;
+  --background: #101013;
+  --foreground: #fafaf4;
+  --card: #101013;
+  --card-foreground: #fafaf4;
+  --popover: #1a1a1e;
+  --popover-foreground: #fafaf4;
+  --primary: #fafaf4;
+  --primary-foreground: #101013;
+  --primary-soft: #1f2c42;
+  --primary-ink: #a9d4f7;
+  --secondary: #1a1a1e;
+  --secondary-foreground: #fafaf4;
+  --muted: #1a1a1e;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272b;
+  --accent-foreground: #fafaf4;
+  --destructive: #fafaf4;
+  --border: #27272b;
+  --input: #3d3d43;
+  --ring: #85d4ff;
 
-  --success: #a3dcf1;
-  --success-soft: #102a35;
-  --warning: #f2c26b;
-  --warning-soft: #35291a;
-  --destructive-soft: #3a2220;
-  --faint: #71767b;
-  --panel-header: #101113;
+  --success: #a9d4f7;
+  --success-soft: #1f2c42;
+  --warning: #b9bcfb;
+  --warning-soft: #292a47;
+  --destructive-soft: #2f2f34;
+  --faint: #8f8f98;
+  --panel-header: #101013;
 
-  /* The palette: one family of hues for charts and kinds of work, brand blue first. */
-  --viz-blue: #a3dcf1;
-  --viz-indigo: #9aa6f7;
-  --viz-violet: #bba7fb;
-  --viz-mint: #6ad9b6;
-  --viz-amber: #f2c26b;
-  --viz-coral: #f6998e;
+  /* The same palette by night. */
+  --key-edge: #8a8a92;
+  --mark: #85d4ff;
+  --viz-blue: #7dbcf2;
+  --viz-indigo: #4f78b8;
+  --viz-sky: #c4e2fb;
+  --viz-stone: #7d7c78;
+  --viz-iris: #a9acf8;
+  --viz-slate: #8b9cb8;
 
   --chart-1: var(--viz-blue);
-  --chart-2: #7d858d;
-  --chart-3: var(--viz-amber);
-  --chart-4: var(--viz-coral);
-  --chart-5: var(--viz-mint);
+  --chart-2: #3d3d43;
+  --chart-3: var(--viz-iris);
+  --chart-4: var(--viz-slate);
+  --chart-5: var(--viz-stone);
 
-  --sidebar: #000000;
-  --sidebar-foreground: #c9c9c6;
-  --sidebar-primary: #a3dcf1;
-  --sidebar-primary-foreground: #06222e;
-  --sidebar-accent: #18191b;
-  --sidebar-accent-foreground: #e9e9e7;
-  --sidebar-border: #222427;
-  --sidebar-ring: #7cc8e8;
+  --sidebar: #141417;
+  --sidebar-foreground: #d4d4d8;
+  --sidebar-primary: #fafaf4;
+  --sidebar-primary-foreground: #101013;
+  --sidebar-accent: #27272b;
+  --sidebar-accent-foreground: #fafaf4;
+  --sidebar-border: #27272b;
+  --sidebar-ring: #85d4ff;
 
-  --provider-1: #e0876a;
-  --provider-2: #3987e5;
-  --provider-3: #a38be6;
-  --provider-4: #e0b040;
-  --provider-5: #3cc2c2;
-  --provider-6: #e27aa9;
-  --provider-7: #9aa6b5;
-  --provider-8: #c4a574;
+  --provider-1: #4f78b8;
+  --provider-2: #7dbcf2;
+  --provider-3: #8b9cb8;
+  --provider-4: #a9acf8;
+  --provider-5: #c4e2fb;
+  --provider-6: #7d7c78;
+  --provider-7: #fafaf4;
+  --provider-8: #6f93c4;
 }
 
 /* Telemetry labels: column heads, figure names, group names. Small, upper case, spaced,
@@ -233,19 +237,17 @@
 }
 
 /*
- * The git diff in the dark theme, in the viewer's own colours rather than
- * GitHub's: added and lost text in the same success and destructive tones the
- * reading panes mark differences with, on the card and muted surfaces around
- * it. The light theme keeps GitHub's, which read well there. The doubled class
- * outranks the library's own stylesheet, which loads after this one.
+ * The git diff in the viewer's own colours rather than GitHub's green and red: added text
+ * on sky, lost text on stone, in both themes. The doubled class outranks the library's own
+ * stylesheet, which loads after this one.
  */
-.diff-tailwindcss-wrapper[data-theme="dark"] .diff-style-root.diff-style-root {
+.diff-tailwindcss-wrapper[data-theme] .diff-style-root.diff-style-root {
   --diff-add-content--: var(--success-soft);
-  --diff-add-content-highlight--: color-mix(in oklab, var(--success) 30%, var(--success-soft));
-  --diff-add-lineNumber--: color-mix(in oklab, var(--success) 18%, var(--success-soft));
+  --diff-add-content-highlight--: color-mix(in oklab, var(--viz-blue) 45%, var(--success-soft));
+  --diff-add-lineNumber--: color-mix(in oklab, var(--viz-blue) 22%, var(--success-soft));
   --diff-del-content--: var(--destructive-soft);
-  --diff-del-content-highlight--: color-mix(in oklab, var(--destructive) 30%, var(--destructive-soft));
-  --diff-del-lineNumber--: color-mix(in oklab, var(--destructive) 18%, var(--destructive-soft));
+  --diff-del-content-highlight--: color-mix(in oklab, var(--viz-stone) 75%, var(--destructive-soft));
+  --diff-del-lineNumber--: color-mix(in oklab, var(--viz-stone) 35%, var(--destructive-soft));
   --diff-plain-content--: var(--card);
   --diff-plain-lineNumber--: var(--muted);
   --diff-plain-lineNumber-color--: var(--muted-foreground);
@@ -253,24 +255,24 @@
   --diff-expand-content--: var(--muted);
   --diff-expand-lineNumber--: var(--muted);
   --diff-expand-lineNumber-color--: var(--muted-foreground);
-  --diff-hunk-content--: var(--accent);
+  --diff-hunk-content--: var(--muted);
   --diff-hunk-content-color--: var(--muted-foreground);
-  --diff-hunk-lineNumber--: var(--accent);
-  --diff-hunk-lineNumber-hover--: var(--primary);
+  --diff-hunk-lineNumber--: var(--muted);
+  --diff-hunk-lineNumber-hover--: var(--viz-iris);
   --diff-border--: var(--border);
   color: var(--foreground);
   font-family: var(--font-mono);
 }
 
 /* Findings underlined where they sit in the text, by severity (see useInlineMarks). An
-   underline leaves the diff's own red and green readable, where a fill fought them.
+   underline leaves the diff's own fills readable, where a fill fought them.
    They are CSS highlights, so the diff library's own elements are left alone. The one
    in hand is drawn out from the rest. */
 ::highlight(complydoc-high) {
   text-decoration: underline 2px var(--destructive);
 }
 ::highlight(complydoc-medium) {
-  text-decoration: underline 2px var(--warning);
+  text-decoration: underline 2px var(--viz-iris);
 }
 ::highlight(complydoc-low) {
   text-decoration: underline dotted var(--muted-foreground);
@@ -280,11 +282,11 @@
   text-decoration: line-through;
 }
 ::highlight(complydoc-active) {
-  background-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  background-color: color-mix(in oklab, var(--viz-iris) 55%, transparent);
   color: var(--foreground);
 }
 
-/* A page's chunks, when shown: alternating tints so each boundary shows, flagged ones in amber. */
+/* A page's chunks, when shown: alternating tints so each boundary shows, flagged ones in iris. */
 ::highlight(complydoc-chunk-a) {
   background-color: color-mix(in oklab, var(--chart-1) 22%, transparent);
 }
@@ -292,7 +294,7 @@
   background-color: color-mix(in oklab, var(--chart-2) 22%, transparent);
 }
 ::highlight(complydoc-chunk-flagged) {
-  background-color: color-mix(in oklab, var(--warning) 30%, transparent);
+  background-color: color-mix(in oklab, var(--viz-iris) 45%, transparent);
 }
 
 /* A document read one way: each line numbered in a gutter the way the diff numbers them.
@@ -322,6 +324,36 @@
 }
 .doc-line:hover {
   background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+}
+
+/* The weave: a value was here, and it is covered. Slanted lines of ink on a pale strip, drawn
+   on masked characters, on a page's picture and on a cleaned PDF (complydoc.utils.weave).
+   The covered text is transparent, not gone, so it still reads and copies as its dots. */
+.weave {
+  --weave-ink: var(--foreground);
+  --weave-pitch: max(0.24em, 3.6px);
+  border-radius: 2px;
+  color: transparent;
+  box-decoration-break: clone;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--weave-ink) 0 calc(var(--weave-pitch) * 0.36),
+    transparent calc(var(--weave-pitch) * 0.48) calc(var(--weave-pitch) * 0.88),
+    var(--weave-ink) var(--weave-pitch)
+  );
+  background-color: color-mix(in srgb, var(--weave-ink) 9%, transparent);
+}
+/* On a page, which is white paper by day and by night, and opaque. */
+.weave-paper {
+  --weave-ink: #1a2036;
+  --weave-pitch: 4.5px;
+  background-color: #ededef;
+}
+/* Colours chosen by the reader's system take the lines away, so the dots come back. */
+@media (forced-colors: active) {
+  .weave {
+    color: CanvasText;
+  }
 }
 
 /* Motion, the way Linear moves: quick, eased out, and never in the way. A page fades in
@@ -358,4 +390,27 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* The main button is a key on a raised edge, and sinks when pressed. */
+[data-slot="button"][data-variant="default"] {
+  box-shadow: 0 3px 0 var(--key-edge);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+[data-slot="button"][data-variant="default"]:hover {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 var(--key-edge);
+}
+[data-slot="button"][data-variant="default"]:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+/* A page of the report is a heading first, set as the site sets its own. */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.03em;
 }

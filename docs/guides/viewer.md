@@ -87,6 +87,9 @@ opens the guide for the page on screen.
 
 ### The trace
 
+<img class="light:sl-hidden" src="/docs/images/viewer-trace-dark.webp" width="2336" height="1296" alt="The viewer on a trace: each step of a LangChain pipeline on a time axis, with the output of the selected document beside it" />
+<img class="dark:sl-hidden" src="/docs/images/viewer-trace-light.webp" width="2336" height="1296" alt="The viewer on a trace: each step of a LangChain pipeline on a time axis, with the output of the selected document beside it" />
+
 The Traces page lists every run of the folder, or of a pipeline recorded with
 [`cd.observe`](observe-a-pipeline.md), newest first: when it started, how long it
 took, its warnings, tokens, cost, where it sent text and the identifiers it sent.
@@ -150,8 +153,8 @@ named, it is a link to it.
 
 A document read one way shows every page in turn, its lines numbered, with a header
 per page saying what it costs to read. The pages run down the left, a dot on each
-that holds findings. What was found is underlined in the text: red for high
-severity, amber for medium, dotted for low; a rail at the text's edge marks where
+that holds findings. What was found is underlined in the text: a solid line in
+the text's own colour for high severity, violet for medium, dotted for low; a rail at the text's edge marks where
 in the whole document. The findings are listed beside the text, page by page, only
 when there are some: open one to see the line it sits in, how sure complydoc is,
 and a box to tick it off as not a problem. Under `complydoc ui` the tick is saved to
@@ -172,7 +175,7 @@ left out. Pick a page to go to it in the diff.
 Where the run or the folder has a splitter's chunks, the document view can draw them
 over the text: pick the splitter beside the title. Chunks alternate in colour so
 each boundary shows, and those cut mid-sentence, mid-table or on a heading are in
-amber, with a count in each page's header. Chunks are drawn only on pages whose text
+violet, with a count in each page's header. Chunks are drawn only on pages whose text
 is the one they were cut from, so a page read by another reader shows none rather
 than wrong ones. The Chunks page links each document it lists to this view, with the
 splitter's cuts drawn.
@@ -194,7 +197,7 @@ Page pictures need a report written with them:
 complydoc audit ./documents --page-images
 ```
 
-The identifiers found on a page are blacked out in its picture; a page with one that
+The identifiers found on a page are covered with slanted lines in its picture; a page with one that
 could not be placed is shown as its outline instead, and says so. They are kept in the
 `.parts` folder beside the report, and the viewer fetches a page's
 picture only when the page is shown, so a report of thousands of pages opens as fast as

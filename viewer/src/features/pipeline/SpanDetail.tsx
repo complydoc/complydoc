@@ -1,7 +1,8 @@
 import { ArrowDownIcon, FileTextIcon, WarningIcon } from "@phosphor-icons/react";
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { CodeBlock } from "@/components/CodeBlock";
 import { SeverityIcon } from "@/components/LevelIcons";
+import { Masked } from "@/components/Masked";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ChunkRun } from "@/report/chunkTypes";
@@ -40,7 +41,9 @@ function Identifiers({ stage }: { stage: TraceStage }) {
         <li key={identifier.fingerprint} className="flex items-center gap-2.5 px-3 py-2 text-sm">
           <SeverityIcon severity={identifier.severity} className="shrink-0" />
           <span className="font-medium">{identifier.label}</span>
-          <code className="min-w-0 truncate font-mono text-xs text-muted-foreground">{identifier.masked}</code>
+          <code className="min-w-0 truncate font-mono text-xs text-muted-foreground">
+            <Masked text={identifier.masked} />
+          </code>
           {identifier.occurrences > 1 && (
             <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
               ×{identifier.occurrences}
@@ -106,7 +109,11 @@ export function SpanDetail({
   const [tab, setTab] = useState<Tab>("run");
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: "run", label: "Run" },
-    { id: "identifiers", label: "Identifiers", count: stage.identifiers.length },
+    {
+      id: "identifiers",
+      label: "Identifiers",
+      count: stage.identifiers.length,
+    },
     { id: "settings", label: "Settings" },
     { id: "metadata", label: "Metadata" },
   ];
@@ -183,7 +190,7 @@ export function SpanDetail({
               onClick={() => setTab(t.id)}
               className={cn(
                 "-mb-px flex items-center gap-1.5 border-b-2 border-transparent pb-2 text-sm text-muted-foreground hover:text-foreground",
-                tab === t.id && "border-primary text-foreground",
+                tab === t.id && "border-foreground text-foreground",
               )}
             >
               {t.label}

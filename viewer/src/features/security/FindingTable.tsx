@@ -1,20 +1,20 @@
-import { ShieldCheckIcon } from "@phosphor-icons/react";
+import { CopyIcon, DownloadSimpleIcon, FileTextIcon, FingerprintIcon, ShieldCheckIcon } from "@phosphor-icons/react";
 import { createColumnHelper } from "@tanstack/react-table";
-import { DataTable, type Columns } from "@/components/DataTable";
-import { copyWithToast } from "@/lib/toast";
-import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut } from "@/components/ui/context-menu";
+import { type Columns, DataTable } from "@/components/DataTable";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
 import { SeverityIcon } from "@/components/LevelIcons";
+import { Masked } from "@/components/Masked";
 import { Button } from "@/components/ui/button";
+import { ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut } from "@/components/ui/context-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { CopyIcon, DownloadSimpleIcon, FileTextIcon, FingerprintIcon } from "@phosphor-icons/react";
-import { toCsv, saveText } from "@/report/csv";
+import { useHashParam } from "@/hooks/useHashRoute";
+import { copyWithToast } from "@/lib/toast";
+import { saveText, toCsv } from "@/report/csv";
 import { fileName, humanise } from "@/report/format";
 import { documentHref } from "@/report/route";
 import type { FindingRow } from "@/report/security";
 import { EVIDENCE, SEVERITIES } from "@/report/select";
 import type { Severity } from "@/report/types";
-import { useHashParam } from "@/hooks/useHashRoute";
 import { BulkIgnore } from "./BulkIgnore";
 import { IgnoreButton } from "./IgnoreButton";
 
@@ -48,7 +48,9 @@ const columns: Columns<FindingRow> = [
             {row.original.label}
           </a>
         </Button>
-        <code className="font-mono text-xs text-muted-foreground">{row.original.masked}</code>
+        <code className="font-mono text-xs text-muted-foreground">
+          <Masked text={row.original.masked} />
+        </code>
       </span>
     ),
   }),
@@ -116,7 +118,12 @@ function findingMenu(row: FindingRow) {
     <>
       <ContextMenuItem
         onSelect={() =>
-          window.location.assign(documentHref(row.document, row.page, { kind: "identifier", index: row.match }))
+          window.location.assign(
+            documentHref(row.document, row.page, {
+              kind: "identifier",
+              index: row.match,
+            }),
+          )
         }
       >
         <FileTextIcon />
@@ -158,7 +165,12 @@ export function FindingTable({ rows }: { rows: FindingRow[] }) {
       sortable
       search="Search findings or documents"
       pageSize={25}
-      rowHref={(row) => documentHref(row.document, row.page, { kind: "identifier", index: row.match })}
+      rowHref={(row) =>
+        documentHref(row.document, row.page, {
+          kind: "identifier",
+          index: row.match,
+        })
+      }
       rowMenu={findingMenu}
       stateKey="findings"
       empty={{

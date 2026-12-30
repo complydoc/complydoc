@@ -1,14 +1,19 @@
 import { ImageBrokenIcon } from "@phosphor-icons/react";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useReportSource } from "@/hooks/useFolderRuns";
 import { cn } from "@/lib/utils";
 import { plural } from "@/report/format";
-import { useReportSource } from "@/hooks/useFolderRuns";
-import { hasPicture, isIgnoredBox, isMarked, pictureUrl, type BoxRef } from "@/report/picture";
+import { type BoxRef, hasPicture, isIgnoredBox, isMarked, pictureUrl } from "@/report/picture";
 import type { Box, PagePreview } from "@/report/types";
 
 function place(box: Box) {
-  return { left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` };
+  return {
+    left: `${box.x * 100}%`,
+    top: `${box.y * 100}%`,
+    width: `${box.w * 100}%`,
+    height: `${box.h * 100}%`,
+  };
 }
 
 /**
@@ -23,9 +28,11 @@ interface PagePictureProps {
   mark?: BoxRef | null;
   /** Findings ignored as not a problem, drawn faintly rather than flagged. */
   ignored?: BoxRef[];
+  /** The run kept its values, so the picture shows them: mark them without covering them. */
+  revealed?: boolean;
 }
 
-export function PagePicture({ preview, mark = null, ignored = [] }: PagePictureProps) {
+export function PagePicture({ preview, mark = null, ignored = [], revealed = false }: PagePictureProps) {
   const source = useReportSource();
   if (!hasPicture(preview)) {
     return (
@@ -51,7 +58,10 @@ export function PagePicture({ preview, mark = null, ignored = [] }: PagePictureP
       <figure
         aria-label={`Page ${preview.number}`}
         className="relative m-0 overflow-hidden rounded-md bg-card ring-1 ring-foreground/10"
-        style={{ width: `min(100cqw, calc(100cqh * ${ratio}))`, aspectRatio: `${ratio}` }}
+        style={{
+          width: `min(100cqw, calc(100cqh * ${ratio}))`,
+          aspectRatio: `${ratio}`,
+        }}
       >
         {picture ? (
           <img src={picture} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full" />
@@ -84,11 +94,13 @@ export function PagePicture({ preview, mark = null, ignored = [] }: PagePictureP
                   data-finding={marked || undefined}
                   className={cn(
                     "absolute rounded-xs",
+                    // Covered in the picture already: the same weave, sharp at any size.
+                    !revealed && "weave weave-paper",
                     marked
-                      ? "z-10 bg-primary/30 ring-2 ring-primary"
+                      ? cn("z-10 ring-2 ring-foreground", revealed && "bg-viz-iris/40")
                       : quiet
                         ? "outline-1 outline-muted-foreground/50 outline-dashed"
-                        : "bg-destructive/25 ring-1 ring-destructive",
+                        : revealed && "bg-viz-blue/25 ring-1 ring-viz-blue",
                   )}
                   style={place(box)}
                 />

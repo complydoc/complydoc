@@ -335,8 +335,8 @@ def _warn_run_options(
     elif page_images:
         errors.print(
             "[bold yellow]--page-images is set.[/] A picture of each page is kept in the "
-            ".parts folder beside the report, with the identifiers found on it blacked "
-            "out. A picture still shows whatever the scan did not find, so treat that "
+            ".parts folder beside the report, with the identifiers found on it covered. "
+            "A picture still shows whatever the scan did not find, so treat that "
             "folder as a sensitive document in its own right."
         )
 

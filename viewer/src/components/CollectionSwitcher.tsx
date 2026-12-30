@@ -1,17 +1,15 @@
 import {
-  CheckIcon,
   CaretUpDownIcon,
+  CheckIcon,
+  ClockCounterClockwiseIcon,
   FileArrowUpIcon,
   FolderIcon,
   FolderPlusIcon,
-  ClockCounterClockwiseIcon,
   SquaresFourIcon,
   TreeStructureIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
-import { UploadDialog } from "@/features/upload/AuditDocuments";
-import type { Uploader } from "@/hooks/useUpload";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,7 +20,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
-import { isPipeline, leadRun, runKind, runLabel, type Collection } from "@/report/collections";
+import { UploadDialog } from "@/features/upload/AuditDocuments";
+import type { Uploader } from "@/hooks/useUpload";
+import { type Collection, isPipeline, leadRun, runKind, runLabel } from "@/report/collections";
 import { plural } from "@/report/format";
 
 export interface Selection {
@@ -71,7 +71,7 @@ export function CollectionSwitcher({
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton size="lg" tooltip={current?.name ?? "All folders"} aria-label="Switch folder">
               {/* Tinted, so that folded to an icon it reads as which folder is open, not as a page that is. */}
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary-ink ring-1 ring-primary/50 ring-inset">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-foreground ring-1 ring-viz-iris ring-inset">
                 {!current ? (
                   <SquaresFourIcon weight="duotone" className="size-4" />
                 ) : current.id.startsWith("pipeline:") ? (
@@ -107,7 +107,12 @@ export function CollectionSwitcher({
                   {group.map((collection) => (
                     <DropdownMenuItem
                       key={collection.id}
-                      onSelect={() => onSelect({ collection: collection.id, run: leadRun(collection)?.id ?? null })}
+                      onSelect={() =>
+                        onSelect({
+                          collection: collection.id,
+                          run: leadRun(collection)?.id ?? null,
+                        })
+                      }
                       title={collection.id}
                     >
                       <Icon />

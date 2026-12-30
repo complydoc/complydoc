@@ -1,13 +1,14 @@
 import { FileTextIcon, MagnifyingGlassIcon, WarningIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { SeverityIcon } from "@/components/LevelIcons";
+import { Masked } from "@/components/Masked";
 import { Button } from "@/components/ui/button";
 import { useHashParam } from "@/hooks/useHashRoute";
 import { cn } from "@/lib/utils";
 import { sameDocument } from "@/report/chunkPlaces";
 import { fileName, formatCount, plural } from "@/report/format";
 import { documentHref } from "@/report/route";
-import { identifiersOf, journeys, type Journey } from "@/report/traceDocuments";
+import { identifiersOf, type Journey, journeys } from "@/report/traceDocuments";
 import type { Trace, TraceStage } from "@/report/traceTypes";
 import type { Report } from "@/report/types";
 import { KIND } from "./kinds";
@@ -15,7 +16,11 @@ import { KIND } from "./kinds";
 /** Documents listed before the rest wait behind a search. */
 const LISTED = 200;
 
-const unit: Partial<Record<string, string>> = { load: "page", split: "chunk", embed: "text" };
+const unit: Partial<Record<string, string>> = {
+  load: "page",
+  split: "chunk",
+  embed: "text",
+};
 
 function DocumentRow({ journey, selected, onSelect }: { journey: Journey; selected: boolean; onSelect: () => void }) {
   const folder = journey.source.slice(0, -fileName(journey.source).length).replace(/[\\/]$/, "");
@@ -31,7 +36,7 @@ function DocumentRow({ journey, selected, onSelect }: { journey: Journey; select
           selected && "bg-muted hover:bg-muted",
         )}
       >
-        {selected && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-primary" />}
+        {selected && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-foreground" />}
         <FileTextIcon className="size-3.5 shrink-0 text-muted-foreground" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm">{fileName(journey.source)}</span>
@@ -187,7 +192,7 @@ function Way({
                   {identifier && <SeverityIcon severity={identifier.severity} className="shrink-0" />}
                   <span className="font-medium">{identifier?.label ?? "Identifier"}</span>
                   <code className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-                    {identifier?.masked ?? fingerprint}
+                    <Masked text={identifier?.masked ?? fingerprint} />
                   </code>
                 </li>
               );

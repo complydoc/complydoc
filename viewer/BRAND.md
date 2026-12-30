@@ -19,11 +19,10 @@ every component picks them up without being told.
 ## Name and mark
 
 - The name is always lowercase: **complydoc**, even at the start of a sentence.
-- The mark is a check mark whose two strokes are leaves, with a dot above the
-  short one: complydoc's answer about a document. It is built from flat pieces
-  with even gaps, as LangChain's mark is, so the two sit well together.
+- The mark is a page with a cat's ears and a folded corner: the document and its
+  reader in one shape. Straight edges and 45 degrees only.
 - Use [`Logo`](src/components/Logo.tsx) in the app.
-- In the UI the mark is one colour, the primary green, with no plate behind it.
+- In the UI the mark is one colour, ink, with no plate behind it. As an icon it is white on black.
   Don't recolour it, stretch it or outline it.
 
 ## Colour
@@ -32,39 +31,44 @@ Colour carries state. A colour that doesn't mean anything is grey.
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `background` | `#fbfbfa` | `#000000` | The page ("paper"); in dark, the sidebar too |
-| `card` | `#ffffff` | `#0d0e0f` | Cards, tables, panels |
-| `foreground` | `#111111` | `#e9e9e7` | Body text ("ink") |
-| `muted-foreground` | `#666666` | `#9aa0a6` | Labels, secondary text |
-| `faint` | `#999999` | `#71767b` | Footnotes, weights, the least important text |
-| `border` | `#e8e8e6` | `#222427` | Card edges, table rules, separators |
-| `primary` | `#a3dcf1` | `#a3dcf1` | **complydoc baby blue.** Main action fill (navy text on it), focus ring |
-| `primary-soft` / `primary-ink` | `#dcf1f9` / `#1d6f96` | `#102a35` / `#a3dcf1` | A blue tint behind something; blue text and links |
-| `viz-blue` | `#56b4e0` | `#a3dcf1` | The mark, readiness, loading and documents |
-| `viz-indigo` · `viz-violet` · `viz-mint` · `viz-amber` · `viz-coral` | `#6b7cf0` · `#9a7cf4` · `#2bb38a` · `#e6a23c` · `#ee6b5f` | `#9aa6f7` · `#bba7fb` · `#6ad9b6` · `#f2c26b` · `#f6998e` | Charts and kinds of work: one hue a series |
-| `success` / `success-soft` | `#1d7fb3` / `#e4f4fb` | `#a3dcf1` / `#102a35` | Passed, ready, kept, recommended. Blue, not green |
-| `warning` / `warning-soft` | `#b7791f` / `#fbf0dc` | `#f2c26b` / `#35291a` | Needs work, close, medium severity |
-| `destructive` / `destructive-soft` | `#c8473b` / `#fbe7e4` | `#f6998e` / `#3a2220` | Not ready, missed, high severity |
-| `secondary` / `muted` | `#f1f1ef` | `#18191b` | Neutral badges, quiet fills |
+| `background` | `#fbfbf8` | `#101013` | The page |
+| `card` | `#fbfbf8` | `#101013` | Cards, tables, panels |
+| `foreground` | `#1a2036` | `#fafaf4` | Body text ("ink") |
+| `muted-foreground` | `#5d5a60` | `#a1a1aa` | Labels, secondary text |
+| `faint` | `#77717c` | `#8f8f98` | Footnotes, weights, the least important text |
+| `border` | `#e4e3de` | `#27272b` | Card edges, table rules, separators |
+| `primary` | `#1a2036` | `#fafaf4` | Main action fill, focus ring |
+| `mark` | `#5cb6fb` | `#85d4ff` | The cat |
+| `viz-blue` | `#5cb6fb` | `#7dbcf2` | Readiness, loading and documents |
+| `viz-slate` | `#8496b3` | `#8b9cb8` | Splitting and analysing |
+| `viz-iris` | `#8b8ff0` | `#a9acf8` | What needs a look: scans, medium severity |
+| `viz-sky` | `#a9d4f7` | `#c4e2fb` | OCR and transforms |
+| `viz-indigo` | `#2f4a75` | `#4f78b8` | Reading, and the high end of a scale |
+| `viz-stone` | `#b9b8b1` | `#7d7c78` | Cost, vision and storage |
+| `sidebar` | `#f5f4ef` | `#141417` | The sidebar, a step darker than the page |
+| `sidebar-accent` | `#e6e5df` | `#27272b` | The current page |
+| `panel-header` | `#fbfbf8` | `#101013` | The head of a card or table |
+| `success` | `#2f5f96` | `#a9d4f7` | Passed, ready, kept, recommended |
+| `warning` | `#3f4192` | `#b9bcfb` | Needs work, close, medium severity |
+| `destructive` | `#1a2036` | `#fafaf4` | Not ready, missed, high severity: solid ink |
+| `muted` | `#f5f4ef` | `#1a1a1e` | Neutral badges, quiet fills |
 
 Rules:
 
 - Use the token, never the hex value: `text-muted-foreground`, not `text-[#666]`.
 - State colours go on a soft fill, as in a badge, not on large areas.
-- Baby blue is the brand, and it is used sparingly: the mark, the main action,
-  the active page's icon, the readiness ring, focus. It is not a status.
-- The six `viz` hues are one family. Charts and kinds of work take one each, so
-  the app has colour without colour meaning good or bad; status keeps blue,
-  amber and coral.
-- Status is blue for passed, amber for needs a look, coral for flagged, as
-  Vercel and Linear do. Every status colour comes with its glyph, so it never
-  relies on colour alone.
+- No yellow, no green and no red. The viewer has four things to colour with: ink, blue
+  and its shades, stone grey, and iris. A rainbow of statuses is what we moved away from.
+- Status is strength, not hue: pale sky for passed, soft iris for needs a look, solid
+  ink for flagged. Every status comes with its word or glyph, never colour alone.
+- Iris means "look here", so a screen has little of it. The current page in the sidebar
+  is a neutral fill.
+- What is selected is outlined in ink.
+- In a diff, added text sits on sky and lost text on stone.
 - Trace warnings (a document with no text, tiny chunks) stay neutral: the
-  Warning glyph in muted grey on a muted panel. They ask for a look, and amber
-  across the trace read as alarm. Errors keep coral.
-- The attention red is a coral, not a fire engine. It says "look here", not "danger".
-- Dark mode is black, not grey: the page and the sidebar are one black surface,
-  cards sit a step above it. It is its own palette, not an inversion. Don't
+  Warning glyph in muted grey on a muted panel.
+- Dark mode is a neutral near-black, as on complydoc.io: menus and quiet fills sit
+  a step above it. It is its own palette, not an inversion. Don't
   write `dark:` overrides; the tokens already switch.
 
 ## Typography
@@ -105,11 +109,8 @@ One scale for the viewer, complydoc.io and the Veil site.
 - Space on Tailwind's 4px grid: `gap-1` icon to label, `gap-4` inside a group,
   `gap-8` between groups, `gap-12` from a section heading to its content. Site
   sections are `py-24 md:py-32`, with a `px-6 xl:px-12` gutter.
-- Radius from `--radius: 0.625rem`: `rounded-sm` (6px) badges and inline code,
-  `rounded-md` (8px) inputs, buttons in the app and menu rows, `rounded-lg`
-  (10px) boxes inside a card, `rounded-xl` (14px) app panels and tables,
-  `rounded-2xl` (18px) cards and screenshots on the sites, `rounded-full` site
-  buttons, toggles and avatars.
+- Radius from `--radius: 0.25rem`, nearly square everywhere, to sit with the pixel
+  drawings. Bars in charts have square ends.
 - An inner radius is one step smaller than the one around it.
 - Borders are 1px in the `border` colour. No coloured borders, except the focus
   ring and a form error. Dashed only for a drop zone.
@@ -144,19 +145,23 @@ only put shadcn parts together:
 | Counts or prices by name | `BarList`, one row height for every chart | `Chart` (Recharts horizontal bars) |
 | A list of things | `ItemGroup` and `Item` | shadcn |
 | A recommendation or caveat | `Alert` | shadcn |
-| Nothing to show yet | `Empty` | shadcn |
+| Nothing to show yet | `Empty`, with a sleeping `Cat` when a whole page is empty | shadcn |
 | Side by side | `ResizablePanelGroup` | shadcn |
 | Choosing among a few | `ToggleGroup`, or `Select` for more | shadcn |
 | Light or dark | `ModeToggle`, one button at the top right | `Button`, `Tooltip` |
 | Navigation | `Sidebar` and `Breadcrumb` | shadcn |
 
-Two things are drawn here, because no shadcn registry has them (checked:
+Three things are drawn here, because no shadcn registry has them (checked:
 @shadcn, @reui, @kibo-ui, @magicui, @shadcnblocks, @diceui, @tailark):
 
 - the diff marks in a reading ([`DiffText`](src/features/documents/detail/DiffText.tsx)),
   `<mark>` on the theme's tokens: lost words `destructive-soft`, added ones `success-soft`;
 - the identifier boxes laid over a page picture ([`PagePicture`](src/features/documents/detail/PagePicture.tsx)),
-  each a shadcn `Tooltip` trigger.
+  each a shadcn `Tooltip` trigger;
+- the weave ([`Masked`](src/components/Masked.tsx), `.weave` in `index.css`), slanted ink
+  lines on a pale strip: a value was here and is covered. Use it for masked values and for
+  nothing else, so it always means the same. Page pictures and cleaned PDFs draw the same
+  lines ([`utils/weave.py`](../src/complydoc/utils/weave.py)).
 
 ## Voice
 

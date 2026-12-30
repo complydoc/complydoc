@@ -64,22 +64,22 @@ export function RunTrends() {
       title: "Duration",
       description: "How long each run took",
       format: formatSeconds,
-      color: "var(--viz-violet)",
+      color: "var(--viz-sky)",
     },
-    { key: "usd", title: "Cost", description: "What each run spent", format: formatUsd, color: "var(--viz-mint)" },
+    { key: "usd", title: "Cost", description: "What each run spent", format: formatUsd, color: "var(--viz-stone)" },
     {
       key: "identifiers",
       title: pipeline ? "Identifiers sent" : "High-severity identifiers",
       description: pipeline ? "Identifiers in what each run sent away" : "Found in each run",
       format: formatCount,
-      color: "var(--viz-coral)",
+      color: "var(--viz-slate)",
     },
     {
       key: "warnings",
       title: "Warnings",
       description: "What went wrong without an error",
       format: formatCount,
-      color: "var(--viz-amber)",
+      color: "var(--viz-iris)",
     },
   ];
   const shown = metrics.filter((metric) => points.some((point) => (point[metric.key] ?? 0) > 0));

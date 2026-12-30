@@ -1,19 +1,26 @@
 [project]
 name = "complydoc"
 dynamic = ["version"]
-description = "Get document loading right. Mask personal data, take out hidden instructions, read each page with the cheapest reader that keeps it, and trace every step."
+description = "Open source secure document loader for Python. Masks personal data (PII) and removes hidden text and prompt injection from PDF, Word, Excel and PowerPoint files before an LLM or RAG index reads them. Runs offline."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Duarte Cardoso", email = "hi@complydoc.io" }]
 keywords = [
+    "document-loader",
+    "document-loaders",
+    "secure-document-loader",
     "pdf",
+    "docx",
     "ocr",
     "pii",
+    "pii-redaction",
+    "data-masking",
     "prompt-injection",
+    "hidden-text",
+    "llm-security",
     "langchain",
-    "document-loaders",
     "llm",
     "rag",
     "observability",
@@ -35,6 +42,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Security",
     "Topic :: Text Processing",
     "Topic :: Text Processing :: Markup :: HTML",
     "Topic :: Utilities",
