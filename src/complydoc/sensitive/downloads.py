@@ -147,6 +147,34 @@ MODELS: dict[str, ModelSpec] = {
             '[bold]onnx[/] extra: pip install "complydoc\\[onnx]".'
         ),
     ),
+    "veil-instructions-nano": ModelSpec(
+        name="veil-instructions-nano",
+        title="Veil Instructions Nano (Preview), 4-layer ONNX model for prompt instructions",
+        url=(
+            "https://github.com/complydoc/complydoc/releases/download/"
+            "models-veil-instructions-nano-onnx-0.1.0/veil-instructions-nano-v0.1-onnx.tar.gz"
+        ),
+        sha256="c332e803d4b42fb557d9b66b57ced9c07a9e2dacb475e3bb5b29b2226afb3837",
+        size_mb=93,
+        licence="Apache-2.0",
+        folder="veil-instructions-nano-v0.1-onnx",
+        onnx_url=(
+            "https://github.com/complydoc/complydoc/releases/download/"
+            "models-veil-instructions-nano-onnx-0.1.0/veil-instructions-nano-v0.1-onnx.tar.gz"
+        ),
+        onnx_sha256="c332e803d4b42fb557d9b66b57ced9c07a9e2dacb475e3bb5b29b2226afb3837",
+        onnx_size_mb=93,
+        onnx_folder="veil-instructions-nano-v0.1-onnx",
+        notice=_INSTRUCTIONS_NOTICE,
+        after=(
+            "Veil Instructions Nano (Preview) is installed on CPU without PyTorch. It needs the "
+            '[bold]onnx[/] extra: pip install "complydoc\\[onnx]".'
+        ),
+        onnx_after=(
+            "Veil Instructions Nano (Preview) is installed on CPU without PyTorch. It needs the "
+            '[bold]onnx[/] extra: pip install "complydoc\\[onnx]".'
+        ),
+    ),
 }
 
 
@@ -194,13 +222,18 @@ def install(
     spec = MODELS[name]
     if onnx and not spec.onnx_url:
         raise ValueError(f"{name} has no ONNX build")
+    want_onnx = onnx or (bool(spec.onnx_url) and spec.url == spec.onnx_url)
     url, sha256, folder = (
         (spec.onnx_url, spec.onnx_sha256, spec.onnx_folder)
-        if onnx
+        if want_onnx
         else (spec.url, spec.sha256, spec.folder)
     )
     target = home() / spec.name
-    if not force and installed_path(name) is not None and (target / "model.onnx").is_file() == onnx:
+    if (
+        not force
+        and installed_path(name) is not None
+        and (target / "model.onnx").is_file() == want_onnx
+    ):
         return target
     home().mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=home(), prefix=f".{spec.name}-") as scratch:
