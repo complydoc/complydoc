@@ -505,6 +505,7 @@ def _result(reading: Reading, source: str, numbered: bool) -> GatewayResult:
         hidden=len(found.hidden),
         instruction=found.instructed,
         unread=unread,
+        unscanned=tuple(found.unscanned),
         pages=tuple(pages),
         source=source,
     )

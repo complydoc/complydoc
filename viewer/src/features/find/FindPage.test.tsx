@@ -95,8 +95,8 @@ describe("finding a value", () => {
       expect.objectContaining({ body: JSON.stringify({ value: "GB29 NWBK 6016 1331 9268 19" }) }),
     );
 
-    expect(await screen.findByText("GB29 •••• 68 19")).toBeInTheDocument();
-    expect(screen.getByText("Sent to a host in 1 run")).toBeInTheDocument();
+    expect(await screen.findByText("Sent to a host in 1 run")).toBeInTheDocument();
+    expect(screen.getByText("••••").parentElement).toHaveTextContent("GB29 •••• 68 19");
     expect(screen.getByText("Stopped inside the pipeline in 1 run")).toBeInTheDocument();
 
     const [stopped, sent, audit] = screen.getAllByRole("listitem");

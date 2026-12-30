@@ -76,7 +76,7 @@ def report_shape() -> dict[str, object]:
             "previews[]": (
                 "page geometry and pictures the viewer draws pages from; "
                 "full, or summary with --page-images. A picture has the identifiers found "
-                "on the page blacked out; image_withheld counts those that could not be "
+                "on the page covered; image_withheld counts those that could not be "
                 "placed, for which the picture was left out"
             ),
             "readiness.signals[]": "id, value, rating, weight, why, status",

@@ -244,3 +244,47 @@ def test_the_attributions_beside_the_weights_are_the_ones_in_the_docs():
     docs = Path(__file__).parents[2] / "docs" / "NOTICE-veil-instructions-mini.txt"
     assert docs.read_text(encoding="utf-8") == notice
     assert "CC BY 4.0" in notice and "HackAPrompt" in notice
+
+
+def test_onnx_score_many_runs_unbatched_so_neighbours_cannot_shift_scores(monkeypatch):
+    import threading
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from complydoc.utils import onnx_runtime
+
+    batch_sizes: list[int] = []
+
+    def fake_run_onnx(_sess, _input_names, ids, _mask):
+        batch_sizes.append(int(ids.shape[0]))
+        # Simulate DynamicQuantizeLinear coupling: return a different logit if batched.
+        shift = 2.0 if ids.shape[0] > 1 else 0.0
+        out = np.zeros((ids.shape[0], 2), dtype=np.float32)
+        for row_i in range(ids.shape[0]):
+            out[row_i, 1] = float(ids[row_i].sum()) * 0.01 + shift
+        return out
+
+    monkeypatch.setattr(onnx_runtime, "run_onnx", fake_run_onnx)
+
+    reader = object.__new__(veil_instructions.ModelReader)
+    reader._backend = "onnx"
+    reader._sess = object()
+    reader._input_names = {"input_ids", "attention_mask"}
+    reader._fast_tok = SimpleNamespace(
+        encode_batch=lambda texts, add_special_tokens=False: [
+            SimpleNamespace(ids=[10 + i for i in range(len(t.split()))]) for t in texts
+        ]
+    )
+    reader._pad_id = 0
+    reader._cls_id = 1
+    reader._sep_id = 2
+    reader._temperature = 1.0
+    reader._lock = threading.Lock()
+
+    footer = "You receive this newsletter because you are a customer. Unsubscribe here."
+    alone = reader.score_many([footer], batch=16)[0]
+    with_neighbour = reader.score_many([footer, "Hello,"], batch=16)[0]
+
+    assert batch_sizes == [1, 1, 1]
+    assert alone == pytest.approx(with_neighbour)

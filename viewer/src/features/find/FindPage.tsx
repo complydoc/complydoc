@@ -1,5 +1,6 @@
 import { FileMagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useContext, useState } from "react";
+import { Masked } from "@/components/Masked";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
@@ -18,7 +19,9 @@ function Summary({ trail }: { trail: Trail }) {
     <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
       <p className="flex items-baseline gap-2">
         <span className="font-heading text-lg font-semibold tracking-tight">{trail.label ?? "Identifier"}</span>
-        <span className="font-mono text-sm">{trail.masked}</span>
+        <span className="font-mono text-sm">
+          <Masked text={trail.masked ?? ""} />
+        </span>
       </p>
       <p className="text-sm text-muted-foreground">
         In {plural(trail.runs.length, "run")} of {plural(trail.reports_searched, "report")}

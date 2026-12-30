@@ -1,6 +1,7 @@
 import { FileTextIcon, MagnifyingGlassIcon, WarningIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { SeverityIcon } from "@/components/LevelIcons";
+import { Masked } from "@/components/Masked";
 import { Button } from "@/components/ui/button";
 import { useHashParam } from "@/hooks/useHashRoute";
 import { cn } from "@/lib/utils";
@@ -191,7 +192,7 @@ function Way({
                   {identifier && <SeverityIcon severity={identifier.severity} className="shrink-0" />}
                   <span className="font-medium">{identifier?.label ?? "Identifier"}</span>
                   <code className="min-w-0 truncate font-mono text-xs text-muted-foreground">
-                    {identifier?.masked ?? fingerprint}
+                    <Masked text={identifier?.masked ?? fingerprint} />
                   </code>
                 </li>
               );

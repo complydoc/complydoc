@@ -2,6 +2,7 @@ import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, EyeSlashIcon, ArrowUUpLeftIco
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EvidenceBadge } from "@/components/EvidenceBadge";
 import { SeverityIcon } from "@/components/LevelIcons";
+import { Masked } from "@/components/Masked";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -144,7 +145,9 @@ export function ReviewQueue({ report, at }: { report: Report; at: number }) {
           <CardTitle className="flex items-center gap-2">
             <SeverityIcon severity={row.severity} />
             {row.label}
-            <code className="font-mono text-sm font-normal text-muted-foreground">{row.masked}</code>
+            <code className="font-mono text-sm font-normal text-muted-foreground">
+              <Masked text={row.masked} />
+            </code>
             {ignoredEntry && <Badge variant="secondary">Ignored</Badge>}
             {isKept && <Badge variant="success">Kept</Badge>}
           </CardTitle>

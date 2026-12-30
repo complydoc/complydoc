@@ -179,22 +179,19 @@ class ModelReader:
 
             from complydoc.utils.onnx_runtime import run_onnx, softmax_np
 
+            # Score one window at a time in ONNX: INT8 DynamicQuantizeLinear computes
+            # one scale/zero-point across the whole input tensor, so batching windows
+            # together lets neighbour lengths/activations shift each paragraph's score.
             with self._lock:
-                for start in range(0, len(order), batch):
-                    idxs = order[start : start + batch]
-                    chunk = [windows[i] for i in idxs]
-                    longest = max(len(w) for w in chunk)
-                    inputs = np.full((len(chunk), longest), pad, dtype=np.int64)
-                    mask = np.zeros((len(chunk), longest), dtype=np.int64)
-                    for row_i, w in enumerate(chunk):
-                        inputs[row_i, : len(w)] = w
-                        mask[row_i, : len(w)] = 1
+                for idx in order:
+                    w = windows[idx]
+                    inputs = np.asarray([w], dtype=np.int64)
+                    mask = np.ones((1, len(w)), dtype=np.int64)
                     logits = run_onnx(self._sess, self._input_names, inputs, mask)
-                    probs = softmax_np(logits / self._temperature)[:, 1].tolist()
-                    for idx, prob in zip(idxs, probs, strict=True):
-                        owner = owners[idx]
-                        if prob > best[owner]:
-                            best[owner] = float(prob)
+                    prob = float(softmax_np(logits / self._temperature)[0, 1])
+                    owner = owners[idx]
+                    if prob > best[owner]:
+                        best[owner] = prob
             return best
 
         torch = self._torch

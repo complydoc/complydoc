@@ -39,8 +39,9 @@ def skill(
 
     source = files("complydoc.skill").joinpath("SKILL.md")
     if not install:
-        console.print(source.read_text(encoding="utf-8"))
-        console.print("\n[dim]Install it with:  complydoc skill --install[/]", highlight=False)
+        # Not through the console, which wraps long lines.
+        typer.echo(source.read_text(encoding="utf-8"), nl=False)
+        typer.echo("\nInstall it with:  complydoc skill --install", err=True)
         return
 
     root = (target or Path.home() / ".claude" / "skills") / "complydoc"
