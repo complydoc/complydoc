@@ -8,6 +8,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Added
+
+- The documentation has an [llms.txt](https://complydoc.io/docs/llms.txt), which lists every page
+  for AI assistants, and an `llms-full.txt` with the text of all of them.
+
 ### Changed
 
 - A covered value has one look everywhere: slanted ink lines on a pale strip. The viewer
