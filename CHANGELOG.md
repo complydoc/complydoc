@@ -10,11 +10,14 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ### Changed
 
+- The shipped configuration is read once per process, and faster: about 6 ms instead of 45 ms.
 - The viewer is about 900 kB smaller. The comparison view carried a syntax highlighter it
   never used.
 
 ### Fixed
 
+- A process that runs many audits, such as a server, no longer keeps about 37 KB of memory
+  for each one.
 - Thousands of tabs, spaces or line breaks in a row no longer slow a scan down. A 20 KB text of
   tabs after the word "card" took 31 seconds and now takes less than one. What the scan finds is
   the same.
