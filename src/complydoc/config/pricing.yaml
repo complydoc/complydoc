@@ -66,6 +66,48 @@ resolution_presets:
     long_edge_px: 2048
 
 models:
+  - id: claude-opus-5-6
+    provider: anthropic
+    display_name: Claude Opus 5.6
+    enabled: true
+    supports_vision: true
+    vision_formula: width_height_area
+    tokenizer:
+      encoding: o200k_base
+      fidelity: approximate
+      approximate_ratio: 1.0
+      approximation_note: >
+        Anthropic does not publish an offline tokenizer, so text token counts are
+        approximated with the o200k_base encoding.
+
+  - id: claude-sonnet-5-6
+    provider: anthropic
+    display_name: Claude Sonnet 5.6
+    enabled: true
+    supports_vision: true
+    vision_formula: width_height_area
+    tokenizer:
+      encoding: o200k_base
+      fidelity: approximate
+      approximate_ratio: 1.0
+      approximation_note: >
+        Anthropic does not publish an offline tokenizer, so text token counts are
+        approximated with the o200k_base encoding.
+
+  - id: claude-fable-5-2
+    provider: anthropic
+    display_name: Claude Fable 5.2
+    enabled: true
+    supports_vision: true
+    vision_formula: width_height_area
+    tokenizer:
+      encoding: o200k_base
+      fidelity: approximate
+      approximate_ratio: 1.0
+      approximation_note: >
+        Anthropic does not publish an offline tokenizer, so text token counts are
+        approximated with the o200k_base encoding.
+
   - id: claude-opus-5-5
     provider: anthropic
     display_name: Claude Opus 5.5

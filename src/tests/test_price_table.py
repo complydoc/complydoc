@@ -260,3 +260,21 @@ def test_the_report_carries_each_model_s_context_window(config):
     comparison = build_comparison(run_audit(FIXTURES / "contract_no.pdf", config))
     claude = next(m for m in comparison if m.provider == "anthropic")
     assert claude.max_input_tokens and claude.accepts_pdf
+
+
+def test_a_batch_price_is_the_providers_own():
+    """A cloud or reseller lists the same id at another price."""
+    from scripts.build_price_table import _batch_prices
+
+    def rate(usd: float) -> dict[str, float]:
+        return {"input_cost_per_token_batches": usd / 1_000_000}
+
+    prices = _batch_prices(
+        {
+            "gpt-4o": rate(1.25),
+            "azure/us-gov/gpt-4o": rate(1.719),
+            "mistral/codestral-latest": rate(0.15),
+            "opencode/kimi-k3": rate(0.4),
+        }
+    )
+    assert prices == {"gpt-4o": 1.25, "codestral-latest": 0.15}
