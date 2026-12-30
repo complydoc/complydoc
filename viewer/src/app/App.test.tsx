@@ -73,14 +73,13 @@ describe("App", () => {
   it("switches the theme from the header", async () => {
     render(<App />);
     await userEvent.click(screen.getByRole("button", { name: "pypdf against pdfplumber" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Switch to the dark theme" }, { timeout: 8000 }));
-    // The button changes when the theme does; the class follows in an effect, which a busy
-    // CI runner can take several seconds to reach.
-    expect(
-      await screen.findByRole("button", { name: "Switch to the light theme" }, { timeout: 8000 }),
-    ).toBeInTheDocument();
-    await waitFor(() => expect(document.documentElement).toHaveClass("dark"), { timeout: 8000 });
-  }, 20000);
+    // The opening screen has this button too, and leaves once the report is read: a click on it
+    // would be lost.
+    await screen.findByRole("button", { name: "Switch folder" });
+    await userEvent.click(screen.getByRole("button", { name: "Switch to the dark theme" }));
+    expect(await screen.findByRole("button", { name: "Switch to the light theme" })).toBeInTheDocument();
+    await waitFor(() => expect(document.documentElement).toHaveClass("dark"));
+  });
 
   it("opens on the reports complydoc ui found, and explains an empty folder", async () => {
     const script = document.createElement("script");

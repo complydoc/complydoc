@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import functools
 import hashlib
 from collections import defaultdict
 from collections.abc import Callable
@@ -31,6 +32,8 @@ __all__ = [
 
 DEFAULT_CONFIG_DIR: Final = Path(__file__).parent
 _FILENAMES: Final = ("pricing.yaml", "readiness.yaml", "sensitive.yaml")
+_YAML_LOADER: Final = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+"""PyYAML's safe loader in C, about eight times faster, where PyYAML was built with it."""
 _OPTIONAL: Final = ("hidden.yaml",)
 """Read from the given directory when present, from the shipped set otherwise,
 so a configuration directory made before the file existed still loads."""
@@ -81,7 +84,7 @@ def _read(path: Path) -> tuple[str, dict[str, object]]:
         raise ConfigError(f"configuration file not found: {path}")
     raw = path.read_text(encoding="utf-8")
     try:
-        parsed = yaml.safe_load(raw)
+        parsed = yaml.load(raw, _YAML_LOADER)  # noqa: S506 (a safe loader either way)
     except yaml.YAMLError as exc:
         raise ConfigError(f"{path.name} is not valid YAML: {exc}") from exc
     if not isinstance(parsed, dict):
@@ -90,8 +93,22 @@ def _read(path: Path) -> tuple[str, dict[str, object]]:
 
 
 def load_config(config_dir: Path | None = None) -> Config:
-    """Load the three config files from `config_dir`, defaulting to the shipped set."""
-    directory = (config_dir or DEFAULT_CONFIG_DIR).expanduser().resolve()
+    """Load the three config files from `config_dir`, defaulting to the shipped set.
+
+    The shipped set is read once and shared. Another directory is read on every call, so an
+    edited file counts from the next one.
+    """
+    if config_dir is None:
+        return _shipped()
+    return _load(config_dir.expanduser().resolve())
+
+
+@functools.cache
+def _shipped() -> Config:
+    return _load(DEFAULT_CONFIG_DIR.resolve())
+
+
+def _load(directory: Path) -> Config:
     raws: list[str] = []
     parsed: dict[str, dict[str, object]] = {}
     for name in _FILENAMES:
@@ -204,7 +221,6 @@ _SPECIALISED = (
     "build",
     "multi-agent",
     # Code models.
-    "codex",
     "codestral",
     "devstral",
     # Speech models.

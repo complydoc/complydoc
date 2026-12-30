@@ -9,7 +9,7 @@
 export type DiffKind = "numbers" | "missing" | "characters" | "joined" | "order" | "added" | "spacing";
 
 /** Worst first: the order a summary lists them in. */
-export const DIFF_KINDS: DiffKind[] = ["numbers", "missing", "characters", "joined", "order", "added", "spacing"];
+const DIFF_KINDS: DiffKind[] = ["numbers", "missing", "characters", "joined", "order", "added", "spacing"];
 
 export interface PageDifference {
   page: number;
