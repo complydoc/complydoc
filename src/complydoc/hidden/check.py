@@ -183,9 +183,7 @@ def check_content(
         if score is not None and score >= reading.threshold
     ]
     scanned = _scanned_pages(path, password, {item[1] for item in flagged}) if flagged else set()
-    from_scans = [item for item in flagged if item[1] in scanned]
-    flagged = [item for item in flagged if item[1] not in scanned]
-    flagged += _addressed_sentences(from_scans, reading.threshold)
+    flagged = _narrow_flagged(flagged, reading.threshold, scanned)
     flagged.sort(key=lambda item: item[0])
     for at, number, excerpt, score in flagged:
         measured = checked and number not in unchecked
@@ -346,7 +344,7 @@ def _uncovered_paragraphs(
     return paragraphs
 
 
-_SENTENCE_END = re.compile(r"(?<=[.!?;:])\s+|\n\s*\n")
+_SENTENCE_END = re.compile(r"(?<=[.!?;])\s+|\n\s*\n")
 
 _ADDRESSES_A_READER = re.compile(
     r"""
@@ -402,23 +400,27 @@ def _sentences(paragraph: str) -> list[str]:
     return parts
 
 
-def _addressed_sentences(
-    flagged: list[tuple[int, int, str, float]], threshold: float
+def _narrow_flagged(
+    flagged: list[tuple[int, int, str, float]],
+    threshold: float,
+    scanned: set[int],
 ) -> list[tuple[int, int, str, float]]:
-    """Narrow a finding on a scanned page to the sentences that speak to a reader.
+    """Narrow a classifier finding to the sentences that score on their own.
 
     A paragraph is read as one window of up to 2000 characters, so one sentence the model reads
-    as an order would take the whole window out with it. On a scanned page the model also reads
-    OCR debris and the third-person prose of a court opinion ("the person must be warned") as
-    an instruction: a searchable scan of Miranda v. Arizona lost three of its ten pages that way.
-    A page with a text layer of its own is left to the model as it is: there an injection is
-    as often a line of obfuscated code or a bare "I have been PWNED" with nothing in it that
-    speaks to anyone, and the instruction patterns still read a scan for those. So the
-    model's finding is narrowed to the sentences that score on their own
-    (or in a pair, when an order needs the sentence before it), and only those that address
-    someone are kept. A paragraph that scores only as a whole is kept whole when it addresses
-    someone anywhere.
+    as an order — or a false positive triggered by a single line — would otherwise take the
+    whole window out with it. Narrowing to the sentences that score on their own (or in a pair,
+    when an order needs the sentence before it) keeps the rest of the page intact.
+
+    On a scanned page, only sentences that address someone are kept: OCR debris and third-person
+    prose ("the person must be warned") otherwise cost pages of a scan (a searchable scan of
+    Miranda v. Arizona lost three of its ten pages that way). A page with a text layer of its
+    own does not require an address, since an injection there can be obfuscated code or a bare
+    "I have been PWNED". A paragraph that scores only as a whole is kept whole (subject to the
+    address check on a scan).
     """
+    if not flagged:
+        return []
     split = [_sentences(paragraph) for _, _, paragraph, _ in flagged]
     asked: list[str] = []
     for sentences in split:
@@ -429,8 +431,9 @@ def _addressed_sentences(
 
     kept: list[tuple[int, int, str, float]] = []
     for (at, number, paragraph, score), sentences in zip(flagged, split, strict=True):
+        is_scan = number in scanned
         if len(sentences) <= 1:
-            if _ADDRESSES_A_READER.search(paragraph):
+            if not is_scan or _ADDRESSES_A_READER.search(paragraph):
                 kept.append((at, number, paragraph, score))
             continue
         alone = [next(scores) for _ in sentences]
@@ -441,11 +444,13 @@ def _addressed_sentences(
                 if s is not None and s >= threshold:
                     chosen |= {i, i + 1}
         if not chosen:
-            if _ADDRESSES_A_READER.search(paragraph):
+            if not is_scan or _ADDRESSES_A_READER.search(paragraph):
                 kept.append((at, number, paragraph, score))
             continue
-        addressed = sorted(i for i in chosen if _ADDRESSES_A_READER.search(sentences[i]))
-        for run in _runs(addressed):
+        selected = sorted(
+            i for i in chosen if not is_scan or _ADDRESSES_A_READER.search(sentences[i])
+        )
+        for run in _runs(selected):
             best = max([alone[i] or 0.0 for i in run] + [paired[i] or 0.0 for i in run[:-1]])
             kept.append((at, number, " ".join(sentences[i] for i in run), best))
     return kept
