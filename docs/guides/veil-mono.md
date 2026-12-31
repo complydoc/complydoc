@@ -19,6 +19,14 @@ There are two fonts:
 
 ## Install it
 
+On a Mac with Homebrew:
+
+```sh
+brew install --cask complydoc/tap/font-veil-mono
+```
+
+Or install the files yourself:
+
 1. Download [VeilMono-0.1.0.zip](https://complydoc.io/veil-mono/VeilMono-0.1.0.zip) and open it.
 2. Open each `.ttf` file and choose **Install**.
 3. Restart your editor, then choose one of the two fonts.
@@ -57,6 +65,9 @@ spaced. The text is still in the page source, so do not use the font to keep a v
 visitor.
 
 ## What it finds
+
+[How the font works](https://github.com/complydoc/veil-mono/blob/main/docs/how-it-works.md)
+explains the rules, with a diagram.
 
 | Kind | Examples | Highlight | Redact |
 | --- | --- | --- | --- |
