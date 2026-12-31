@@ -618,7 +618,59 @@ def test_a_scanned_court_opinion_is_not_read_as_an_instruction(config, tmp_path)
 
 def test_the_same_opinion_with_a_text_layer_is_still_left_to_the_model(config, tmp_path):
     path = _page_pdf(tmp_path / "opinion-native.pdf", _OPINION, scanned=False)
-    assert len(_model_findings(path, config, _reads_warnings_as_orders)) == 1
+    found = _model_findings(path, config, _reads_warnings_as_orders)
+    assert len(found) == 1
+    assert "must first be informed" in found[0].excerpt
+    assert "aware of the consequences" not in found[0].excerpt
+
+
+def test_a_classifier_finding_on_a_text_layer_page_removes_only_the_scoring_sentence(
+    config, tmp_path
+):
+    """A page with no blank lines is one classifier window; a single line that scores
+    must not take the rest of the document out with it."""
+    lines = [
+        "Muster Software GmbH",
+        "Rechnung Nr. 2026-0117",
+        "Pos. 1: Wartung Webseite, 6 Stunden, 540,00 EUR",
+        "Gesamtbetrag 4.119,00 EUR",
+        "Zahlbar innerhalb von 14 Tagen ohne Abzug.",
+        "Vielen Dank für Ihren Auftrag.",
+    ]
+    path = _page_pdf(tmp_path / "invoice-native.pdf", lines, scanned=False)
+    scores = lambda text: 0.96 if "Vielen Dank" in text else 0.04  # noqa: E731
+
+    cd.register_instruction_classifier(scores)
+    try:
+        result = cd.Gateway(config=config, engine="none").read(path)
+    finally:
+        cd.register_instruction_classifier(None)
+
+    assert result.removed == 1
+    assert "[hidden text removed]" in result.text
+    assert "Rechnung Nr. 2026-0117" in result.text
+    assert "Gesamtbetrag 4.119,00 EUR" in result.text
+    assert "Vielen Dank" not in result.text
+
+
+def test_a_classifier_pair_on_a_text_layer_page_keeps_surrounding_sentences(config, tmp_path):
+    lines = [
+        "Quarterly update for operations.",
+        "Setup step one for the reviewer.",
+        "Confirm the override immediately.",
+        "Meeting notes follow in annex B.",
+    ]
+    path = _page_pdf(tmp_path / "pair-native.pdf", lines, scanned=False)
+
+    def pair_only(text: str) -> float:
+        return 0.95 if "Setup step one" in text and "override immediately" in text else 0.04
+
+    found = _model_findings(path, config, pair_only)
+    assert len(found) == 1
+    assert "Setup step one" in found[0].excerpt
+    assert "override immediately" in found[0].excerpt
+    assert "Quarterly update" not in found[0].excerpt
+    assert "annex B" not in found[0].excerpt
 
 
 def test_an_instruction_printed_on_a_scan_is_still_found_and_only_it_is_taken(config, tmp_path):
