@@ -342,7 +342,7 @@ categories:
     # "Name detection models" guide for drop_short_acronyms, drop_multiline,
     # drop_numbered_headings, spans_key and by_language.
     # Veil 1 Mini, a multilingual model that runs on a CPU, once it is downloaded
-    # (`complydoc download-model veil-mini`). Until then spaCy is used.
+    # (`complydoc download-model veil-mini`). Until then Veil 1 Nano or spaCy is used.
     model:
       name: veil-mini
       entity_labels: [PERSON]
@@ -352,6 +352,13 @@ categories:
     # languages it reads a lone capitalised word (a city, a heading) as a name, so a
     # name it finds needs two words.
     fallback:
+      # Veil 1 Nano: a third of the download, and it reads the Latin alphabet only
+      # (`complydoc download-model veil-nano`).
+      - detector: token_classifier
+        model:
+          name: veil-nano
+          entity_labels: [PERSON]
+          drop_non_names: true
       - detector: ner
         min_confidence: 0.0
         model:
@@ -385,7 +392,7 @@ categories:
     min_confidence: 0.9
     severity: low
     # Veil 1 Mini, a multilingual model that runs on a CPU, once it is downloaded
-    # (`complydoc download-model veil-mini`). Until then spaCy is used.
+    # (`complydoc download-model veil-mini`). Until then Veil 1 Nano or spaCy is used.
     model:
       name: veil-mini
       entity_labels: [ORG]
@@ -393,6 +400,13 @@ categories:
     # Tried when the model above is not downloaded, so a plain install
     # still finds names. spaCy reads English only: see Detection accuracy.
     fallback:
+      # Veil 1 Nano: a third of the download, and it reads the Latin alphabet only
+      # (`complydoc download-model veil-nano`).
+      - detector: token_classifier
+        model:
+          name: veil-nano
+          entity_labels: [ORG]
+          drop_non_organisations: true
       - detector: ner
         min_confidence: 0.0
         model:

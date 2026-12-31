@@ -14,19 +14,21 @@
     <a href="https://github.com/complydoc/complydoc/blob/main/CHANGELOG.md">Changelog</a>
   </p>
 
-  <a href="https://pypi.org/project/complydoc/"><img src="https://img.shields.io/pypi/v/complydoc?color=1a2036&labelColor=5d5a60&label=pypi" alt="PyPI"></a>
-  <a href="https://github.com/complydoc/complydoc/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/complydoc/complydoc/checks.yml?branch=main&color=1a2036&labelColor=5d5a60&label=tests" alt="Tests"></a>
-  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-1a2036?labelColor=5d5a60" alt="MIT license"></a>
+  <a href="https://pypi.org/project/complydoc/"><img src="https://img.shields.io/pypi/v/complydoc?color=1a2036&style=flat-square&labelColor=5d5a60&label=pypi" alt="PyPI"></a>
+  <a href="https://github.com/complydoc/complydoc/actions/workflows/checks.yml"><img src="https://img.shields.io/github/actions/workflow/status/complydoc/complydoc/checks.yml?branch=main&color=1a2036&style=flat-square&labelColor=5d5a60&label=tests" alt="Tests"></a>
+  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-1a2036?style=flat-square&labelColor=5d5a60" alt="MIT license"></a>
 </div>
 
 <!-- mcp-name: io.github.complydoc/complydoc -->
 
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/viewer-trace-dark.webp">
-  <img alt="The complydoc viewer: a LangChain ingestion pipeline traced step by step, with the time of each loader, splitter, vector store and embedding call, the identifiers it passed on, and the output of the selected document" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/viewer-trace-light.webp" width="100%">
-</picture>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/viewer-trace-dark.webp">
+    <img alt="The complydoc viewer: a LangChain ingestion pipeline traced step by step, with the time of each loader, splitter, vector store and embedding call, the identifiers it passed on, and the output of the selected document" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/viewer-trace-light.webp" width="100%">
+  </picture>
+</p>
 
 complydoc loads PDF, Word, Excel, PowerPoint, HTML, Markdown and email files for an LLM or a RAG
 index, with the security steps built in. It masks personal data (PII) and removes hidden white
@@ -71,12 +73,14 @@ Already have a loader? Pass in what LangChain, LlamaIndex, Unstructured, Haystac
 LlamaParse, Marker or Chonkie returned and get the same documents back, cleaned.
 [Load a document safely](https://complydoc.io/docs/guides/load/)
 
-<a href="https://docs.langchain.com/oss/python/integrations/providers/all_providers">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/langchain-dark.svg">
-    <img alt="LangChain" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/langchain-light.svg" width="150">
-  </picture>
-</a>
+<p>
+  <a href="https://docs.langchain.com/oss/python/integrations/providers/all_providers">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/langchain-dark.svg">
+      <img alt="LangChain" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/langchain-light.svg" width="150">
+    </picture>
+  </a>
+</p>
 
 Works with LangChain: [`ComplydocTransformer`](https://complydoc.io/docs/guides/streaming-and-steps/#pipeline-steps) is
 [listed in LangChain's integrations](https://docs.langchain.com/oss/python/integrations/providers/all_providers).
@@ -117,7 +121,7 @@ In Claude Code: `/plugin marketplace add complydoc/complydoc`, then
 ## Check documents in CI
 
 ```yaml
-- uses: complydoc/complydoc@v0.8.16
+- uses: complydoc/complydoc@v0.8.17
   with:
     path: documents
     policy: policy.yaml
@@ -161,12 +165,27 @@ The router never trained on olmOCR-bench. It can also choose among several paid 
 no better on ParseBench 2 than one good low-cost reader on every page.
 [Method and limits](https://github.com/complydoc/complydoc/blob/main/benchmarks/router/README.md)
 
+## See it as you type
+
+<p>
+  <a href="https://complydoc.io/veil-mono/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/veil-mono-dark.svg">
+      <img alt="An IBAN, a card number, an email, an API key and a hidden instruction, first in Geist Mono, then marked by Veil Mono Highlight, then covered by Veil Mono Redact" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/veil-mono-light.svg" width="100%">
+    </picture>
+  </a>
+</p>
+
+Veil Mono is a free font that marks private details in your editor, or covers them on a call. It
+changes what you see, not the text. [Try it](https://complydoc.io/veil-mono/) ·
+[Guide](https://complydoc.io/docs/guides/veil-mono/)
+
 ## Private by default
 
 complydoc runs on your machine and every run blocks outbound connections. `complydoc mcp` reads
 only the folders you share, keeps the list of folders chosen in a conversation in
 `~/.complydoc/mcp-folders.json` and writes clean copies only where you ask. The only downloads
-are the two optional Veil models, fetched once from GitHub when you ask for them.
+are the optional Veil models, fetched once from GitHub when you ask for them.
 [Network isolation](https://complydoc.io/docs/explanation/offline/)
 
 ---

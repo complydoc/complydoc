@@ -324,6 +324,7 @@ def read_document(
 
 
 _NOT_READ = "content was not read"
+_ATTACHMENT_NOT_READ = re.compile(r"\battachments?\b.*\b(?:was|were) not read\b", re.IGNORECASE)
 HARDER_SHOWN = 3
 """Weak signals named at most for a document that is not ready."""
 
@@ -349,7 +350,16 @@ def _unread_warnings(found: Findings, warnings: list[str]) -> None:
         found.unread = "it is password protected"
     if any("OCR is unavailable" in warning for warning in warnings):
         found.ocr_missing = OCR_MISSING
-    found.unread_parts.extend(_unread_part(warning) for warning in warnings if _NOT_READ in warning)
+    for warning in warnings:
+        if _NOT_READ in warning:
+            found.unread_parts.append(_unread_part(warning))
+        elif _ATTACHMENT_NOT_READ.search(warning):
+            found.unread_parts.append(_unread_attachment(warning))
+
+
+def _unread_attachment(warning: str) -> str:
+    """The loader's unread-attachment sentence, without the CLI-only follow-up."""
+    return warning.split(". Save attachments", 1)[0].rstrip(".")
 
 
 def _unread_part(warning: str) -> str:

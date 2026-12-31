@@ -81,7 +81,7 @@ export default defineConfig({
         },
         {
           label: "Security",
-          items: [{ label: "Secure document loader", slug: "guides/secure-document-loader" }, { label: "Mask a PDF before ChatGPT", slug: "guides/mask-pdf-before-chatgpt" }, { label: "Hidden text in a PDF or CV", slug: "guides/hidden-text-in-pdf-and-cv" }, "guides/assistant-mcp", "guides/mcp/claude-desktop", "guides/mcp/claude-code", "guides/mcp/codex", "guides/mcp/cursor", "guides/mcp/gemini-cli", "guides/mcp/pi-roam", "guides/mcp/vscode-copilot", "guides/mcp/windsurf", "guides/load", "guides/gateway", "guides/open-webui", "guides/litellm", "guides/ignore-findings", "guides/categories", "guides/custom-concepts", "guides/name-detection-models", "guides/veil-mini", "guides/veil-instructions-mini", "guides/assist"],
+          items: [{ label: "Secure document loader", slug: "guides/secure-document-loader" }, { label: "Mask a PDF before ChatGPT", slug: "guides/mask-pdf-before-chatgpt" }, { label: "Hidden text in a PDF or CV", slug: "guides/hidden-text-in-pdf-and-cv" }, "guides/assistant-mcp", "guides/mcp/claude-desktop", "guides/mcp/claude-code", "guides/mcp/codex", "guides/mcp/cursor", "guides/mcp/gemini-cli", "guides/mcp/pi-roam", "guides/mcp/vscode-copilot", "guides/mcp/windsurf", "guides/load", "guides/gateway", "guides/open-webui", "guides/litellm", "guides/ignore-findings", "guides/categories", "guides/custom-concepts", "guides/name-detection-models", "guides/veil-mini", "guides/veil-instructions-mini", "guides/veil-mono", "guides/assist"],
         },
         {
           label: "CI and code",
