@@ -47,7 +47,7 @@ from complydoc.ingest.discovery import discover
 from complydoc.ingest.extractors.registry import DEFAULT_EXTRACTOR
 from complydoc.ingest.registry import load_document
 from complydoc.sensitive.base import EVIDENCE_ORDER, SensitiveMatch
-from complydoc.sensitive.scanner import ScanResult, scan
+from complydoc.sensitive.scanner import ScanResult, masking_matches, scan
 from complydoc.utils.files import relative_to_root
 from complydoc.utils.text import line_starts
 
@@ -367,7 +367,7 @@ def _document_chunks(
     there by page number, for a value a person later allows to be read.
     """
     by_page: dict[int, list[SensitiveMatch]] = {}
-    for match in found.matches if found is not None else []:
+    for match in masking_matches(found.matches, found.silent) if found is not None else []:
         by_page.setdefault(match.page, []).append(match)
 
     chunks: list[Chunk] = []
