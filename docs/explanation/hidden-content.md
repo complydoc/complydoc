@@ -67,7 +67,7 @@ Rotated pages and pages after `visibility.max_pages` are not checked.
 Read from the markup, including styles and their base styles:
 
 - `w:vanish` (hidden text)
-- white text with no shading, highlight or page colour behind it
+- white text with no shading, highlight, table cell colour or page colour behind it
 - text below `visibility.min_font_size_pt`
 
 ### Excel
