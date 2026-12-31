@@ -270,3 +270,27 @@ def test_an_oversized_archive_says_why_it_was_refused(gateway, tmp_path, monkeyp
     result = gateway.read(target)
     assert result.verdict == "unread"
     assert "too large to open safely" in result.summary()
+
+
+def test_an_unread_email_attachment_is_reported_by_gateway_read(gateway, tmp_path):
+    from email.message import EmailMessage
+
+    message = EmailMessage()
+    message["From"] = "sender@example.com"
+    message["To"] = "reader@example.com"
+    message["Subject"] = "Monthly archive"
+    message.set_content("Please see the attached archive.")
+    message.add_attachment(
+        b"PK\x05\x06" + b"\x00" * 18,
+        maintype="application",
+        subtype="zip",
+        filename="archive.zip",
+    )
+    eml_path = tmp_path / "archive.eml"
+    eml_path.write_bytes(bytes(message))
+
+    result = gateway.read(eml_path)
+    assert result.verdict == "careful"
+    assert result.unread is not None
+    assert "1 attachment (application/zip) was not read" in result.unread
+    assert "not checked:" in result.summary()
