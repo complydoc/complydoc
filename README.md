@@ -161,6 +161,19 @@ The router never trained on olmOCR-bench. It can also choose among several paid 
 no better on ParseBench 2 than one good low-cost reader on every page.
 [Method and limits](https://github.com/complydoc/complydoc/blob/main/benchmarks/router/README.md)
 
+## See it as you type
+
+<a href="https://complydoc.io/veil-mono/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/veil-mono-dark.svg">
+    <img alt="An IBAN, a card number, an email, an API key and a hidden instruction, first in Geist Mono, then marked by Veil Mono Highlight, then covered by Veil Mono Redact" src="https://raw.githubusercontent.com/complydoc/complydoc/main/.github/images/veil-mono-light.svg" width="100%">
+  </picture>
+</a>
+
+Veil Mono is a free font that marks private details in your editor, or covers them on a call. It
+changes what you see, not the text. [Try it](https://complydoc.io/veil-mono/) ·
+[Guide](https://complydoc.io/docs/guides/veil-mono/)
+
 ## Private by default
 
 complydoc runs on your machine and every run blocks outbound connections. `complydoc mcp` reads
