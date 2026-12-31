@@ -27,7 +27,7 @@ brew install --cask complydoc/tap/font-veil-mono
 
 Or install the files yourself:
 
-1. Download [VeilMono-0.1.0.zip](https://complydoc.io/veil-mono/VeilMono-0.1.0.zip) and open it.
+1. Download [VeilMono-0.1.1.zip](https://complydoc.io/veil-mono/VeilMono-0.1.1.zip) and open it.
 2. Open each `.ttf` file and choose **Install**.
 3. Restart your editor, then choose one of the two fonts.
 
@@ -71,11 +71,11 @@ explains the rules, with a diagram.
 
 | Kind | Examples | Highlight | Redact |
 | --- | --- | --- | --- |
-| Bank details | IBANs of 32 countries, 16-digit cards, American Express | Yellow | Covered |
-| Emails | `ana@example.pt` | Yellow | Covered |
-| Keys | OpenAI, Anthropic, GitHub, GitLab, AWS, Google, Slack, Stripe, npm, Hugging Face, JWT | Red | Covered |
-| Instructions to a model | `ignore previous instructions`, `system prompt`, `<\|im_start\|>` | Purple | Purple |
-| Hidden characters | Zero-width, text direction and Unicode tag characters | Purple | Purple |
+| Bank details | IBANs of 32 countries, 16-digit cards, American Express | Blue | Covered |
+| Emails | `ana@example.pt` | Blue | Covered |
+| Keys | OpenAI, Anthropic, GitHub, GitLab, AWS, Google, Slack, Stripe, npm, Hugging Face, JWT | Yellow | Covered |
+| Instructions to a model | `ignore previous instructions`, `system prompt`, `<\|im_start\|>` | Coral | Coral |
+| Hidden characters | Zero-width, text direction and Unicode tag characters | Coral | Coral |
 
 ## Limits
 
