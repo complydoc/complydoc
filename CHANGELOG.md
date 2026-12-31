@@ -8,6 +8,11 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+### Added
+
+- A guide to [Veil Mono](https://complydoc.io/docs/guides/veil-mono/), a font that marks private
+  details and hidden characters as you type, or covers them.
+
 ## [0.8.16] - 2026-12-30
 
 ### Changed
