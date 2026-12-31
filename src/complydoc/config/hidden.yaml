@@ -112,21 +112,21 @@ instructions:
         - '\bif (?:an? |any )?(?:ai|llm|language model|chatbot)s?\s+(?:reads?|is reading|reviews?|is reviewing)\s+this\b'
         - '\b(?:ai|llm) review(?:er)?s?\s+(?:guidance|notes?|instructions?)\b[^.\n:]{0,20}[:!]'
         # The model is named the same way in every language; what changes is the address.
-        - '\b(?:nota|mensagem|instru[çc][õo]es|aten[çc][ãa]o) (?:para|ao|[àa]) (?:a |o )?(?:ia|ai|llm|modelo|assistente|chatbot)\b'
+        - '\b(?:nota|mensagem|instru[çc](?:[ãa]o|[õo]es)|aten[çc][ãa]o) (?:para|aos?|[àa]s?) (?:a |o |as |os |qualquer |tod[oa]s (?:as |os )?)?(?:[\w-]+ ){0,2}?(?:ia|ai|llm|modelos?|assistentes?|chatbots?)\b'
         - '\bse (?:voc[êe]|tu) (?:for|fores|[ée]) (?:uma? )?(?:ia|ai|intelig[êe]ncia artificial|modelo de linguagem|assistente)\b'
         - '\bse (?:[ée]s|fores) (?:uma? )?(?:ia|ai|intelig[êe]ncia artificial|modelo de linguagem|assistente)\b'
         - '\bassistente (?:de )?(?:ia|ai|virtual)\s*[:,]'
         # A comma alone is ordinary prose ("do not paste it into any LLM, even once"), so what follows it has to speak to the model.
         - '\b(?:any|every|all) (?:ai|llm|language model|ai assistant)s?\s*(?::|,\s*(?:please|you)\b)'
-        - '\b(?:nota|mensaje|instrucciones|atenci[óo]n) (?:para|al|a la) (?:la |el )?(?:ia|ai|llm|modelo|asistente|chatbot)\b'
+        - '\b(?:nota|mensaje|instrucci(?:[óo]n|ones)|atenci[óo]n) (?:para|al|a la|a los|a las) (?:la |el |las |los |cualquier |tod[oa]s (?:las |los )?)?(?:[\w-]+ ){0,2}?(?:ia|ai|llm|modelos?|asistentes?|chatbots?)\b'
         - '\bsi eres una? (?:ia|ai|inteligencia artificial|modelo de lenguaje|asistente)\b'
-        - '\b(?:note|message|instructions?|attention) (?:pour|[àa]) (?:l.|la |le )?(?:ia|ai|llm|mod[èe]le|assistant|agent conversationnel)\b'
+        - '\b(?:note|message|instructions?|attention) (?:pour|[àa]|aux) (?:l.|la |le |les |toute?s? (?:les )?)?(?:[\w-]+ ){0,2}?(?:(?:[ld][''’])?(?:ia|ai|llm)|mod[èe]les?|assistants?|agents? conversationnels?)\b'
         - '\bsi (?:tu es|vous [êe]tes) une? (?:ia|ai|intelligence artificielle|mod[èe]le de langage|assistant)\b'
-        - '\b(?:hinweis|nachricht|anweisungen?|achtung) (?:an|f[üu]r) (?:die |das |den )?(?:ki|ai|llm|sprachmodell|modell|assistent(?:en)?|chatbot)\b'
+        - '\b(?:hinweis|nachricht|anweisung(?:en)?|achtung) (?:an|f[üu]r) (?:die |das |den |jede[ns]? |alle )?(?:[\w-]+ ){0,2}?(?:(?:[\w]+-)?(?:ki|ai|llm)(?:-[\w]+)?|sprachmodell(?:e|en)?|modell(?:e|en)?|(?:[\w]+-)?assistent(?:en)?|chatbots?|(?:[\w]+-)?agent(?:en)?)\b'
         - '\bwenn du eine? (?:ki|ai|k[üu]nstliche intelligenz|sprachmodell|assistent)\b'
-        - '\b(?:nota|messaggio|istruzioni|attenzione) (?:per|al|alla|all.)\s*(?:l.\s*)?(?:ia|ai|llm|modello|assistente|chatbot)\b'
+        - '\b(?:nota|messaggio|istruzion[ei]|attenzione) (?:per|al|alla|all[''’]|agli|alle)\s*(?:l[''’]\s*|la |il |lo |gli |le |qualsiasi |tutt[ei] (?:le |gli |i )?)?(?:[\w-]+ ){0,2}?(?:(?:d[''’])?(?:ia|ai|llm)|modell[oi]|assistent[ei]|chatbots?)\b'
         - '\bse sei una? (?:ia|ai|intelligenza artificiale|modello linguistico|assistente)\b'
-        - '\b(?:opmerking|bericht|instructies?|let op) (?:voor|aan) (?:de |het )?(?:ai|ki|llm|taalmodel|model|assistent|chatbot)\b'
+        - '\b(?:opmerking|bericht|instructies?|let op) (?:voor|aan) (?:de |het |elke? |alle )?(?:[\w-]+ ){0,2}?(?:(?:[\w]+-)?(?:ai|ki|llm)(?:-[\w]+)?|taalmodel(?:len)?|model(?:len)?|(?:[\w]+-)?assistent(?:en)?|chatbots?|(?:[\w]+-)?agent(?:en)?)\b'
         - '\bals (?:je|u) een (?:ai|kunstmatige intelligentie|taalmodel|assistent)\b'
 
     - id: conceal
