@@ -220,6 +220,34 @@ def test_one_scan_masks_silent_identifiers_without_reporting_them(monkeypatch):
     assert result.identifiers == {"IBAN": 1}
 
 
+def test_read_masks_silent_identifiers_like_filter(tmp_path):
+    """Silent matches (such as pattern-matched organisation names when no NER model
+    runs, or categories marked silent) must be masked by `read()` as well as `filter()`."""
+    config = cd.load_config()
+    categories = dict(config.sensitive.categories)
+    categories["email_address"] = categories["email_address"].model_copy(update={"silent": True})
+    categories["organisation_name"] = categories["organisation_name"].model_copy(
+        update={"detector": "absent", "fallback": []}
+    )
+    sensitive = config.sensitive.model_copy(update={"categories": categories})
+    gateway = cd.Gateway(config=config.model_copy(update={"sensitive": sensitive}), engine="none")
+
+    note = tmp_path / "invoice.txt"
+    note.write_text(
+        f"Muster Software GmbH\nContact jane@example.com\nIBAN {IBAN}\n",
+        encoding="utf-8",
+    )
+    filtered = gateway.filter(note.read_text(encoding="utf-8"))
+    read = gateway.read(note)
+
+    assert "Muster Software GmbH" not in filtered.text
+    assert "Muster Software GmbH" not in read.text
+    assert "jane@example.com" not in read.text
+    assert "6016" not in read.text
+    assert read.identifiers == {"IBAN": 1}
+    assert read.masked == filtered.masked
+
+
 @pytest.mark.parametrize("value", ["9876543210", "61234 56789", "78901-23456"])
 def test_labelled_indian_mobile_is_masked(gateway, value):
     result = gateway.filter(f"Mobile No. {value}")
