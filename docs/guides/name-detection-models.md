@@ -2,7 +2,8 @@
 
 Person and organisation names are found by a named entity recognition model. A
 category names the detectors to try, in order: the shipped configuration prefers
-[Veil 1 Mini](veil-mini.md) once it is downloaded, then spaCy's `en_core_web_sm`, so a plain
+[Veil 1 Mini](veil-mini.md) once it is downloaded, then
+[Veil 1 Nano](veil-mini.md#a-smaller-model), then spaCy's `en_core_web_sm`, so a plain
 install still finds names and an install with the `multilingual-names` extra finds more
 of them. Each link names its own
 model in `sensitive.categories.<id>.model`, and any setting can be changed with

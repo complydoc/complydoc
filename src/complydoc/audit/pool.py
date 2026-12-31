@@ -192,18 +192,19 @@ def _model_warmer(work: Work) -> tuple[Callable[[], None] | None, bool]:
     from complydoc.hidden import veil_instructions
     from complydoc.sensitive.detectors import token_classifier
 
-    names = (
-        token_classifier.configured_models(work.config.sensitive)
+    chains = (
+        token_classifier.model_chains(work.config.sensitive)
         if "sensitive" in work.requested
         else ()
     )
     serve_instructions = _wants_instruction_server(work)
-    if not names and not serve_instructions:
+    if not chains and not serve_instructions:
         return None, False
 
     def warm() -> None:
-        for name in names:
-            token_classifier.model_available(name)
+        # In the order the scan tries them, and only until one loads.
+        for chain in chains:
+            any(token_classifier.model_available(name)[0] for name in chain)
         if serve_instructions:
             veil_instructions.default_classifier()
 
