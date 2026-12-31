@@ -121,7 +121,7 @@ In Claude Code: `/plugin marketplace add complydoc/complydoc`, then
 ## Check documents in CI
 
 ```yaml
-- uses: complydoc/complydoc@v0.8.16
+- uses: complydoc/complydoc@v0.8.17
   with:
     path: documents
     policy: policy.yaml

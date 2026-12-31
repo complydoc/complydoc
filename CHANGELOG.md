@@ -8,6 +8,8 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.17] - 2026-12-31
+
 ### Added
 
 - A guide to [Veil Mono](https://complydoc.io/docs/guides/veil-mono/), a font that marks private
