@@ -8,10 +8,16 @@ feature keeps working, is in [Versions and deprecations](https://complydoc.io/do
 
 ## [Unreleased]
 
+## [0.8.17] - 2026-12-31
+
 ### Added
 
 - A guide to [Veil Mono](https://complydoc.io/docs/guides/veil-mono/), a font that marks private
   details and hidden characters as you type, or covers them.
+- Veil 1 Nano, a 102 MB model for the names of people and companies:
+  `complydoc download-model veil-nano`. It is used when Veil 1 Mini is not installed, and reads
+  the Latin alphabet only. See
+  [A smaller model](https://complydoc.io/docs/guides/veil-mini/#a-smaller-model).
 
 ## [0.8.16] - 2026-12-30
 

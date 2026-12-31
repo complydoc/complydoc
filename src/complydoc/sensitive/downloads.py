@@ -117,6 +117,44 @@ MODELS: dict[str, ModelSpec] = {
             '[bold]onnx[/] extra: pip install "complydoc\\[onnx]".'
         ),
     ),
+    "veil-nano": ModelSpec(
+        name="veil-nano",
+        title="Veil 1 Nano, a smaller Veil 1 Mini for the Latin alphabet (people, organisations)",
+        url=(
+            "https://github.com/complydoc/complydoc/releases/download/"
+            "models-veil-1-nano-onnx-0.1.0/veil-1-nano-v0.1-onnx.tar.gz"
+        ),
+        sha256="605d7201efa330aa695f64346fa19d6bc64a678c4b38658e9981208880c767a7",
+        size_mb=102,
+        licence="Apache-2.0",
+        folder="veil-1-nano-v0.1-onnx",
+        onnx_url=(
+            "https://github.com/complydoc/complydoc/releases/download/"
+            "models-veil-1-nano-onnx-0.1.0/veil-1-nano-v0.1-onnx.tar.gz"
+        ),
+        onnx_sha256="605d7201efa330aa695f64346fa19d6bc64a678c4b38658e9981208880c767a7",
+        onnx_size_mb=102,
+        onnx_folder="veil-1-nano-v0.1-onnx",
+        notice=(
+            "Veil 1 Nano. Copyright 2026 Duarte Cardoso. Apache License 2.0\n"
+            "(https://www.apache.org/licenses/LICENSE-2.0).\n\n"
+            "Trained from Veil 1 Mini (Apache License 2.0), which is fine-tuned from\n"
+            "microsoft/mdeberta-v3-base (MIT, Microsoft Corporation).\n\n"
+            "Reads the Latin alphabet only: not Greek, Cyrillic, Arabic or Chinese text.\n\n"
+            "Trained on openly licensed and synthetic documents; the sources and their licences\n"
+            "are listed at https://complydoc.io/docs/guides/veil-mini/\n"
+        ),
+        after=(
+            "Names and organisations are now read with it, unless Veil 1 Mini is installed. "
+            "It reads the Latin alphabet only, on CPU without PyTorch. It needs the "
+            '[bold]onnx[/] extra: pip install "complydoc\\[onnx]".'
+        ),
+        onnx_after=(
+            "Names and organisations are now read with it, unless Veil 1 Mini is installed. "
+            "It reads the Latin alphabet only, on CPU without PyTorch. It needs the "
+            '[bold]onnx[/] extra: pip install "complydoc\\[onnx]".'
+        ),
+    ),
     "veil-instructions-mini": ModelSpec(
         name="veil-instructions-mini",
         title="Veil Instructions Mini, for text written as instructions to an AI model",

@@ -618,26 +618,27 @@ def _reported(unavailable: dict[str, str], config: SensitiveConfig) -> dict[str,
 def prepare(texts: list[str], config: SensitiveConfig) -> None:
     """Let each detector that can read a whole document ahead do so, as one batch.
 
-    A model reads many windows at once far quicker than one at a time. Only the
-    first link of a category's chain is asked: it is the one that will run
-    unless it cannot, and a detector that fails here fails again on the page,
-    where the scan reports why.
+    A model reads many windows at once far quicker than one at a time. The links of a
+    category's chain are asked in order until one can run, as the page will be read. A
+    detector that fails here fails again on the page, where the scan reports why.
     """
     asked: set[tuple[str, str | None]] = set()
     for category_id, category in config.enabled_categories.items():
-        detector_id, link = category.chain()[0]
-        engine = detector_by_id(detector_id)
-        read_ahead = getattr(engine, "prepare", None)
-        key = (detector_id, link.model.name if link.model is not None else None)
-        if read_ahead is None or key in asked:
-            continue
-        asked.add(key)
-        try:
-            read_ahead(texts, DetectorContext(category_id, link))
-        except Exception as exc:
-            logging.getLogger(__name__).debug(
-                "detector %s prepare failed (will retry per page): %s", detector_id, exc
-            )
+        for detector_id, link in category.chain():
+            read_ahead = getattr(detector_by_id(detector_id), "prepare", None)
+            key = (detector_id, link.model.name if link.model is not None else None)
+            if read_ahead is None or key in asked:
+                break
+            try:
+                read_ahead(texts, DetectorContext(category_id, link))
+            except DetectorUnavailableError:
+                continue
+            except Exception as exc:
+                logging.getLogger(__name__).debug(
+                    "detector %s prepare failed (will retry per page): %s", detector_id, exc
+                )
+            asked.add(key)
+            break
 
 
 def scan(document: Document, config: SensitiveConfig, reveal: bool = False) -> ScanResult:
