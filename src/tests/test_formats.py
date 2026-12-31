@@ -369,6 +369,62 @@ def test_email_headers_body_attachments_and_hidden_html(tmp_path, config):
     assert found[INSTRUCTION].hidden_reasons == ["display: none"]
 
 
+def test_hidden_formatting_in_email_attachments_is_checked(tmp_path):
+    """Hidden passages inside a PDF or Word attachment must be caught as they are
+    when reading the attachment directly."""
+    import docx
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    pdf_path = tmp_path / "attached.pdf"
+    c = canvas.Canvas(str(pdf_path), pagesize=A4)
+    c.setFont("Helvetica", 11)
+    c.setFillColorRGB(0, 0, 0)
+    c.drawString(60, 780, "Invoice total 400 EUR.")
+    c.setFillColorRGB(1, 1, 1)
+    c.drawString(60, 740, "White text concealed in an attached PDF.")
+    c.save()
+
+    docx_path = tmp_path / "attached.docx"
+    doc = docx.Document()
+    doc.add_paragraph("Contract clause one.")
+    hidden_run = doc.add_paragraph().add_run("Hidden run concealed in an attached Word file.")
+    hidden_run.font.hidden = True
+    doc.save(docx_path)
+
+    for attachment, maintype, subtype in (
+        (pdf_path, "application", "pdf"),
+        (
+            docx_path,
+            "application",
+            "vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ),
+    ):
+        direct = cd.Gateway(engine="none").read(attachment)
+        assert direct.hidden == 1 and direct.removed == 1
+
+        message = EmailMessage()
+        message["From"] = "sender@example.com"
+        message["To"] = "reader@example.com"
+        message["Subject"] = f"Attached {attachment.name}"
+        message.set_content("Please see the attached file.")
+        message.add_attachment(
+            attachment.read_bytes(),
+            maintype=maintype,
+            subtype=subtype,
+            filename=attachment.name,
+        )
+        eml_path = tmp_path / f"{attachment.stem}.eml"
+        eml_path.write_bytes(bytes(message))
+
+        attached = cd.Gateway(engine="none").read(eml_path)
+        assert attached.verdict == "stop"
+        assert attached.hidden == direct.hidden
+        assert attached.removed == direct.removed
+        assert "[hidden text removed]" in attached.text
+        assert "concealed in an attached" not in attached.text
+
+
 def test_an_email_with_only_an_html_body_is_read_as_text(tmp_path):
     message = EmailMessage()
     message["Subject"] = "Rates"

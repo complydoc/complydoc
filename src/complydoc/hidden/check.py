@@ -19,9 +19,11 @@ in a report, unless the run used `reveal`.
 from __future__ import annotations
 
 import itertools
+import logging
 import re
+import tempfile
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from complydoc.config.schema import Config
@@ -552,8 +554,7 @@ def _file_runs(
             runs, notes, ok = markdown_hidden_runs(path, visibility)
             return runs, notes, ok, set()
         if suffix == ".eml":
-            runs, notes, ok = eml_hidden_runs(path, visibility)
-            return runs, notes, ok, set()
+            return _eml_runs(path, config, password)
         if suffix == ".txt":
             # Plain text has no formatting to hide text with. Invisible Unicode is
             # checked on the text itself, below.
@@ -567,6 +568,83 @@ def _file_runs(
         return [], [f"the hidden-text check failed ({type(exc).__name__}: {exc})"], False, set()
     kind = f"{suffix} files" if suffix else "files without an extension"
     return [], [f"hidden text is not checked in {kind}"], False, set()
+
+
+def _eml_runs(
+    path: Path, config: Config, password: str, *, _depth: int = 0
+) -> tuple[list[HiddenRun], list[str], bool, set[int]]:
+    """Hidden runs in an email's HTML body and in each supported attachment."""
+    from complydoc.ingest.base import IngestOptions, LoaderError
+    from complydoc.ingest.eml import (
+        _MAX_ATTACHMENT_BYTES,
+        _MAX_ATTACHMENT_DEPTH,
+        EmlLoader,
+        _attachment_bytes,
+        _safe_filename,
+        read_message,
+    )
+    from complydoc.ingest.registry import loader_for
+
+    runs, notes, ok = eml_hidden_runs(path, config.hidden.visibility)
+    unchecked: set[int] = set()
+    try:
+        message = read_message(path)
+    except LoaderError:
+        return runs, notes, ok, unchecked
+
+    attachments = list(message.iter_attachments())
+    if not attachments:
+        return runs, notes, ok, unchecked
+
+    # Page 1 is the email headers and body; attachments follow in loader order.
+    page_offset = 1
+    options = IngestOptions(ocr=False)
+    with tempfile.TemporaryDirectory(prefix="complydoc-eml-hidden-") as tmp:
+        tmp_dir = Path(tmp)
+        for idx, part in enumerate(attachments, start=1):
+            att_name = _safe_filename(part, idx)
+            att_path = tmp_dir / f"{idx}_{att_name}"
+            loader = loader_for(att_path)
+            if loader is None or (
+                isinstance(loader, EmlLoader) and _depth >= _MAX_ATTACHMENT_DEPTH
+            ):
+                continue
+            raw = _attachment_bytes(part)
+            if raw is None or len(raw) > _MAX_ATTACHMENT_BYTES:
+                continue
+            att_path.write_bytes(raw)
+            try:
+                if isinstance(loader, EmlLoader):
+                    sub_doc = loader.load(att_path, options, _depth=_depth + 1)
+                else:
+                    sub_doc = loader.load(att_path, options)
+            except Exception as exc:
+                logging.getLogger(__name__).debug(
+                    "skipping unreadable attachment %s: %s", att_name, exc
+                )
+                continue
+            page_count = len(sub_doc.pages)
+            if att_path.suffix.lower() == ".eml":
+                sub_runs, sub_notes, sub_ok, sub_unchecked = _eml_runs(
+                    att_path, config, password, _depth=_depth + 1
+                )
+            else:
+                sub_runs, sub_notes, sub_ok, sub_unchecked = _file_runs(att_path, config, password)
+            for run in sub_runs:
+                if run.page is not None:
+                    mapped_page: int | None = page_offset + run.page
+                elif page_count == 1:
+                    mapped_page = page_offset + 1
+                else:
+                    mapped_page = None
+                runs.append(replace(run, page=mapped_page))
+            unchecked.update(page_offset + p for p in sub_unchecked)
+            if not sub_ok:
+                unchecked.update(range(page_offset + 1, page_offset + page_count + 1))
+            notes.extend(f"Attachment {att_name!r}: {note}" for note in sub_notes)
+            page_offset += page_count
+
+    return runs, notes, ok, unchecked
 
 
 def _compact(text: str) -> str:
