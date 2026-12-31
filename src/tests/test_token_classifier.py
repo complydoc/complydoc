@@ -103,11 +103,15 @@ def test_what_two_windows_both_saw_is_one_entity(served):
 
 
 def test_this_detector_is_what_the_shipped_configuration_prefers(config):
-    """Veil Mini, then spaCy, so a plain install still finds names."""
-    assert configured_models(config.sensitive) == ["veil-mini"]
+    """Veil Mini, Veil Nano, then spaCy, so a plain install still finds names."""
+    assert configured_models(config.sensitive) == ["veil-mini", "veil-nano"]
     for category in ("person_name", "organisation_name"):
         chain = config.sensitive.categories[category].chain()
-        assert [detector for detector, _ in chain] == ["token_classifier", "ner"]
+        assert [detector for detector, _ in chain] == [
+            "token_classifier",
+            "token_classifier",
+            "ner",
+        ]
         assert chain[-1][1].model is not None
         assert chain[-1][1].model.name == "en_core_web_sm"
 
@@ -490,9 +494,47 @@ def test_a_downloaded_model_name_is_resolved_to_its_folder(tmp_path, monkeypatch
     )
 
 
-def test_a_missing_veil_mini_says_how_to_download_it():
-    hint = token_classifier._install_hint("veil-mini")
-    assert "complydoc download-model veil-mini" in hint
+@pytest.mark.parametrize("name", ["veil-mini", "veil-nano"])
+def test_a_missing_model_of_ours_says_how_to_download_it(name, tmp_path, monkeypatch):
+    monkeypatch.setenv("COMPLYDOC_HOME", str(tmp_path))
+    ok, reason = model_available(name)
+    assert not ok
+    assert f"complydoc download-model {name}" in reason
+
+
+def test_nano_is_one_onnx_download_that_states_its_alphabet():
+    from complydoc.sensitive import downloads
+
+    spec = downloads.MODELS["veil-nano"]
+    assert (spec.url, spec.sha256, spec.folder) == (
+        spec.onnx_url,
+        spec.onnx_sha256,
+        spec.onnx_folder,
+    )
+    assert spec.url.endswith(f"/{spec.folder}.tar.gz")
+    assert "Latin alphabet only" in spec.notice and "Latin alphabet only" in spec.after
+
+
+def test_nano_reads_the_names_when_mini_is_not_installed(config, monkeypatch):
+    """The document is read ahead with the model that answers, in one request."""
+    from complydoc.sensitive.scanner import prepare, scan_text
+
+    asked: list[str] = []
+
+    def read(model_name, windows):
+        asked.append(model_name)
+        if model_name == "veil-mini":
+            raise token_classifier.DetectorUnavailableError("not here")
+        return [[("PERSON", 0, 8, 0.99)] for _ in windows]
+
+    monkeypatch.setattr(token_classifier, "_server", read)
+    pages = ["Jane Doe signed page one.", "Jane Doe signed page two."]
+    prepare(pages, config.sensitive)
+    assert asked.count("veil-nano") == 1
+    assert all(token_classifier.is_cached(page, config.sensitive) for page in pages)
+    matches, unavailable = scan_text(pages[0], config.sensitive)
+    assert "person_name" in {match.category for match in matches}
+    assert "person_name" not in unavailable
 
 
 def test_the_download_is_refused_when_its_checksum_differs(tmp_path, monkeypatch):

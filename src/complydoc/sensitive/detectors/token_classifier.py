@@ -66,9 +66,12 @@ __all__ = [
     "classify_windows",
     "configured_models",
     "model_available",
+    "model_chains",
     "page_entities",
     "use_server",
 ]
+
+_ID = "token_classifier"
 
 _BATCH = 16
 """Windows the model reads at once. Measured on MPS: fewer kernel launches and syncs than 8."""
@@ -100,11 +103,10 @@ def _device() -> str | None:
 
 
 def _install_hint(model_name: str) -> str:
-    if model_name in downloads.MODELS:
-        return (
-            f"run `complydoc download-model {model_name}` once, "
-            f"after you {extra_hint('multilingual-names')}"
-        )
+    spec = downloads.MODELS.get(model_name)
+    if spec is not None:
+        extra = "onnx" if spec.url == spec.onnx_url else "multilingual-names"
+        return f"run `complydoc download-model {model_name}` once, after you {extra_hint(extra)}"
     return f"{hf_model_hint(model_name)}, after you {extra_hint('multilingual-names')}"
 
 
@@ -122,6 +124,9 @@ def _load_once(model_name: str) -> Any:
     requested = model_name
     model_name = downloads.resolve(model_name)
     folder = Path(model_name)
+    if requested in downloads.MODELS and not folder.is_dir():
+        # One of ours that is not here: said at once, as the next model in the chain waits.
+        raise DetectorUnavailableError(_install_hint(requested))
 
     from complydoc.utils.onnx_runtime import should_use_onnx
 
@@ -668,9 +673,14 @@ def _seed_from_parents(model_name: str, texts: Sequence[str], parents: Sequence[
 
 
 def is_cached(text: str, config: SensitiveConfig) -> bool:
-    """Whether every configured token-classifier model already has entities for `text`."""
-    models = configured_models(config)
-    return bool(models) and all((model_name, text) in _entities_by_page for model_name in models)
+    """Whether every category read by this detector already has entities for `text`.
+
+    One model of a category's chain is enough: the others are only tried without it.
+    """
+    chains = model_chains(config)
+    return bool(chains) and all(
+        any((name, text) in _entities_by_page for name in chain) for chain in chains
+    )
 
 
 def reuse_from_parents(
@@ -740,9 +750,18 @@ def configured_models(config: SensitiveConfig) -> list[str]:
     return models_for_detector(config, TokenClassifierDetector.id)
 
 
+def model_chains(config: SensitiveConfig) -> list[tuple[str, ...]]:
+    """The models each enabled category tries with this detector, in order, each chain once."""
+    chains = (
+        tuple(link.model.name for found, link in category.chain() if found == _ID and link.model)
+        for category in config.enabled_categories.values()
+    )
+    return [chain for chain in dict.fromkeys(chains) if chain]
+
+
 @detector
 class TokenClassifierDetector:
-    id = "token_classifier"
+    id = _ID
 
     def prepare(self, texts: Sequence[str], context: DetectorContext) -> None:
         """Read a document's pages ahead, in batches, so each page's `find` has its entities."""

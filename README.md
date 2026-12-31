@@ -185,7 +185,7 @@ changes what you see, not the text. [Try it](https://complydoc.io/veil-mono/) ·
 complydoc runs on your machine and every run blocks outbound connections. `complydoc mcp` reads
 only the folders you share, keeps the list of folders chosen in a conversation in
 `~/.complydoc/mcp-folders.json` and writes clean copies only where you ask. The only downloads
-are the two optional Veil models, fetched once from GitHub when you ask for them.
+are the optional Veil models, fetched once from GitHub when you ask for them.
 [Network isolation](https://complydoc.io/docs/explanation/offline/)
 
 ---
